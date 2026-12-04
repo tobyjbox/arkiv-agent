@@ -3,7 +3,7 @@
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
-| T01 | Rabdi feasibility spike | coder | frontier | in-progress | 0/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-04T16:35:49Z |
+| T01 | Rabdi feasibility spike | coder | frontier | review | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-04T16:53:44Z |
 | T02 | Network switcher UX spec | ux_designer | fast | draft | — | — | T01, owner gate | 2026-12-04T16:28:18Z |
 | T03 | Network layer in packages/core | coder | frontier | draft | — | — | T01, owner gate | 2026-12-04T16:28:18Z |
 | T04 | Indexer and DB per network | coder | frontier | draft | — | — | T03 | 2026-12-04T16:28:18Z |
