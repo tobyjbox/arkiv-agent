@@ -49,3 +49,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** hub, docs, node · **Kind:** Gap · **Found in:** 2026-12-04-rabdi-support T08
 - **What happened:** the access-keys page promises "elevated rate limits" but shows no numbers. Measured: the keyed limit is `RateLimit: limit=5000, reset=10` (public 2000), batches are charged per call, and a 429 carries `Retry-After`. Keyed responses also carry `Arkiv-Quota-Used-Percent` (1 throughout) with no stated period or size. During single-call runs `remaining` barely moved, while batches drained it per call. The RPC host returns Cloudflare `error code: 1010` to Python's default `urllib` user agent.
 - **What would help:** document the per-key window, the longer quota behind `Arkiv-Quota-Used-Percent`, how batches and `Arkiv-Cost` are charged, and the user-agent block (or relax it for JSON-RPC).
+
+### F09 — Rabdi `eth_getLogs` hot window is not stable from call to call
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node · **Kind:** Friction · **Found in:** 2026-12-04-rabdi-support T09
+- **What happened:** while recording a test fixture, `eth_getLogs` on the registry for the last 100 and 300 blocks failed with `-32603 golemdb segment_range_of(transactions): NotImplemented`, while 30 blocks worked. Minutes later 150 blocks worked and 400 failed. The window F01 measured (~730–830 blocks) is not a span a client can rely on, so even a live tail needs the block-and-receipt fallback.
+- **What would help:** return the retained range in the error (as Tiramisu's "retry with the range A-B" does), or document a guaranteed minimum window.

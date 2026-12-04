@@ -36,3 +36,5 @@
 - 2026-12-04T17:19:27Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live; identity now registered)
 - 2026-12-04T17:19:27Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id local_01e13dc5-31ff-496b-9a74-b33dbad6b51b
 - 2026-12-04T17:19:35Z HANDOVER correction: accepting thread id is local_0c31e9ca-c04a-47c3-8c1e-0cc0cb63bce9 (per ak-orch.sh claim), not the id in the line above
+- 2026-12-04T17:21:04Z HANDOFF T09@255316c detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/rabdi-decode:tasks/T09-rabdi-decode.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
+- 2026-12-04T17:21:51Z HANDOFF T10@87703dc detected: row review 4/4 by arkiv-agent_ux_designer_claude-code_opus-5.5-med; handoff feat/light-theme-ux:tasks/T10-light-theme-ux.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale

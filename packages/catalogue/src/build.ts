@@ -27,18 +27,19 @@ export function hourlySeries(blocks: Iterable<number>, indexedBlock: number, hou
 }
 
 function schemaOf(basis: readonly Member[]): SchemaField[] {
-  const fields = new Map<string, { name: string; type: AttrType; count: number; examples: Set<string> }>();
+  const fields = new Map<string, { name: string; type: AttrType; count: number; examples: Set<string>; isIndexed: boolean }>();
   for (const m of basis) {
     for (const [raw, a] of m.attrs) {
       const name = normalizeAttrName(raw);
       const id = `${name}:${a.type}`;
-      const f = fields.get(id) ?? fields.set(id, { name, type: a.type, count: 0, examples: new Set() }).get(id)!;
+      const f = fields.get(id) ?? fields.set(id, { name, type: a.type, count: 0, examples: new Set(), isIndexed: true }).get(id)!;
       f.count++;
+      if (a.indexed === false) f.isIndexed = false;
       if (f.examples.size < EXAMPLES) f.examples.add(a.value.length > EXAMPLE_CHARS ? `${a.value.slice(0, EXAMPLE_CHARS)}…` : a.value);
     }
   }
   return [...fields.values()]
-    .map((f) => ({ name: f.name, type: f.type, presence: f.count / basis.length, examples: [...f.examples] }))
+    .map((f): SchemaField => ({ name: f.name, type: f.type, presence: f.count / basis.length, examples: [...f.examples], ...(f.isIndexed ? {} : { indexed: false }) }))
     .sort((a, b) => b.presence - a.presence || a.name.localeCompare(b.name));
 }
 

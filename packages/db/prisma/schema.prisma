@@ -49,6 +49,8 @@ model Attribute {
   type      String
   /// Canonical text: decimal for numbers, lowercase 0x hex for bytes32/addr/key, raw for str.
   value     String
+  /// False only on Rabdi for an attribute the node does not index (typeId bit 7 clear): query predicates on it match nothing.
+  indexed   Boolean @default(true)
   entity    Entity @relation(fields: [entityKey], references: [key], onDelete: Cascade)
 
   @@id([entityKey, name])

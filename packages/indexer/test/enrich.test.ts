@@ -71,12 +71,51 @@ describe("enricher", () => {
     ], 60n, 0n, state);
     const fetched: Hex[] = [];
     const enricher = createEnricher(db, async (tx) => (fetched.push(tx), executeInput([{ create: [str("v", "old")] }])), {
-      current: async () => ({ attrs: new Map([["v", { type: "str" as const, value: "now" }]]), contentType: null, payload: null }),
+      current: async () => ({ attrs: new Map([["v", { type: "str" as const, value: "now" }]]), contentType: null, payload: null, blobs: new Map() }),
     });
     expect(await enricher.run(0n, 10, 0n)).toMatchObject({ written: 1, txs: 1 });
     expect(fetched).toEqual([T1]);
     expect(db.prepare(`SELECT value FROM "Attribute" WHERE name = 'v'`).pluck().get()).toBe("now");
     expect(db.prepare(`SELECT decodedBlock FROM "Entity"`).safeIntegers().pluck().get()).toBe(49n);
     expect(enricher.pendingCount(0n)).toBe(0);
+  });
+
+  it("stores Rabdi's indexed flag per attribute and previews a bytes attribute as the payload", async () => {
+    const { db } = tempDb();
+    const flagged = (c: ReturnType<typeof str>) => ({ ...c, typeId: c.typeId | 0x80 });
+    createIndexStore(db).applySpan([{ kind: "created", block: 10n, logIndex: 0, tx: T1!, op: 0, key: KEY, owner: OWNER, expiresAt: 1_000n, flags: 0 }], 30n, 0n, state);
+    const input = executeInput([{ create: [flagged(str("arkiv.schema", "steps.v1")), flagged(u64("step", 4n)), str("note", "hi"), { ...str("body", "hello"), typeId: 7 }] }]);
+    await createEnricher(db, async () => input, { format: "rabdi" }).run(0n, 10, 0n);
+    expect(db.prepare(`SELECT name, type, value, indexed FROM "Attribute" ORDER BY name`).all()).toEqual([
+      { name: "arkiv.schema", type: "str", value: "steps.v1", indexed: 1 },
+      { name: "note", type: "str", value: "hi", indexed: 0 },
+      { name: "step", type: "u64", value: "4", indexed: 1 },
+    ]);
+    expect(db.prepare(`SELECT contentType, payloadBytes, payloadPreview FROM "Entity"`).get()).toEqual({ contentType: null, payloadBytes: 5, payloadPreview: "hello" });
+  });
+
+  it("decodes a recorded Rabdi window: flagged types, unindexed attributes, bytes payloads, arkiv.schema", async () => {
+    const f = fixture("rabdi");
+    const { db } = tempDb();
+    createIndexStore(db).applySpan(toEvents(f.logs), f.toBlock, 0n, state);
+    const { written, failed } = await createEnricher(db, async (tx) => f.inputs[tx]!, { format: "rabdi" }).run(0n, 1_000, 0n);
+    expect(failed).toBe(0);
+    expect(written).toBe(toEvents(f.logs).filter((e) => e.kind === "created").length);
+    const tags = db.prepare(`SELECT DISTINCT value FROM "Attribute" WHERE name = 'arkiv.schema' AND indexed = 1 ORDER BY value`).pluck().all();
+    expect(tags).toEqual(["hydra.observation", "rabdi-health-probe"]);
+    expect(db.prepare(`SELECT DISTINCT name FROM "Attribute" WHERE indexed = 0 ORDER BY name`).pluck().all()).toEqual(["app", "note"]);
+    expect(db.prepare(`SELECT DISTINCT type FROM "Attribute" ORDER BY type`).pluck().all()).toEqual(["i32", "str", "u64"]);
+    const observations = db.prepare(`SELECT e.contentType, e.payloadPreview FROM "Entity" e JOIN "Attribute" a ON a.entityKey = e.key
+      WHERE a.name = 'arkiv.schema' AND a.value = 'hydra.observation'`).all() as { contentType: string | null; payloadPreview: string | null }[];
+    expect(observations.length).toBeGreaterThan(0);
+    expect(observations.every((o) => o.contentType === null && o.payloadPreview?.startsWith('{"scripts"'))).toBe(true);
+  });
+
+  it("would drop most Rabdi attributes if decoded as Tiramisu (why the format matters)", async () => {
+    const f = fixture("rabdi");
+    const { db } = tempDb();
+    createIndexStore(db).applySpan(toEvents(f.logs), f.toBlock, 0n, state);
+    await createEnricher(db, async (tx) => f.inputs[tx]!).run(0n, 1_000, 0n);
+    expect(db.prepare(`SELECT DISTINCT name FROM "Attribute" ORDER BY name`).pluck().all()).toEqual(["app", "note"]);
   });
 });

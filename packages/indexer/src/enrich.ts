@@ -1,5 +1,6 @@
 import { busyOwners, createDecodeStore, type PatchRef, type PendingDecode, type Sqlite } from "@arkiv-agent/db";
 import type { Hex } from "viem";
+import type { AttrFormat } from "./abi.ts";
 import { applyWire, emptyState, type EntityState, payloadPreview, schemaSig } from "./attributes.ts";
 import { type DecodedOp, decodeOps } from "./calldata.ts";
 
@@ -25,7 +26,7 @@ export const BUSY_OWNER_CREATES = 5_000;
  * 1-in-16 sample of their live entities, by key. Everything else keeps its lifecycle only: decoding
  * a week of load-generator writes would take ~12 h at the public rate limit.
  */
-export function createEnricher(db: Sqlite, source: InputSource, { busyCreates = BUSY_OWNER_CREATES, current }: { busyCreates?: number; current?: CurrentSource } = {}) {
+export function createEnricher(db: Sqlite, source: InputSource, { busyCreates = BUSY_OWNER_CREATES, current, format = "tiramisu" }: { busyCreates?: number; current?: CurrentSource; format?: AttrFormat } = {}) {
   const store = createDecodeStore(db, REDECODE_AFTER_BLOCKS);
   const write = (key: Hex, state: EntityState, decodedBlock: bigint, feedFloor: bigint) => store.write(key, {
     attrs: state.attrs, contentType: state.contentType, schemaSig: schemaSig(state.attrs),
@@ -56,12 +57,12 @@ export function createEnricher(db: Sqlite, source: InputSource, { busyCreates = 
       // Heavily patched: read the current state once (falls back to the create's attributes).
       let state = isHeavy(e.key) && current ? await current(e.key) : null;
       if (!state) {
-        state = applyWire(emptyState(), create.attributes);
+        state = applyWire(emptyState(), create.attributes, format);
         // Heavy and unreadable (e.g. expired): keep the create's attributes rather than retry forever.
         if (!isHeavy(e.key)) {
           for (const p of ps) {
             const op = ops.get(p.tx)?.[p.op];
-            if (op?.kind === "patch" && op.entityKey.toLowerCase() === e.key.toLowerCase()) applyWire(state, op.mutations);
+            if (op?.kind === "patch" && op.entityKey.toLowerCase() === e.key.toLowerCase()) applyWire(state, op.mutations, format);
           }
         }
       }

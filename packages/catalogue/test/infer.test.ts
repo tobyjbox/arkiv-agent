@@ -137,3 +137,26 @@ describe("read-back queries without EXISTS (T21 M1)", () => {
     expect(d!.unqueryable).toBeNull();
   });
 });
+
+describe("Rabdi records", () => {
+  const ctx = { indexedBlock: 2_000, busyOwners: new Set<string>() };
+  const unindexed = (a: ReturnType<typeof attrs>, name: string): Map<string, Attr> => new Map<string, Attr>(a).set(name, { ...a.get(name)!, indexed: false });
+
+  it("names and groups a dataset by its arkiv.schema tag, ahead of kind", () => {
+    const a = groupKey(attrs({ "arkiv.schema": "steps.v1", kind: "note", run: "r1" }), "0x1");
+    const b = groupKey(attrs({ "arkiv.schema": "steps.v1", kind: "other", step: ["i32", "2"] }), "0x1");
+    expect(a.key).toBe(b.key);
+    expect(a.discriminator).toEqual({ name: "arkiv.schema", value: "steps.v1" });
+  });
+
+  it("marks a schema field unindexed when any record carries it unindexed", () => {
+    const ms = [
+      member("0x1", unindexed(attrs({ "arkiv.schema": "steps.v1", run: "r1", note: "hi" }), "note")),
+      member("0x1", attrs({ "arkiv.schema": "steps.v1", run: "r2", note: "yo" })),
+    ];
+    const [d] = buildDatasets(ms, ctx).datasets;
+    expect(d!.name).toBe("steps.v1");
+    expect(d!.schema.find((f) => f.name === "note")).toMatchObject({ indexed: false });
+    expect(d!.schema.find((f) => f.name === "run")).not.toHaveProperty("indexed");
+  });
+});
