@@ -1,4 +1,4 @@
-**Mission progress:** 9 tasks — 3 merged (T01, T02, T03) · 3 ready (T05, T08, T09) · 3 draft · updated 2026-12-04T17:10:31Z
+**Mission progress:** 9 tasks — 4 merged (T01, T02, T03, T08) · 1 in progress (T09) · 1 ready (T05) · 3 draft · updated 2026-12-04T17:15:23Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -10,5 +10,5 @@
 | T05 | App network switcher, docs | coder2 | frontier | ready | 0/5 | — | T02, T03 | 2026-12-04T17:10:31Z |
 | T06 | QA: both networks, Tiramisu regression | qa | fast | draft | — | — | T05 | 2026-12-04T16:28:18Z |
 | T07 | Security review | security_whitehat | alt-frontier | draft | — | — | T05 | 2026-12-04T16:28:18Z |
-| T08 | Rabdi access key and rate-limit spike | qa | fast | ready | 0/5 | — | — | 2026-12-04T17:06:34Z |
+| T08 | Rabdi access key and rate-limit spike | qa | fast | merged | 5/5 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-04T17:15:23Z |
 | T09 | Rabdi attribute decoding | coder2 | frontier | ready | 0/4 | — | — | 2026-12-04T17:09:01Z |
