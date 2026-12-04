@@ -2,7 +2,7 @@
 
 - **Persona:** coder
 - **Model tier:** frontier
-- **Depends on:** T03
+- **Depends on:** T03, T08 (backfill rate and concurrency)
 - **Workspace:** ~/dev/worktrees/arkiv-agent-rabdi-indexer, branch feat/rabdi-indexer (from T03's merged tip; created at release; never push)
 - **Port:** 3123
 
