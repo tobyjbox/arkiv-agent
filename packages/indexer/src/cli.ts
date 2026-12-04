@@ -1,16 +1,20 @@
 // `pnpm index` syncs once and exits; `pnpm index --watch` keeps following the chain head.
-// Both are safe to stop at any point (Ctrl-C) and resume.
+// Both are safe to stop at any point (Ctrl-C) and resume. `--network rabdi|tiramisu|both` picks the
+// index (default: ARKIV_NETWORK, else Rabdi); each network has its own database file.
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { createArkivClient } from "@arkiv-agent/core";
-import { countLive, createIndexStore, databasePath, openSqlite } from "@arkiv-agent/db";
-import type { Hex } from "viem";
+import { countLive, createIndexStore, databasePath, openSqlite, setDefaultNetwork } from "@arkiv-agent/db";
 import { storeAggregates } from "./aggregates.ts";
-import { stateFromSdk } from "./attributes.ts";
-import { createEnricher, rateLimited } from "./enrich.ts";
+import { runBoth } from "./both.ts";
+import { createEnricher } from "./enrich.ts";
 import { acquireIndexerLock, migrate } from "./lock.ts";
+import { cliNetwork, indexerSetup } from "./setup.ts";
 import { feedFloor, openChain, syncEvents } from "./sync.ts";
 
+const chosen = cliNetwork(process.argv, true);
+if (chosen === "both") process.exit(await runBoth(process.argv.slice(2)));
+const network = chosen;
+setDefaultNetwork(network);
 const isWatch = process.argv.includes("--watch");
 const TICK_MS = 2_000;
 const MAX_BACKOFF_MS = 30_000;
@@ -18,30 +22,23 @@ const MAX_BACKOFF_MS = 30_000;
 const HISTORY_BLOCKS = 7n * 43_200n;
 /** Insights and Financials results are recomputed this often in --watch (the pages move by the day). */
 const AGGREGATES_MS = 30_000;
-/** Public RPC allows 600 requests/min; leave headroom for sync. Raise with an access key. */
-const RPS = Number(process.env.ARKIV_RPS) || (process.env.ARKIV_API_KEY ? 25 : 8);
 
-mkdirSync(dirname(databasePath()), { recursive: true });
-acquireIndexerLock(databasePath());
-migrate();
-const client = createArkivClient("tiramisu");
-const db = openSqlite();
+mkdirSync(dirname(databasePath(network)), { recursive: true });
+acquireIndexerLock(databasePath(network));
+migrate(network);
+const { reader, input, current, format, rate } = indexerSetup(network);
+const db = openSqlite(databasePath(network));
 const store = createIndexStore(db);
-const enricher = createEnricher(db, rateLimited(async (hash: Hex) => (await client.getTransaction({ hash })).input, RPS), {
-  current: rateLimited(async (key: Hex) => {
-    const entity = await client.getEntity(key).catch(() => null);
-    return entity ? stateFromSdk(entity as Parameters<typeof stateFromSdk>[0]) : null;
-  }, RPS),
-});
-const startState = await openChain(client, store);
-console.log(`index ${databasePath()} at block ${startState.indexedBlock}, decoding at ${RPS} req/s`);
+const enricher = createEnricher(db, input, { ...(current && { current }), format });
+const startState = await openChain(reader, store);
+console.log(`index ${reader.network.name} ${databasePath(network)} at block ${startState.indexedBlock}, reading at ${rate}`);
 
 const secondsSince = (t: number) => ((performance.now() - t) / 1000).toFixed(0);
 
 async function syncTick(isQuiet: boolean) {
   const started = performance.now();
   let lastLog = 0;
-  const r = await syncEvents(client, store, store.readState() ?? startState, ({ to, target, events }) => {
+  const r = await syncEvents(reader, store, store.readState() ?? startState, ({ to, target, events }) => {
     if (isQuiet || performance.now() - lastLog < 2_000) return;
     lastLog = performance.now();
     console.log(`  block ${to} / ${target} · ${events} events · ${secondsSince(started)}s`);

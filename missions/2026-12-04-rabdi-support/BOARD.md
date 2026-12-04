@@ -6,7 +6,7 @@
 | T01 | Rabdi feasibility spike | coder | frontier | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-04T16:54:26Z |
 | T02 | Network switcher UX spec | ux_designer | fast | merged | 3/3 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | T01, owner gate | 2026-12-04T17:02:06Z |
 | T03 | Network layer in packages/core | coder | frontier | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | T01, owner gate | 2026-12-04T17:10:31Z |
-| T04 | Indexer and DB per network | coder | frontier | in-progress | 0/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T03, T08, T09 | 2026-12-04T17:22:55Z |
+| T04 | Indexer and DB per network | coder | frontier | in-progress | 2/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T03, T08, T09 | 2026-12-04T20:21:22Z |
 | T05 | App network switcher, docs | coder2 | frontier | ready | 0/5 | — | T02, T03 | 2026-12-04T17:10:31Z |
 | T06 | QA: both networks, Tiramisu regression | qa | fast | draft | — | — | T05 | 2026-12-04T16:28:18Z |
 | T07 | Security review | security_whitehat | alt-frontier | draft | — | — | T05 | 2026-12-04T16:28:18Z |
