@@ -46,3 +46,4 @@
 - 2026-12-04T17:26:14Z INBOX A12 accepted: T10 decisions confirmed; T11 light theme build (coder2, draft, deps T05, T10).
 - 2026-12-04T20:20:21Z CHASE T04 -> arkiv-agent_coder_claude-code_opus-5.5-extra: stalled since 17:28 (usage limit; last 245176a, worktree clean); resume message delivered
 - 2026-12-04T20:20:21Z CHASE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med: stalled since 17:28 (usage limit; last 79f061d, worktree clean); resume message delivered
+- 2026-12-04T20:30:41Z HANDOFF T04@402a41c detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra; handoff feat/rabdi-indexer:tasks/T04-indexer-per-network.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
