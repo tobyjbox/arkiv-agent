@@ -21,6 +21,7 @@
 
 ## Progress log
 - 2026-12-04T17:01:28Z claimed (cda937b), in-progress (1ba9200). Spec written: design/08-network-switcher.md + README row, candidate 5d9797c. M1 to M3 done; row -> review (e2fad37, committed before this log entry by mistake). Local branch only (task says never push).
+- 2026-12-04T17:01:38Z notify intent: key 2026-12-04-rabdi-support:T02@5d9797c664297fa3dce1854c0c862478655b1d11eview; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (verified via ak-orch.sh get); route ak-nudge.sh (board notify=nudge); attempt 1.
 
 ## Handoff
 - **Candidate:** 5d9797c on feat/rabdi-ux (local, not pushed). Files: design/08-network-switcher.md, design/README.md.
