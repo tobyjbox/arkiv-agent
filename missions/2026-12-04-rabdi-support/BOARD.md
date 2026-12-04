@@ -10,4 +10,4 @@
 | T05 | App network switcher, docs | coder | frontier | draft | — | — | T02, T04 | 2026-12-04T16:28:18Z |
 | T06 | QA: both networks, Tiramisu regression | qa | fast | draft | — | — | T05 | 2026-12-04T16:28:18Z |
 | T07 | Security review | security_whitehat | alt-frontier | draft | — | — | T05 | 2026-12-04T16:28:18Z |
-| T08 | Rabdi access key and rate-limit spike | qa | fast | claimed | 0/5 | QA_claude-code_opus-5.5-low | — | 2026-12-04T17:07:01Z |
+| T08 | Rabdi access key and rate-limit spike | qa | fast | in-progress | 0/5 | QA_claude-code_opus-5.5-low | — | 2026-12-04T17:07:01Z |
