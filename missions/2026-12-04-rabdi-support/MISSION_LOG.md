@@ -14,3 +14,4 @@
 - 2026-12-04T16:59:28Z INBOX A07 accepted: arkiv/arkiv-feedback.md running log (F01-F06 seeded), rule in CLAUDE.md and T02-T07 acceptance. Workers T02/T03 in progress get a board nudge.
 - 2026-12-04T16:59:34Z NUDGE T03 -> arkiv-agent_coder_claude-code_opus-5.5-extra board (A07): first send bad-arguments, resent: no-watcher (delivers on next worker turn)
 - 2026-12-04T16:59:34Z NUDGE T02 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med board (A07): first send bad-arguments, resent: no-watcher (delivers on next worker turn)
+- 2026-12-04T17:00:32Z A07 follow-up (owner): rule moved to AGENTS.md for Codex/Cursor; CLAUDE.md imports it (@AGENTS.md); .cursor/rules/arkiv-feedback.mdc alwaysApply points to it.

@@ -1,0 +1,6 @@
+---
+description: ArkivAgent agent rules (Arkiv feedback log)
+alwaysApply: true
+---
+
+Follow the rules in `AGENTS.md` at the repo root. In short: log every Arkiv friction, gap or improvement suggestion you hit in `arkiv/arkiv-feedback.md` as you find it, in the same commit as the work that found it, using the entry format at the top of that file (append only, next free `F<nn>`, no keys, session IDs or personal paths).
