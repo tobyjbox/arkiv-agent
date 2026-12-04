@@ -1,4 +1,4 @@
-**Mission progress:** 9 tasks — 4 merged (T01, T02, T03, T08) · 1 in progress (T09) · 1 ready (T05) · 3 draft · updated 2026-12-04T17:15:23Z
+**Mission progress:** 10 tasks — 4 merged (T01, T02, T03, T08) · 1 in progress (T09) · 2 ready (T05, T10) · 3 draft · updated 2026-12-04T17:17:04Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -12,3 +12,4 @@
 | T07 | Security review | security_whitehat | alt-frontier | draft | — | — | T05 | 2026-12-04T16:28:18Z |
 | T08 | Rabdi access key and rate-limit spike | qa | fast | merged | 5/5 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-04T17:15:23Z |
 | T09 | Rabdi attribute decoding | coder2 | frontier | ready | 0/4 | — | — | 2026-12-04T17:09:01Z |
+| T10 | Light theme design spec (switchable, dark default) | ux_designer | fast | ready | 0/4 | — | — | 2026-12-04T17:17:04Z |
