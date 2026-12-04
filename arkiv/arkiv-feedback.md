@@ -39,3 +39,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-04 · **Network:** — · **Area:** hub, docs · **Kind:** Friction · **Found in:** mission research
 - **What happened:** arkiv.network links to https://hub.arkiv.network/resources ("SDK references, guides, and examples"), which returns 404. The docs show install commands without versions and don't mention Tiramisu or a Python SDK.
 - **What would help:** fix the link; state SDK versions and network history in the docs.
+
+### F07 — Access-key limits undocumented; `Arkiv-Quota-Used-Percent` unexplained
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** hub, docs, node · **Kind:** Gap · **Found in:** 2026-12-04-rabdi-support T08
+- **What happened:** the access-keys page promises "elevated rate limits" but shows no numbers. Measured: the keyed limit is `RateLimit: limit=5000, reset=10` (public 2000), batches are charged per call, and a 429 carries `Retry-After`. Keyed responses also carry `Arkiv-Quota-Used-Percent` (1 throughout) with no stated period or size. During single-call runs `remaining` barely moved, while batches drained it per call. The RPC host returns Cloudflare `error code: 1010` to Python's default `urllib` user agent.
+- **What would help:** document the per-key window, the longer quota behind `Arkiv-Quota-Used-Percent`, how batches and `Arkiv-Cost` are charged, and the user-agent block (or relax it for JSON-RPC).

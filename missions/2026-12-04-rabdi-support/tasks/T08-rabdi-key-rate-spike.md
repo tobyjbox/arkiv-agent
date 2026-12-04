@@ -25,5 +25,12 @@
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
 ## Progress log
+- 2026-12-04T17:14:38Z M1-M5 done (QA_claude-code_opus-5.5-low). ~7 min of traffic in total; each run stopped at its first 429; the public endpoint never ran above 150 calls/s.
 
 ## Handoff
+- Branch feat/rabdi-rate (local, not pushed). Files: `docs/rabdi-rate-spike.md`, `scripts/spike/ratekey.py`, `arkiv/arkiv-feedback.md` F07. No product code changes.
+- Keyed: `RateLimit: limit=5000, reset=10` = 500 calls/s (public 2000 = 200/s). Batches cost per call. A 429 carries `Retry-After`. Keyed adds `Arkiv-Quota-Used-Percent` (stayed at 1).
+- Public and keyed budgets are separate: 400 + 150 = 550 calls/s for 60 s with no 429.
+- Terms: nothing on multiple keys or endpoints; the general rate-limit and suspension rights apply (§3.5, §14.2).
+- For T04: keyed only, 20-call batches, 400 calls/s, honour `Retry-After`. Full backfill ~75 min (keyed + public ~55 min, not recommended).
+- Key grep of the diff: clean.
