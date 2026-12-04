@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Design tokens: design/01-visual-system.md (dark only). Utilities read these, e.g. bg-surface. */
+/* Design tokens: design/01-visual-system.md (dark, the default) and design/09-light-theme.md (light).
+   Utilities read these, e.g. bg-surface. Light values live once, in the `light` variant below. */
 @theme {
   --color-canvas: #07090f;
   --color-surface: #0d111a;
@@ -21,6 +22,19 @@
   --color-danger: #ff7a7a;
   --color-info: #6cb6ff;
   --color-focus: #7ff5e3;
+  /* Primary button and active toggle fill (09): the accent in dark, Arkiv orange in light. */
+  --color-accent-fill: #3ddcc5;
+  --color-accent-fill-hover: #3ddcc5;
+  /* Chart series in order (01 dark, 09 light). */
+  --color-series-1: #3ddcc5;
+  --color-series-2: #a99bff;
+  --color-series-3: #6cb6ff;
+  --color-series-4: #f5b544;
+  --color-series-5: #f28fcb;
+  --color-series-6: #9be15d;
+
+  /* Light-only elevation (Arkiv --shadow-soft); dark keeps each popover's own shadow. */
+  --shadow-soft: 0 2px 15px -3px #00000012, 0 10px 20px -2px #0000000a;
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -33,7 +47,54 @@
   --ease-emphasis: cubic-bezier(0.3, 0, 0, 1);
 }
 
+/* Light theme: data-theme="light", or "system" when the OS prefers light. No cookie means dark
+   (design/09 Default and persistence). Usable as a class variant too, e.g. light:shadow-soft. */
+@custom-variant light {
+  &:where([data-theme="light"], [data-theme="light"] *) { @slot; }
+  @media (prefers-color-scheme: light) { &:where([data-theme="system"], [data-theme="system"] *) { @slot; } }
+}
+
 @layer base {
+  :root {
+    --glow-hero: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    --glow-ai: color-mix(in srgb, var(--color-ai) 8%, transparent);
+    --chart-area-opacity: 0.16;
+    --swatch-ring: transparent;
+    @variant light {
+      --color-canvas: #f6f4ef;
+      --color-surface: #ffffff;
+      --color-raised: #f3f4f6;
+      --color-overlay: #ffffff;
+      --color-border-subtle: #e9e6de;
+      --color-border-default: #d1d5db;
+      --color-border-control: #6b7280;
+      --color-text-primary: #111111;
+      --color-text-secondary: #374151;
+      --color-text-tertiary: #5f6672;
+      --color-text-disabled: #9ca3af;
+      --color-accent: #b3461a;
+      --color-accent-fill: #fe7446;
+      --color-accent-fill-hover: #e5673f;
+      --color-on-accent: #111111;
+      --color-ai: #181ea9;
+      --color-live: #1b7a4c;
+      --color-warn: #8f5b00;
+      --color-danger: #b42318;
+      --color-info: #374151;
+      --color-focus: #b3461a;
+      --color-series-1: #e5673f;
+      --color-series-2: #181ea9;
+      --color-series-3: #b97500;
+      --color-series-4: #1b7a4c;
+      --color-series-5: #c2185b;
+      --color-series-6: #1863dc;
+      --glow-hero: color-mix(in srgb, #fe7446 8%, transparent);
+      --glow-ai: color-mix(in srgb, #181ea9 6%, transparent);
+      --chart-area-opacity: 0.12;
+      --swatch-ring: rgb(17 17 17 / 0.2);
+      color-scheme: light;
+    }
+  }
   html { color-scheme: dark; background: var(--color-canvas); }
   body {
     @apply bg-canvas text-text-primary font-sans antialiased;
@@ -46,6 +107,8 @@
 @utility label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
 @utility caption { font-size: 12px; line-height: 16px; }
 @utility stat { font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+/* Legend swatch: pale archetype colours need a thin ink ring on a light surface (09). */
+@utility swatch { box-shadow: 0 0 0 1px var(--swatch-ring); }
 @utility mono-sm { font-family: var(--font-mono); font-size: 13px; line-height: 20px; }
 /* Meaning-colour chips and banners: 12% fill, 28% border, full-colour text. */
 @utility tint-* {
@@ -73,7 +136,7 @@
   animation: shimmer 1400ms ease-in-out infinite;
 }
 .hero-glow {
-  background: radial-gradient(450px 260px at 50% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 60%);
+  background: radial-gradient(450px 260px at 50% 0%, var(--glow-hero), transparent 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -98,7 +161,7 @@
   background: linear-gradient(90deg, transparent calc(100% - 40px), rgb(255 255 255 / 0.1) calc(100% - 20px), transparent);
   animation: decode-sheen 2400ms var(--ease-decel) infinite;
 }
-.decode-fill-active, .decode-fill-done { background: linear-gradient(90deg, var(--color-accent), var(--color-ai)); }
+.decode-fill-active, .decode-fill-done { background: linear-gradient(90deg, var(--color-accent-fill), var(--color-ai)); }
 .decode-fill-stalled { background: var(--color-warn); }
 .decode-fill-paused { background: var(--color-text-disabled); }
 @media (prefers-reduced-motion: reduce) {

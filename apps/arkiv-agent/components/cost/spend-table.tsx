@@ -17,7 +17,7 @@ export function SpendTable({ spend, price }: { spend: Spend; price: GlmPrice | n
             <td className="max-w-[28ch] truncate px-4 py-2">{p.isLabel ? <a href={`/catalogue?q=${encodeURIComponent(p.project)}`} className="font-mono text-[13px] hover:underline">{p.project}</a> : <span className="font-mono text-[13px] text-text-secondary">{`${p.project.slice(0, 8)}…${p.project.slice(-4)}`}</span>}</td>
             <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{glm(p.glm)}</td>
             {price && <td className="px-3 py-2 text-right text-text-secondary" style={{ fontVariantNumeric: "tabular-nums" }}>{$(p.glm)}</td>}
-            <td className="px-3 py-2"><span className="block h-1.5 w-[60px] rounded-full bg-raised"><span className="block h-1.5 rounded-full bg-accent" style={{ width: `${Math.max(2, (p.glm / (spend.glm || 1)) * 100)}%` }} /></span></td>
+            <td className="px-3 py-2"><span className="block h-1.5 w-[60px] rounded-full bg-raised"><span className="block h-1.5 rounded-full bg-series-1" style={{ width: `${Math.max(2, (p.glm / (spend.glm || 1)) * 100)}%` }} /></span></td>
             <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(p.writes)}</td>
             <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{glm(p.perWrite)}</td>
           </tr>))}</tbody>

@@ -57,7 +57,7 @@ export function CommandPalette() {
       </button>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/70 pt-[12vh]" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-modal aria-label="Search datasets" className="w-full max-w-xl overflow-hidden rounded-lg border border-border-default bg-overlay shadow-[0_8px_24px_rgba(0,0,0,0.45)]" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal aria-label="Search datasets" className="w-full max-w-xl overflow-hidden rounded-lg border border-border-default bg-overlay shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft" onClick={(e) => e.stopPropagation()}>
             <input
               ref={input}
               value={query}

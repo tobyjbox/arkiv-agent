@@ -39,7 +39,7 @@ export function RecordDialog({ recordKey, onClose }: { recordKey: string; onClos
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: Esc closes a modal dialog natively; the click is for the backdrop only.
     <dialog ref={dialog} onClose={onClose} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-labelledby="record-title"
-      className="m-auto max-h-[86vh] w-[min(760px,calc(100vw-32px))] overflow-y-auto rounded-md border border-border-default bg-surface p-0 text-text-primary shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop:bg-black/70 backdrop:backdrop-blur-sm">
+      className="m-auto max-h-[86vh] w-[min(760px,calc(100vw-32px))] overflow-y-auto rounded-md border border-border-default bg-surface p-0 text-text-primary shadow-[0_24px_80px_rgba(0,0,0,0.7)] light:shadow-soft backdrop:bg-black/70 backdrop:backdrop-blur-sm">
       <div className="space-y-5 p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

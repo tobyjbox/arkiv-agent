@@ -1,5 +1,6 @@
 import { indexStatus, readFeed } from "@arkiv-agent/db";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { LiveProvider } from "../components/live/live-provider";
@@ -7,6 +8,7 @@ import { AboutInfo } from "../components/ui/about-info";
 import { IndexNotBuilt } from "../components/shell/index-not-built";
 import { TopBar } from "../components/shell/top-bar";
 import { prisma } from "../lib/db";
+import { parseTheme, THEME_COOKIE } from "../lib/theme";
 import "./globals.css";
 
 // Self-hosted from npm (no build-time fetch from Google): variable Inter and JetBrains Mono, Latin.
@@ -16,11 +18,13 @@ const mono = localFont({ src: "../node_modules/@fontsource-variable/jetbrains-mo
 export const metadata: Metadata = { title: "ArkivAgent", description: "Projects and datasets on Arkiv, live." };
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   // Without an index, say how to build one: reading it would create an empty file (T21 M2).
   const status = indexStatus();
+  // Theme from the cookie, server-rendered so the first paint is right (design/09).
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" data-theme={theme} className={`${inter.variable} ${mono.variable}`}>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-overlay focus:px-3 focus:py-2">
           Skip to content

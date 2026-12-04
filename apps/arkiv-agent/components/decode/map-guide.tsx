@@ -2,27 +2,27 @@
 
 import { Info } from "lucide-react";
 import { useRef } from "react";
-import { BROKEN_COLOR, LINK_KINDS } from "./palette";
+import { BROKEN_COLOR, GUIDE_COLOR, LINK_KINDS } from "./palette";
 
-const color = (kind: string) => LINK_KINDS.find((k) => k.kind === kind)?.color ?? "#8590a6";
-const Line = ({ c }: { c: string }) => <span className="mr-2 inline-block h-0.5 w-5 rounded align-middle" style={{ background: c }} aria-hidden />;
-const Dot = ({ c, size = 10 }: { c: string; size?: number }) => <span className="mr-2 inline-block rounded-full align-middle" style={{ background: c, width: size, height: size }} aria-hidden />;
+const color = (kind: string) => LINK_KINDS.find((k) => k.kind === kind)?.color ?? GUIDE_COLOR.dataset;
+const Line = ({ c }: { c: string }) => <span className="swatch mr-2 inline-block h-0.5 w-5 rounded align-middle" style={{ background: c }} aria-hidden />;
+const Dot = ({ c, size = 10 }: { c: string; size?: number }) => <span className="swatch mr-2 inline-block rounded-full align-middle" style={{ background: c, width: size, height: size }} aria-hidden />;
 
 type Item = { mark?: React.ReactNode; what: string; means: string; why: string };
 const GROUPS: { title: string; items: Item[] }[] = [
   { title: "What you see on the map", items: [
-    { mark: <Dot c="#3ddcc5" size={14} />, what: "Large, darker balls with a ring", means: "One project each. The ball stands for the project itself, not for records, so it is a darker shade than the datasets around it. A project is every record that carries the same project label, or one wallet when there is no label. Bigger means more live records. Only the larger projects show their name; hover any ball for the rest.", why: "You see who is building on Arkiv, and how big each one is, without running a query." },
-    { mark: <Dot c="#8590a6" size={7} />, what: "Small bright dots around a ball", means: "The project's datasets, where the records are. A dataset is a group of records with the same attribute names and types, like a table. A thin grey line ties each one to its project.", why: "Arkiv has no tables. This shows the tables builders made anyway." },
+    { mark: <Dot c={GUIDE_COLOR.project} size={14} />, what: "Large, darker balls with a ring", means: "One project each. The ball stands for the project itself, not for records, so it is a darker shade than the datasets around it. A project is every record that carries the same project label, or one wallet when there is no label. Bigger means more live records. Only the larger projects show their name; hover any ball for the rest.", why: "You see who is building on Arkiv, and how big each one is, without running a query." },
+    { mark: <Dot c={GUIDE_COLOR.dataset} size={7} />, what: "Small bright dots around a ball", means: "The project's datasets, where the records are. A dataset is a group of records with the same attribute names and types, like a table. A thin grey line ties each one to its project.", why: "Arkiv has no tables. This shows the tables builders made anyway." },
     { mark: <Line c={color("ref")} />, what: "Teal curved lines", means: "Record links. Records in one dataset hold the key of records in another, the way an order points at a customer. A thicker line means more links.", why: "Arkiv has no joins and no tool that shows these links. This is each project's data model, drawn for you." },
-    { mark: <Dot c="#b6fff3" size={5} />, what: "Lights moving along a teal line", means: "The direction of the link: they travel from the records that point to the records pointed at. More lights means more links. They are not live traffic; nothing is being sent as you watch.", why: "You can tell which dataset depends on which." },
+    { mark: <Dot c={GUIDE_COLOR.particle} size={5} />, what: "Lights moving along a teal line", means: "The direction of the link: they travel from the records that point to the records pointed at. More lights means more links. They are not live traffic; nothing is being sent as you watch.", why: "You can tell which dataset depends on which." },
     { mark: <Line c={BROKEN_COLOR} />, what: "Red lines and red lights", means: "More than half of those links are broken: a live record points at one that has expired, was deleted, or never existed.", why: "Arkiv does not check links. This finds data that will fail when an app follows it." },
     { mark: <Line c={color("shape")} />, what: "Purple lines", means: "Two projects store records with exactly the same attributes.", why: "It reveals copies, forks, shared templates, and shapes worth turning into a standard." },
     { mark: <Line c={color("builder")} />, what: "Blue lines", means: "The same wallet writes for both projects.", why: "It shows which projects come from the same builder." },
     { what: "The soft glow and slow pulse", means: "Decoration only, so projects stand out against the dark. The stars in the background mean nothing.", why: "No information is carried by them." },
   ] },
   { title: "Colours", items: [
-    { mark: <Dot c="#ff7a7a" />, what: "Colour by purpose", means: "Each project is coloured by what its data appears to be for, such as health, agents, or identity. It is a guess from the words in its attribute and dataset names. Grey means the names gave no clue. The key at the bottom of the map lists the colours.", why: "You can see what Arkiv is being used for, and which uses cluster together." },
-    { mark: <Dot c="#f5b544" />, what: "Colour by privacy flags", means: "Projects are coloured by whether attribute names suggest personal data, such as contact details, health, location, government IDs or birth dates. Only names are read, never values.", why: "Everything on Arkiv is public. This points at data that may not belong in the open." },
+    { mark: <Dot c={GUIDE_COLOR.purpose} />, what: "Colour by purpose", means: "Each project is coloured by what its data appears to be for, such as health, agents, or identity. It is a guess from the words in its attribute and dataset names. Grey means the names gave no clue. The key at the bottom of the map lists the colours.", why: "You can see what Arkiv is being used for, and which uses cluster together." },
+    { mark: <Dot c={GUIDE_COLOR.flags} />, what: "Colour by privacy flags", means: "Projects are coloured by whether attribute names suggest personal data, such as contact details, health, location, government IDs or birth dates. Only names are read, never values.", why: "Everything on Arkiv is public. This points at data that may not belong in the open." },
     { what: "The colour key at the bottom of the map", means: "Every item in it is a switch. Click one to hide the projects of that colour, with their datasets, and click it again to bring them back. Mostly broken links hides the red lines. Show all switches everything back on.", why: "Clear away what you are not looking at, for example every project whose purpose is unclear." },
   ] },
   { title: "Controls on the map", items: [
@@ -55,7 +55,7 @@ export function MapGuide() {
       </button>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Esc closes a modal dialog natively; the click is for the backdrop only. */}
       <dialog ref={dialog} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-labelledby="guide-title"
-        className="m-auto max-h-[86vh] w-[min(820px,calc(100vw-32px))] overflow-y-auto rounded-md border border-border-default bg-surface p-0 text-left text-text-primary shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop:bg-black/70 backdrop:backdrop-blur-sm">
+        className="m-auto max-h-[86vh] w-[min(820px,calc(100vw-32px))] overflow-y-auto rounded-md border border-border-default bg-surface p-0 text-left text-text-primary shadow-[0_24px_80px_rgba(0,0,0,0.7)] light:shadow-soft backdrop:bg-black/70 backdrop:backdrop-blur-sm">
         <div className="space-y-6 p-6">
           <div className="flex items-start justify-between gap-3">
             <div>

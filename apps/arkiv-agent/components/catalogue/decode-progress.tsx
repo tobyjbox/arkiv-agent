@@ -170,7 +170,7 @@ function InfoTip({ label, children }: { label: string; children: ReactNode }) {
         <Info size={14} aria-hidden />
       </button>
       {isOpen && (
-        <span id={id} role="tooltip" className="absolute right-0 top-full z-30 mt-2 w-[min(320px,calc(100vw-32px))] rounded-md border border-border-default bg-overlay p-3 text-[13px] leading-5 text-text-secondary shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+        <span id={id} role="tooltip" className="absolute right-0 top-full z-30 mt-2 w-[min(320px,calc(100vw-32px))] rounded-md border border-border-default bg-overlay p-3 text-[13px] leading-5 text-text-secondary shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft">
           {children}
         </span>
       )}

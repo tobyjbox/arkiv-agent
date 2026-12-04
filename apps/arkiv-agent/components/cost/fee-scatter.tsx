@@ -14,9 +14,9 @@ export function FeeScatter({ fees }: { fees: FeeSummary & { model: FeeModel } })
         <path d={`M${X(model.observed.calldataBytes[0])},${Y((model.gas.intercept + model.gas.slope * model.observed.calldataBytes[0]) * model.band.high)} ` +
           [model.observed.calldataBytes[0], model.observed.calldataBytes[1]].map((c) => `L${X(c)},${Y((model.gas.intercept + model.gas.slope * c) * model.band.high)}`).join(" ") + " " +
           [model.observed.calldataBytes[1], model.observed.calldataBytes[0]].map((c) => `L${X(c)},${Y((model.gas.intercept + model.gas.slope * c) * model.band.low)}`).join(" ") + " Z"}
-          fill="color-mix(in srgb, var(--color-accent) 16%, transparent)" />
+          fill="color-mix(in srgb, var(--color-series-1) 16%, transparent)" />
         {dots.map((r, i) => <circle key={i} cx={X(r.calldataBytes)} cy={Y(r.gasUsed)} r="2" fill="var(--color-text-tertiary)" opacity="0.4" />)}
-        <line x1={X(model.observed.calldataBytes[0])} y1={Y(model.gas.intercept + model.gas.slope * model.observed.calldataBytes[0])} x2={X(model.observed.calldataBytes[1])} y2={Y(model.gas.intercept + model.gas.slope * model.observed.calldataBytes[1])} stroke="var(--color-accent)" strokeWidth="1.5" />
+        <line x1={X(model.observed.calldataBytes[0])} y1={Y(model.gas.intercept + model.gas.slope * model.observed.calldataBytes[0])} x2={X(model.observed.calldataBytes[1])} y2={Y(model.gas.intercept + model.gas.slope * model.observed.calldataBytes[1])} stroke="var(--color-series-1)" strokeWidth="1.5" />
         <text x="40" y="205" className="fill-[var(--color-text-tertiary)] text-[10px]">calldata bytes (log)</text>
         <text x="4" y="12" className="fill-[var(--color-text-tertiary)] text-[10px]">gas (log)</text>
       </svg>

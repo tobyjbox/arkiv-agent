@@ -7,8 +7,8 @@ export function Sparkline({ points, height = 32, className = "" }: { points: num
   const line = ys.map((y, i) => `${i ? "L" : "M"}${(i * step).toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${height}`} preserveAspectRatio="none" className={`w-full ${className}`} style={{ height }} aria-hidden>
-      <path d={`${line} L${w},${height} L0,${height} Z`} fill="var(--color-accent)" fillOpacity={0.16} />
-      <path d={line} fill="none" stroke="var(--color-accent)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+      <path d={`${line} L${w},${height} L0,${height} Z`} fill="var(--color-series-1)" style={{ fillOpacity: "var(--chart-area-opacity)" }} />
+      <path d={line} fill="none" stroke="var(--color-series-1)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

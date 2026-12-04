@@ -31,7 +31,7 @@ export function IntroHud({ steps, stage }: { steps: readonly IntroStep[]; stage:
   const isDone = stage >= steps.length;
   return (
     <div aria-live="polite" className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-700 ${isDone ? "opacity-0" : "opacity-100"}`}>
-      <div className="w-[min(380px,calc(100%-32px))] rounded-lg border border-border-default bg-canvas/75 p-5 shadow-[0_0_60px_rgba(61,220,197,0.12)] backdrop-blur-md">
+      <div className="w-[min(380px,calc(100%-32px))] rounded-lg border border-border-default bg-canvas/75 p-5 shadow-[0_0_60px_color-mix(in_srgb,var(--color-accent)_12%,transparent)] backdrop-blur-md">
         <div className="label flex items-center justify-between text-accent">
           <span>Decoding Arkiv</span>
           <span className="font-mono text-text-tertiary">{Math.min(stage, steps.length)}/{steps.length}</span>
