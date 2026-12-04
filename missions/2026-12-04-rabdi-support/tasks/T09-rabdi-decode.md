@@ -26,6 +26,7 @@
 - 2026-12-04T17:14:59Z M1-M3 done (d9f797e): `applyWire(..., "rabdi")` masks bit 7, stores `Attribute.indexed` (migration 20261204180000, default true), type 6 as key, non-indexed `bytes` as payload, `arkiv.schema` as catalogue discriminator; `SchemaField.indexed: false` for Ask. Unit tests green. M4 (recorded Rabdi fixture) next: `eth_getLogs` on the public endpoint now fails for spans of 100 blocks, so recording walks blocks.
 - 2026-12-04T17:20:35Z M4 done (255316c): recorded `packages/indexer/test/fixtures/rabdi-window.json` by block walk (new `fixtures:record-rabdi`); fixture tests green. Correction to the line above: the getLogs failure at 100 blocks was not repeatable (150 worked minutes later, 400 failed); logged as F09.
 - 2026-12-04T17:20:35Z Gate: pnpm test 662/662, typecheck, build green. Handoff filled; flipping to review.
+- 2026-12-04T17:20:49Z Notify intent: event=review, task T09, candidate 255316c, board f8c0e0b; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (verified by ak-orch.sh thread); route ak-nudge.sh send; attempt 1, result pending.
 
 ## Handoff
 **Branch:** `feat/rabdi-decode` (worktree `arkiv-agent-rabdi-decode`), not pushed. Code commits d9f797e, 255316c on top of main `ee031e0`.
