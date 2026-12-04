@@ -50,3 +50,4 @@
 - 2026-12-04T20:31:35Z HANDOFF T04@402a41c adjudicated: accepted. Merged a488b1f; gate on merged tree: vitest 704/704, typecheck, build green; hygiene clean. Feedback F12 after F11. Flags carried to T05: app readers default to Tiramisu until T05 scopes requests with withNetwork; banner block range via readCursor(readDb(network)). Noted: pnpm index default now Rabdi; first Rabdi backfill ~1.5 h keyed.
 - 2026-12-04T20:31:35Z HANDOFF T04@402a41c dispatched: none eligible (T06, T07, T11 wait on T05)
 - 2026-12-04T20:32:28Z INBOX A13 accepted: light theme in PLAN body; T11 split -> T11 coder (ready), T12 coder2 (draft, deps T05, T11); T06 deps + T12.
+- 2026-12-04T20:32:28Z DISPATCH T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/light-theme from main, .env symlinked.
