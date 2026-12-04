@@ -31,3 +31,4 @@
 - 2026-12-04T17:15:23Z HANDOFF T08@ededd4f adjudicated: accepted. Key absent from diff and commit history; load bounded (~7 min). Keyed 500 calls/s (public 200), budgets separate, parallel 550/s works. Merged --no-ff; QA's F07 renumbered F08 (clash with T03's F07). T04 inputs updated with keyed-only recommendation (owner may choose keyed + public). T04 still waits on T09.
 - 2026-12-04T17:17:04Z INBOX A10 accepted: T10 light theme UX spec (ux_designer, ready).
 - 2026-12-04T17:17:04Z DISPATCH T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med. Preflight as T02 (grant=standing; notify via ak-orch.sh thread arkiv-agent, ak-nudge; mode=event; recovery=scan-on-turn + akrh).
+- 2026-12-04T17:17:09Z NUDGE T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (watcher live)
