@@ -11,6 +11,8 @@
 - Owner gate (A06): full parity, option 1 in docs/rabdi-spike.md; follow its SDK strategy, feature matrix and effort notes
 - T01 spike (how Rabdi can be read), T03 network layer; packages/indexer, packages/db
 
+- From T09 (merged, see tasks/T09-rabdi-decode.md Handoff): pass `format: network.id` to `createEnricher`; for Rabdi map SDK 1.0 `getEntity` rows (indexed flag, `bytes` attrs) in `stateFromSdk` or skip the current-state read; the indexer migration (`Attribute.indexed`) must run before a new app build on an existing DB.
+
 ## Milestones
 - [ ] History-status contract (A09): export `historyStatus(network)` from `packages/db` (or core), returning `{ state: "complete" | "loading" | "not-built", percent?: number, oldestBlock?: bigint }` from the per-network sync state. T05 (Coder2) builds the UI against this signature; if you need to change it, say so in your Progress log and tell the Orchestrator first
 - [ ] One index per network (separate DB per network or a network key; pick and justify); chain-id/genesis guard per network
