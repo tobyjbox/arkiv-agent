@@ -1,6 +1,6 @@
 # ArkivAgent design specs
 
-Dark mode only. Specs, not code: Coder lifts the token tables into the theme config.
+Dark by default, with a switchable light theme (09). Specs, not code: Coder lifts the token tables into the theme config.
 
 | File | What it covers |
 | --- | --- |
@@ -12,6 +12,7 @@ Dark mode only. Specs, not code: Coder lifts the token tables into the theme con
 | [06-cost.md](06-cost.md) | Stretch (T09): cost calculator, observed spend, fee model charts, states, responsive |
 | [07-decode-progress.md](07-decode-progress.md) | T25: catalogue decode progress bar (replaces the amber banner), states, data needs, motion, 375 px, a11y |
 | [08-network-switcher.md](08-network-switcher.md) | Rabdi mission T02: network picker, URL and persistence, per-network links and copy, gaps, indexing, rate limits, acceptance checks |
+| [09-light-theme.md](09-light-theme.md) | Rabdi mission T10: light theme from the arkiv.network palette, light token table with contrast ratios, theme switch (dark default), persistence without flash, acceptance checks |
 
 ## Rationale in brief
 

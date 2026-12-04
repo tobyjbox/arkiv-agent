@@ -25,3 +25,24 @@
 - 2026-12-04T17:09:21Z Coder2 session started (ak-coder2) with persona init + /akclaim T09 brief.
 - 2026-12-04T17:10:31Z HANDOFF T03@08843cb detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra; handoff feat/rabdi-network:tasks/T03-network-layer.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-04T17:10:31Z HANDOFF T03@08843cb adjudicated: accepted. Verified: vitest 678/678, typecheck green, Rabdi key absent from diff, hygiene clean. Merged --no-ff (board conflicts resolved to main's rows; T03 row set here). F07 added to arkiv-feedback.md from the handoff (Rabdi head-only state and cursor). Dependents: T05 -> ready (coder2); T04 still waits on T08, T09.
+- 2026-12-04T17:10:44Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med unknown-identity (not yet registered); retry later; its start brief names T05 next.
+- 2026-12-04T17:11:47Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med retry: unknown-identity. Coder2 is on T09 (in-progress on feat/rabdi-decode); T05 is next in its start brief, worktree feat/rabdi-switcher ready.
+- 2026-12-04T17:15:23Z HANDOFF T08@ededd4f detected: row review 5/5 by arkiv-agent_QA_claude-code_opus-5.5-low; handoff feat/rabdi-rate:tasks/T08-rabdi-key-rate-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-04T17:15:23Z HANDOFF T08@ededd4f adjudicated: accepted. Key absent from diff and commit history; load bounded (~7 min). Keyed 500 calls/s (public 200), budgets separate, parallel 550/s works. Merged --no-ff; QA's F07 renumbered F08 (clash with T03's F07). T04 inputs updated with keyed-only recommendation (owner may choose keyed + public). T04 still waits on T09.
+- 2026-12-04T17:17:04Z INBOX A10 accepted: T10 light theme UX spec (ux_designer, ready).
+- 2026-12-04T17:17:04Z DISPATCH T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med. Preflight as T02 (grant=standing; notify via ak-orch.sh thread arkiv-agent, ak-nudge; mode=event; recovery=scan-on-turn + akrh).
+- 2026-12-04T17:17:09Z NUDGE T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (watcher live)
+- 2026-12-04T17:18:12Z INBOX A11 accepted: T04 backfill keyed + public in parallel (owner).
+- 2026-12-04T17:19:27Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live; identity now registered)
+- 2026-12-04T17:19:27Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id local_01e13dc5-31ff-496b-9a74-b33dbad6b51b
+- 2026-12-04T17:19:35Z HANDOVER correction: accepting thread id is local_0c31e9ca-c04a-47c3-8c1e-0cc0cb63bce9 (per ak-orch.sh claim), not the id in the line above
+- 2026-12-04T17:21:04Z HANDOFF T09@255316c detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/rabdi-decode:tasks/T09-rabdi-decode.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
+- 2026-12-04T17:21:51Z HANDOFF T10@87703dc detected: row review 4/4 by arkiv-agent_ux_designer_claude-code_opus-5.5-med; handoff feat/light-theme-ux:tasks/T10-light-theme-ux.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
+- 2026-12-04T17:22:05Z HANDOFF T09@255316c adjudicated: accepted. Merged 4271c23; gate on merged tree: vitest 686/686, typecheck, build green. Hygiene clean (key, session ids, home paths, author email). Fixture writers (health-probe, hydra.observation public chain data) accepted. Flags for T04: wire enrich format: network.id; map SDK 1.0 getEntity rows (indexed, bytes) or skip current-state read for Rabdi; run indexer migration before app. arkiv.schema discriminator not network-gated: noted, not a finding.
+- 2026-12-04T17:22:21Z HANDOFF T09@255316c dispatched: T04 (draft -> ready, coder; inputs from T09 added 7c919d5)
+- 2026-12-04T17:22:21Z NUDGE T04 -> arkiv-agent_coder_claude-code_opus-5.5-extra no-watcher; session message sent to wake it
+- 2026-12-04T17:22:41Z HANDOFF T10@87703dc adjudicated: accepted. Merged ff06987 (design only; hygiene clean). Feedback F09, F10 renumbered F10, F11 (clash with T09 F09). Four design decisions go to owner before a build row (A10): theme control on right not beside network picker; 3D map stays dark; info neutral in light; pink series 5 not an Arkiv colour.
+- 2026-12-04T17:22:41Z HANDOFF T10@87703dc dispatched: none eligible (build row waits for owner review of design/09-light-theme.md)
+- 2026-12-04T17:26:14Z INBOX A12 accepted: T10 decisions confirmed; T11 light theme build (coder2, draft, deps T05, T10).
+- 2026-12-04T20:20:21Z CHASE T04 -> arkiv-agent_coder_claude-code_opus-5.5-extra: stalled since 17:28 (usage limit; last 245176a, worktree clean); resume message delivered
+- 2026-12-04T20:20:21Z CHASE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med: stalled since 17:28 (usage limit; last 79f061d, worktree clean); resume message delivered

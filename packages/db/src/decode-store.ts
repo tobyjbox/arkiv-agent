@@ -7,7 +7,7 @@ export type PendingDecode = { key: string; createdTx: string; createdOp: number;
 export type PatchRef = { tx: string; op: number; block: bigint };
 /** What decoding found for one entity. */
 export type Decoded = {
-  attrs: Iterable<[string, { type: string; value: string }]>; contentType: string | null;
+  attrs: Iterable<[string, { type: string; value: string; indexed?: boolean }]>; contentType: string | null;
   schemaSig: string; payloadBytes: number | null; payloadPreview: string | null;
 };
 
@@ -28,7 +28,7 @@ export function createDecodeStore(db: Sqlite, redecodeAfterBlocks: number) {
     WHERE ${waiting}`);
   const patches = db.prepare(`SELECT tx, op, block FROM "Patch" WHERE entityKey = ? ORDER BY block, logIndex`).safeIntegers();
   const clear = db.prepare(`DELETE FROM "Attribute" WHERE entityKey = ?`);
-  const insert = db.prepare(`INSERT INTO "Attribute" (entityKey, name, type, value) VALUES (?, ?, ?, ?)`);
+  const insert = db.prepare(`INSERT INTO "Attribute" (entityKey, name, type, value, indexed) VALUES (?, ?, ?, ?, ?)`);
   const finish = db.prepare(`UPDATE "Entity" SET contentType = @contentType, payloadBytes = @payloadBytes,
     payloadPreview = @payloadPreview, schemaSig = @schemaSig, decodedBlock = @decodedBlock WHERE key = @key`);
   const fail = db.prepare(`UPDATE "Entity" SET decodedBlock = ${UNDECODABLE} WHERE key = ?`);
@@ -37,7 +37,7 @@ export function createDecodeStore(db: Sqlite, redecodeAfterBlocks: number) {
   /** Replaces an entity's attributes and decode result; tells the UI when it's within the feed window. */
   const write = db.transaction((key: string, d: Decoded, decodedBlock: bigint, feedFloor: bigint) => {
     clear.run(key);
-    for (const [name, a] of d.attrs) insert.run(key, name, a.type, a.value);
+    for (const [name, a] of d.attrs) insert.run(key, name, a.type, a.value, a.indexed === false ? 0 : 1);
     finish.run({ key, decodedBlock, contentType: d.contentType, schemaSig: d.schemaSig, payloadBytes: d.payloadBytes, payloadPreview: d.payloadPreview });
     // Attributes land after their block was indexed; tell the UI so a fresh row can fill in.
     if (decodedBlock > feedFloor) announce.run({ key, decodedBlock });

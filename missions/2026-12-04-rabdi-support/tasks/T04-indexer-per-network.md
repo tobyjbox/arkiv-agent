@@ -7,8 +7,11 @@
 - **Port:** 3123
 
 ## Inputs
+- **A11 owner decision: backfill keyed + public in parallel** (keyed 400 calls/s + public 150 calls/s, each with its own limiter and Retry-After back-off; keyed only when one endpoint fails or no key). T08 (docs/rabdi-rate-spike.md) measured keyed only as: 20-call batches at 400 calls/s, honour `Retry-After`, watch `Arkiv-Quota-Used-Percent`; full backfill ~75 min. Public endpoint stays the fallback without a key (200 calls/s budget)
 - Owner gate (A06): full parity, option 1 in docs/rabdi-spike.md; follow its SDK strategy, feature matrix and effort notes
 - T01 spike (how Rabdi can be read), T03 network layer; packages/indexer, packages/db
+
+- From T09 (merged, see tasks/T09-rabdi-decode.md Handoff): pass `format: network.id` to `createEnricher`; for Rabdi map SDK 1.0 `getEntity` rows (indexed flag, `bytes` attrs) in `stateFromSdk` or skip the current-state read; the indexer migration (`Attribute.indexed`) must run before a new app build on an existing DB.
 
 ## Milestones
 - [ ] History-status contract (A09): export `historyStatus(network)` from `packages/db` (or core), returning `{ state: "complete" | "loading" | "not-built", percent?: number, oldestBlock?: bigint }` from the per-network sync state. T05 (Coder2) builds the UI against this signature; if you need to change it, say so in your Progress log and tell the Orchestrator first

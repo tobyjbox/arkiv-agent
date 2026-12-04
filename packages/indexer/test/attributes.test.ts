@@ -35,6 +35,42 @@ describe("applyWire", () => {
   });
 });
 
+describe("applyWire on Rabdi", () => {
+  const cell = (name: string, typeId: number, value: `0x${string}`) => ({ name: name32(name), typeId, value });
+  const text = (s: string) => toHex(s);
+
+  it("reads bit 7 as the indexed flag, type 6 as key, and skips unknown types", () => {
+    const state = applyWire(emptyState(), [
+      cell("project", 136, text("demo")), cell("note", 8, text("free text")), cell("step", 130, word(-2n)),
+      cell("n", 131, word(7n)), cell("ok", 129, word(1n)), cell("who", 137, word(0xabn)),
+      cell("ref", 6 | 0x80, word(0xcdn)), cell("odd", 0x80 | 99, "0x"),
+    ], "rabdi");
+    expect(Object.fromEntries(state.attrs)).toEqual({
+      project: { type: "str", value: "demo" }, note: { type: "str", value: "free text", indexed: false },
+      step: { type: "i32", value: "-2" }, n: { type: "u64", value: "7" }, ok: { type: "bool", value: "true" },
+      who: { type: "addr", value: "0x00000000000000000000000000000000000000ab" }, ref: { type: "key", value: word(0xcdn) },
+    });
+    expect(schemaSig(state.attrs)).toBe("n:u64,note:str,ok:bool,project:str,ref:key,step:i32,who:addr");
+  });
+
+  it("uses a non-indexed bytes attribute as the payload, preferring payload/body, and follows tombstones", () => {
+    const state = applyWire(emptyState(), [cell("blob", 7, text("first")), cell("body", 7, text("{\"a\":1}")), cell("$payload", 7, text("plain"))], "rabdi");
+    expect(new TextDecoder().decode(state.payload!)).toBe('{"a":1}');
+    expect(state.contentType).toBeNull();
+    expect(state.attrs.size).toBe(0);
+    applyWire(state, [cell("body", 0, "0x")], "rabdi");
+    expect(new TextDecoder().decode(state.payload!)).toBe("first");
+    applyWire(state, [cell("blob", 0, "0x"), cell("$payload", 0, "0x")], "rabdi");
+    expect(state.payload).toBeNull();
+  });
+
+  it("leaves Tiramisu decoding as it was: a flagged typeId is unknown there", () => {
+    const state = applyWire(emptyState(), [cell("project", 136, text("demo")), cell("body", 7, text("x"))]);
+    expect(state.attrs.size).toBe(0);
+    expect(state.payload).toBeNull();
+  });
+});
+
 describe("payloadPreview", () => {
   it("keeps short text, cuts long text on a character boundary, and hex-encodes binary", () => {
     expect(payloadPreview(new TextEncoder().encode("hello"))).toBe("hello");
