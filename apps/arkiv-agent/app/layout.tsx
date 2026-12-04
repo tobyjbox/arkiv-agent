@@ -10,7 +10,7 @@ import { TopBar } from "../components/shell/top-bar";
 import { UnknownNetwork } from "../components/shell/unknown-network";
 import { AboutInfo } from "../components/ui/about-info";
 import { hasIndex, prisma, requestNetwork } from "../lib/db";
-import { historyStatus } from "../lib/history-status";
+import { historyStatus, historyView } from "../lib/history-status";
 import { titled } from "../lib/metadata";
 import { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId, PATH_HEADER } from "../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../lib/network-links";
@@ -54,7 +54,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-overlay focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <NetworkProvider id={id} networks={networks}>
+        <NetworkProvider id={id} networks={networks} history={historyView(historyStatus(id))}>
           {content}
           <NetworkAnnouncer />
         </NetworkProvider>

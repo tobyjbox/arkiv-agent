@@ -11,8 +11,8 @@
 - T02 spec (design/08-network-switcher.md, 22 checks); T03 merged; T09 indexed flag (for Ask refusals); apps/arkiv-agent (every page and /api route), README, .env.example, docs/
 
 ## Milestones
-- [ ] History states (spec section 2 "Network still indexing") built against T04's `historyStatus(network)` contract: `{ state: "complete" | "loading" | "not-built", percent?, oldestBlock? }`. Until T04 merges, use a stub that returns "complete" for Tiramisu and "not-built" when there is no index; at merge it switches to the real one
-- [ ] Switcher per T02; every page and API route scoped to the chosen network; Rabdi default
+- [x] History states (spec section 2 "Network still indexing") built against T04's `historyStatus(network)` contract: `{ state: "complete" | "loading" | "not-built", percent?, oldestBlock? }`. Until T04 merges, use a stub that returns "complete" for Tiramisu and "not-built" when there is no index; at merge it switches to the real one
+- [x] Switcher per T02; every page and API route scoped to the chosen network; Rabdi default
 - [ ] Per-network links (explorer, data explorer) and gap states per T02
 - [ ] README, .env.example and docs name both networks; screenshots refreshed if they change
 - [ ] e2e for both networks and the switcher (375 px included)
@@ -24,6 +24,7 @@
 
 ## Progress log
 - 2026-12-04T17:27:08Z Interrupted (usage limit), recoverable. WIP 37fb0f8: `?network` middleware + header, `lib/network.ts`, history-status stub (Tiramisu complete, Rabdi not-built until T04), network-aware isIndexReady/indexNotReady, picker + palette switch commands, not-built/unknown panels in content area, footer/title per network, all internal links/fetches scoped (NetLink/NetAnchor/useNetHref). Typecheck green. Left: run tests/build; M1 history states (sync, banners); M3 copy inventory + Ask Rabdi limits + SDK 1.0 snippet; M4 docs; M5 e2e.
+- 2026-12-04T20:24:49Z Resumed after respawn; merged main (T09 indexed flag) into the branch. M1: history sync state ("History loading · N%"), HistoryBanner on Insights/Financials/Decode, "Not indexed yet" pulse band, "so far" tile captions, catalogue empty state; copy helpers client-safe in lib/history-copy.ts. M2 ticked (switcher + scoping from 37fb0f8). Insights/Financials/calculator copy per network; lifetime finding gated on the network's own sample. 689 tests, typecheck green.
 
 ## Handoff
 

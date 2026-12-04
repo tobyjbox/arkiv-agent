@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect } from "react";
+import type { HistoryView } from "../../lib/history-copy";
 import { NETWORK_COOKIE, NETWORK_PARAM, networkChoice, type NetworkId, onNetwork } from "../../lib/network";
 
 /** A network as the picker shows it: name and its own index status line ("Live · block N", "Index not built"). */
 export type NetworkInfo = { id: NetworkId; name: string; status: string; isDefault: boolean };
-type NetworkState = { id: NetworkId; name: string; networks: NetworkInfo[] };
+type NetworkState = { id: NetworkId; name: string; networks: NetworkInfo[]; history: HistoryView };
 
 const NetworkContext = createContext<NetworkState | null>(null);
 
@@ -40,7 +41,7 @@ export function switchNetwork(to: NetworkId, name: string, href = `${window.loca
   window.location.assign(onNetwork(href, to));
 }
 
-export function NetworkProvider({ id, networks, children }: { id: NetworkId; networks: NetworkInfo[]; children: ReactNode }) {
+export function NetworkProvider({ id, networks, history, children }: { id: NetworkId; networks: NetworkInfo[]; history: HistoryView; children: ReactNode }) {
   const params = useSearchParams();
   const urlChoice = networkChoice(params.get(NETWORK_PARAM));
   // A client navigation that lost or changed the parameter would show this layout's network under
@@ -48,7 +49,7 @@ export function NetworkProvider({ id, networks, children }: { id: NetworkId; net
   const isStale = urlChoice.kind === "known" && urlChoice.id !== id;
   useEffect(() => { if (isStale) window.location.reload(); }, [isStale]);
   const name = networks.find((n) => n.id === id)!.name;
-  return <NetworkContext.Provider value={{ id, name, networks }}>{children}</NetworkContext.Provider>;
+  return <NetworkContext.Provider value={{ id, name, networks, history }}>{children}</NetworkContext.Provider>;
 }
 
 /** Polite "Now showing …" after a switch (the switch itself reloads the page). */

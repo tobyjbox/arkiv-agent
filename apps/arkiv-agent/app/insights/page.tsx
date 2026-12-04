@@ -8,7 +8,11 @@ import { estimatedSpend } from "@arkiv-agent/cost";
 import { formatCount } from "../../lib/format";
 import { AboutInfo } from "../../components/ui/about-info";
 import { glm } from "../../lib/glm";
-import { isIndexReady } from "../../lib/db";
+import { isIndexReady, pageNetwork } from "../../lib/db";
+import { historyStatus } from "../../lib/history-status";
+import { NETWORKS } from "../../lib/network";
+import { blockExplorer, dataExplorerActivity } from "../../lib/network-links";
+import { HistoryBanner } from "../../components/shell/history-banner";
 import { ResultsPending } from "../../components/ui/results-pending";
 import { titled } from "../../lib/metadata";
 import { NetAnchor } from "../../components/shell/network-context";
@@ -16,8 +20,8 @@ import { NetAnchor } from "../../components/shell/network-context";
 export const dynamic = "force-dynamic";
 export const generateMetadata = () => titled("Insights");
 
-const delta = (now: number, before: number | undefined, period: number) => {
-  if (before === undefined) return "first period on Tiramisu";
+const delta = (now: number, before: number | undefined, period: number, network: string) => {
+  if (before === undefined) return `first period on ${network}`;
   if (before === 0) return now ? `new vs previous ${period} d` : `same as previous ${period} d`;
   const pct = Math.round(((now - before) / before) * 100);
   return `${pct > 0 ? "+" : ""}${pct}% vs previous ${period} d`;
@@ -28,6 +32,10 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const period = (PERIODS as readonly number[]).includes(Number(params.period)) ? (Number(params.period) as Period) : 30;
   const includeLoad = params.load === "1";
+  const network = await pageNetwork();
+  const name = NETWORKS[network].name;
+  const isLoading = historyStatus(network).state === "loading";
+  const dataExplorer = dataExplorerActivity(network);
   const p = getPulse({ period, includeLoad });
   if (!p) return <ResultsPending title="Insights" />;
   const spend = estimatedSpend(period, includeLoad);
@@ -39,7 +47,7 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
     { label: "Active wallets", value: p.totals.wallets, before: p.previous?.wallets, series: p.days.map((d) => d.wallets), tooltip: "Wallets that created or updated a record in the period." },
     { label: "Active projects", value: p.totals.projects, before: p.previous?.projects, series: p.days.map((d) => d.projects), tooltip: "Projects with a project label (app, project…) that wrote in the period. Wallets without a label count under Active wallets only." },
     { label: "Writes", value: p.totals.writes, before: p.previous?.writes, series: p.days.map((d) => d.writes), tooltip: "Creates plus updates, from the ArkivAgent index." },
-    { label: "New projects", value: p.totals.newProjects, before: p.previous?.newProjects, series: p.days.map((d) => d.newProjects), tooltip: "Labelled projects whose first write on Tiramisu fell in the period." },
+    { label: "New projects", value: p.totals.newProjects, before: p.previous?.newProjects, series: p.days.map((d) => d.newProjects), tooltip: `Labelled projects whose first write on ${name} fell in the period.` },
   ];
 
   return (
@@ -51,14 +59,19 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
           <p className="text-text-secondary">Who is building on Arkiv, and who keeps building.</p>
           <p className="caption text-text-tertiary">
             Raw activity:{" "}
-            <a href="https://data.arkiv.network/activity?chain=tiramisu" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-text-primary hover:underline">Arkiv data explorer</a>
-            {" · "}
-            <a href="https://tiramisu.explorer.arkiv.network/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-text-primary hover:underline">Tiramisu block explorer</a>{" "}
+            {dataExplorer && (
+              <>
+                <a href={dataExplorer} target="_blank" rel="noreferrer" aria-label={`Arkiv data explorer (${name})`} className="underline-offset-2 hover:text-text-primary hover:underline">Arkiv data explorer</a>
+                {" · "}
+              </>
+            )}
+            <a href={blockExplorer(network)} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-text-primary hover:underline">{name} block explorer</a>{" "}
             <AboutInfo />
           </p>
         </div>
         <PulseControls period={period} includeLoad={includeLoad} loadWallets={p.loadWallets} />
       </header>
+      <HistoryBanner />
 
       <p className="caption text-text-tertiary">No weekly summary yet.{process.env.ANTHROPIC_API_KEY ? "" : " (A weekly AI summary needs ANTHROPIC_API_KEY.)"}</p>
 
@@ -67,7 +80,7 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
           <div key={t.label} className="rounded-md bg-surface p-5" title={t.tooltip}>
             <div className="label text-text-tertiary">{t.label}</div>
             <div className="stat mt-1">{formatCount(t.value)}</div>
-            <div className={`caption mt-1 ${t.before !== undefined && t.value > t.before ? "text-live" : "text-text-secondary"}`}>{delta(t.value, t.before, period)}</div>
+            <div className={`caption mt-1 ${t.before !== undefined && t.value > t.before ? "text-live" : "text-text-secondary"}`}>{delta(t.value, t.before, period, name)}{isLoading ? " · so far" : ""}</div>
             <Sparkline points={t.series} height={28} className="mt-2 text-accent" />
           </div>
         ))}
@@ -121,7 +134,7 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
           </table>
         </div>
       </section>
-      <p className="caption text-text-tertiary">From the ArkivAgent index of Tiramisu since {dayLabel(p.firstDay)}, days in UTC. Projects are named by their records' project label; a wallet's records count for the label it uses most.</p>
+      <p className="caption text-text-tertiary">From the ArkivAgent index of {name} since {dayLabel(p.firstDay)}, days in UTC. Projects are named by their records' project label; a wallet's records count for the label it uses most.</p>
     </div>
   );
 }

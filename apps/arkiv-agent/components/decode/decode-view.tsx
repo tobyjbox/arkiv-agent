@@ -5,6 +5,7 @@ import { ArrowLeft, Maximize2, Minimize2, PanelBottom, PanelRight, PanelRightClo
 import { type CSSProperties, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { formatCount } from "../../lib/format";
 import { useSyncState } from "../live/live-provider";
+import { HistoryBanner } from "../shell/history-banner";
 import { type ColorBy, Graph3D } from "./graph-3d";
 import { MapGuide } from "./map-guide";
 import { ARCHETYPE_COLOR, BROKEN_COLOR, flagColor, LINK_KINDS } from "./palette";
@@ -91,6 +92,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
         <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">Arkiv-Decode</h1>
         <p className="text-text-secondary">What the data on Arkiv is for, how it links together, and what projects have in common. All of it is inferred from attribute names, types and record keys.</p>
       </header>
+      <HistoryBanner />
 
       <section aria-label="Totals" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {tiles.map((t) => (

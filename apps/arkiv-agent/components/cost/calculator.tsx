@@ -1,6 +1,7 @@
 "use client";
 
 import { estimate, type FeeModel } from "@arkiv-agent/cost/model";
+import { useNetwork } from "../shell/network-context";
 import { AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { GlmPrice } from "@arkiv-agent/cost";
@@ -34,7 +35,9 @@ function LogInput({ id, label, value, onChange, min, max, unit }: { id: string; 
   );
 }
 
-export function Calculator({ model, fittedAt, initial, price }: { model: FeeModel; fittedAt: string; initial: { writes: number; payload: number; lifetime: number; unit: Unit }; price: GlmPrice | null }) {
+/** `hasLifetimeFinding`: this network's own sample shows lifetime doesn't change the fee (design/08 §2). */
+export function Calculator({ model, fittedAt, initial, price, hasLifetimeFinding }: { model: FeeModel; fittedAt: string; initial: { writes: number; payload: number; lifetime: number; unit: Unit }; price: GlmPrice | null; hasLifetimeFinding: boolean }) {
+  const { name } = useNetwork();
   const [writes, setWrites] = useState(initial.writes);
   const [payload, setPayload] = useState(initial.payload);
   const [lifetime, setLifetime] = useState(initial.lifetime);
@@ -46,7 +49,7 @@ export function Calculator({ model, fittedAt, initial, price }: { model: FeeMode
   const e = estimate(model, writes, payload, 30);
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const $ = (x: number) => (price ? usd(x * price.usd) : null);
-  const summary = `Arkiv cost estimate (Tiramisu testnet): ${writes.toLocaleString("en")} writes/day of ${payload.toLocaleString("en")} B, lifetime ${lifetime} ${unit}: ${glm(e.glm)} GLM per 30 days (range ${glm(e.low)} to ${glm(e.high)})${price ? `, about ${$(e.glm)} at $${price.usd.toPrecision(4)}/GLM (${price.source})` : ""}. Model fitted ${fittedAt.slice(0, 10)} from ${model.samples} receipts.`;
+  const summary = `Arkiv cost estimate (${name} testnet): ${writes.toLocaleString("en")} writes/day of ${payload.toLocaleString("en")} B, lifetime ${lifetime} ${unit}: ${glm(e.glm)} GLM per 30 days (range ${glm(e.low)} to ${glm(e.high)})${price ? `, about ${$(e.glm)} at $${price.usd.toPrecision(4)}/GLM (${price.source})` : ""}. Model fitted ${fittedAt.slice(0, 10)} from ${model.samples} receipts.`;
   return (
     <section aria-labelledby="calc" className="grid gap-6 rounded-md border border-border-subtle bg-surface p-5 lg:grid-cols-2">
       <div className="space-y-4">
@@ -61,7 +64,7 @@ export function Calculator({ model, fittedAt, initial, price }: { model: FeeMode
               {Object.keys(UNIT_DAYS).map((u) => <option key={u}>{u}</option>)}
             </select>
           </div>
-          <p className="caption text-text-tertiary">On today's Tiramisu, lifetime doesn't change the fee (see the finding below).</p>
+          {hasLifetimeFinding && <p className="caption text-text-tertiary">On today&apos;s {name}, lifetime doesn&apos;t change the fee (see the finding below).</p>}
         </div>
       </div>
       <div className="space-y-4" aria-live="polite">
