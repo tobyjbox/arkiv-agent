@@ -25,6 +25,7 @@
 ## Progress log
 - 2026-12-04T17:21:02Z claimed (7ae9749), in-progress (ca962f2). Palette read from arkiv.network CSS variables and computed styles (cookies rejected). Spec design/09-light-theme.md + README row + Arkiv feedback F09, F10: candidate 87703dc. M1 to M4 done. Local branch only (never push).
 
+- 2026-12-04T17:21:02Z notify intent: key 2026-12-04-rabdi-support:T10@87703dca45ce758d7c6cb2b92ae40da269b26bcb:review; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (verified via ak-orch.sh get); route ak-nudge.sh (board notify=nudge); attempt 1.
 ## Handoff
 - **Candidate:** 87703dc on feat/light-theme-ux (local, not pushed). Files: design/09-light-theme.md, design/README.md, arkiv/arkiv-feedback.md (F09, F10).
 - **Palette:** arkiv.network is a light site (white, sand `#F6F4EF`, ink `#111111`, orange `#FE7446`, blue `#181EA9`, status colours). Its variables are listed in section 1 with hex values and uses. Fonts (IBM Plex Mono there), logo, bracket wordmark, imagery and inset button shadows are not copied; Inter/JetBrains Mono stay.
