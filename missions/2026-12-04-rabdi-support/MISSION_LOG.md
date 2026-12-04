@@ -51,3 +51,4 @@
 - 2026-12-04T20:31:35Z HANDOFF T04@402a41c dispatched: none eligible (T06, T07, T11 wait on T05)
 - 2026-12-04T20:32:28Z INBOX A13 accepted: light theme in PLAN body; T11 split -> T11 coder (ready), T12 coder2 (draft, deps T05, T11); T06 deps + T12.
 - 2026-12-04T20:32:28Z DISPATCH T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/light-theme from main, .env symlinked.
+- 2026-12-04T20:32:35Z NUDGE T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
