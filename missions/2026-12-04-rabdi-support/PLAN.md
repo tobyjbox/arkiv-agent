@@ -25,8 +25,13 @@ One ArkivAgent that serves **both** Tiramisu and Rabdi, with a network switcher 
 | T05 | App: network switcher (per T02), every page/API scoped to the chosen network, per-network explorer/data links, Rabdi default, gaps shown per T02; README, `.env.example`, docs | coder | frontier | T02, T04 |
 | T06 | QA: both networks end to end, Tiramisu regression against main, switcher at 375 px | qa | fast | T05 |
 | T07 | Security review: access key in URL path (logs, errors, client bundle, screenshots), network parameter handling (no arbitrary RPC/SSRF), cross-network index confusion | security_whitehat | alt-frontier | T05 |
+| T08 | Rabdi access key and rate-limit spike (A08) | qa | fast | — |
+| T09 | Rabdi attribute decoding (A09) | coder2 | frontier | — |
+| T10 | Light theme design spec, switchable, dark default (A10) | ux_designer | fast | — |
+| T11 | Light theme build, part 1: light tokens behind `data-theme`, cookie persistence with server-rendered theme (no flash), chart, status and decode palettes, per `design/09-light-theme.md` and A12 (A13) | coder | frontier | T10 |
+| T12 | Light theme build, part 2: theme control on the right of the top bar, footer control below 400 px, command palette entries, keyboard and screen reader; run the spec's 16 acceptance checks (A13) | coder2 | frontier | T05, T11 |
 
-Edges: T01 → gate → {T02, T03}; T03 → T04; {T02, T04} → T05; T05 → {T06, T07}. Findings from T06/T07 become new coder rows.
+Edges: T01 → gate → {T02, T03}; T03 → T04; {T02, T04} → T05; T05 → {T06, T07}. Light theme (A10, A12, A13): T10 → T11; {T05, T11} → T12 → T06 (QA covers the light theme too). Findings from T06/T07 become new coder rows.
 
 **Contingency:** if T01 shows Rabdi can't be indexed like Tiramisu, the mission pauses at the gate. T03–T05 are re-planned with the owner (for example, Rabdi via live `arkiv_query` only, with history-based features marked unavailable), recorded as an amendment.
 
@@ -38,6 +43,7 @@ QA (T06) and Security (T07) on all merged code. Orchestrator adjudicates every h
 - Tiramisu: every existing feature works as on main today (existing tests and e2e green, no behaviour change).
 - Rabdi: every feature the gate decision keeps works against the public endpoint; anything not available on Rabdi is labelled in the UI, not broken.
 - `pnpm test`, `typecheck`, `build` and prod e2e green; QA and Security rows closed with no open findings.
+- Light theme per `design/09-light-theme.md` (A12 decisions): switchable, dark by default, no flash on load, dark theme unchanged; the spec's 16 acceptance checks pass.
 - README, `.env.example` and docs name both networks and their endpoints.
 - Merged to `main` and pushed only with owner approval; publish hygiene (noreply email, no session IDs or home paths in commits or task files).
 
@@ -51,3 +57,4 @@ Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi ke
 - 2026-12-04T17:17:04Z: A10 owner: T10 light theme design spec (ux_designer), palette aligned to arkiv.network only, switchable, dark default. Outside Rabdi scope; added here because it shares the top bar with the network picker. Implementation row added after owner review of the spec.
 - 2026-12-04T17:18:12Z: A11 owner: T04 backfill uses keyed + public endpoints in parallel (~550 calls/s, ~55 min).
 - 2026-12-04T17:26:14Z: A12 owner: T10 decisions confirmed (control on right, 3D map dark, info neutral, pink series 5 fine). T11 build row added (coder2, deps T05, T10).
+- 2026-12-04T20:32:01Z: A13 owner: put the light theme build in the plan and fan it out to the coders. T11 split: T11 (Coder, now) tokens, persistence and palettes; T12 (Coder2, after T05 and T11) theme control and the 16 checks. T06 QA now also depends on T12.
