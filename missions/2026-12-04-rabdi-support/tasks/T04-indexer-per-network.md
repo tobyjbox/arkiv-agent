@@ -2,7 +2,7 @@
 
 - **Persona:** coder
 - **Model tier:** frontier
-- **Depends on:** T03, T08 (backfill rate and concurrency)
+- **Depends on:** T03, T08 (backfill rate and concurrency), T09 (attribute decoding, indexed flag)
 - **Workspace:** ~/dev/worktrees/arkiv-agent-rabdi-indexer, branch feat/rabdi-indexer (from T03's merged tip; created at release; never push)
 - **Port:** 3123
 
@@ -11,6 +11,7 @@
 - T01 spike (how Rabdi can be read), T03 network layer; packages/indexer, packages/db
 
 ## Milestones
+- [ ] History-status contract (A09): export `historyStatus(network)` from `packages/db` (or core), returning `{ state: "complete" | "loading" | "not-built", percent?: number, oldestBlock?: bigint }` from the per-network sync state. T05 (Coder2) builds the UI against this signature; if you need to change it, say so in your Progress log and tell the Orchestrator first
 - [ ] One index per network (separate DB per network or a network key; pick and justify); chain-id/genesis guard per network
 - [ ] Rabdi reader per T01; `pnpm index --network <n>` (and both); decode progress, fees and aggregates per network where T01 says possible
 - [ ] Tests: Tiramisu fixtures unchanged and green; Rabdi fixture recorded from the public endpoint
