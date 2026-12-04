@@ -22,3 +22,4 @@
 - 2026-12-04T17:06:41Z NUDGE T08 -> arkiv-agent_QA_claude-code_opus-5.5-low queued (watcher live)
 - 2026-12-04T17:09:01Z INBOX A09 accepted: Coder2 (arkiv-agent_coder2_claude-code_opus-5.5-med) added. T09 new (coder2, ready). T04 Depends = T03, T08, T09. T05 -> coder2, Depends = T02, T03, with the historyStatus contract.
 - 2026-12-04T17:09:01Z DISPATCH T09 -> arkiv-agent_coder2_claude-code_opus-5.5-med (new session). Preflight: grant=standing (~/.claude/CLAUDE.md, own-row through review, push own task branch only); project=arkiv-agent; mission=2026-12-04-rabdi-support; recipient=current orchestrator via ak-orch.sh thread arkiv-agent; route=ak-nudge.sh; notify=granted (standing); read/status=ak-orch.sh get + board scan; wakeup: notify=nudge; mode=event; recovery=scan-on-turn + akrh.
+- 2026-12-04T17:09:21Z Coder2 session started (ak-coder2) with persona init + /akclaim T09 brief.
