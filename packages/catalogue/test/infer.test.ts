@@ -140,7 +140,7 @@ describe("read-back queries without EXISTS (T21 M1)", () => {
 
 describe("Rabdi records", () => {
   const ctx = { indexedBlock: 2_000, busyOwners: new Set<string>() };
-  const unindexed = (a: ReturnType<typeof attrs>, name: string) => a.set(name, { ...a.get(name)!, indexed: false });
+  const unindexed = (a: ReturnType<typeof attrs>, name: string): Map<string, Attr> => new Map<string, Attr>(a).set(name, { ...a.get(name)!, indexed: false });
 
   it("names and groups a dataset by its arkiv.schema tag, ahead of kind", () => {
     const a = groupKey(attrs({ "arkiv.schema": "steps.v1", kind: "note", run: "r1" }), "0x1");

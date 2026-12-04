@@ -93,4 +93,29 @@ describe("enricher", () => {
     ]);
     expect(db.prepare(`SELECT contentType, payloadBytes, payloadPreview FROM "Entity"`).get()).toEqual({ contentType: null, payloadBytes: 5, payloadPreview: "hello" });
   });
+
+  it("decodes a recorded Rabdi window: flagged types, unindexed attributes, bytes payloads, arkiv.schema", async () => {
+    const f = fixture("rabdi");
+    const { db } = tempDb();
+    createIndexStore(db).applySpan(toEvents(f.logs), f.toBlock, 0n, state);
+    const { written, failed } = await createEnricher(db, async (tx) => f.inputs[tx]!, { format: "rabdi" }).run(0n, 1_000, 0n);
+    expect(failed).toBe(0);
+    expect(written).toBe(toEvents(f.logs).filter((e) => e.kind === "created").length);
+    const tags = db.prepare(`SELECT DISTINCT value FROM "Attribute" WHERE name = 'arkiv.schema' AND indexed = 1 ORDER BY value`).pluck().all();
+    expect(tags).toEqual(["hydra.observation", "rabdi-health-probe"]);
+    expect(db.prepare(`SELECT DISTINCT name FROM "Attribute" WHERE indexed = 0 ORDER BY name`).pluck().all()).toEqual(["app", "note"]);
+    expect(db.prepare(`SELECT DISTINCT type FROM "Attribute" ORDER BY type`).pluck().all()).toEqual(["i32", "str", "u64"]);
+    const observations = db.prepare(`SELECT e.contentType, e.payloadPreview FROM "Entity" e JOIN "Attribute" a ON a.entityKey = e.key
+      WHERE a.name = 'arkiv.schema' AND a.value = 'hydra.observation'`).all() as { contentType: string | null; payloadPreview: string | null }[];
+    expect(observations.length).toBeGreaterThan(0);
+    expect(observations.every((o) => o.contentType === null && o.payloadPreview?.startsWith('{"scripts"'))).toBe(true);
+  });
+
+  it("would drop most Rabdi attributes if decoded as Tiramisu (why the format matters)", async () => {
+    const f = fixture("rabdi");
+    const { db } = tempDb();
+    createIndexStore(db).applySpan(toEvents(f.logs), f.toBlock, 0n, state);
+    await createEnricher(db, async (tx) => f.inputs[tx]!).run(0n, 1_000, 0n);
+    expect(db.prepare(`SELECT DISTINCT name FROM "Attribute" ORDER BY name`).pluck().all()).toEqual(["app", "note"]);
+  });
 });

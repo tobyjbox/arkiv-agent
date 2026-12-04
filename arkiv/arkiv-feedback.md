@@ -39,3 +39,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-04 · **Network:** — · **Area:** hub, docs · **Kind:** Friction · **Found in:** mission research
 - **What happened:** arkiv.network links to https://hub.arkiv.network/resources ("SDK references, guides, and examples"), which returns 404. The docs show install commands without versions and don't mention Tiramisu or a Python SDK.
 - **What would help:** fix the link; state SDK versions and network history in the docs.
+
+### F09 — Rabdi `eth_getLogs` hot window is not stable from call to call
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node · **Kind:** Friction · **Found in:** 2026-12-04-rabdi-support T09
+- **What happened:** while recording a test fixture, `eth_getLogs` on the registry for the last 100 and 300 blocks failed with `-32603 golemdb segment_range_of(transactions): NotImplemented`, while 30 blocks worked. Minutes later 150 blocks worked and 400 failed. The window F01 measured (~730–830 blocks) is not a span a client can rely on, so even a live tail needs the block-and-receipt fallback.
+- **What would help:** return the retained range in the error (as Tiramisu's "retry with the range A-B" does), or document a guaranteed minimum window.
