@@ -71,12 +71,26 @@ describe("enricher", () => {
     ], 60n, 0n, state);
     const fetched: Hex[] = [];
     const enricher = createEnricher(db, async (tx) => (fetched.push(tx), executeInput([{ create: [str("v", "old")] }])), {
-      current: async () => ({ attrs: new Map([["v", { type: "str" as const, value: "now" }]]), contentType: null, payload: null }),
+      current: async () => ({ attrs: new Map([["v", { type: "str" as const, value: "now" }]]), contentType: null, payload: null, blobs: new Map() }),
     });
     expect(await enricher.run(0n, 10, 0n)).toMatchObject({ written: 1, txs: 1 });
     expect(fetched).toEqual([T1]);
     expect(db.prepare(`SELECT value FROM "Attribute" WHERE name = 'v'`).pluck().get()).toBe("now");
     expect(db.prepare(`SELECT decodedBlock FROM "Entity"`).safeIntegers().pluck().get()).toBe(49n);
     expect(enricher.pendingCount(0n)).toBe(0);
+  });
+
+  it("stores Rabdi's indexed flag per attribute and previews a bytes attribute as the payload", async () => {
+    const { db } = tempDb();
+    const flagged = (c: ReturnType<typeof str>) => ({ ...c, typeId: c.typeId | 0x80 });
+    createIndexStore(db).applySpan([{ kind: "created", block: 10n, logIndex: 0, tx: T1!, op: 0, key: KEY, owner: OWNER, expiresAt: 1_000n, flags: 0 }], 30n, 0n, state);
+    const input = executeInput([{ create: [flagged(str("arkiv.schema", "steps.v1")), flagged(u64("step", 4n)), str("note", "hi"), { ...str("body", "hello"), typeId: 7 }] }]);
+    await createEnricher(db, async () => input, { format: "rabdi" }).run(0n, 10, 0n);
+    expect(db.prepare(`SELECT name, type, value, indexed FROM "Attribute" ORDER BY name`).all()).toEqual([
+      { name: "arkiv.schema", type: "str", value: "steps.v1", indexed: 1 },
+      { name: "note", type: "str", value: "hi", indexed: 0 },
+      { name: "step", type: "u64", value: "4", indexed: 1 },
+    ]);
+    expect(db.prepare(`SELECT contentType, payloadBytes, payloadPreview FROM "Entity"`).get()).toEqual({ contentType: null, payloadBytes: 5, payloadPreview: "hello" });
   });
 });

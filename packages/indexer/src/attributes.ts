@@ -1,13 +1,29 @@
 import { type Hex, hexToBytes, hexToString } from "viem";
-import { TYPE_TAGS, type TypeTag } from "./abi.ts";
+import { type AttrFormat, TYPE_TAGS, type TypeTag, wireType } from "./abi.ts";
 
 export type WireAttribute = { readonly name: Hex; readonly typeId: number; readonly value: Hex };
-export type Attr = { type: Exclude<TypeTag, "bytes">; value: string };
+/** `indexed: false` only on Rabdi, for an attribute the node does not index (query predicates on it match nothing). */
+export type Attr = { type: Exclude<TypeTag, "bytes">; value: string; indexed?: false };
 
-/** An entity's decoded state: user attributes plus the two system cells. */
-export type EntityState = { attrs: Map<string, Attr>; contentType: string | null; payload: Uint8Array | null };
+/**
+ * An entity's decoded state: user attributes plus the payload and its content type. On Rabdi the
+ * payload is one of the non-indexed `bytes` attributes in `blobs` (see `payloadOf`); there is no content type.
+ */
+export type EntityState = { attrs: Map<string, Attr>; contentType: string | null; payload: Uint8Array | null; blobs: Map<string, Uint8Array> };
 
-export const emptyState = (): EntityState => ({ attrs: new Map(), contentType: null, payload: null });
+export const emptyState = (): EntityState => ({ attrs: new Map(), contentType: null, payload: null, blobs: new Map() });
+
+/** The `str` attribute SDK 1.0 `defineSchema` writes: a dataset tag, stronger than the attribute-shape signature. */
+export const SCHEMA_TAG_ATTR = "arkiv.schema";
+
+/** Names Rabdi writers give payload attributes, in preference order; otherwise the first `bytes` attribute. */
+const PAYLOAD_NAMES = ["payload", "body", "data", "content"];
+
+/** Which non-indexed `bytes` attribute stands in for the payload on Rabdi. */
+export function payloadOf(blobs: ReadonlyMap<string, Uint8Array>): Uint8Array | null {
+  for (const name of PAYLOAD_NAMES) if (blobs.has(name)) return blobs.get(name)!;
+  return blobs.values().next().value ?? null;
+}
 
 const DEC_SCALE = 10n ** 18n;
 
@@ -33,21 +49,25 @@ export function valueText(tag: Exclude<TypeTag, "bytes">, value: Hex): string {
 }
 
 /** Applies create attributes or patch mutations to a state, in order. Tombstones unset. */
-export function applyWire(state: EntityState, wire: readonly WireAttribute[]): EntityState {
+export function applyWire(state: EntityState, wire: readonly WireAttribute[], format: AttrFormat = "tiramisu"): EntityState {
   for (const { name: rawName, typeId, value } of wire) {
     const name = hexToString(rawName, { size: 32 }).replace(/\0+$/, "");
-    if (name === "$payload") state.payload = typeId === 0 ? null : hexToBytes(value);
-    else if (name === "$contentType") state.contentType = typeId === 0 ? null : hexToString(value);
-    else if (typeId === 0) state.attrs.delete(name);
+    if (format === "tiramisu" && name === "$payload") state.payload = typeId === 0 ? null : hexToBytes(value);
+    else if (format === "tiramisu" && name === "$contentType") state.contentType = typeId === 0 ? null : hexToString(value);
     else {
-      const tag = TYPE_TAGS[typeId as keyof typeof TYPE_TAGS];
-      // A bytes attribute, or a type this indexer does not know yet, is not indexed (same as
-      // `stateFromSdk`). It still replaces any earlier value under that name. Throwing here would
-      // stop all decoding on one record.
-      if (!tag || tag === "bytes") state.attrs.delete(name);
-      else state.attrs.set(name, { type: tag, value: valueText(tag, value) });
+      // Any write replaces an earlier value under that name, whatever its type.
+      state.attrs.delete(name);
+      state.blobs.delete(name);
+      if (typeId === 0) continue;
+      const t = wireType(typeId, format);
+      // A type this indexer does not know yet is left out (same as `stateFromSdk`): throwing here
+      // would stop all decoding on one record. On Tiramisu a `bytes` attribute is not stored either.
+      if (!t) continue;
+      if (t.tag !== "bytes") state.attrs.set(name, { type: t.tag, value: valueText(t.tag, value), ...(t.indexed ? {} : { indexed: false as const }) });
+      else if (format === "rabdi" && !t.indexed) state.blobs.set(name, hexToBytes(value));
     }
   }
+  if (format === "rabdi") state.payload = payloadOf(state.blobs);
   return state;
 }
 
@@ -87,7 +107,7 @@ export function stateFromSdk(entity: { attributes?: Readonly<Record<string, { ty
     const text = typeof v.value === "string" ? v.value : String(v.value);
     attrs.set(name, { type: v.type as Attr["type"], value: ["addr", "bytes32", "key"].includes(v.type) ? text.toLowerCase() : text });
   }
-  return { attrs, contentType: entity.contentType ?? null, payload: entity.payload ?? null };
+  return { attrs, contentType: entity.contentType ?? null, payload: entity.payload ?? null, blobs: new Map() };
 }
 
 /**

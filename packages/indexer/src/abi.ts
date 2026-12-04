@@ -21,3 +21,19 @@ export const TYPE_TAGS = {
 } as const;
 
 export type TypeTag = (typeof TYPE_TAGS)[keyof typeof TYPE_TAGS];
+
+/**
+ * Calldata attribute format. `tiramisu` is SDK 0.8 (typeIds as above, `$payload`/`$contentType`
+ * system cells). `rabdi` is SDK 1.0: bit 7 of the typeId marks an indexed attribute, 6 is read as
+ * `key`, and payloads are plain `bytes` attributes (docs/rabdi-spike.md, On-chain format).
+ */
+export type AttrFormat = "tiramisu" | "rabdi";
+
+const INDEXED_BIT = 0x80;
+
+/** A wire typeId's tag and whether the node indexes it; null for a type this indexer does not know. */
+export function wireType(typeId: number, format: AttrFormat): { tag: TypeTag; indexed: boolean } | null {
+  const id = format === "rabdi" ? typeId & ~INDEXED_BIT : typeId;
+  const tag: TypeTag | undefined = format === "rabdi" && id === 6 ? "key" : TYPE_TAGS[id as keyof typeof TYPE_TAGS];
+  return tag ? { tag, indexed: format === "tiramisu" || (typeId & INDEXED_BIT) !== 0 } : null;
+}

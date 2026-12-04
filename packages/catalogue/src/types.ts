@@ -17,7 +17,11 @@ export type Attribution = {
 
 export type Ownership = "app" | "user" | "mixed";
 
-export type SchemaField = { name: string; type: AttrType; presence: number; examples: string[] };
+/**
+ * `indexed: false` (Rabdi only) when some record carries the field unindexed: a query predicate on it
+ * matches nothing, so Ask and snippets must not filter on it. Absent means queryable.
+ */
+export type SchemaField = { name: string; type: AttrType; presence: number; examples: string[]; indexed?: false };
 
 /** An attribute by name and type, for presence checks. */
 export type AttrRef = { name: string; type: AttrType };

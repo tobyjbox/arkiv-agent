@@ -3,12 +3,16 @@
 import { createHash } from "node:crypto";
 import type { AttrType, Ownership } from "./types.ts";
 
-export type Attr = { type: AttrType; value: string };
+/** `indexed: false` only on Rabdi, for an attribute the node does not index. */
+export type Attr = { type: AttrType; value: string; indexed?: false };
 
 /** Attributes that name a project (the "label" attribution method), in priority order. */
 const LABEL_ATTRS = ["project", "app", "application", "dapp", "project_id", "projectId"];
-/** String attributes that say what kind of record this is, in priority order. */
-const DISCRIMINATOR_ATTRS = ["kind", "type", "entityType", "entity_type", "recordType", "record_type", "collection", "table", "category"];
+/**
+ * String attributes that say what kind of record this is, in priority order. `arkiv.schema` is the
+ * tag SDK 1.0 `defineSchema` writes (Rabdi): when present it names the dataset ahead of anything else.
+ */
+const DISCRIMINATOR_ATTRS = ["arkiv.schema", "kind", "type", "entityType", "entity_type", "recordType", "record_type", "collection", "table", "category"];
 
 /** `random_number_0_dc6812240366360d` → `random_number_0_*`: generated suffixes are not schema. */
 export const normalizeAttrName = (name: string) => name.replace(/([_\-.:])[0-9a-f]{8,}$/i, "$1*");

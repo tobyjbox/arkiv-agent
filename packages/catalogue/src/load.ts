@@ -50,7 +50,7 @@ function build(): Loaded {
   const rows = catalogueEntities(since);
   const attrs = new Map<string, Map<string, Attr>>();
   for (const a of catalogueAttributes(since)) {
-    (attrs.get(a.k) ?? attrs.set(a.k, new Map()).get(a.k)!).set(a.n, { type: a.t as Attr["type"], value: a.v });
+    (attrs.get(a.k) ?? attrs.set(a.k, new Map()).get(a.k)!).set(a.n, { type: a.t as Attr["type"], value: a.v, ...(a.i === 0 ? { indexed: false as const } : {}) });
   }
   const members: Member[] = rows.map((r) => ({
     key: r.key, owner: r.owner, status: r.status, createdAtBlock: Number(r.createdAtBlock), updatedAtBlock: Number(r.updatedAtBlock),
