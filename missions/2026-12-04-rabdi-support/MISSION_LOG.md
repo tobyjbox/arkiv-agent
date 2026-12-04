@@ -33,3 +33,5 @@
 - 2026-12-04T17:17:04Z DISPATCH T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med. Preflight as T02 (grant=standing; notify via ak-orch.sh thread arkiv-agent, ak-nudge; mode=event; recovery=scan-on-turn + akrh).
 - 2026-12-04T17:17:09Z NUDGE T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (watcher live)
 - 2026-12-04T17:18:12Z INBOX A11 accepted: T04 backfill keyed + public in parallel (owner).
+- 2026-12-04T17:19:27Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live; identity now registered)
+- 2026-12-04T17:19:27Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id local_01e13dc5-31ff-496b-9a74-b33dbad6b51b
