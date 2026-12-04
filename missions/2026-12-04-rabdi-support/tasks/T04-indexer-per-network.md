@@ -31,6 +31,7 @@
 - 2026-12-04T20:21:22Z resumed. M1 historyStatus(network) in packages/db/src/history.ts, A09 signature unchanged (block range for the banner: readCursor(readDb(network))). M2 separate SQLite per network (Tiramisu path unchanged, Rabdi DATABASE_URL_RABDI), chain-id + genesis guard per network, migrate per network. CLI rewired (--network rabdi|tiramisu|both), fees/verify --network. typecheck green, 686/686.
 - 2026-12-04T20:29:33Z M3+M4 done. Live Rabdi smoke on a scratch DB: 36,500 blocks over two runs (resume OK, lock released), ~265 blocks/s at 550 calls/s keyed+public, no 429; live getLogs vs walk identical (5/5 events); decode 100/100 with indexed flags; --network both runs both. Hot window now <200 blocks (F12). 704/704, typecheck, build green.
 - 2026-12-04T20:29:44Z notify intent: event review, candidate 402a41c (board 9859e4e), recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (verified via ak-orch.sh), route ak-nudge.sh send, attempt 1, state pending.
+- 2026-12-04T20:29:50Z notify result: queued (watcher live), message 510552C7-EA46-4B04-938E-73D42AE7FF9C. Queued is not delivery; pickup is the board.
 
 ## Handoff
 
