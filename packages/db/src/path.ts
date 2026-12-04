@@ -30,13 +30,18 @@ export const setDefaultNetwork = (network: NetworkId) => { processDefault = netw
 export const withNetwork = <T>(network: NetworkId, fn: () => T): T => scope.run(network, fn);
 export const activeNetwork = (): NetworkId => scope.getStore() ?? processDefault;
 
+let root: string | null = null;
+
 /** Absolute SQLite path for a network's index: its env var (`file:` path, relative to the repo root) or its default file. */
 export function databasePath(network: NetworkId = activeNetwork()): string {
-  const root = repoRoot();
-  try {
-    process.loadEnvFile(join(root, ".env"));
-  } catch {
-    // no .env: defaults apply
+  // Once per process: readers call this on every query (`readDb()` defaults).
+  if (!root) {
+    root = repoRoot();
+    try {
+      process.loadEnvFile(join(root, ".env"));
+    } catch {
+      // no .env: defaults apply
+    }
   }
   const { env, file } = DATABASE_ENV[network];
   const raw = (process.env[env] ?? file).replace(/^file:/, "");
