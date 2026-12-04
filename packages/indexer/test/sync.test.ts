@@ -13,7 +13,7 @@ const OWNER = "0x2222222222222222222222222222222222222222" as Hex;
 function fakeReader(head: bigint, events: EntityEvent[], over: Partial<ChainReader> = {}) {
   const spans: [bigint, bigint][] = [];
   const reader: ChainReader = {
-    network: NETWORKS.rabdi, span: 100n, head: async () => head,
+    network: NETWORKS.rabdi, span: 100n, lookahead: 1, head: async () => head,
     identity: async () => ({ chainId: NETWORKS.rabdi.chainId, genesisHash: "0xabc" }),
     events: async (from, to) => (spans.push([from, to]), events.filter((e) => e.block >= from && e.block <= to)),
     ...over,

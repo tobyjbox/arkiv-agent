@@ -9,6 +9,8 @@ export type ChainReader = {
   network: Network;
   /** Blocks per span: each span is read, then written atomically with the cursor. */
   span: bigint;
+  /** Spans read ahead while one is written (a walk is latency-bound, so Rabdi keeps several in flight). */
+  lookahead: number;
   head(): Promise<bigint>;
   identity(): Promise<{ chainId: number; genesisHash: Hex }>;
   /** Entity events in [from, to], in chain order; `head` is the chain head this sync tick saw. */
@@ -25,7 +27,7 @@ const identity = (client: Client) => async () => {
 
 /** Tiramisu: `eth_getLogs` at any age, in spans of up to 5,000 blocks (unchanged from before networks). */
 export const tiramisuReader = (network: Network, client: TiramisuClient): ChainReader => ({
-  network, span: MAX_SPAN, head: () => client.getBlockNumber(), identity: identity(client),
+  network, span: MAX_SPAN, lookahead: 1, head: () => client.getBlockNumber(), identity: identity(client),
   events: (from, to) => readEvents(client, from, to),
 });
 
@@ -33,6 +35,9 @@ export const tiramisuReader = (network: Network, client: TiramisuClient): ChainR
 export const RABDI_HOT_WINDOW = 600n;
 /** Rabdi spans: a getLogs page inside the hot window, or ~1 s of walking at the full A11 budget. */
 export const RABDI_SPAN = 500n;
+
+/** Spans in flight on Rabdi: enough to keep both lanes' budgets busy through request latency. */
+export const RABDI_LOOKAHEAD = 6;
 
 /** The node's answer for getLogs on a block outside its hot window (docs/rabdi-spike.md). */
 export const isHistoryGap = (error: unknown) =>
@@ -45,7 +50,7 @@ export const isHistoryGap = (error: unknown) =>
  * one day, only the hot-window check stays.
  */
 export const rabdiReader = (network: Network, tail: RabdiClient, lanes: Lanes<BlockReader>): ChainReader => ({
-  network, span: RABDI_SPAN, head: () => tail.getBlockNumber(), identity: identity(tail),
+  network, span: RABDI_SPAN, lookahead: RABDI_LOOKAHEAD, head: () => tail.getBlockNumber(), identity: identity(tail),
   events: async (from, to, head) => {
     if (to + RABDI_HOT_WINDOW < head) return walkEvents(lanes, from, to);
     try {

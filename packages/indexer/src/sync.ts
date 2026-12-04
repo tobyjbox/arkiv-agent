@@ -1,4 +1,5 @@
 import { FEED_WINDOW_BLOCKS, type IndexStore as Store, type SyncRow } from "@arkiv-agent/db";
+import type { EntityEvent } from "./chain.ts";
 import type { ChainReader } from "./reader.ts";
 
 /** Feed rows older than the window are never written, so a backfill does not flood the feed. */
@@ -36,15 +37,25 @@ export async function syncEvents(reader: ChainReader, store: Store, state: SyncR
   const from = state.indexedBlock + 1n;
   const end = (start: bigint) => (start + reader.span - 1n < target ? start + reader.span - 1n : target);
   let events = 0;
-  // Fetch the next span while the current one is written.
-  let pending = from <= target ? reader.events(from, end(from), head) : null;
-  for (let start = from; pending; start += reader.span) {
-    const batch = await pending;
-    const to = end(start);
-    pending = to < target ? reader.events(to + 1n, end(to + 1n), head) : null;
-    store.applySpan(batch, to, floor, { ...state, chainHead: head, syncedAtMs: BigInt(Date.now()) });
+  // Read up to `lookahead` spans ahead while the oldest is written, in order.
+  const pending: { to: bigint; events: Promise<EntityEvent[]> }[] = [];
+  let next = from;
+  const fill = () => {
+    while (next <= target && pending.length <= reader.lookahead) {
+      const to = end(next);
+      const read = reader.events(next, to, head);
+      read.catch(() => {}); // awaited in order below; this only stops an unhandled-rejection warning
+      pending.push({ to, events: read });
+      next = to + 1n;
+    }
+  };
+  fill();
+  for (let span = pending.shift(); span; span = pending.shift()) {
+    const batch = await span.events;
+    fill();
+    store.applySpan(batch, span.to, floor, { ...state, chainHead: head, syncedAtMs: BigInt(Date.now()) });
     events += batch.length;
-    onProgress?.({ to, target, events });
+    onProgress?.({ to: span.to, target, events });
   }
   if (from > target) store.writeState({ ...state, indexedBlock: state.indexedBlock, chainHead: head, syncedAtMs: BigInt(Date.now()) });
   // Caught up with the head: from now on the history is complete (the A09 `historyStatus`).

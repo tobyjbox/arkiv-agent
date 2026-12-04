@@ -66,8 +66,10 @@ function rabdi(): IndexerSetup {
     { name: "public", client: client("public", { ...process.env, [network.env.key]: undefined }), perSecond: envNumber("ARKIV_RABDI_PUBLIC_RPS", 150) },
   ];
   const lanes = createLanes(specs);
+  // The tail's getLogs fails fast outside the hot window and then walks: no viem retries on that error.
+  const tail = createArkivClient("rabdi", { retryCount: 1 });
   return {
-    reader: rabdiReader(network, specs[0]!.client, lanes as unknown as Parameters<typeof rabdiReader>[2]),
+    reader: rabdiReader(network, tail, lanes as unknown as Parameters<typeof rabdiReader>[2]),
     input: (hash) => lanes.run(1, async (c) => (await c.getTransaction({ hash })).input),
     format: "rabdi",
     rate: `${lanes.perSecond} calls/s over ${lanes.names.join(" + ")}`,
