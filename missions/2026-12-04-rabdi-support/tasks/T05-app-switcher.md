@@ -23,6 +23,7 @@
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
 ## Progress log
+- 2026-12-04T17:27:08Z Interrupted (usage limit), recoverable. WIP 37fb0f8: `?network` middleware + header, `lib/network.ts`, history-status stub (Tiramisu complete, Rabdi not-built until T04), network-aware isIndexReady/indexNotReady, picker + palette switch commands, not-built/unknown panels in content area, footer/title per network, all internal links/fetches scoped (NetLink/NetAnchor/useNetHref). Typecheck green. Left: run tests/build; M1 history states (sync, banners); M3 copy inventory + Ask Rabdi limits + SDK 1.0 snippet; M4 docs; M5 e2e.
 
 ## Handoff
 
