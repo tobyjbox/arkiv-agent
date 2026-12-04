@@ -19,7 +19,7 @@ const UPDATE_SHARE = 0.1;
 
 const db = openSqlite();
 db.pragma("busy_timeout = 10000");
-const client = createArkivClient();
+const client = createArkivClient("tiramisu");
 const indexed = readCursor(db)?.indexedBlock ?? 0;
 const since = indexed - WINDOW_BLOCKS;
 const busy = busyOwners(since, 5_000, db);

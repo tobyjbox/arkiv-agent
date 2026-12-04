@@ -39,3 +39,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-04 · **Network:** — · **Area:** hub, docs · **Kind:** Friction · **Found in:** mission research
 - **What happened:** arkiv.network links to https://hub.arkiv.network/resources ("SDK references, guides, and examples"), which returns 404. The docs show install commands without versions and don't mention Tiramisu or a Python SDK.
 - **What would help:** fix the link; state SDK versions and network history in the docs.
+
+### F07 — Rabdi keeps no past state, and its query cursor breaks when the head moves
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node, docs · **Kind:** Gap · **Found in:** 2026-12-04-rabdi-support T03
+- **What happened:** `arkiv_query` with `atBlock` even one block behind the head fails (`-32006`), and a `cursor` from the previous page fails once a new block lands, about every 2 s (`-32005`). A multi-page read can't be pinned to one block, so pages may come from different blocks. Paging works only by `offset` over `ORDER BY $key ASC` at the head. Tiramisu keeps past state and its cursor works.
+- **What would help:** keep recent state for a short window, or make cursors survive new blocks; document the head-only behaviour.

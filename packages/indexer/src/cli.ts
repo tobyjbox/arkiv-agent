@@ -24,7 +24,7 @@ const RPS = Number(process.env.ARKIV_RPS) || (process.env.ARKIV_API_KEY ? 25 : 8
 mkdirSync(dirname(databasePath()), { recursive: true });
 acquireIndexerLock(databasePath());
 migrate();
-const client = createArkivClient();
+const client = createArkivClient("tiramisu");
 const db = openSqlite();
 const store = createIndexStore(db);
 const enricher = createEnricher(db, rateLimited(async (hash: Hex) => (await client.getTransaction({ hash })).input, RPS), {
