@@ -1,4 +1,7 @@
-/** Formatting shared by server and client components. Block time on Tiramisu is 2 s. */
+/**
+ * Formatting shared by server and client components. Block time is per network in the registry;
+ * both are 2 s today (spike), so one constant serves, and block-time.test.ts fails if they ever differ.
+ */
 export const BLOCK_SECONDS = 2;
 
 export const formatCount = (n: number) => n.toLocaleString("en");

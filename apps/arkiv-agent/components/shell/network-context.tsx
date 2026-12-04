@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type ComponentProps, createContext, type ReactNode, useContext, useEffect } from "react";
+import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useEffect } from "react";
 import type { HistoryView } from "../../lib/history-copy";
 import { NETWORK_COOKIE, NETWORK_PARAM, networkChoice, type NetworkId, onNetwork } from "../../lib/network";
 
@@ -21,7 +21,7 @@ export function useNetwork(): NetworkState {
 /** `href` on the current network. Every internal link, fetch and redirect goes through this (design/08, check 4). */
 export function useNetHref(): (href: string) => string {
   const { id } = useNetwork();
-  return (href) => onNetwork(href, id);
+  return useCallback((href: string) => onNetwork(href, id), [id]);
 }
 
 /** next/link that keeps the current network. */
@@ -31,6 +31,13 @@ export function NetLink({ href, ...rest }: Omit<ComponentProps<typeof Link>, "hr
 
 const ANNOUNCE_KEY = "arkiv-agent:announce-network";
 
+/** Page state a switch keeps that isn't in the URL (Ask's question). One page registers at a time. */
+let carry: (() => Record<string, string> | null) | null = null;
+export function carryOnSwitch(get: () => Record<string, string> | null): () => void {
+  carry = get;
+  return () => { if (carry === get) carry = null; };
+}
+
 /**
  * Switches network with a full page load: the layout reads the network on the server, and a full
  * load guarantees no number from the old network stays on screen (design/08 principle 2).
@@ -38,7 +45,11 @@ const ANNOUNCE_KEY = "arkiv-agent:announce-network";
 export function switchNetwork(to: NetworkId, name: string, href = `${window.location.pathname}${window.location.search}`) {
   document.cookie = `${NETWORK_COOKIE}=${to}; Max-Age=31536000; Path=/; SameSite=Lax`;
   try { sessionStorage.setItem(ANNOUNCE_KEY, `Now showing ${name} testnet.`); } catch { /* storage blocked: no announcement */ }
-  window.location.assign(onNetwork(href, to));
+  const url = new URL(href, window.location.origin);
+  for (const [k, v] of Object.entries(carry?.() ?? {})) url.searchParams.set(k, v);
+  // A dataset page may not exist on the other network: the page then falls back to its catalogue with a notice.
+  if (/^\/catalogue\/[^/]+$/.test(url.pathname)) url.searchParams.set("switched", "1");
+  window.location.assign(onNetwork(`${url.pathname}${url.search}${url.hash}`, to));
 }
 
 export function NetworkProvider({ id, networks, history, children }: { id: NetworkId; networks: NetworkInfo[]; history: HistoryView; children: ReactNode }) {

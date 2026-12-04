@@ -13,6 +13,7 @@ import { historyStatus } from "../../lib/history-status";
 import { NETWORKS } from "../../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../../lib/network-links";
 import { HistoryBanner } from "../../components/shell/history-banner";
+import { NotOnNetwork } from "../../components/shell/not-on-network";
 import { ResultsPending } from "../../components/ui/results-pending";
 import { titled } from "../../lib/metadata";
 import { NetAnchor } from "../../components/shell/network-context";
@@ -42,7 +43,8 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
   const days = p.days.map((d) => ({ ...d, day: dayLabel(d.day) }));
   const opensIn = (c: (typeof p.cohorts)[number]) =>
     Object.fromEntries((Object.keys(WINDOWS) as (keyof typeof WINDOWS)[]).map((k) => [k, c.retention[k].reached ? null : Math.max(1, Math.min(...c.projects.map((x) => x.day0 + WINDOWS[k][1] + 1 - p.today)))])) as CohortView["opensIn"];
-  const cohorts: CohortView[] = [...p.events, ...p.cohorts].map((c) => ({ id: c.id, label: c.label, source: c.source, projects: c.projects, retention: c.retention, opensIn: opensIn(c) }));
+  const events = network === "tiramisu" ? p.events : [];
+  const cohorts: CohortView[] = [...events, ...p.cohorts].map((c) => ({ id: c.id, label: c.label, source: c.source, projects: c.projects, retention: c.retention, opensIn: opensIn(c) }));
   const tiles = [
     { label: "Active wallets", value: p.totals.wallets, before: p.previous?.wallets, series: p.days.map((d) => d.wallets), tooltip: "Wallets that created or updated a record in the period." },
     { label: "Active projects", value: p.totals.projects, before: p.previous?.projects, series: p.days.map((d) => d.projects), tooltip: "Projects with a project label (app, project…) that wrote in the period. Wallets without a label count under Active wallets only." },
@@ -94,7 +96,9 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
 
       <section aria-labelledby="retention" className="space-y-3">
         <h2 id="retention" className="text-[20px] font-semibold">Retention</h2>
-        <Retention cohorts={cohorts} hasEvents={p.events.length > 0} />
+        {network !== "tiramisu" && <NotOnNetwork title={`Hackathon cohorts aren't tracked on ${name}.`} line="ArkivAgent has cohort data for Tiramisu only." to="tiramisu" toName={NETWORKS.tiramisu.name} anchor="retention" />}
+        {/* Off Tiramisu the notice above answers "where are the hackathon cohorts", not the event-list hint. */}
+        <Retention cohorts={cohorts} hasEvents={events.length > 0 || network !== "tiramisu"} />
       </section>
 
       <section aria-labelledby="activity" className="space-y-3">

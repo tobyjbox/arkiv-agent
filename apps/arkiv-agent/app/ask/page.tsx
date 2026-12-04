@@ -9,9 +9,9 @@ export const generateMetadata = () => titled("Ask Arkiv");
 
 const SCOPE_OPTIONS = 40;
 
-export default async function AskPage({ searchParams }: { searchParams: Promise<{ scope?: string; q?: string }> }) {
+export default async function AskPage({ searchParams }: { searchParams: Promise<{ scope?: string; q?: string; pending?: string }> }) {
   if (!(await isIndexReady())) return null;
-  const { scope, q } = await searchParams;
+  const { scope, q, pending } = await searchParams;
   const ctx = askContext();
   const label = (d: (typeof ctx.datasets)[number]) => `${d.project.method === "label" ? d.project.label : `${d.project.label.slice(0, 8)}…`} / ${d.name}`;
   const top = ctx.datasets.filter((d) => !d.isLoadGenerator).sort((a, b) => b.liveCount - a.liveCount).slice(0, SCOPE_OPTIONS);
@@ -29,7 +29,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
           <p className="text-text-secondary">Ask in plain English. See the query, the results, and the code.</p>
           <p className="caption text-text-tertiary">Experimental: answers can be wrong or miss conditions. Always check the query shown before relying on a result.</p>
         </header>
-        <AskView examples={askExamples(ctx)} scopes={scopes} initialScope={scoped?.id ?? null} initialQuestion={q?.slice(0, 500) ?? null} engine={hasAskKey() ? "claude" : "rules"} />
+        <AskView examples={askExamples(ctx)} scopes={scopes} initialScope={scoped?.id ?? null} initialQuestion={q?.slice(0, 500) ?? null} isPending={pending === "1"} engine={hasAskKey() ? "claude" : "rules"} />
       </div>
     </div>
   );

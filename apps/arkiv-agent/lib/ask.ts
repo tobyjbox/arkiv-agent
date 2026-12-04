@@ -1,16 +1,18 @@
 import { type AskContext, type AskPlan, exampleQuestions } from "@arkiv-agent/ask";
 import { type Dataset, findValues, loadCatalogue } from "@arkiv-agent/catalogue";
-import { type ArkivClient, createArkivClient } from "@arkiv-agent/core";
+import { type AnyArkivClient, type ArkivClient, createArkivClient } from "@arkiv-agent/core";
+import type { NetworkId } from "./network";
+import { dataExplorerQuery } from "./network-links";
 
 /** What the Ask screen needs about the chosen dataset: names, and table columns in schema order. */
-export type DatasetBrief = { id: string; name: string; project: string; liveCount: number; columns: { name: string; type: string }[] };
+export type DatasetBrief = { id: string; name: string; project: string; liveCount: number; columns: { name: string; type: string; indexed?: false }[] };
 
 export function brief(d: Dataset): DatasetBrief {
   const skip = new Set([d.project.labelAttr, d.discriminator?.name]);
   return {
     id: d.id, name: d.name, liveCount: d.liveCount,
     project: d.project.method === "label" ? d.project.label : `${d.project.label.slice(0, 8)}…${d.project.label.slice(-4)}`,
-    columns: d.schema.filter((f) => !skip.has(f.name) && !f.name.includes("*")).map(({ name, type }) => ({ name, type })),
+    columns: d.schema.filter((f) => !skip.has(f.name) && !f.name.includes("*")).map(({ name, type, indexed }) => ({ name, type, ...(indexed === false && { indexed }) })),
   };
 }
 
@@ -35,8 +37,8 @@ export function askExamples(ctx: AskContext): string[] {
   return examples.value;
 }
 
-/** Arkiv's Data Explorer runs the same query string from `?q=` (checked 2026-10-28). */
-export const explorerUrl = (query: string) => `https://data.arkiv.network/?q=${encodeURIComponent(query)}`;
+/** Arkiv's Data Explorer runs the same query string from `?q=` (checked 2026-10-28); null where it has no such network. */
+export const explorerUrl = (network: NetworkId, query: string) => dataExplorerQuery(network, query);
 
 /**
  * Public, read-only client (no wallet, so Ask can only read), one per read so its timeout can
@@ -44,3 +46,7 @@ export const explorerUrl = (query: string) => `https://data.arkiv.network/?q=${e
  */
 export const arkiv = (signal: AbortSignal, onResponse: (response: Response) => void): ArkivClient =>
   createArkivClient("tiramisu", { signal, retryCount: 1, onResponse });
+
+/** The same for Rabdi (SDK 1.0 client; its access key stays inside core's transport). */
+export const arkivRabdi = (signal: AbortSignal, onResponse: (response: Response) => void): AnyArkivClient =>
+  createArkivClient("rabdi", { signal, retryCount: 1, onResponse });

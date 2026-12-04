@@ -1,8 +1,9 @@
-import { datasetSnippet, getDataset, recentRecords } from "@arkiv-agent/catalogue";
+import { datasetPredicates, datasetSnippet, getDataset, rabdiSnippet, recentRecords } from "@arkiv-agent/catalogue";
 import { AlertTriangle, ExternalLink, Sparkles } from "lucide-react";
 import { NetLink } from "../../../components/shell/network-context";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { onNetwork } from "../../../lib/network";
 import { ActivityChart } from "../../../components/dataset/activity-chart";
 import { cache, Suspense } from "react";
 import { AiSummary, AiSummarySkeleton } from "../../../components/dataset/ai-summary";
@@ -26,15 +27,21 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return titled(detail ? detail.dataset.name : "Dataset not found");
 }
 
-export default async function DatasetPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DatasetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
   if (!(await isIndexReady())) return null;
   const { id } = await params;
   const detail = datasetFor(id);
+  // Arrived by a network switch and this network hasn't got it: its catalogue, saying so (design/08 §1).
+  if (!detail && (await searchParams).switched === "1") redirect(onNetwork("/catalogue?missing=1", await pageNetwork()));
   if (!detail) notFound();
   const { dataset: d, chainHead, activity } = detail;
   const live = { dataset: d, chainHead, records: recentRecords(id) };
-  const snippet = datasetSnippet(d);
-  const explorer = dataExplorerQuery(await pageNetwork(), snippet.query);
+  const network = await pageNetwork();
+  // Rabdi reads through SDK 1.0, so its snippet is 1.0 code, never Tiramisu's 0.8.1 (design/08 §2).
+  const snippet = network === "rabdi" && !d.unqueryable
+    ? rabdiSnippet(datasetPredicates(d), d.schema.filter((f) => f.indexed === false).map((f) => f.name))
+    : datasetSnippet(d);
+  const explorer = dataExplorerQuery(network, snippet.query);
   const isActive = (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
   const project = d.project.method === "label" ? d.project.label : middle(d.project.label);
 
@@ -91,7 +98,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ id: st
         <DatasetLive initial={live} part="records" />
       </section>
 
-      <SdkSnippet typescript={snippet.typescript} query={snippet.query} />
+      <SdkSnippet typescript={snippet.typescript} query={snippet.query} caption={network === "rabdi" ? "SDK 1.0 · Rabdi" : "SDK 0.8.1 · Tiramisu"} />
     </div>
   );
 }

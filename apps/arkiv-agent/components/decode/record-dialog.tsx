@@ -3,9 +3,9 @@
 import type { RecordDetail } from "@arkiv-agent/db";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatCount } from "../../lib/format";
-import { useNetHref } from "../shell/network-context";
+import { NETWORKS } from "../../lib/network";
+import { useNetHref, useNetwork } from "../shell/network-context";
 
-const EXPLORER = "https://tiramisu.explorer.arkiv.network";
 const glmOf = (wei: string) => (Number(wei) / 1e18).toPrecision(4);
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -16,7 +16,11 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     </div>
   );
 }
-const Tx = ({ hash }: { hash: string }) => <a href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer" className="text-accent hover:underline">{hash}</a>;
+/** The current network's block explorer (design/08 §2 links table). */
+function Tx({ hash }: { hash: string }) {
+  const { id, name } = useNetwork();
+  return <a href={`${NETWORKS[id].explorerUrl}/tx/${hash}`} target="_blank" rel="noreferrer" aria-label={`${hash} in the block explorer (${name})`} className="text-accent hover:underline">{hash}</a>;
+}
 
 /**
  * A window with everything the index holds about one record: the record, its attributes with types,
