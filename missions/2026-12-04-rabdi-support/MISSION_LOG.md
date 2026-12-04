@@ -7,3 +7,5 @@
 - 2026-12-04T16:54:26Z HANDOFF T01@1f5afcd detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra; handoff feat/rabdi-spike:tasks/T01-rabdi-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-04T16:54:26Z HANDOFF T01@1f5afcd adjudicated: accepted. All 4 milestones met with evidence (docs/rabdi-spike.md, scripts/spike/); no product code. Rebased onto main with noreply authors (now 10998da), ff-merged locally; T01 merged. Answer: Rabdi not indexable as is (history eth_getLogs NotImplemented), yes with block-and-receipt walker.
 - 2026-12-04T16:54:26Z GATE: per BRIEF ("stop and ask"), T02-T05 held at draft pending owner decision on options 1-3 in docs/rabdi-spike.md.
+- 2026-12-04T16:58:28Z INBOX A06 accepted (owner gate: full parity). T02 -> ready (ux_designer), T03 -> ready (coder).
+- 2026-12-04T16:58:28Z DISPATCH T02 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med; T03 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight as T01 (grant=standing; notify via ak-orch.sh thread arkiv-agent, ak-nudge; mode=event; recovery=scan-on-turn + akrh).

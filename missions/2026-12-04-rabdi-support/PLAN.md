@@ -44,3 +44,4 @@ QA (T06) and Security (T07) on all merged code. Orchestrator adjudicates every h
 Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi key location (repo-root .env, ARKIV_RABDI_ACCESS_KEY) added before approval at owner's question.
 
 ## Amendments
+- 2026-12-04T16:58:28Z: A06 owner gate decision: option 1, full parity (tail + block-and-receipt backfill). SDK: 0.8.1 stays for Tiramisu, 1.0.1 via pnpm alias for Rabdi reads only in packages/core. Rabdi Ask must refuse NOT and non-indexed predicates clearly. T02, T03 released.

@@ -7,6 +7,7 @@
 - **Port:** 3124
 
 ## Inputs
+- Owner gate (A06): full parity, option 1 in docs/rabdi-spike.md; follow its SDK strategy, feature matrix and effort notes
 - T02 spec; T03/T04 merged; apps/arkiv-agent (every page and /api route), README, .env.example, docs/
 
 ## Milestones

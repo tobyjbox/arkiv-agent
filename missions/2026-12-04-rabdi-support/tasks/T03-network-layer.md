@@ -7,6 +7,7 @@
 - **Port:** 3122
 
 ## Inputs
+- Owner gate (A06): full parity, option 1 in docs/rabdi-spike.md; follow its SDK strategy, feature matrix and effort notes
 - T01 recommended SDK strategy and RPC matrix; `packages/core/src/client.ts`; `.env.example`
 
 ## Milestones

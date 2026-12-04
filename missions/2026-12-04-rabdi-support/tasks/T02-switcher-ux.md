@@ -6,6 +6,7 @@
 - **Workspace:** spec as `design/NN-network-switcher.md` on branch feat/rabdi-ux (worktree created at release; never push)
 
 ## Inputs
+- Owner gate (A06): full parity, option 1 in docs/rabdi-spike.md; follow its SDK strategy, feature matrix and effort notes
 - BRIEF.md (switcher in the UI, Rabdi default), T01 `docs/rabdi-spike.md` feature matrix, existing `design/` specs and header in `apps/arkiv-agent/app/layout.tsx`
 
 ## Milestones

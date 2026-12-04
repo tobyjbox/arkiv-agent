@@ -7,6 +7,7 @@
 - **Port:** 3123
 
 ## Inputs
+- Owner gate (A06): full parity, option 1 in docs/rabdi-spike.md; follow its SDK strategy, feature matrix and effort notes
 - T01 spike (how Rabdi can be read), T03 network layer; packages/indexer, packages/db
 
 ## Milestones
