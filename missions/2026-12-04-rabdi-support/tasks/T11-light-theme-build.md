@@ -26,6 +26,7 @@
 ## Progress log
 - 2026-12-04T20:33:05Z claimed and started (worktree fast-forwarded to main 4d84f71).
 - 2026-12-04T20:39:15Z M1-M4 done, commit 6864819: light tokens in one `light` variant, cookie + server-rendered data-theme, series/fill/elevation/swatch tokens, tests. 715/715, typecheck, build green. Checked in a local prod server on a migrated copy of the run index.
+- 2026-12-04T20:39:30Z notify intent: T11 review candidate fb25cb6 (board ecfebc3) -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge (kind review); attempt 1, pending.
 
 ## Handoff
 **Candidate:** branch `feat/light-theme`, implementation commit 6864819 (task file commit on top). Not pushed.
