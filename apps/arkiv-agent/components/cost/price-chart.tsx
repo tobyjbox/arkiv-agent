@@ -109,8 +109,8 @@ export function PriceChart({ spot, initialDays }: { spot: GlmPrice | null; initi
             }}>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
               {ticks(y0, y1).map((v) => <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} stroke="var(--color-border-subtle)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
-              <path d={`${line} L${x(candles.length - 1)},${H} L0,${H} Z`} fill="var(--color-accent)" fillOpacity={0.1} />
-              <path d={line} fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d={`${line} L${x(candles.length - 1)},${H} L0,${H} Z`} fill="var(--color-series-1)" fillOpacity={0.1} />
+              <path d={line} fill="none" stroke="var(--color-series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
             {shown && (() => {
               const i = candles.indexOf(shown);
@@ -118,8 +118,8 @@ export function PriceChart({ spot, initialDays }: { spot: GlmPrice | null; initi
               return (
                 <>
                   <span className="pointer-events-none absolute inset-y-0 w-px bg-border-default" style={{ left: `${left}%` }} />
-                  <span className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent ring-2 ring-surface" style={{ left: `${left}%`, top: `${top}%` }} />
-                  <span className="pointer-events-none absolute top-0 z-10 whitespace-nowrap rounded-sm border border-border-default bg-overlay px-2 py-1 shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
+                  <span className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-series-1 ring-2 ring-surface" style={{ left: `${left}%`, top: `${top}%` }} />
+                  <span className="pointer-events-none absolute top-0 z-10 whitespace-nowrap rounded-sm border border-border-default bg-overlay px-2 py-1 shadow-[0_4px_12px_rgba(0,0,0,0.4)] light:shadow-soft"
                     style={left > 60 ? { right: `${100 - left}%` } : { left: `${left}%` }}>
                     <span className="font-semibold text-text-primary tabular-nums">{price(shown.close)}</span>{" "}
                     <span className="caption text-text-tertiary">{day(shown.t, withTime)}</span>

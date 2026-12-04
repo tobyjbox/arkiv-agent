@@ -104,7 +104,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
 
       {/* The same elements in both views, so the map keeps its state when switching. */}
       <section ref={mapSection} aria-label="Map" style={{ "--pane-side": `${paneSize.side * 100}%`, "--pane-below": `${paneSize.below * 100}%` } as CSSProperties} className={isFull ? `fixed inset-0 z-40 m-0 grid gap-3 bg-canvas p-3 ${!isPaneOpen ? "grid-rows-1" : isPaneBelow ? "grid-rows-[minmax(0,1fr)_var(--pane-below)]" : "grid-rows-[minmax(0,1fr)_42%] lg:grid-cols-[minmax(0,1fr)_var(--pane-side)] lg:grid-rows-1"}` : "grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px]"}>
-        <div className={`relative ${isFull ? "h-full min-h-0" : "h-[620px]"} overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)]`}>
+        <div className={`relative ${isFull ? "h-full min-h-0" : "h-[620px]"} overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)] light:shadow-none`}>
           <Graph3D nodes={graph.nodes} links={graph.links} colorBy={colorBy} selected={selected} onSelect={select} />
           <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
             <div className="pointer-events-auto flex flex-wrap gap-1.5">
@@ -112,7 +112,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
                 <button key={k.kind} type="button" title={k.hint} aria-pressed={kinds.has(k.kind)}
                   onClick={() => setKinds((prev) => { const next = new Set(prev); if (next.has(k.kind)) next.delete(k.kind); else next.add(k.kind); return next; })}
                   className={`caption flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${kinds.has(k.kind) ? "border-border-default bg-overlay text-text-primary" : "border-border-subtle bg-surface/80 text-text-tertiary"}`}>
-                  <span className="h-0.5 w-3 rounded" style={{ background: kinds.has(k.kind) ? k.color : "#566175" }} aria-hidden />{k.label}
+                  <span className="swatch h-0.5 w-3 rounded" style={{ background: kinds.has(k.kind) ? k.color : "var(--color-text-disabled)" }} aria-hidden />{k.label}
                 </button>
               ))}
               <button type="button" aria-pressed={showWallets} onClick={() => setShowWallets((v) => !v)} title="Wallets that write without a project label, and link to nothing"
@@ -126,7 +126,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
             </span>
             <div className="flex overflow-hidden rounded-full border border-border-default bg-overlay caption" role="group" aria-label="Colour by">
               {(["purpose", "privacy"] as const).map((mode) => (
-                <button key={mode} type="button" aria-pressed={colorBy === mode} onClick={() => setColorBy(mode)} className={`px-3 py-1 ${colorBy === mode ? "bg-accent text-on-accent" : "text-text-secondary hover:text-text-primary"}`}>
+                <button key={mode} type="button" aria-pressed={colorBy === mode} onClick={() => setColorBy(mode)} className={`px-3 py-1 ${colorBy === mode ? "bg-accent-fill text-on-accent" : "text-text-secondary hover:text-text-primary"}`}>
                   {mode === "purpose" ? "Colour by purpose" : "Colour by privacy flags"}
                 </button>
               ))}
@@ -151,7 +151,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
           </div>
           {selected && (
             <button type="button" onClick={() => setSelected(null)}
-              className="absolute left-3 top-14 flex items-center gap-1.5 rounded-full border border-border-default bg-overlay px-3 py-1.5 font-medium text-text-primary shadow-[0_4px_16px_rgba(0,0,0,0.5)] hover:bg-raised">
+              className="absolute left-3 top-14 flex items-center gap-1.5 rounded-full border border-border-default bg-overlay px-3 py-1.5 font-medium text-text-primary shadow-[0_4px_16px_rgba(0,0,0,0.5)] light:shadow-soft hover:bg-raised">
               <ArrowLeft size={14} aria-hidden /> Back to the full map
             </button>
           )}
@@ -166,7 +166,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
                   <li key={item.key}>
                     <button type="button" aria-pressed={isOn} onClick={() => toggle(item.key)} title={isOn ? "Click to hide these" : "Click to show these"}
                       className={`flex items-center gap-1.5 rounded-full px-1.5 py-0.5 hover:bg-raised ${isOn ? "text-text-secondary" : "text-text-tertiary line-through opacity-60"}`}>
-                      <span className={item.isLine ? "h-0.5 w-3 rounded" : "h-2 w-2 rounded-full"} style={{ background: isOn ? item.color : "#566175" }} aria-hidden />{item.label}
+                      <span className={`swatch ${item.isLine ? "h-0.5 w-3 rounded" : "h-2 w-2 rounded-full"}`} style={{ background: isOn ? item.color : "var(--color-text-disabled)" }} aria-hidden />{item.label}
                     </button>
                   </li>
                 );

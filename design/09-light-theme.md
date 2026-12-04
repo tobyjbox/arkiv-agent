@@ -82,7 +82,7 @@ Each meaning keeps one colour per theme, and colour is still never the only sign
 | Token | Dark | Light | Source | Ratio white / sand / tint | Why |
 | --- | --- | --- | --- | --- | --- |
 | `accent` (text, links, selection, focus) | `#3DDCC5` | `#B3461A` | `--arkiv-orange` family, deepened | 5.52 / 5.02 / 4.65 | Arkiv's brand colour becomes our action colour. `#FE7446` itself is 2.69:1 on white, too pale for text |
-| `accent.fill` (primary button, active toggle) | `#3DDCC5` | `#FE7446`, hover `#E5673F` | `--arkiv-orange`, `-dark` | 3.31 on white as a UI part | Button text uses `on-accent` |
+| `accent.fill` (primary button, active toggle) | `#3DDCC5` | `#FE7446`, hover `#E5673F` | `--arkiv-orange`, `-dark` | 2.69 on white (hover 3.31); the ink label (7.0:1) identifies the button, so no 3:1 fill needed | Button text uses `on-accent` |
 | `on-accent` | `#04201C` | `#111111` | `--arkiv-ink` | 7.01 on `#FE7446`, 5.70 on hover | Same pattern as dark: dark text on a bright fill. White on orange is 2.69, not allowed |
 | `ai` | `#A99BFF` | `#181EA9` | `--arkiv-blue` | 11.7 / 10.6 / 9.3 | Arkiv's second brand colour carries the AI meaning. Distinct from orange (3.5:1 between them) |
 | `live` | `#4ADE80` | `#1B7A4C` | `--success` | 5.34 / 4.86 / 4.53 | |
