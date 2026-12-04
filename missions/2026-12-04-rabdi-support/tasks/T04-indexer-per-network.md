@@ -26,6 +26,7 @@
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
 ## Progress log
+- 2026-12-04T17:22:55Z claimed by arkiv-agent_coder_claude-code_opus-5.5-extra; worktree did not exist at claim, so I created it (feat/rabdi-indexer from main 36d80a7, which holds T03, T08, T09 merged).
 
 ## Handoff
 
