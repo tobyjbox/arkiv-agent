@@ -1,0 +1,46 @@
+# PLAN — 2026-12-04-rabdi-support
+
+## Research (orchestrator, 2026-12-04)
+- **Tiramisu is still live.** `rpc.tiramisu.db-chain.testnet.arkiv.network` answers: chain 7738577, head block timestamp current, entity-registry events still flowing. Backward compatibility is required.
+- **Rabdi is live** and is the only testnet the docs and hub name ("Arkiv's current public testnet"; Tiramisu isn't mentioned at all). Chain 7794095 (`0x76edaf`), RPC/WS `rpc.rabdi.db-chain.testnet.arkiv.network`, explorer `rabdi.explorer.arkiv.network`, faucet and access keys on hub.arkiv.network. Public RPC is "heavily rate limited". Block time 2 s, gas token tGLM. No sunset date for Tiramisu is published, and there's no migration guide.
+- **SDK break.** We pin `@arkiv-network/sdk ~0.8.1` (has `tiramisu`, no `rabdi`). Current is 1.0.1 (2026-11-02), which has `rabdi({ accessKey })` and **no `tiramisu`**. It also renames `attr` → `schema`, drops `getEntityCount` and compression helpers, and changes `arkiv_query` (offset paging, 100 per page instead of 200, `ORDER BY`, no `atBlock`/cursor). Rabdi's access key goes in the RPC URL path; ours goes in an `X-API-KEY` header. The registry address (`0x44…44`) is unchanged.
+- **Indexer risk.** Rabdi refused an unfiltered `eth_getLogs` range ("golemdb segment_range_of(transactions): NotImplemented"), and an address-filtered range of 1,500 blocks returned no entity events. Rabdi may run a different node backend, so our log-walk plus calldata-decode indexer may not work there as is.
+
+## Scope
+One ArkivAgent that serves **both** Tiramisu and Rabdi, with a network switcher in the UI and Rabdi as the default. Tiramisu behaviour stays as it is today (backward compatible).
+
+## Non-goals
+- Mainnet. Write paths beyond the existing fee experiments. Migrating Tiramisu data to Rabdi.
+- Removing Tiramisu (only if Arkiv sunsets it, which would be a later mission).
+- Rabdi access-key provisioning (the owner has a key, kept in the repo-root `.env` as `ARKIV_RABDI_ACCESS_KEY`; everything must still work on the public endpoint without it).
+
+## Tasks
+| ID | Task | Persona | Tier | Depends |
+|---|---|---|---|---|
+| T01 | Rabdi feasibility spike: what each ArkivAgent read path can do on Rabdi; SDK strategy | coder | frontier | — |
+| — | **OWNER GATE:** Toby reviews T01's findings before anything below is released (brief: "stop and ask") | owner | — | T01 |
+| T02 | Network switcher UX spec: picker, per-network links, features missing on one network, empty and indexing states | ux_designer | fast | T01 + gate |
+| T03 | Network layer in `packages/core`: network registry (tiramisu, rabdi), per-network client, SDK strategy from T01, key handling (header vs URL path), Tiramisu unchanged | coder | frontier | T01 + gate |
+| T04 | Indexer and DB per network: one index per network, chain-id/genesis guard per network, Rabdi reader per T01, `pnpm index --network` | coder | frontier | T03 |
+| T05 | App: network switcher (per T02), every page/API scoped to the chosen network, per-network explorer/data links, Rabdi default, gaps shown per T02; README, `.env.example`, docs | coder | frontier | T02, T04 |
+| T06 | QA: both networks end to end, Tiramisu regression against main, switcher at 375 px | qa | fast | T05 |
+| T07 | Security review: access key in URL path (logs, errors, client bundle, screenshots), network parameter handling (no arbitrary RPC/SSRF), cross-network index confusion | security_whitehat | alt-frontier | T05 |
+
+Edges: T01 → gate → {T02, T03}; T03 → T04; {T02, T04} → T05; T05 → {T06, T07}. Findings from T06/T07 become new coder rows.
+
+**Contingency:** if T01 shows Rabdi can't be indexed like Tiramisu, the mission pauses at the gate. T03–T05 are re-planned with the owner (for example, Rabdi via live `arkiv_query` only, with history-based features marked unavailable), recorded as an amendment.
+
+## Review lanes
+QA (T06) and Security (T07) on all merged code. Orchestrator adjudicates every handoff and is the only merger.
+
+## Done criteria
+- With no network chosen, the app opens on Rabdi; the switcher moves every page to Tiramisu and back.
+- Tiramisu: every existing feature works as on main today (existing tests and e2e green, no behaviour change).
+- Rabdi: every feature the gate decision keeps works against the public endpoint; anything not available on Rabdi is labelled in the UI, not broken.
+- `pnpm test`, `typecheck`, `build` and prod e2e green; QA and Security rows closed with no open findings.
+- README, `.env.example` and docs name both networks and their endpoints.
+- Merged to `main` and pushed only with owner approval; publish hygiene (noreply email, no session IDs or home paths in commits or task files).
+
+Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi key location (repo-root .env, ARKIV_RABDI_ACCESS_KEY) added before approval at owner's question.
+
+## Amendments

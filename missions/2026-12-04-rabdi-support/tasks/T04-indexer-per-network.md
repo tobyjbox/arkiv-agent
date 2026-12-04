@@ -1,0 +1,25 @@
+# T04 — Indexer and DB per network
+
+- **Persona:** coder
+- **Model tier:** frontier
+- **Depends on:** T03
+- **Workspace:** ~/dev/worktrees/arkiv-agent-rabdi-indexer, branch feat/rabdi-indexer (from T03's merged tip; created at release; never push)
+- **Port:** 3123
+
+## Inputs
+- T01 spike (how Rabdi can be read), T03 network layer; packages/indexer, packages/db
+
+## Milestones
+- [ ] One index per network (separate DB per network or a network key; pick and justify); chain-id/genesis guard per network
+- [ ] Rabdi reader per T01; `pnpm index --network <n>` (and both); decode progress, fees and aggregates per network where T01 says possible
+- [ ] Tests: Tiramisu fixtures unchanged and green; Rabdi fixture recorded from the public endpoint
+
+## Acceptance criteria
+- [ ] Existing Tiramisu index keeps working without a rebuild, or a documented one-command migration
+- [ ] pnpm test, typecheck, build green
+- [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
+
+## Progress log
+
+## Handoff
+
