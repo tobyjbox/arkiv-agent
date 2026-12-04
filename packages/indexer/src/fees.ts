@@ -3,11 +3,13 @@
 // public rate limit would take days, so it samples: mostly real projects, a tenth load generators, and
 // some update-only transactions. Safe to re-run: known transactions are skipped, inserts are idempotent.
 // Runs beside `pnpm index --watch` at a low rate (ARKIV_FEE_RPS, default 3) to leave it the budget.
+// `--network <id>` picks the index (default: ARKIV_NETWORK, else Rabdi): receipts work at any age on both.
 import { createArkivClient } from "@arkiv-agent/core";
-import { busyOwners, countTxFees, createFeeCandidates, type FeeCandidate, openSqlite, readCursor, txFeeWriter, updateFeeCandidates } from "@arkiv-agent/db";
+import { busyOwners, countTxFees, createFeeCandidates, databasePath, type FeeCandidate, openSqlite, readCursor, setDefaultNetwork, txFeeWriter, updateFeeCandidates } from "@arkiv-agent/db";
 import type { Hex } from "viem";
 import { missingTable, storeAggregates } from "./aggregates.ts";
 import { rateLimited } from "./enrich.ts";
+import { cliNetwork } from "./setup.ts";
 
 const arg = (name: string) => process.argv[process.argv.indexOf(name) + 1];
 const LIMIT = Number(process.argv.includes("--limit") ? arg("--limit") : 1_500);
@@ -17,9 +19,11 @@ const WINDOW_BLOCKS = 7 * 43_200;
 const LOAD_SHARE = 0.1;
 const UPDATE_SHARE = 0.1;
 
-const db = openSqlite();
+const network = cliNetwork() as Exclude<ReturnType<typeof cliNetwork>, "both">;
+setDefaultNetwork(network);
+const db = openSqlite(databasePath(network));
 db.pragma("busy_timeout = 10000");
-const client = createArkivClient("tiramisu");
+const client = createArkivClient(network);
 const indexed = readCursor(db)?.indexedBlock ?? 0;
 const since = indexed - WINDOW_BLOCKS;
 const busy = busyOwners(since, 5_000, db);

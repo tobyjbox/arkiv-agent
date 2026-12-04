@@ -11,6 +11,8 @@ export type ClientOptions = {
   signal?: AbortSignal;
   retryCount?: number;
   onResponse?: (response: Response) => void;
+  /** JSON-RPC batch size: calls made in the same tick go out as one HTTP request (each still counts against the rate limit). */
+  batch?: number;
   /** Where endpoint overrides and keys are read from. Defaults to `process.env`. */
   env?: Readonly<Record<string, string | undefined>>;
 };
@@ -21,7 +23,7 @@ export type ClientOptions = {
  * `fetchFn`, so viem never sees it and cannot echo it in an error message (viem errors print the
  * URL). An access key raises the anonymous limits.
  */
-function transport({ network, url, key }: Endpoint, { signal, retryCount = 5, onResponse }: ClientOptions) {
+function transport({ network, url, key }: Endpoint, { signal, retryCount = 5, onResponse, batch }: ClientOptions) {
   const headers = key && network.keyStyle === "header" ? { "X-API-KEY": key } : undefined;
   const fetchOptions = { ...(headers && { headers }), ...(signal && { signal }) };
   const fetchFn = key && network.keyStyle === "path"
@@ -30,7 +32,7 @@ function transport({ network, url, key }: Endpoint, { signal, retryCount = 5, on
   // A full 20,000-log page is ~11 MB, over viem's 10 MB default response cap.
   return http(url, {
     retryCount, retryDelay: 400, timeout: 30_000, maxResponseBodySize: 32 * 1024 * 1024, fetchOptions,
-    ...(onResponse && { onFetchResponse: onResponse }), ...(fetchFn && { fetchFn }),
+    ...(onResponse && { onFetchResponse: onResponse }), ...(fetchFn && { fetchFn }), ...(batch && { batch: { batchSize: batch, wait: 0 } }),
   });
 }
 

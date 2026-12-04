@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Publish hygiene guard (owner rule, 2026-12-04). Blocks a push whose outgoing commits add a
+# session ID (local_<uuid>), a home path (/Users/...), a gmail address or the Rabdi access key,
+# or whose author/committer email is not a noreply address. Checks only lines the outgoing
+# commits add, plus their messages. Enabled by: git config core.hooksPath .githooks
+# Bypass only with the owner's explicit OK: git push --no-verify
+set -u
+root="$(git rev-parse --show-toplevel)"
+key=""
+[ -f "$root/.env" ] && key="$(grep -m1 '^ARKIV_RABDI_ACCESS_KEY=' "$root/.env" | cut -d= -f2- | tr -d '"'"'" )"
+pat='local_[0-9a-f]{8}-[0-9a-f]{4}|/Users/[A-Za-z]|@gmail\.com'
+zero=0000000000000000000000000000000000000000
+bad=0
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue                      # branch deletion
+  for c in $(git rev-list "$lsha" --not --remotes 2>/dev/null); do
+    hits="$(git show --format= -U0 --no-color "$c" | grep '^+' | grep -v '^+++' | grep -nE "$pat")"
+    [ -n "$key" ] && git show --format= -U0 "$c" | grep -qF "$key" && hits="$hits
+(Rabdi access key value)"
+    msg="$(git log -1 --format=%B "$c" | grep -nE "$pat")"
+    for e in "$(git log -1 --format=%ae "$c")" "$(git log -1 --format=%ce "$c")"; do
+      case "$e" in *@users.noreply.github.com|noreply@*) ;; *) hits="$hits
+(non-noreply email on commit)";; esac
+    done
+    if [ -n "$hits$msg" ]; then
+      bad=1
+      echo "pre-push: $(git log -1 --format='%h %s' "$c")" >&2
+      printf '%s\n%s\n' "$hits" "$msg" | grep -v '^$' | sed 's/^/    /' | cut -c1-160 >&2
+    fi
+  done
+done
+if [ "$bad" = 1 ]; then
+  echo "pre-push: blocked (publish hygiene: no session IDs, home paths, emails or keys). Use <session>; fix in a new commit or rewrite before pushing." >&2
+  exit 1
+fi
+exit 0

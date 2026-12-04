@@ -64,3 +64,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-04 · **Network:** — · **Area:** website · **Kind:** Friction · **Found in:** 2026-12-04-rabdi-support T10
 - **What happened:** every load of https://arkiv.network/ logs two console errors: the Sentry client posts to `http://arkiv.network:8888/api/1/envelope/` (plain http, port 8888), which the page's `connect-src` policy refuses. Error reporting from the site is lost, and the console is noisy for developers inspecting it.
 - **What would help:** point the Sentry DSN at an https endpoint that `connect-src` allows (or a tunnel route on the site), or remove it.
+
+### F12 — Rabdi `eth_getLogs` window shrank below 200 blocks, and its error is a retryable `-32603`
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node · **Kind:** Gap · **Found in:** 2026-12-04-rabdi-support T04
+- **What happened:** around 20:30 UTC, 10-block `eth_getLogs` ranges 200 and 400 blocks behind head failed with `segment_range_of … NotImplemented`, while 50 and 10 behind worked (T01 measured ~730–830 at 16:50; see F09). The failure is sent as `-32603` "internal error", which generic clients (viem's default retry policy) retry several times before giving up, so every out-of-window call costs seconds. A full history read therefore needs a block-and-receipt walk: measured ~265 blocks/s at 550 calls/s (keyed 400 + public 150, no 429), about 2 calls per block in busy periods, ~1.5 h for the 1.51M blocks.
+- **What would help:** history `eth_getLogs` (F01); until then, a stable, documented window and a non-retryable error code (for example `-32601`/`-32005` with "history not available"), or a bulk per-range receipts method so indexers don't spend one call per transaction.

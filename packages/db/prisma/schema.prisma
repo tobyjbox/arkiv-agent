@@ -91,6 +91,8 @@ model SyncState {
   chainHead    BigInt
   /// Unix ms of the last successful sync tick, even one that found no new blocks.
   syncedAtMs   BigInt
+  /// Unix ms when the index first caught up with the chain (its history is complete); null while the first build runs.
+  historyCompleteAtMs BigInt?
 }
 
 /// AI dataset descriptions (T04), cached per dataset and regenerated only when its schema changes.

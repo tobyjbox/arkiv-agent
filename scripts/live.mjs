@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // `pnpm live`: everything ArkivAgent needs, in one terminal. Starts the indexer in watch mode (it
 // follows the chain, decodes records and re-stores the Insights, Financials and Arkiv-Decode results
-// every 30 s) and the app. Ctrl-C stops both. Pass `--start` to serve the production build instead
+// every 30 s) for both networks, each into its own index, and the app. Ctrl-C stops both. Pass `--start` to serve the production build instead
 // of the dev server.
 import { spawn } from "node:child_process";
 
@@ -12,7 +12,7 @@ const run = (name, args) => {
   return child;
 };
 
-const indexer = run("the indexer", ["index", "--watch"]);
+const indexer = run("the indexer", ["index", "--network", "both", "--watch"]);
 const web = run("the app", [app]);
 
 let isStopping = false;

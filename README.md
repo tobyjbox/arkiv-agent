@@ -61,9 +61,9 @@ ArkivAgent reads Rabdi and Tiramisu, one at a time, and never mixes them on a pa
 - **URLs.** No `network` parameter means Rabdi; Tiramisu pages carry `?network=tiramisu`, so a shared
   link always opens the network it was copied from. Your last choice is remembered only for `/`.
 - **Indexes.** Each network has its own index, built with `pnpm index --network rabdi --watch` (or
-  `--network tiramisu`). A network without one shows how to build it, with the picker still there.
-  Rabdi's first run walks every block through the public endpoint and takes several hours; until it
-  ends, the sync indicator says "History loading · N%" and the history pages say which blocks are in.
+  `--network tiramisu`, or `both`). A network without one shows how to build it, with the picker still there.
+  Rabdi's first run walks every block (about an hour with an access key, longer on the public
+  endpoint); until it ends, the sync indicator says "History loading · N%" and the history pages say which blocks are in.
 - **What differs on Rabdi.** Rabdi's query language has no `NOT` (so no "is not"), only filters on
   indexed attributes return anything, and a page holds at most 100 rows. Ask refuses such conditions
   with the reason instead of returning nothing. Dataset snippets are SDK 1.0 code on Rabdi
@@ -184,7 +184,9 @@ All optional. ArkivAgent runs with the `.env.example` defaults.
 | `ARKIV_RPS` | Indexer decode rate in requests per second (default 8, or 25 with `ARKIV_API_KEY`). |
 | `GLM_PRICE` | `off` stops the GLM/USD price lookups (see [Outbound calls](#outbound-calls)); the Financials page then shows GLM only. |
 | `ARKIV_FEE_RPS` | `pnpm fees` rate in requests per second (default 3, to leave the indexer its budget). |
-| `DATABASE_URL` | Where the SQLite index lives (default `file:./data/arkiv-agent.db`). |
+| `DATABASE_URL` | Where the Tiramisu index lives (default `file:./data/arkiv-agent.db`, the path it always had). |
+| `DATABASE_URL_RABDI` | Where the Rabdi index lives (default `file:./data/arkiv-agent-rabdi.db`). |
+| `ARKIV_RABDI_KEYED_RPS`, `ARKIV_RABDI_PUBLIC_RPS` | Rabdi indexer budgets in calls per second, run in parallel (default 400 with `ARKIV_RABDI_ACCESS_KEY`, and 150 on the public endpoint). |
 | `PORT` | App port (default 3101). |
 | `ARKIV_AGENT_HOST`, `ARKIV_AGENT_ALLOWED_HOSTS` | Shell variables, not `.env`. ArkivAgent listens on 127.0.0.1 and answers to localhost names only. To open it to your network: `ARKIV_AGENT_HOST=0.0.0.0 ARKIV_AGENT_ALLOWED_HOSTS=my-laptop.local pnpm start`. |
 
@@ -193,7 +195,7 @@ All optional. ArkivAgent runs with the `.env.example` defaults.
 | Command | What it does |
 |---|---|
 | `pnpm live` | The indexer in watch mode and the app together (`pnpm live --start` serves the production build). |
-| `pnpm index` / `pnpm index --watch` | Sync the index once / keep following the chain. Add `--network rabdi` or `--network tiramisu` to pick the network's index. |
+| `pnpm index` / `pnpm index --watch` | Sync the index once / keep following the chain. `--network rabdi\|tiramisu\|both` picks the network (default `ARKIV_NETWORK`, else Rabdi). The first Rabdi run walks every block (about an hour with an access key) and resumes where it stopped. |
 | `pnpm fees [--limit N]` | Sample fees from the receipts of N recent writes (default 1,500) for the Financials page. Skips transactions it already has. |
 | `pnpm aggregates` | Work out and store the Insights, Financials and Arkiv-Decode results now, without syncing. The indexer does this itself; this is for when it isn't running. |
 | `pnpm index:verify --attrs 20` | Compare the index with the chain: live count, plus names, types and values of 20 random records. |

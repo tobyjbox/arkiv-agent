@@ -1,5 +1,7 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
+import type { NetworkId } from "@arkiv-agent/core";
 
 /** The pnpm workspace root, found by walking up from the current directory. */
 export function repoRoot(from = process.cwd()): string {
@@ -9,16 +11,41 @@ export function repoRoot(from = process.cwd()): string {
   }
 }
 
-/** Absolute SQLite path: DATABASE_URL (`file:` path, relative to the repo root) or data/arkiv-agent.db. */
-export function databasePath(): string {
-  const root = repoRoot();
-  try {
-    process.loadEnvFile(join(root, ".env"));
-  } catch {
-    // no .env: defaults apply
+/**
+ * One index per network, each its own SQLite file. Tiramisu keeps the path it always had, so an
+ * existing index works without a rebuild; Rabdi gets its own file and env var.
+ */
+export const DATABASE_ENV: Readonly<Record<NetworkId, { env: string; file: string }>> = {
+  tiramisu: { env: "DATABASE_URL", file: "file:./data/arkiv-agent.db" },
+  rabdi: { env: "DATABASE_URL_RABDI", file: "file:./data/arkiv-agent-rabdi.db" },
+};
+
+// Which index a call without an explicit network reads: a scope set by `withNetwork` (per request in
+// the app), else the process default (`setDefaultNetwork`, the indexer's `--network`), else Tiramisu,
+// which is what every reader meant before networks existed.
+const scope = new AsyncLocalStorage<NetworkId>();
+let processDefault: NetworkId = "tiramisu";
+
+export const setDefaultNetwork = (network: NetworkId) => { processDefault = network; };
+export const withNetwork = <T>(network: NetworkId, fn: () => T): T => scope.run(network, fn);
+export const activeNetwork = (): NetworkId => scope.getStore() ?? processDefault;
+
+let root: string | null = null;
+
+/** Absolute SQLite path for a network's index: its env var (`file:` path, relative to the repo root) or its default file. */
+export function databasePath(network: NetworkId = activeNetwork()): string {
+  // Once per process: readers call this on every query (`readDb()` defaults).
+  if (!root) {
+    root = repoRoot();
+    try {
+      process.loadEnvFile(join(root, ".env"));
+    } catch {
+      // no .env: defaults apply
+    }
   }
-  const raw = (process.env.DATABASE_URL ?? "file:./data/arkiv-agent.db").replace(/^file:/, "");
+  const { env, file } = DATABASE_ENV[network];
+  const raw = (process.env[env] ?? file).replace(/^file:/, "");
   return raw === ":memory:" || isAbsolute(raw) ? raw : join(root, raw);
 }
 
-export const databaseUrl = () => `file:${databasePath()}`;
+export const databaseUrl = (network: NetworkId = activeNetwork()) => `file:${databasePath(network)}`;

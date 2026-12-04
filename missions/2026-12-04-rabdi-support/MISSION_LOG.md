@@ -34,8 +34,8 @@
 - 2026-12-04T17:17:09Z NUDGE T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (watcher live)
 - 2026-12-04T17:18:12Z INBOX A11 accepted: T04 backfill keyed + public in parallel (owner).
 - 2026-12-04T17:19:27Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live; identity now registered)
-- 2026-12-04T17:19:27Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id local_01e13dc5-31ff-496b-9a74-b33dbad6b51b
-- 2026-12-04T17:19:35Z HANDOVER correction: accepting thread id is local_0c31e9ca-c04a-47c3-8c1e-0cc0cb63bce9 (per ak-orch.sh claim), not the id in the line above
+- 2026-12-04T17:19:27Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id <session>
+- 2026-12-04T17:19:35Z HANDOVER correction: accepting thread id is <session> (per ak-orch.sh claim), not the id in the line above
 - 2026-12-04T17:21:04Z HANDOFF T09@255316c detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/rabdi-decode:tasks/T09-rabdi-decode.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
 - 2026-12-04T17:21:51Z HANDOFF T10@87703dc detected: row review 4/4 by arkiv-agent_ux_designer_claude-code_opus-5.5-med; handoff feat/light-theme-ux:tasks/T10-light-theme-ux.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
 - 2026-12-04T17:22:05Z HANDOFF T09@255316c adjudicated: accepted. Merged 4271c23; gate on merged tree: vitest 686/686, typecheck, build green. Hygiene clean (key, session ids, home paths, author email). Fixture writers (health-probe, hydra.observation public chain data) accepted. Flags for T04: wire enrich format: network.id; map SDK 1.0 getEntity rows (indexed, bytes) or skip current-state read for Rabdi; run indexer migration before app. arkiv.schema discriminator not network-gated: noted, not a finding.
@@ -46,3 +46,10 @@
 - 2026-12-04T17:26:14Z INBOX A12 accepted: T10 decisions confirmed; T11 light theme build (coder2, draft, deps T05, T10).
 - 2026-12-04T20:20:21Z CHASE T04 -> arkiv-agent_coder_claude-code_opus-5.5-extra: stalled since 17:28 (usage limit; last 245176a, worktree clean); resume message delivered
 - 2026-12-04T20:20:21Z CHASE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med: stalled since 17:28 (usage limit; last 79f061d, worktree clean); resume message delivered
+- 2026-12-04T20:30:41Z HANDOFF T04@402a41c detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra; handoff feat/rabdi-indexer:tasks/T04-indexer-per-network.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
+- 2026-12-04T20:31:35Z HANDOFF T04@402a41c adjudicated: accepted. Merged a488b1f; gate on merged tree: vitest 704/704, typecheck, build green; hygiene clean. Feedback F12 after F11. Flags carried to T05: app readers default to Tiramisu until T05 scopes requests with withNetwork; banner block range via readCursor(readDb(network)). Noted: pnpm index default now Rabdi; first Rabdi backfill ~1.5 h keyed.
+- 2026-12-04T20:31:35Z HANDOFF T04@402a41c dispatched: none eligible (T06, T07, T11 wait on T05)
+- 2026-12-04T20:32:28Z INBOX A13 accepted: light theme in PLAN body; T11 split -> T11 coder (ready), T12 coder2 (draft, deps T05, T11); T06 deps + T12.
+- 2026-12-04T20:32:28Z DISPATCH T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/light-theme from main, .env symlinked.
+- 2026-12-04T20:32:35Z NUDGE T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
+- 2026-12-04T20:33:19Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med (board: light theme split per A13; T12 is yours after T05)
