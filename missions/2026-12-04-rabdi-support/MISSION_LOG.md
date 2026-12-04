@@ -32,3 +32,4 @@
 - 2026-12-04T17:17:04Z INBOX A10 accepted: T10 light theme UX spec (ux_designer, ready).
 - 2026-12-04T17:17:04Z DISPATCH T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med. Preflight as T02 (grant=standing; notify via ak-orch.sh thread arkiv-agent, ak-nudge; mode=event; recovery=scan-on-turn + akrh).
 - 2026-12-04T17:17:09Z NUDGE T10 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (watcher live)
+- 2026-12-04T17:18:12Z INBOX A11 accepted: T04 backfill keyed + public in parallel (owner).
