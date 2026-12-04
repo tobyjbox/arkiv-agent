@@ -10,9 +10,11 @@ import { AboutInfo } from "../../components/ui/about-info";
 import { glm } from "../../lib/glm";
 import { isIndexReady } from "../../lib/db";
 import { ResultsPending } from "../../components/ui/results-pending";
+import { titled } from "../../lib/metadata";
+import { NetAnchor } from "../../components/shell/network-context";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Insights · ArkivAgent" };
+export const generateMetadata = () => titled("Insights");
 
 const delta = (now: number, before: number | undefined, period: number) => {
   if (before === undefined) return "first period on Tiramisu";
@@ -22,7 +24,7 @@ const delta = (now: number, before: number | undefined, period: number) => {
 };
 
 export default async function PulsePage({ searchParams }: { searchParams: Promise<{ period?: string; load?: string }> }) {
-  if (!isIndexReady()) return null;
+  if (!(await isIndexReady())) return null;
   const params = await searchParams;
   const period = (PERIODS as readonly number[]).includes(Number(params.period)) ? (Number(params.period) as Period) : 30;
   const includeLoad = params.load === "1";
@@ -69,11 +71,11 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
             <Sparkline points={t.series} height={28} className="mt-2 text-accent" />
           </div>
         ))}
-        <a href="/financials" className="rounded-md bg-surface p-5 hover:bg-raised" title="Estimated from the fee model and each write's payload size; see Cost for the model and its error.">
+        <NetAnchor href="/financials" className="rounded-md bg-surface p-5 hover:bg-raised" title="Estimated from the fee model and each write's payload size; see Cost for the model and its error.">
           <div className="label text-text-tertiary">GLM spent (est.)</div>
           <div className="stat mt-1">{spend ? glm(spend.glm) : "—"}</div>
           <div className="caption mt-1 text-text-secondary">{spend ? `range ${glm(spend.low)} to ${glm(spend.high)}` : "needs sampled fees (pnpm fees)"}</div>
-        </a>
+        </NetAnchor>
       </section>
       {includeLoad && <p className="rounded-md px-4 py-2 caption tint-warn">Load generators included: {p.loadWallets} wallets that write thousands of records an hour dominate these totals.</p>}
 
@@ -105,7 +107,7 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
               {p.projects.map((a) => (
                 <tr key={a.project} className="border-b border-border-subtle last:border-0">
                   <td className="max-w-[28ch] truncate px-4 py-2">
-                    {a.isLabel ? <a href={`/catalogue?q=${encodeURIComponent(a.project)}`} className="font-mono text-[13px] hover:underline">{a.project}</a>
+                    {a.isLabel ? <NetAnchor href={`/catalogue?q=${encodeURIComponent(a.project)}`} className="font-mono text-[13px] hover:underline">{a.project}</NetAnchor>
                       : <span className="font-mono text-[13px] text-text-secondary" title="A wallet without a project label">{`${a.project.slice(0, 8)}…${a.project.slice(-4)}`}</span>}
                   </td>
                   <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(a.writes)}</td>

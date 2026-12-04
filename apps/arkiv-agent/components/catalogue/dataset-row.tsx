@@ -1,5 +1,5 @@
 import { AlertTriangle, Clock, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { NetLink } from "../shell/network-context";
 import type { DatasetRow as Row } from "../../lib/catalogue";
 import { ago, duration, formatCount, middle, percent } from "../../lib/format";
 import { RollingNumber } from "../ui/rolling-number";
@@ -18,13 +18,13 @@ export function DatasetRow({ row, ageSeconds, description, flash, onPrefetch }: 
     <tr className={`group relative border-b border-border-subtle hover:bg-raised ${flash === "new" ? "row-in flash" : flash === "changed" ? "flash" : ""}`}
       onMouseEnter={onPrefetch} onFocus={onPrefetch}>
       <td className="px-3 py-2.5 align-top">
-        <Link href={`/catalogue/${row.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+        <NetLink href={`/catalogue/${row.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
           <span className="flex items-center gap-2">
             <span className={`size-2 shrink-0 rounded-full ${isActive ? "bg-live" : "bg-text-tertiary"}`} role="img" aria-label={isActive ? "active in last hour" : "no writes in last hour"} />
             <span className="font-mono text-[13px] text-text-primary">{row.name}</span>
             {row.isLoadGenerator && <span className="caption rounded-sm px-1.5 tint-warn">load generator</span>}
           </span>
-        </Link>
+        </NetLink>
         <div className="mt-0.5 flex items-center gap-2 pl-4 caption text-text-tertiary">
           {description ? (
             <span className="flex min-w-0 items-center gap-1 text-ai"><Sparkles size={12} aria-hidden /><span className="truncate">{description}</span></span>

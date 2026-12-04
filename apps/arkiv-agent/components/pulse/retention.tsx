@@ -2,6 +2,7 @@
 
 import { Check, Minus, X } from "lucide-react";
 import { useState } from "react";
+import { NetAnchor } from "../shell/network-context";
 
 type Marks = { d7: boolean | null; d14: boolean | null; d30: boolean | null };
 export type CohortView = {
@@ -66,7 +67,7 @@ export function Retention({ cohorts, hasEvents }: { cohorts: CohortView[]; hasEv
           <ul className="max-h-[260px] divide-y divide-border-subtle overflow-auto">
             {c.projects.map((p) => (
               <li key={p.project} className="flex items-center justify-between gap-2 px-4 py-1.5">
-                <a href={`/catalogue?q=${encodeURIComponent(p.project)}`} className="truncate font-mono text-[13px] hover:underline">{p.project}</a>
+                <NetAnchor href={`/catalogue?q=${encodeURIComponent(p.project)}`} className="truncate font-mono text-[13px] hover:underline">{p.project}</NetAnchor>
                 <span className="flex shrink-0 gap-2 caption">
                   {keys.map((k) => (
                     <span key={k} className="flex items-center gap-0.5" title={`${WINDOW_LABEL[k]} (${WINDOW_DAYS[k]}): ${p.marks[k] === null ? "window not reached" : p.marks[k] ? "wrote" : "did not write"}`}>

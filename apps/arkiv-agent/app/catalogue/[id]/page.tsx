@@ -1,6 +1,6 @@
 import { datasetSnippet, getDataset, recentRecords } from "@arkiv-agent/catalogue";
 import { AlertTriangle, ExternalLink, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { NetLink } from "../../../components/shell/network-context";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActivityChart } from "../../../components/dataset/activity-chart";
@@ -10,8 +10,10 @@ import { DatasetLive } from "../../../components/dataset/dataset-live";
 import { SchemaTable } from "../../../components/dataset/schema-table";
 import { SdkSnippet } from "../../../components/dataset/sdk-snippet";
 import { CopyButton } from "../../../components/ui/copy-button";
-import { isIndexReady } from "../../../lib/db";
+import { isIndexReady, pageNetwork } from "../../../lib/db";
 import { BLOCK_SECONDS, formatCount, middle, percent } from "../../../lib/format";
+import { titled } from "../../../lib/metadata";
+import { dataExplorerQuery } from "../../../lib/network-links";
 
 export const dynamic = "force-dynamic";
 
@@ -19,19 +21,20 @@ export const dynamic = "force-dynamic";
 const datasetFor = cache(getDataset);
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  if (!isIndexReady()) return {};
+  if (!(await isIndexReady())) return {};
   const detail = datasetFor((await params).id);
-  return { title: `${detail ? detail.dataset.name : "Dataset not found"} · ArkivAgent` };
+  return titled(detail ? detail.dataset.name : "Dataset not found");
 }
 
 export default async function DatasetPage({ params }: { params: Promise<{ id: string }> }) {
-  if (!isIndexReady()) return null;
+  if (!(await isIndexReady())) return null;
   const { id } = await params;
   const detail = datasetFor(id);
   if (!detail) notFound();
   const { dataset: d, chainHead, activity } = detail;
   const live = { dataset: d, chainHead, records: recentRecords(id) };
   const snippet = datasetSnippet(d);
+  const explorer = dataExplorerQuery(await pageNetwork(), snippet.query);
   const isActive = (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
   const project = d.project.method === "label" ? d.project.label : middle(d.project.label);
 
@@ -39,7 +42,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ id: st
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 pb-10 pt-8 sm:px-6">
       <header className="space-y-3">
         <nav aria-label="Breadcrumb" className="caption text-text-tertiary">
-          <Link href="/catalogue" className="hover:text-text-primary">← Catalogue</Link> / {project} / {d.name}
+          <NetLink href="/catalogue" className="hover:text-text-primary">← Catalogue</NetLink> / {project} / {d.name}
         </nav>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">{d.name}</h1>
@@ -47,13 +50,13 @@ export default async function DatasetPage({ params }: { params: Promise<{ id: st
             {d.liveCount === 0 ? "All expired" : isActive ? "● Active" : "Quiet"}
           </span>
           {!d.unqueryable && <div className="ml-auto flex gap-2">
-            <Link href={`/ask?scope=${d.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-ai/40 px-4 text-text-primary hover:bg-raised">
+            <NetLink href={`/ask?scope=${d.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-ai/40 px-4 text-text-primary hover:bg-raised">
               <Sparkles size={16} className="text-ai" aria-hidden /> Ask about this dataset
-            </Link>
+            </NetLink>
             <a href="#read" className="inline-flex h-9 items-center rounded-md bg-accent px-4 font-medium text-on-accent">Copy SDK snippet</a>
-            <a href={`https://data.arkiv.network/?q=${encodeURIComponent(snippet.query)}`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-default px-4 text-text-primary hover:bg-raised">
+            {explorer && <a href={explorer} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-default px-4 text-text-primary hover:bg-raised">
               <ExternalLink size={16} className="text-info" aria-hidden /> Open Data Explorer<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            </a>}
           </div>}
         </div>
         <p className="flex flex-wrap items-center gap-2 text-text-secondary">

@@ -18,7 +18,7 @@ const takeClaudeCall = createRateLimit(20);
 
 /** Question → interpretation (no chain read yet), so the screen can show it before results arrive. */
 export async function POST(request: Request) {
-  const refused = refuseCrossSite(request) ?? indexNotReady();
+  const refused = refuseCrossSite(request) ?? indexNotReady(request);
   if (refused) return refused;
   if (hasAskKey() && !takeClaudeCall()) return Response.json({ error: "Too many questions this minute. Try again shortly." }, { status: 429 });
   const body = Body.safeParse(await request.json().catch(() => null));

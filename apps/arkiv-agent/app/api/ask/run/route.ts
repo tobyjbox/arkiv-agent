@@ -18,7 +18,7 @@ const Body = z.object({
  * compiled here with the SDK builders, so an edited chip can't smuggle in anything else.
  */
 export async function POST(request: Request) {
-  const refused = refuseCrossSite(request) ?? indexNotReady();
+  const refused = refuseCrossSite(request) ?? indexNotReady(request);
   if (refused) return refused;
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Expected { plan, cursor?, block? }." }, { status: 400 });

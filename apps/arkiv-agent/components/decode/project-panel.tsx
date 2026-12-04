@@ -6,6 +6,7 @@ import { archetypeLabel } from "@arkiv-agent/decode/purpose";
 import { formatCount, middle } from "../../lib/format";
 import { DatasetRecords } from "./dataset-records";
 import { ARCHETYPE_COLOR } from "./palette";
+import { NetAnchor } from "../shell/network-context";
 
 export const ARCHETYPE_LABEL = (id: ArchetypeId) => archetypeLabel(id);
 const name = (p: Pick<DecodeProject, "label" | "isLabel">) => (p.isLabel ? p.label : middle(p.label));
@@ -67,7 +68,7 @@ export function ProjectPanel({ decode, project, datasetId, onCloseDataset, onSel
           <button type="button" onClick={() => onSelect(null)} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Back</button>
         </div>
         <p className="caption mt-1 text-text-secondary">{formatCount(project.live)} live records · {project.datasets.length} dataset{project.datasets.length === 1 ? "" : "s"} · {project.writers} writer{project.writers === 1 ? "" : "s"}</p>
-        {project.isLabel && <a href={`/catalogue?q=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</a>}
+        {project.isLabel && <NetAnchor href={`/catalogue?q=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>}
       </div>
 
       <section>
@@ -89,9 +90,9 @@ export function ProjectPanel({ decode, project, datasetId, onCloseDataset, onSel
               const to = e.to === null ? null : ids.get(e.to);
               return (
                 <li key={`${e.from}|${e.attr}|${e.to}`} className="mono-sm leading-5">
-                  <a href={`/catalogue/${e.from}`} className="hover:underline">{ids.get(e.from)?.name ?? e.from}</a>
+                  <NetAnchor href={`/catalogue/${e.from}`} className="hover:underline">{ids.get(e.from)?.name ?? e.from}</NetAnchor>
                   <span className="text-text-tertiary">.{e.attr} → </span>
-                  {to ? <a href={`/catalogue/${e.to}`} className="hover:underline">{to.name}</a> : <span className="text-danger">not in the catalogue</span>}
+                  {to ? <NetAnchor href={`/catalogue/${e.to}`} className="hover:underline">{to.name}</NetAnchor> : <span className="text-danger">not in the catalogue</span>}
                   {to && !own.has(e.to!) && <span className="caption text-info"> ({name(to.project)})</span>}
                   {!own.has(e.from) && <span className="caption text-info"> (from {labelOf(ids.get(e.from)?.project.id ?? "")})</span>}
                   <span className="caption block font-sans text-text-tertiary">{formatCount(e.count)} link{e.count === 1 ? "" : "s"}{e.broken ? <span className="text-danger">, {formatCount(e.broken)} broken</span> : ""}{e.isImplicit ? ", stored as text" : ""}</span>
@@ -118,7 +119,7 @@ export function ProjectPanel({ decode, project, datasetId, onCloseDataset, onSel
           <ul className="mt-1 space-y-1.5">
             {flagged.map((d) => (
               <li key={d.id}>
-                <a href={`/catalogue/${d.id}`} className="mono-sm hover:underline">{d.name}</a>{d.isSealed && <span className="caption text-text-tertiary"> (payload encrypted)</span>}
+                <NetAnchor href={`/catalogue/${d.id}`} className="mono-sm hover:underline">{d.name}</NetAnchor>{d.isSealed && <span className="caption text-text-tertiary"> (payload encrypted)</span>}
                 <span className="caption block text-text-secondary">{d.flags.map((f) => `${f.category}: ${f.fields.join(", ")}`).join(" · ")}</span>
               </li>
             ))}

@@ -1,13 +1,21 @@
 "use client";
 
-import { Search, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Search, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { CatalogueData } from "../../lib/catalogue";
+import { switchNetwork, useNetHref, useNetwork } from "./network-context";
 
-/** ⌘K: jump to a dataset by name, project or attribute. (Ask Arkiv joins it in T05.) */
-export function CommandPalette() {
+type Option = { key: string; run: () => void; label: ReactNode; isCommand: boolean };
+
+/**
+ * ⌘K: jump to a dataset by name, project or attribute, ask the text as a question, or switch network
+ * (design/08: one "Switch to …" command per other network). Without an index only switching is offered.
+ */
+export function CommandPalette({ isLive }: { isLive: boolean }) {
   const router = useRouter();
+  const net = useNetHref();
+  const { id, networks } = useNetwork();
   const [isOpen, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -28,8 +36,10 @@ export function CommandPalette() {
   useEffect(() => {
     if (!isOpen) return;
     input.current?.focus();
-    void fetch("/api/catalogue").then((r) => r.json()).then((d: CatalogueData) => setRows(d.rows.filter((x) => !x.isLoadGenerator)));
-  }, [isOpen]);
+    if (!isLive) return;
+    void fetch(net("/api/catalogue")).then((r) => r.json()).then((d: CatalogueData) => setRows(d.rows.filter((x) => !x.isLoadGenerator))).catch(() => setRows([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, isLive]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -37,18 +47,23 @@ export function CommandPalette() {
     return rows.filter(hit).slice(0, 8);
   }, [rows, query]);
 
-  const go = (id: string) => {
-    setOpen(false);
-    setQuery("");
-    router.push(`/catalogue/${id}`);
-  };
-  /** The last option: send the text to Ask Arkiv as a question. */
-  const askIndex = query.trim() ? matches.length : -1;
-  const ask = () => {
-    setOpen(false);
-    setQuery("");
-    router.push(`/ask?q=${encodeURIComponent(query.trim())}`);
-  };
+  const close = () => { setOpen(false); setQuery(""); };
+  const text = query.trim();
+  const options: Option[] = [
+    ...matches.map((r) => ({
+      key: r.id, isCommand: false, run: () => { close(); router.push(net(`/catalogue/${r.id}`)); },
+      label: <><span className="font-mono text-[13px]">{r.name}</span><span className="caption text-text-tertiary">{r.project.label}</span></>,
+    })),
+    // The last dataset option: send the text to Ask Arkiv as a question.
+    ...(text && isLive ? [{
+      key: "ask", isCommand: true, run: () => { close(); router.push(net(`/ask?q=${encodeURIComponent(text)}`)); },
+      label: <><Sparkles size={14} className="shrink-0 text-ai" aria-hidden /><span className="truncate">Ask Arkiv: “{text}”</span></>,
+    }] : []),
+    ...networks.filter((n) => n.id !== id && (!text || `switch to ${n.name}`.toLowerCase().includes(text.toLowerCase()))).map((n) => ({
+      key: `net-${n.id}`, isCommand: true, run: () => { close(); switchNetwork(n.id, n.name); },
+      label: <><ArrowLeftRight size={14} className="shrink-0 text-text-secondary" aria-hidden /><span>Switch to {n.name}</span></>,
+    })),
+  ];
 
   return (
     <>
@@ -57,17 +72,16 @@ export function CommandPalette() {
       </button>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/70 pt-[12vh]" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-modal aria-label="Search datasets" className="w-full max-w-xl overflow-hidden rounded-lg border border-border-default bg-overlay shadow-[0_8px_24px_rgba(0,0,0,0.45)]" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal aria-label="Search datasets and commands" className="w-full max-w-xl overflow-hidden rounded-lg border border-border-default bg-overlay shadow-[0_8px_24px_rgba(0,0,0,0.45)]" onClick={(e) => e.stopPropagation()}>
             <input
               ref={input}
               value={query}
               onChange={(e) => { setQuery(e.target.value); setActive(0); }}
               onKeyDown={(e) => {
                 if (e.key === "Escape") setOpen(false);
-                if (e.key === "ArrowDown") setActive((a) => Math.min(a + 1, Math.max(matches.length - 1, askIndex)));
+                if (e.key === "ArrowDown") setActive((a) => Math.min(a + 1, options.length - 1));
                 if (e.key === "ArrowUp") setActive((a) => Math.max(a - 1, 0));
-                if (e.key === "Enter" && active === askIndex) ask();
-                else if (e.key === "Enter" && matches[active]) go(matches[active].id);
+                if (e.key === "Enter") options[active]?.run();
               }}
               placeholder="Search datasets, attributes, projects…"
               role="combobox"
@@ -76,21 +90,13 @@ export function CommandPalette() {
               className="w-full border-b border-border-subtle bg-transparent px-4 py-3 text-[16px] outline-none placeholder:text-text-tertiary"
             />
             <ul id="palette-results" role="listbox" className="max-h-80 overflow-auto py-1">
-              {matches.map((r, i) => (
-                <li key={r.id} role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onClick={() => go(r.id)}
-                  className={`flex cursor-pointer items-center justify-between px-4 py-2 ${i === active ? "bg-raised" : ""}`}>
-                  <span className="font-mono text-[13px]">{r.name}</span>
-                  <span className="caption text-text-tertiary">{r.project.label}</span>
+              {isLive && !matches.length && <li className="px-4 py-3 text-text-tertiary">No datasets match.</li>}
+              {options.map((o, i) => (
+                <li key={o.key} role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onClick={o.run}
+                  className={`flex cursor-pointer items-center px-4 py-2 ${o.isCommand ? "gap-2" : "justify-between"} ${o.isCommand && (i === 0 || !options[i - 1]!.isCommand) ? "border-t border-border-subtle" : ""} ${i === active ? "bg-raised" : ""}`}>
+                  {o.label}
                 </li>
               ))}
-              {!matches.length && <li className="px-4 py-3 text-text-tertiary">No datasets match.</li>}
-              {askIndex >= 0 && (
-                <li role="option" aria-selected={active === askIndex} onMouseEnter={() => setActive(askIndex)} onClick={ask}
-                  className={`flex cursor-pointer items-center gap-2 border-t border-border-subtle px-4 py-2 ${active === askIndex ? "bg-raised" : ""}`}>
-                  <Sparkles size={14} className="shrink-0 text-ai" aria-hidden />
-                  <span className="truncate">Ask Arkiv: “{query.trim()}”</span>
-                </li>
-              )}
             </ul>
           </div>
         </div>

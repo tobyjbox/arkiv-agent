@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   if (raw !== null && !/^\d{1,15}$/.test(raw)) {
     return Response.json({ error: "since must be a cursor returned by this endpoint" }, { status: 400 });
   }
-  const notReady = indexNotReady();
+  const notReady = indexNotReady(request);
   if (notReady) return notReady;
   const feed = await readFeed(prisma, raw === null ? null : Number(raw));
   return json(request, feed, { headers: { "Cache-Control": "no-store" } });

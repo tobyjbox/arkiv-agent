@@ -3,12 +3,13 @@ import { DecodeView } from "../../components/decode/decode-view";
 import { RefreshOnChange } from "../../components/pulse/refresh";
 import { ResultsPending } from "../../components/ui/results-pending";
 import { isIndexReady } from "../../lib/db";
+import { titled } from "../../lib/metadata";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Arkiv-Decode · ArkivAgent" };
+export const generateMetadata = () => titled("Arkiv-Decode");
 
-export default function DecodePage() {
-  if (!isIndexReady()) return null;
+export default async function DecodePage() {
+  if (!(await isIndexReady())) return null;
   const decode = getDecode();
   if (!decode) return <ResultsPending title="Arkiv-Decode" />;
   return (

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  * `?records=live` answers with the live records instead, a page at a time (attributes only), for Arkiv-Decode's table.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const notReady = indexNotReady();
+  const notReady = indexNotReady(request);
   if (notReady) return notReady;
   const { id } = await params;
   const detail = getDataset(id);

@@ -2,6 +2,7 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { CatalogueData, DatasetRow } from "../../lib/catalogue";
+import { useNetHref } from "../shell/network-context";
 
 const FLASH_MS = 2_000;
 /** Pattern 4 batch rule: more changes than this in one tick are applied without per-row motion. */
@@ -17,6 +18,7 @@ const isChanged = (a: DatasetRow, b: DatasetRow) => a.liveCount !== b.liveCount 
  * reorder under the hand). `list` is the list's scroll pane.
  */
 export function useLiveRows(initial: CatalogueData, version: number, list: RefObject<HTMLElement | null>) {
+  const net = useNetHref();
   const [data, setData] = useState(initial);
   const [flashes, setFlashes] = useState(new Map<string, Flash>());
   const [held, setHeld] = useState<{ next: CatalogueData; diff: Map<string, Flash> } | null>(null);
@@ -38,7 +40,7 @@ export function useLiveRows(initial: CatalogueData, version: number, list: RefOb
     if (version === 0) return;
     let isStale = false;
     setRefreshing(true);
-    void fetch("/api/catalogue", { cache: "no-store" })
+    void fetch(net("/api/catalogue"), { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<CatalogueData>) : null))
       .then((next) => {
         if (!next || isStale) return;

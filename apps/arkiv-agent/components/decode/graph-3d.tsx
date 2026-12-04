@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { IntroHud, type IntroStep } from "./intro-hud";
 import type { CloudRecord } from "./records-cloud";
 import { ARCHETYPE_COLOR, BROKEN_COLOR, escapeHtml, flagColor, LINK_KINDS, MEMBER_COLOR } from "./palette";
+import { NetAnchor, useNetHref } from "../shell/network-context";
 
 export type ColorBy = "purpose" | "privacy";
 type Node = GraphNode & { x?: number; y?: number; z?: number };
@@ -27,6 +28,7 @@ type Cloud = { id: string; label: string; shown: number; live: number; status: "
 
 /** The 3D map: projects are glowing hubs, their datasets orbit them, and light runs along the links between records. */
 export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
+  const net = useNetHref();
   const box = useRef<HTMLDivElement>(null);
   // biome-ignore lint/suspicious/noExplicitAny: 3d-force-graph's instance type is a chained builder
   const graph = useRef<any>(null);
@@ -140,7 +142,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
           const reach = Math.max(1, Math.hypot(node.x ?? 0, node.y ?? 0, node.z ?? 0));
           const ratio = 1 + 215 / reach;
           g.cameraPosition({ x: (node.x ?? 0) * ratio, y: (node.y ?? 0) * ratio, z: (node.z ?? 0) * ratio }, { x: node.x ?? 0, y: node.y ?? 0, z: node.z ?? 0 }, 1000);
-          void Promise.all([fetch(`/api/datasets/${encodeURIComponent(node.id)}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not found")))), import("./records-cloud")])
+          void Promise.all([fetch(net(`/api/datasets/${encodeURIComponent(node.id)}`)).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not found")))), import("./records-cloud")])
             .then(([body, { createRecordCloud }]) => {
               if (cloudRef.current !== token) return;
               const records = ((body as { records?: CloudRecord[] }).records ?? []).slice(0, CLOUD_RECORDS);
@@ -280,7 +282,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
         <p aria-live="polite" className="fade-in pointer-events-auto absolute left-1/2 top-24 flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-2 rounded-full border border-border-default bg-canvas/85 px-3.5 py-1.5 caption text-text-secondary backdrop-blur">
           <span className="mono-sm max-w-[24ch] truncate text-text-primary">{cloud.label}</span>
           {cloud.status === "loading" ? "reading records…" : cloud.status === "empty" ? "no decoded records to show" : cloud.status === "failed" ? "its records could not be read" : `${cloud.shown} newest of ${cloud.live.toLocaleString("en")} live records`}
-          <a href={`/catalogue/${cloud.id}`} className="text-accent hover:underline">Open dataset</a>
+          <NetAnchor href={`/catalogue/${cloud.id}`} className="text-accent hover:underline">Open dataset</NetAnchor>
         </p>
       )}
     </div>

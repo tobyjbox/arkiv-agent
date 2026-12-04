@@ -1,5 +1,5 @@
 import { estimatedSpend, feeSummary, glmPriceOrClose, SPEND_DAYS, type SpendDays } from "@arkiv-agent/cost";
-import Link from "next/link";
+import { NetLink } from "../../components/shell/network-context";
 import { Calculator } from "../../components/cost/calculator";
 import { PriceChart } from "../../components/cost/price-chart";
 import { FeeScatter } from "../../components/cost/fee-scatter";
@@ -10,6 +10,7 @@ import { formatCount } from "../../lib/format";
 import { parseRange } from "../../lib/price-range";
 import { isIndexReady } from "../../lib/db";
 import { ResultsPending } from "../../components/ui/results-pending";
+import { titled } from "../../lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ const PRICE_NOTE = {
   failed: "No GLM price source answered, so amounts are shown in GLM only.",
   off: "USD amounts are off (GLM_PRICE=off), so amounts are shown in GLM only.",
 };
-export const metadata = { title: "Financials · ArkivAgent" };
+export const generateMetadata = () => titled("Financials");
 
 const int = (v: string | undefined, min: number, max: number, fallback: number) => {
   const n = Number(v);
@@ -35,7 +36,7 @@ const PERIODS: Record<SpendDays, { param: string; short: string; title: string }
 };
 
 export default async function CostPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!isIndexReady()) return null;
+  if (!(await isIndexReady())) return null;
   const q = await searchParams;
   const includeLoad = q.load === "1";
   const fees = feeSummary();
@@ -75,11 +76,11 @@ export default async function CostPage({ searchParams }: { searchParams: Promise
           <div className="flex flex-wrap items-center gap-4">
             <nav aria-label="Spend period" className="flex rounded-md border border-border-default p-0.5">
               {SPEND_DAYS.map((d) => (
-                <Link key={d} href={spendHref(d, includeLoad)} scroll={false} replace aria-current={d === days ? "true" : undefined}
-                  className={`rounded-sm px-3 py-1 caption ${d === days ? "bg-raised text-text-primary" : "text-text-secondary hover:text-text-primary"}`}>{PERIODS[d].short}</Link>
+                <NetLink key={d} href={spendHref(d, includeLoad)} scroll={false} replace aria-current={d === days ? "true" : undefined}
+                  className={`rounded-sm px-3 py-1 caption ${d === days ? "bg-raised text-text-primary" : "text-text-secondary hover:text-text-primary"}`}>{PERIODS[d].short}</NetLink>
               ))}
             </nav>
-            <Link href={spendHref(days, !includeLoad)} scroll={false} replace className="caption text-text-secondary hover:text-text-primary">{includeLoad ? "Exclude load generators" : "Include load generators"}</Link>
+            <NetLink href={spendHref(days, !includeLoad)} scroll={false} replace className="caption text-text-secondary hover:text-text-primary">{includeLoad ? "Exclude load generators" : "Include load generators"}</NetLink>
           </div>
         </div>
         {spend ? (

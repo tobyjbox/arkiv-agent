@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Sparkles, X } from "lucide-react";
-import Link from "next/link";
+import { NetLink } from "../shell/network-context";
 import { useEffect, useRef, useState } from "react";
 import { type AskQuery, chipText, type Interpreted, invalidValue, type Leaf, OP_SYMBOL, OP_WORDS, opsFor, typeOf } from "./plan";
 
@@ -16,7 +16,7 @@ export function InterpretationCard({ result, onEdit, isBusy }: { result: Interpr
       </div>
       {dataset && (
         <p className="mt-2 mono-sm text-text-primary">
-          dataset = <Link href={`/catalogue/${dataset.id}`} className="underline decoration-ai/50 underline-offset-2 hover:decoration-ai">{dataset.project} / {dataset.name}</Link>
+          dataset = <NetLink href={`/catalogue/${dataset.id}`} className="underline decoration-ai/50 underline-offset-2 hover:decoration-ai">{dataset.project} / {dataset.name}</NetLink>
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-1.5">

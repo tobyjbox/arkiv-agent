@@ -3,6 +3,7 @@
 import type { FeedResponse } from "@arkiv-agent/db";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { type SyncState, syncState } from "../../lib/sync-state";
+import { useNetHref } from "../shell/network-context";
 
 /** Client side of the change feed (design/02-feels-live.md): poll every 5 s while visible. */
 const POLL_MS = 5_000;
@@ -30,6 +31,7 @@ export function useLive(): LiveState {
 }
 
 export function LiveProvider({ initial, children }: { initial: Snapshot; children: ReactNode }) {
+  const net = useNetHref();
   const [snap, setSnap] = useState(initial);
   const [version, setVersion] = useState(0);
   const [isChecking, setChecking] = useState(false);
@@ -43,7 +45,7 @@ export function LiveProvider({ initial, children }: { initial: Snapshot; childre
     inFlight.current = true;
     setChecking(true);
     try {
-      const res = await fetch(`/api/changes?since=${cursor.current}`, { cache: "no-store" });
+      const res = await fetch(net(`/api/changes?since=${cursor.current}`), { cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
       const feed = (await res.json()) as FeedResponse;
       const { changes, reset, ...rest } = feed;
