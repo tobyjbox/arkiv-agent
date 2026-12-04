@@ -26,6 +26,7 @@
 ## Progress log
 - 2026-12-04T16:53:44Z 4/4 done. Probes on both public endpoints, no 429s, no test entities needed. Answer: not as is (history eth_getLogs fails on Rabdi), yes with a block-and-receipt reader. Doc docs/rabdi-spike.md, scripts in scripts/spike/. Candidate 1f5afcd.
 - 2026-12-04T16:53:50Z notify intent: key 2026-12-04-rabdi-support:T01@1f5afcd71a62c3c777f2d2d49b1302978dfd97e9eview; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh get arkiv-agent); route ak-nudge.sh send kind=review board=34ca346; attempt 1.
+- 2026-12-04T16:53:57Z notify result: queued (watcher live), message 47E2055F-5BED-4DD1-9DC7-0F3B2C80CC74; delivery and acknowledgement unverified.
 
 ## Handoff
 - **Candidate:** `1f5afcd` on `feat/rabdi-spike` (local worktree, not pushed: task says never push). Findings: `docs/rabdi-spike.md`; probes: `scripts/spike/`. No product code changes; `pnpm -r typecheck` green.
