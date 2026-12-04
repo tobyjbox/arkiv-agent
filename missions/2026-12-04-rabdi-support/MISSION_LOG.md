@@ -53,3 +53,4 @@
 - 2026-12-04T20:32:28Z DISPATCH T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/light-theme from main, .env symlinked.
 - 2026-12-04T20:32:35Z NUDGE T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-04T20:33:19Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med (board: light theme split per A13; T12 is yours after T05)
+- 2026-12-04T20:39:56Z HANDOFF T11@fb25cb6 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flips committed on local main, own row only); handoff feat/light-theme:tasks/T11-light-theme-build.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
