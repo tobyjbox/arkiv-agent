@@ -44,3 +44,5 @@
 - 2026-12-04T17:22:41Z HANDOFF T10@87703dc adjudicated: accepted. Merged ff06987 (design only; hygiene clean). Feedback F09, F10 renumbered F10, F11 (clash with T09 F09). Four design decisions go to owner before a build row (A10): theme control on right not beside network picker; 3D map stays dark; info neutral in light; pink series 5 not an Arkiv colour.
 - 2026-12-04T17:22:41Z HANDOFF T10@87703dc dispatched: none eligible (build row waits for owner review of design/09-light-theme.md)
 - 2026-12-04T17:26:14Z INBOX A12 accepted: T10 decisions confirmed; T11 light theme build (coder2, draft, deps T05, T10).
+- 2026-12-04T20:20:21Z CHASE T04 -> arkiv-agent_coder_claude-code_opus-5.5-extra: stalled since 17:28 (usage limit; last 245176a, worktree clean); resume message delivered
+- 2026-12-04T20:20:21Z CHASE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med: stalled since 17:28 (usage limit; last 79f061d, worktree clean); resume message delivered
