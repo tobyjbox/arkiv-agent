@@ -25,3 +25,4 @@
 - 2026-12-04T17:09:21Z Coder2 session started (ak-coder2) with persona init + /akclaim T09 brief.
 - 2026-12-04T17:10:31Z HANDOFF T03@08843cb detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra; handoff feat/rabdi-network:tasks/T03-network-layer.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-04T17:10:31Z HANDOFF T03@08843cb adjudicated: accepted. Verified: vitest 678/678, typecheck green, Rabdi key absent from diff, hygiene clean. Merged --no-ff (board conflicts resolved to main's rows; T03 row set here). F07 added to arkiv-feedback.md from the handoff (Rabdi head-only state and cursor). Dependents: T05 -> ready (coder2); T04 still waits on T08, T09.
+- 2026-12-04T17:10:44Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med unknown-identity (not yet registered); retry later; its start brief names T05 next.
