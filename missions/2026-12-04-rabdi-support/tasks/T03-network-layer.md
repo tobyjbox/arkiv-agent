@@ -22,8 +22,8 @@
 
 ## Progress log
 - 2026-12-04T17:09:24Z 3/3 done. Registry + per-network client + query helpers; 678/678 tests (base 654), typecheck, build green; live smoke on both public nodes and keyed Rabdi. Candidate 08843cb.
-- 2026-12-04T17:09:30Z notify intent: key 2026-12-04-rabdi-support:T03@08843cb0afd6c92706c1fc0dd9f97b02480a9513eview; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh get arkiv-agent); route ak-nudge.sh send kind=review board=04cffa8; attempt 1.
-- 2026-12-04T17:09:30Z notify result: queued live C43E847C-AD41-40EF-B116-57E8969F3E5E (watcher ), message ; delivery and acknowledgement unverified.
+- 2026-12-04T17:09:30Z notify intent: key 2026-12-04-rabdi-support:T03@08843cb0afd6c92706c1fc0dd9f97b02480a9513:review; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh get arkiv-agent); route ak-nudge.sh send kind=review board=04cffa8; attempt 1.
+- 2026-12-04T17:09:30Z notify result: queued (watcher live), message C43E847C-AD41-40EF-B116-57E8969F3E5E; delivery and acknowledgement unverified.
 
 ## Handoff
 - **Candidate:** `08843cb` on `feat/rabdi-network` (local worktree, not pushed: task says never push). Code only in `packages/core` plus one-line caller updates and `.env.example`.
