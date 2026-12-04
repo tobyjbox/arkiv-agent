@@ -43,4 +43,4 @@ export const explorerUrl = (query: string) => `https://data.arkiv.network/?q=${e
  * abort it. One retry: a person is waiting, and the indexer shares the RPC budget.
  */
 export const arkiv = (signal: AbortSignal, onResponse: (response: Response) => void): ArkivClient =>
-  createArkivClient(undefined, undefined, { signal, retryCount: 1, onResponse });
+  createArkivClient("tiramisu", { signal, retryCount: 1, onResponse });

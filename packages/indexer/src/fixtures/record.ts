@@ -8,7 +8,7 @@ import type { Hex } from "viem";
 import { stringify } from "./format.ts";
 
 const BLOCKS = 40n;
-const client = createArkivClient();
+const client = createArkivClient("tiramisu");
 const toBlock = (await client.getBlockNumber()) - 10n;
 const fromBlock = toBlock - BLOCKS + 1n;
 const logs = await client.getLogs({ address: ARKIV_ADDRESS, events: ENTITY_EVENTS_ABI, fromBlock, toBlock, strict: true });

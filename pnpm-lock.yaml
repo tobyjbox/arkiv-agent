@@ -146,9 +146,15 @@ importers:
       '@arkiv-network/sdk':
         specifier: ~0.8.1
         version: 0.8.1(typescript@5.9.3)(viem@2.57.13(typescript@5.9.3)(zod@4.6.7))
+      '@arkiv-network/sdk-v1':
+        specifier: npm:@arkiv-network/sdk@1.0.1
+        version: '@arkiv-network/sdk@1.0.1(typescript@5.9.3)(viem@2.57.13(typescript@5.9.3)(zod@4.6.7))'
       viem:
         specifier: ^2.57.13
         version: 2.57.13(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/cost:
     dependencies:
@@ -254,6 +260,16 @@ packages:
 
   '@arkiv-network/sdk@0.8.1':
     resolution: {integrity: sha512-J2Qn7OOPZet5qGtN2XwLkSEnzk70FZCYDNclS/a4vrYBmsW4xgblTXWrczZXAhD2x4unSgGQwqpGZkBta/x7ow==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      typescript: '>=5.0.0'
+      viem: ^2.0.0
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@arkiv-network/sdk@1.0.1':
+    resolution: {integrity: sha512-DCOFdGunn4I5nYrvIV/YIkMCkLZM7EQNSyNPtqpmQkP2JzTEfRLBJleBSB2rokWMa833/9P8DMiwsEXACr3CUQ==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       typescript: '>=5.0.0'
@@ -2245,6 +2261,12 @@ snapshots:
   '@arkiv-network/sdk@0.8.1(typescript@5.9.3)(viem@2.57.13(typescript@5.9.3)(zod@4.6.7))':
     dependencies:
       brotli-wasm: 3.0.1
+      viem: 2.57.13(typescript@5.9.3)(zod@4.6.7)
+    optionalDependencies:
+      typescript: 5.9.3
+
+  '@arkiv-network/sdk@1.0.1(typescript@5.9.3)(viem@2.57.13(typescript@5.9.3)(zod@4.6.7))':
+    dependencies:
       viem: 2.57.13(typescript@5.9.3)(zod@4.6.7)
     optionalDependencies:
       typescript: 5.9.3

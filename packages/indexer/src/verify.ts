@@ -7,7 +7,7 @@ import { countAliveAt, createIndexStore, entityAttributes, openSqlite, sampleDec
 import type { Hex } from "viem";
 import { attributeDiff } from "./attributes.ts";
 
-const client = createArkivClient();
+const client = createArkivClient("tiramisu");
 const db = openSqlite();
 const indexed = createIndexStore(db).readState()?.indexedBlock ?? 0n;
 const [chainCount, head] = await Promise.all([client.getEntityCount(), client.getBlockNumber()]);

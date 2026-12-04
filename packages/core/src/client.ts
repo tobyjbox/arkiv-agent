@@ -2,40 +2,71 @@ import { createPublicClient } from "@arkiv-network/sdk";
 import { u64 } from "@arkiv-network/sdk/attr";
 import { tiramisu } from "@arkiv-network/sdk/chains";
 import { gt } from "@arkiv-network/sdk/query";
+import { createPublicClient as createPublicClientV1 } from "@arkiv-network/sdk-v1";
 import { http } from "viem";
+import { type Endpoint, endpoint, keyedUrl, type NetworkId, viemChain } from "./network.ts";
 
-export const DEFAULT_RPC_URL = tiramisu.rpcUrls.default.http[0];
-
-/** Node maximum for `arkiv_query` pages. */
-export const PAGE_SIZE = 200;
+export type ClientOptions = {
+  /** Aborts every request the client makes (Ask uses one client per read, so a timeout stops the read). */
+  signal?: AbortSignal;
+  retryCount?: number;
+  onResponse?: (response: Response) => void;
+  /** Where endpoint overrides and keys are read from. Defaults to `process.env`. */
+  env?: Readonly<Record<string, string | undefined>>;
+};
 
 /**
- * Read-only Tiramisu client with retry and backoff for long walks. An Arkiv Hub access key, when
- * set, raises the anonymous limits (600 requests/min, and a small separate `arkiv_query` budget).
- * A `signal` aborts every request the client makes (Ask uses one client per read, so a timeout
- * stops the read instead of leaving it running).
+ * The HTTP transport for a network, with retry and backoff for long walks. A header-style key
+ * (Tiramisu) goes in `X-API-KEY`. A path-style key (Rabdi) is added to the URL only inside
+ * `fetchFn`, so viem never sees it and cannot echo it in an error message (viem errors print the
+ * URL). An access key raises the anonymous limits.
  */
-export function createArkivClient(
-  rpcUrl = process.env.ARKIV_RPC_URL ?? DEFAULT_RPC_URL,
-  apiKey = process.env.ARKIV_API_KEY,
-  { signal, retryCount = 5, onResponse }: { signal?: AbortSignal; retryCount?: number; onResponse?: (response: Response) => void } = {},
-) {
-  const fetchOptions = { ...(apiKey && { headers: { "X-API-KEY": apiKey } }), ...(signal && { signal }) };
-  return createPublicClient({
-    chain: tiramisu,
-    // A full 20,000-log page is ~11 MB, over viem's 10 MB default response cap.
-    transport: http(rpcUrl, { retryCount, retryDelay: 400, timeout: 30_000, maxResponseBodySize: 32 * 1024 * 1024, fetchOptions, ...(onResponse && { onFetchResponse: onResponse }) }),
+function transport({ network, url, key }: Endpoint, { signal, retryCount = 5, onResponse }: ClientOptions) {
+  const headers = key && network.keyStyle === "header" ? { "X-API-KEY": key } : undefined;
+  const fetchOptions = { ...(headers && { headers }), ...(signal && { signal }) };
+  const fetchFn = key && network.keyStyle === "path"
+    ? (input: string | URL | Request, init?: RequestInit) => fetch(keyedUrl(String(input), key, "path"), init)
+    : undefined;
+  // A full 20,000-log page is ~11 MB, over viem's 10 MB default response cap.
+  return http(url, {
+    retryCount, retryDelay: 400, timeout: 30_000, maxResponseBodySize: 32 * 1024 * 1024, fetchOptions,
+    ...(onResponse && { onFetchResponse: onResponse }), ...(fetchFn && { fetchFn }),
   });
 }
 
-export type ArkivClient = ReturnType<typeof createArkivClient>;
+/** Tiramisu read client on SDK 0.8.1, exactly as before networks existed. */
+const tiramisuClient = (ep: Endpoint, opts: ClientOptions) => createPublicClient({ chain: tiramisu, transport: transport(ep, opts) });
+
+/** Rabdi read client on SDK 1.0.1 (Tiramisu's node rejects 1.0's query options, and 0.8.1's queries are rejected by Rabdi's). */
+const rabdiClient = (ep: Endpoint, opts: ClientOptions) => createPublicClientV1({ chain: viemChain(ep.network, ep.url), transport: transport(ep, opts) });
+
+export type TiramisuClient = ReturnType<typeof tiramisuClient>;
+export type RabdiClient = ReturnType<typeof rabdiClient>;
+/** The Tiramisu client, under the name every caller used before networks existed. */
+export type ArkivClient = TiramisuClient;
+/** Either network's client. Both are viem public clients, so blocks, transactions, receipts and logs read the same way. */
+export type AnyArkivClient = TiramisuClient | RabdiClient;
+
+/**
+ * Read-only client for one network. Endpoint and key come from that network's env vars
+ * (`ARKIV_RPC_URL` / `ARKIV_API_KEY` for Tiramisu, `ARKIV_RABDI_RPC_URL` / `ARKIV_RABDI_ACCESS_KEY`
+ * for Rabdi), so one network's settings never reach the other. Pick the network with
+ * `networkFromEnv()` or `parseNetwork()`.
+ */
+export function createArkivClient(network: "tiramisu", opts?: ClientOptions): TiramisuClient;
+export function createArkivClient(network: "rabdi", opts?: ClientOptions): RabdiClient;
+export function createArkivClient(network: NetworkId, opts?: ClientOptions): AnyArkivClient;
+export function createArkivClient(network: NetworkId, opts: ClientOptions = {}): AnyArkivClient {
+  const ep = endpoint(network, opts.env);
+  return network === "tiramisu" ? tiramisuClient(ep, opts) : rabdiClient(ep, opts);
+}
 
 /**
  * Matches every entity live at `block`. The query language has no "match all"; `$expiresAt` is
  * the one indexed system attribute with an order, and a bound at the read block is ~4x faster
- * on Tiramisu than `> 0` (1.6 s vs 7 s per 200-row page, 2026-10-28).
+ * on Tiramisu than `> 0` (1.6 s vs 7 s per 200-row page, 2026-10-28). Renders the same on Rabdi.
  */
 export const allLive = (block: bigint) => gt("$expiresAt", u64(block));
 
-/** Arkiv's entity registry: every entity operation is a transaction to, and log from, here. */
+/** Arkiv's entity registry, the same address on both networks: every entity operation is a transaction to, and log from, here. */
 export const ARKIV_ADDRESS = "0x4400000000000000000000000000000000000044" as const;

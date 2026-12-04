@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@arkiv-network/sdk": "~0.8.1",
-    "viem": "^2.57.13"
+    "@arkiv-network/sdk-v1": "npm:@arkiv-network/sdk@1.0.1",
+    "viem": "^2.57.13",
+    "zod": "^4.6.7"
   }
 }
