@@ -12,5 +12,5 @@
 - 2026-12-04T16:58:38Z NUDGE T03 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-04T16:58:38Z NUDGE T02 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (watcher live)
 - 2026-12-04T16:59:28Z INBOX A07 accepted: arkiv/arkiv-feedback.md running log (F01-F06 seeded), rule in CLAUDE.md and T02-T07 acceptance. Workers T02/T03 in progress get a board nudge.
-- 2026-12-04T16:59:34Z NUDGE T03 -> arkiv-agent_coder_claude-code_opus-5.5-extra board (A07) queued
-- 2026-12-04T16:59:34Z NUDGE T02 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med board (A07) queued
+- 2026-12-04T16:59:34Z NUDGE T03 -> arkiv-agent_coder_claude-code_opus-5.5-extra board (A07): first send bad-arguments, resent: no-watcher (delivers on next worker turn)
+- 2026-12-04T16:59:34Z NUDGE T02 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med board (A07): first send bad-arguments, resent: no-watcher (delivers on next worker turn)
