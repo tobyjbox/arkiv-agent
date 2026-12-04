@@ -54,3 +54,5 @@
 - 2026-12-04T20:32:35Z NUDGE T11 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-04T20:33:19Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med (board: light theme split per A13; T12 is yours after T05)
 - 2026-12-04T20:39:56Z HANDOFF T11@fb25cb6 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flips committed on local main, own row only); handoff feat/light-theme:tasks/T11-light-theme-build.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-04T20:40:38Z HANDOFF T11@fb25cb6 adjudicated: accepted. Merged 67593fd; gate on merged tree: vitest 715/715, typecheck, build green; hygiene clean. Trivial fix by orchestrator: spec 09 accent.fill contrast 3.31 -> 2.69 (worker flag). Remaining spec checks and the underline class moved to T12 inputs. Note: worker's own-row board commits landed on local main, not its branch (own row only, unpushed).
+- 2026-12-04T20:40:38Z HANDOFF T11@fb25cb6 dispatched: none eligible (T12 waits on T05)
