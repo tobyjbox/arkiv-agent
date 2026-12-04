@@ -27,6 +27,7 @@
 
 ## Progress log
 - 2026-12-04T17:22:55Z claimed by arkiv-agent_coder_claude-code_opus-5.5-extra; worktree did not exist at claim, so I created it (feat/rabdi-indexer from main 36d80a7, which holds T03, T08, T09 merged).
+- 2026-12-04T17:27:44Z recoverable interruption (usage limit), WIP commit on this branch. Done: db per network (DATABASE_URL_RABDI, data/arkiv-agent-rabdi.db; Tiramisu path unchanged), activeNetwork/withNetwork/setDefaultNetwork, historyStatus(network) with the exact A09 signature (packages/db/src/history.ts), migration 20261204190000_history_complete, core ClientOptions.batch, indexer lanes.ts (A11 keyed+public), walk.ts (block+receipt walk), reader.ts (tiramisu/rabdi readers, hot-window fallback), sync.ts on ChainReader, setup.ts. Remaining: rewrite cli.ts onto indexerSetup (+ --network both via two child processes), migrate(network) in lock.ts (pass DATABASE_URL), fees.ts/verify.ts --network, tests (lanes, walk vs rabdi fixture, historyFromCursor, sync), typecheck/build/test, live Rabdi smoke, feedback log entry, Handoff. Typecheck currently fails in cli.ts (expected until rewritten). Not pushed.
 
 ## Handoff
 

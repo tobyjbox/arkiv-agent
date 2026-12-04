@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
-import { databasePath } from "./path.ts";
+import type { NetworkId } from "@arkiv-agent/core";
+import { activeNetwork, databasePath } from "./path.ts";
 import { readDb } from "./read.ts";
 import type { Sqlite } from "./sqlite.ts";
 
@@ -15,12 +16,16 @@ export function readDescriptionRows(db: Sqlite = readDb()): DescriptionRow[] {
   return rows.map((r) => ({ ...r, createdAtMs: Number(r.createdAtMs) }));
 }
 
-let writer: Sqlite | null = null;
+const writers = new Map<NetworkId, Sqlite>();
 
-/** Stores a description, replacing the dataset's previous one. The app's only write to the index. */
-export function writeDescription(d: DescriptionRow): void {
-  writer ??= new Database(databasePath(), { fileMustExist: true });
-  writer.pragma("busy_timeout = 5000");
+/** Stores a description in the active network's index, replacing the dataset's previous one. The app's only write to the index. */
+export function writeDescription(d: DescriptionRow, network: NetworkId = activeNetwork()): void {
+  let writer = writers.get(network);
+  if (!writer) {
+    writer = new Database(databasePath(network), { fileMustExist: true });
+    writer.pragma("busy_timeout = 5000");
+    writers.set(network, writer);
+  }
   writer.prepare(`INSERT INTO "DatasetDescription" (datasetId, schemaHash, summary, likelyUse, suggestedName, model, inputs, createdAtMs)
     VALUES (@datasetId, @schemaHash, @summary, @likelyUse, @suggestedName, @model, @inputs, @createdAtMs)
     ON CONFLICT(datasetId) DO UPDATE SET schemaHash = excluded.schemaHash, summary = excluded.summary, likelyUse = excluded.likelyUse,
