@@ -5,10 +5,12 @@ trustworthy: it shows how fresh the data is, and it says what it didn't understa
 
 ## Before you start (5 minutes ahead)
 
-- **Indexer:** `pnpm index --watch` is running and has finished its first decode. The sync indicator (top
+- **Network:** the demo uses Tiramisu. Rabdi is the default network, so every URL below carries
+  `?network=tiramisu` (or pick Tiramisu in the chip at the top left once; links keep it).
+- **Indexer:** `pnpm index --network tiramisu --watch` is running and has finished its first decode. The sync indicator (top
   right) reads "Synced N s ago · block …", with a green dot.
-- **App:** `pnpm build && pnpm start`, then http://localhost:3101/catalogue in a browser at 100% zoom, with a
-  second tab on `/ask`.
+- **App:** `pnpm build && pnpm start`, then http://localhost:3101/catalogue?network=tiramisu in a browser at 100% zoom, with a
+  second tab on `/ask?network=tiramisu`.
 - **Query budget:** Ask Arkiv reads live through Arkiv's public RPC, whose anonymous query budget can run out,
   especially if others on your network use it. Put an `ARKIV_API_KEY` in `.env` for the demo, or run the
   questions below once beforehand. If the budget is out, Ask says so immediately ("free query budget is used
@@ -39,7 +41,7 @@ trustworthy: it shows how fresh the data is, and it says what it didn't understa
 
 **1:10–2:30 · Ask Arkiv**
 
-4. Click **Ask about this dataset** (it scopes Ask to parcels), or open `/ask` and type:
+4. Click **Ask about this dataset** (it scopes Ask to parcels), or open `/ask?network=tiramisu` and type:
    `tideland parcels with x greater than 10 and y less than 3`.
    "It read the question against the catalogue's schema. Each condition is a chip, typed `i32`, because
    Arkiv's filters are type-strict and a wrong type silently returns nothing."

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { open } from "./open";
+import { open, at } from "./open";
 
 const tryAsking = (main: Locator) => main.getByRole("group", { name: "Try asking" });
 
@@ -44,19 +44,19 @@ test("a question ArkivAgent can't ground says so and offers examples", async ({ 
 });
 
 test("the run API takes validated plans only, never query strings", async ({ request }) => {
-  expect((await request.post("/api/ask/run", { data: { query: "anything" } })).status()).toBe(400);
-  const bad = await request.post("/api/ask/run", { data: { plan: { datasetId: null, where: { op: "eq", attr: "city", type: "str", value: "x" }, limit: 5, explain: [] } } });
+  expect((await request.post(at("/api/ask/run"), { data: { query: "anything" } })).status()).toBe(400);
+  const bad = await request.post(at("/api/ask/run"), { data: { plan: { datasetId: null, where: { op: "eq", attr: "city", type: "str", value: "x" }, limit: 5, explain: [] } } });
   expect(await bad.json()).toMatchObject({ ok: false, kind: "invalid" });
 });
 
 test("the ask APIs refuse cross-site requests (T07 M1)", async ({ request }) => {
   const evil = "https://evil.example";
   // What a web page can send without a CORS preflight: refused before it reaches the model.
-  const simple = await request.post("/api/ask", { headers: { "content-type": "text/plain;charset=UTF-8", origin: evil }, data: '{"question":"tankha salaries in noida"}' });
+  const simple = await request.post(at("/api/ask"), { headers: { "content-type": "text/plain;charset=UTF-8", origin: evil }, data: '{"question":"tankha salaries in noida"}' });
   expect(simple.status()).toBe(415);
-  const cross = await request.post("/api/ask", { headers: { origin: evil }, data: { question: "tankha salaries in noida" } });
+  const cross = await request.post(at("/api/ask"), { headers: { origin: evil }, data: { question: "tankha salaries in noida" } });
   expect(cross.status()).toBe(403);
-  const run = await request.post("/api/ask/run", { headers: { origin: evil, "sec-fetch-site": "cross-site" }, data: { plan: { datasetId: null, where: null, limit: 1, explain: [] } } });
+  const run = await request.post(at("/api/ask/run"), { headers: { origin: evil, "sec-fetch-site": "cross-site" }, data: { plan: { datasetId: null, where: null, limit: 1, explain: [] } } });
   expect(run.status()).toBe(403);
 });
 
@@ -96,9 +96,9 @@ test("Try asking offers 4 to 6 examples; each is read back with every word used 
   expect(questions.length).toBeLessThanOrEqual(6);
   await expect(main.getByText(/^Name a kind of data, then narrow it/)).toBeVisible();
   for (const question of questions) {
-    const r = await (await request.post("/api/ask", { data: { question } })).json();
+    const r = await (await request.post(at("/api/ask"), { data: { question } })).json();
     expect(r, question).toMatchObject({ ok: true, plan: { ignored: [] } });
-    const run = await (await request.post("/api/ask/run", { data: { plan: r.plan } })).json();
+    const run = await (await request.post(at("/api/ask/run"), { data: { plan: r.plan } })).json();
     // Live: when Arkiv answers, the example has records. A timeout or rate limit is not the example's fault.
     if (run.ok) expect(run.rows.length, question).toBeGreaterThan(0);
   }
