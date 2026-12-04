@@ -6,6 +6,7 @@ export * from "./descriptions.ts";
 export * from "./entities.ts";
 export * from "./feed.ts";
 export * from "./fees.ts";
+export * from "./history.ts";
 export * from "./index-store.ts";
 export * from "./migrations.ts";
 export * from "./patches.ts";

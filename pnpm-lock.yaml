@@ -167,6 +167,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@arkiv-agent/core':
+        specifier: workspace:*
+        version: link:../core
       '@prisma/adapter-better-sqlite3':
         specifier: 7.10.1
         version: 7.10.1

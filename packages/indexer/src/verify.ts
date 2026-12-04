@@ -2,15 +2,21 @@
 // --watch`. Compares the live count with arkiv_getEntityCount, and with `--attrs N` spot-checks the
 // names, types and values of N decoded live entities against getEntity (this spends the anonymous
 // `arkiv_query` budget). Values are normalized as the indexer stores them (addresses lowercased).
-import { attempt, createArkivClient } from "@arkiv-agent/core";
-import { countAliveAt, createIndexStore, entityAttributes, openSqlite, sampleDecodedKeys } from "@arkiv-agent/db";
+// `--network <id>` picks the index; `--attrs` is Tiramisu only (SDK 1.0 `getEntity` rows differ).
+import { attempt, createArkivClient, entityCount, type TiramisuClient } from "@arkiv-agent/core";
+import { countAliveAt, createIndexStore, databasePath, entityAttributes, openSqlite, sampleDecodedKeys, setDefaultNetwork } from "@arkiv-agent/db";
 import type { Hex } from "viem";
 import { attributeDiff } from "./attributes.ts";
+import { cliNetwork } from "./setup.ts";
 
-const client = createArkivClient("tiramisu");
-const db = openSqlite();
+const network = cliNetwork() as Exclude<ReturnType<typeof cliNetwork>, "both">;
+setDefaultNetwork(network);
+const client = createArkivClient(network);
+const db = openSqlite(databasePath(network));
 const indexed = createIndexStore(db).readState()?.indexedBlock ?? 0n;
-const [chainCount, head] = await Promise.all([client.getEntityCount(), client.getBlockNumber()]);
+const [counted, head] = await Promise.all([entityCount(client), client.getBlockNumber()]);
+if (!counted.ok) throw new Error(`arkiv_getEntityCount failed: ${counted.error.message}`);
+const chainCount = Number(counted.value);
 const indexLive = countAliveAt(indexed, db);
 const diff = indexLive - chainCount;
 console.log(`chain arkiv_getEntityCount ${chainCount} at head ${head}; index live ${indexLive} at block ${indexed} (${head - indexed} behind)`);
@@ -18,11 +24,13 @@ console.log(`difference ${diff} (${((Math.abs(diff) / chainCount) * 100).toFixed
 if (head - indexed > 30n) console.log("the index is behind: run `pnpm index` (or keep `pnpm index --watch` running) and verify again");
 
 const sample = Number(process.argv[process.argv.indexOf("--attrs") + 1] ?? 0);
-if (process.argv.includes("--attrs") && sample > 0) {
+if (process.argv.includes("--attrs") && sample > 0 && network !== "tiramisu") {
+  console.log("--attrs compares with SDK 0.8 getEntity rows: Tiramisu only for now");
+} else if (process.argv.includes("--attrs") && sample > 0) {
   const keys = sampleDecodedKeys(sample, db) as Hex[];
   let matched = 0;
   for (const key of keys) {
-    const r = await attempt(() => client.getEntity(key));
+    const r = await attempt(() => (client as TiramisuClient).getEntity(key));
     if (!r.ok) { console.log(`  ${key.slice(0, 12)}… getEntity failed: ${r.error.message.slice(0, 100)}`); continue; }
     const { chainOnly, indexOnly } = attributeDiff(r.value as Parameters<typeof attributeDiff>[0], entityAttributes(key, db));
     const isSame = chainOnly.length === 0 && indexOnly.length === 0;

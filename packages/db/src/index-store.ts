@@ -5,6 +5,8 @@ const I64_MAX = 2n ** 63n - 1n;
 export const clampExpiry = (block: bigint) => (block > I64_MAX ? I64_MAX : block);
 
 export type SyncRow = { chainId: number; genesisHash: string; indexedBlock: bigint; chainHead: bigint; syncedAtMs: bigint };
+/** The cursor as stored, plus when the first build caught up (null while it runs). */
+export type StoredSync = SyncRow & { historyCompleteAtMs: bigint | null };
 
 type EventBase = { block: bigint; logIndex: number; tx: string; op: number; key: string; owner: string };
 /** One entity event to apply, as the indexer reads them from the chain (packages/indexer/src/chain.ts). */
@@ -32,7 +34,8 @@ export function createIndexStore(db: Sqlite) {
       SELECT expiresAt, 'expired', key, owner FROM "Entity" WHERE status = 'live' AND expiresAt <= @to AND expiresAt > @floor ORDER BY expiresAt`),
     expire: db.prepare(`UPDATE "Entity" SET status = 'expired' WHERE status = 'live' AND expiresAt <= @to`),
     prune: db.prepare(`DELETE FROM "Change" WHERE block <= @floor`),
-    readState: db.prepare(`SELECT chainId, genesisHash, indexedBlock, chainHead, syncedAtMs FROM "SyncState" WHERE id = 1`).safeIntegers(),
+    readState: db.prepare(`SELECT chainId, genesisHash, indexedBlock, chainHead, syncedAtMs, historyCompleteAtMs FROM "SyncState" WHERE id = 1`).safeIntegers(),
+    markComplete: db.prepare(`UPDATE "SyncState" SET historyCompleteAtMs = @at WHERE id = 1 AND historyCompleteAtMs IS NULL`),
     writeState: db.prepare(`INSERT INTO "SyncState" (id, chainId, genesisHash, indexedBlock, chainHead, syncedAtMs)
       VALUES (1, @chainId, @genesisHash, @indexedBlock, @chainHead, @syncedAtMs)
       ON CONFLICT(id) DO UPDATE SET indexedBlock = excluded.indexedBlock, chainHead = excluded.chainHead, syncedAtMs = excluded.syncedAtMs`),
@@ -52,16 +55,18 @@ export function createIndexStore(db: Sqlite) {
     s.expiredFeed.run({ to, floor: feedFloor });
     s.expire.run({ to });
     s.prune.run({ floor: feedFloor });
-    s.writeState.run({ ...state, indexedBlock: to });
+    s.writeState.run({ chainId: state.chainId, genesisHash: state.genesisHash, chainHead: state.chainHead, syncedAtMs: state.syncedAtMs, indexedBlock: to });
   });
 
   return {
     applySpan,
-    readState: (): SyncRow | null => {
-      const r = s.readState.get() as (Omit<SyncRow, "chainId"> & { chainId: bigint }) | undefined;
+    readState: (): StoredSync | null => {
+      const r = s.readState.get() as (Omit<StoredSync, "chainId"> & { chainId: bigint }) | undefined;
       return r ? { ...r, chainId: Number(r.chainId) } : null;
     },
-    writeState: (state: SyncRow) => s.writeState.run(state),
+    writeState: ({ chainId, genesisHash, indexedBlock, chainHead, syncedAtMs }: SyncRow) => s.writeState.run({ chainId, genesisHash, indexedBlock, chainHead, syncedAtMs }),
+    /** Records, once, that the cursor reached the chain head: the history is complete from then on. */
+    markHistoryComplete: (atMs: bigint) => s.markComplete.run({ at: atMs }),
   };
 }
 
