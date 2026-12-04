@@ -1,4 +1,4 @@
-import { indexStatus, readCursor, readFeed } from "@arkiv-agent/db";
+import { databasePath, indexStatus, readCursor, readDb, readFeed } from "@arkiv-agent/db";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
@@ -9,7 +9,7 @@ import { NetworkAnnouncer, type NetworkInfo, NetworkProvider } from "../componen
 import { TopBar } from "../components/shell/top-bar";
 import { UnknownNetwork } from "../components/shell/unknown-network";
 import { AboutInfo } from "../components/ui/about-info";
-import { hasIndex, prisma, requestNetwork } from "../lib/db";
+import { hasIndex, prismaFor, requestNetwork } from "../lib/db";
 import { historyStatus, historyView } from "../lib/history-status";
 import { titled } from "../lib/metadata";
 import { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId, PATH_HEADER } from "../lib/network";
@@ -29,8 +29,7 @@ export const dynamic = "force-dynamic";
 function statusLine(id: NetworkId): string {
   const history = historyStatus(id);
   if (history.state === "not-built") return "Index not built";
-  // TODO(T04): per-network cursor. Until then only Tiramisu has an index (history-status.ts).
-  const cursor = readCursor();
+  const cursor = readCursor(readDb(id));
   const live = cursor ? `Live · block ${cursor.indexedBlock.toLocaleString("en-US")}` : "Live";
   return history.state === "loading" ? `History loading · ${Math.floor(history.percent ?? 0)}%` : live;
 }
@@ -44,8 +43,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // file (T21 M2), and the top bar stays so the user can switch to a network that is built.
   const content = choice.kind === "unknown"
     ? <Shell><UnknownNetwork raw={choice.raw} path={path} /></Shell>
-    : hasIndex(id) ? <Live>{children}</Live>
-    : <Shell><IndexNotBuilt network={id} isIncomplete={id === "tiramisu" && indexStatus() === "incomplete"} /></Shell>;
+    : hasIndex(id) ? <Live network={id}>{children}</Live>
+    : <Shell><IndexNotBuilt network={id} isIncomplete={indexStatus(databasePath(id)) === "incomplete"} /></Shell>;
   const dataExplorer = dataExplorerActivity(id);
   const name = NETWORKS[id].name;
   return (
@@ -54,7 +53,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-overlay focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <NetworkProvider id={id} networks={networks} history={historyView(historyStatus(id))}>
+        <NetworkProvider id={id} networks={networks} history={historyView(id)}>
           {content}
           <NetworkAnnouncer />
         </NetworkProvider>
@@ -91,8 +90,8 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 /** The app shell, started from the index's change feed. */
-async function Live({ children }: { children: ReactNode }) {
-  const { changes: _, reset: __, ...initial } = await readFeed(prisma, null);
+async function Live({ network, children }: { network: NetworkId; children: ReactNode }) {
+  const { changes: _, reset: __, ...initial } = await readFeed(prismaFor(network), null);
   return (
     <LiveProvider initial={initial}>
       <TopBar isLive />

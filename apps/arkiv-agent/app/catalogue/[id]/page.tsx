@@ -11,7 +11,7 @@ import { DatasetLive } from "../../../components/dataset/dataset-live";
 import { SchemaTable } from "../../../components/dataset/schema-table";
 import { SdkSnippet } from "../../../components/dataset/sdk-snippet";
 import { CopyButton } from "../../../components/ui/copy-button";
-import { isIndexReady, pageNetwork } from "../../../lib/db";
+import { isIndexReady, pageNetwork, onPageIndex } from "../../../lib/db";
 import { BLOCK_SECONDS, formatCount, middle, percent } from "../../../lib/format";
 import { titled } from "../../../lib/metadata";
 import { dataExplorerQuery } from "../../../lib/network-links";
@@ -23,11 +23,12 @@ const datasetFor = cache(getDataset);
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   if (!(await isIndexReady())) return {};
-  const detail = datasetFor((await params).id);
+  const { id } = await params;
+  const detail = await onPageIndex(() => datasetFor(id));
   return titled(detail ? detail.dataset.name : "Dataset not found");
 }
 
-export default async function DatasetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
+async function renderDatasetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
   if (!(await isIndexReady())) return null;
   const { id } = await params;
   const detail = datasetFor(id);
@@ -101,4 +102,9 @@ export default async function DatasetPage({ params, searchParams }: { params: Pr
       <SdkSnippet typescript={snippet.typescript} query={snippet.query} caption={network === "rabdi" ? "SDK 1.0 · Rabdi" : "SDK 0.8.1 · Tiramisu"} />
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function DatasetPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
+  return onPageIndex(() => renderDatasetPage(props));
 }

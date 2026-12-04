@@ -1,4 +1,4 @@
-import { busyOwners as readBusyOwners, catalogueAttributes, catalogueEntities, createBlocksSince, liveCounts, readCursor } from "@arkiv-agent/db";
+import { activeNetwork, withNetwork, busyOwners as readBusyOwners, catalogueAttributes, catalogueEntities, createBlocksSince, liveCounts, readCursor } from "@arkiv-agent/db";
 import { buildDatasets, hourlySeries, type Member } from "./build.ts";
 import type { Attr } from "./infer.ts";
 import type { Catalogue } from "./types.ts";
@@ -15,35 +15,39 @@ const BUSY_TTL_MS = 5 * 60_000;
 
 /** The catalogue, with each dataset's records and the owners the build counted as load generators. */
 export type Loaded = Catalogue & { membersById: Map<string, Member[]>; busyOwners: ReadonlySet<string> };
-let cache: { at: number; value: Loaded } | null = null;
-let isRebuilding = false;
-let busy: { at: number; since: number; owners: Set<string> } | null = null;
+/** Per network: each has its own index (T04), and one network's catalogue must never answer for the other. */
+type State = { cache: { at: number; value: Loaded } | null; isRebuilding: boolean; busy: { at: number; since: number; owners: Set<string> } | null };
+type NetworkId = ReturnType<typeof activeNetwork>;
+const states = new Map<NetworkId, State>();
+const stateOf = (n: NetworkId) => states.get(n) ?? states.set(n, { cache: null, isRebuilding: false, busy: null }).get(n)!;
 
 /**
  * The whole catalogue. The first call builds it; later calls return the last build at once and,
  * when it is over 10 s old, rebuild after the response (stale-while-revalidate).
  */
 export function loadCatalogue(): Loaded {
-  if (!cache) cache = { at: Date.now(), value: build() };
-  else if (Date.now() - cache.at > MIN_REBUILD_MS && !isRebuilding) {
-    isRebuilding = true;
-    setImmediate(() => {
+  const network = activeNetwork();
+  const s = stateOf(network);
+  if (!s.cache) s.cache = { at: Date.now(), value: build(s) };
+  else if (Date.now() - s.cache.at > MIN_REBUILD_MS && !s.isRebuilding) {
+    s.isRebuilding = true;
+    setImmediate(() => withNetwork(network, () => {
       try {
-        cache = { at: Date.now(), value: build() };
+        s.cache = { at: Date.now(), value: build(s) };
       } finally {
-        isRebuilding = false;
+        s.isRebuilding = false;
       }
-    });
+    }));
   }
-  return cache.value;
+  return s.cache.value;
 }
 
-function busyOwners(since: number): Set<string> {
-  if (!busy || Date.now() - busy.at > BUSY_TTL_MS) busy = { at: Date.now(), since, owners: new Set(readBusyOwners(since, BUSY_OWNER_CREATES)) };
-  return busy.owners;
+function busyOwners(s: State, since: number): Set<string> {
+  if (!s.busy || Date.now() - s.busy.at > BUSY_TTL_MS) s.busy = { at: Date.now(), since, owners: new Set(readBusyOwners(since, BUSY_OWNER_CREATES)) };
+  return s.busy.owners;
 }
 
-function build(): Loaded {
+function build(s: State): Loaded {
   const state = readCursor();
   const indexed = state?.indexedBlock ?? 0;
   const since = Math.max(0, indexed - HISTORY_BLOCKS);
@@ -57,7 +61,7 @@ function build(): Loaded {
     expiresAt: r.expiresAt >= I64_MAX ? null : Number(r.expiresAt), contentType: r.contentType,
     payloadBytes: r.payloadBytes === null ? null : Number(r.payloadBytes), attrs: attrs.get(r.key) ?? new Map(),
   }));
-  const busyOwnerSet = busyOwners(since);
+  const busyOwnerSet = busyOwners(s, since);
   const { datasets, membersById } = buildDatasets(members, { indexedBlock: indexed, busyOwners: busyOwnerSet });
 
   const counts = liveCounts(busyOwnerSet, indexed);

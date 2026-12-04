@@ -1,6 +1,7 @@
 import { type AskContext, type AskPlan, exampleQuestions } from "@arkiv-agent/ask";
 import { type Dataset, findValues, loadCatalogue } from "@arkiv-agent/catalogue";
 import { type AnyArkivClient, type ArkivClient, createArkivClient } from "@arkiv-agent/core";
+import { activeNetwork } from "@arkiv-agent/db";
 import type { NetworkId } from "./network";
 import { dataExplorerQuery } from "./network-links";
 
@@ -23,16 +24,20 @@ export function askContext(scope: string | null = null, previous: AskPlan | null
 }
 
 const EXAMPLES_TTL_MS = 10 * 60_000;
-let examples: { at: number; value: string[] } | null = null;
+/** Per network: each has its own catalogue. */
+const examplesByNetwork = new Map<NetworkId, { at: number; value: string[] }>();
 
 /**
  * "Try asking" questions, each checked against the index so it returns results. Checking reads the
  * index the way the API does, which takes a moment, so they are kept for ten minutes.
  */
 export function askExamples(ctx: AskContext): string[] {
+  const network = activeNetwork();
+  let examples = examplesByNetwork.get(network);
   if (!examples || Date.now() - examples.at > EXAMPLES_TTL_MS) {
     const { membersById } = loadCatalogue();
     examples = { at: Date.now(), value: exampleQuestions(ctx, (id) => membersById.get(id) ?? []) };
+    examplesByNetwork.set(network, examples);
   }
   return examples.value;
 }

@@ -32,7 +32,7 @@ import { rabdi } from "@arkiv-network/sdk/chains";
 import { ${["asc", ...QUERY_FNS.filter(uses)].join(", ")} } from "@arkiv-network/sdk/query";
 ${valueFns.length ? `import { ${valueFns.join(", ")} } from "@arkiv-network/sdk/schema";\n` : ""}import { http } from "viem";
 
-// Rabdi's public endpoint takes an access key (hub.arkiv.network); keep it out of source control.
+// rabdi() takes an access key (hub.arkiv.network/access-keys); keep it out of source control.
 const client = createPublicClient({ chain: rabdi({ accessKey: process.env.ARKIV_RABDI_ACCESS_KEY! }), transport: http() });
 
 // At most ${RABDI_PAGE_LIMIT} rows a page; sort by $key so offset pages line up.

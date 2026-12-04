@@ -1,18 +1,20 @@
-import { indexStatus } from "@arkiv-agent/db";
-import type { HistoryStatus, HistoryView } from "./history-copy";
+import { historyStatus, readCursor, readDb } from "@arkiv-agent/db";
+import type { HistoryView } from "./history-copy";
+import { BLOCK_SECONDS } from "./format";
 import type { NetworkId } from "./network";
 
-export type { HistoryStatus, HistoryView };
+/** T04's contract (A09): how much of a network's history its own index holds. */
+export { historyStatus };
 
 /**
- * How much of a network's history its index holds: T04's contract (A09), `historyStatus(network)`
- * from packages/db. STUB until T04 merges: there is one index today, Tiramisu's, so Tiramisu is
- * complete once built and every other network is not built. At T04's merge this file re-exports theirs.
+ * What the client needs to show it. The incomplete-from day is worked out here, once per request,
+ * from the blocks still to walk at the measured block time, so server and client render the same.
  */
-export function historyStatus(network: NetworkId): HistoryStatus {
-  if (network !== "tiramisu") return { state: "not-built" };
-  return indexStatus() === "ready" ? { state: "complete" } : { state: "not-built" };
+export function historyView(network: NetworkId, now = Date.now()): HistoryView {
+  const h = historyStatus(network);
+  if (h.state !== "loading") return { state: h.state };
+  const c = readCursor(readDb(network));
+  if (!c) return { state: "loading", percent: h.percent };
+  const behindS = Math.max(0, c.chainHead - c.indexedBlock) * BLOCK_SECONDS;
+  return { state: "loading", percent: h.percent, indexedBlock: c.indexedBlock, chainHead: c.chainHead, incompleteFrom: new Date(now - behindS * 1000).toISOString().slice(0, 10) };
 }
-
-export const historyView = (h: HistoryStatus): HistoryView =>
-  ({ state: h.state, ...(h.percent !== undefined && { percent: h.percent }), ...(h.oldestBlock !== undefined && { oldestBlock: h.oldestBlock.toString() }) });

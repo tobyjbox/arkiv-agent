@@ -1,5 +1,5 @@
 import { getDataset, LIVE_RECORDS_MAX, liveRecords, recentRecords } from "@arkiv-agent/catalogue";
-import { indexNotReady } from "../../../../lib/db";
+import { indexNotReady, onRequestIndex } from "../../../../lib/db";
 import { json } from "../../../../lib/json";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
  * A dataset's live numbers and newest records, refetched by the detail page on feed changes.
  * `?records=live` answers with the live records instead, a page at a time (attributes only), for Arkiv-Decode's table.
  */
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const notReady = indexNotReady(request);
   if (notReady) return notReady;
   const { id } = await params;
@@ -24,3 +24,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
   return json(request, { dataset: detail.dataset, chainHead: detail.chainHead, records: recentRecords(id) }, { headers: { "Cache-Control": "no-store" } });
 }
+
+/** Scoped to the network the request names (T04 index per network). */
+export const GET = onRequestIndex(handleGET);

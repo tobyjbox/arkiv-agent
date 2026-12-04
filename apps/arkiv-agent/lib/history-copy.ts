@@ -1,22 +1,28 @@
-// History copy (design/08 §2 "Network still indexing"). Client-safe: no db import; the server
-// side is history-status.ts.
+// History copy (design/08 §2 "Network still indexing"). Client-safe: no db import; the server side
+// is history-status.ts. T04 walks history forward from genesis, so the done end is the old one and
+// the recent end is what's missing.
 
-/** T04's contract, `historyStatus(network)` (A09). */
-export type HistoryStatus = { state: "complete" | "loading" | "not-built"; percent?: number; oldestBlock?: bigint };
+/**
+ * Serializable for the client (the layout passes it through NetworkProvider). While loading:
+ * blocks walked and the head at the last sync, and the UTC day from which charts are incomplete.
+ */
+export type HistoryView = {
+  state: "complete" | "loading" | "not-built";
+  percent?: number; indexedBlock?: number; chainHead?: number; incompleteFrom?: string;
+};
 
-/** Serializable for the client: the layout passes it through NetworkProvider. */
-export type HistoryView = { state: HistoryStatus["state"]; percent?: number; oldestBlock?: string };
-
-
-/** Blocks walked over the head, rounded down: never claim more than is done (design/08 §2). */
+/** Blocks walked over the head, rounded down: never claim more than is done. */
 export const historyPercent = (h: HistoryView) => Math.floor(h.percent ?? 0);
 
 /** Sync indicator text while history loads: "History loading · 54%", short "History 54%" at 375 px. */
 export const historySyncText = (h: HistoryView) => ({ long: `History loading · ${historyPercent(h)}%`, short: `History ${historyPercent(h)}%` });
 
-/** The one-line banner on history pages. The walk runs newest-first, so the done end is the recent one. */
+const n = (x: number) => x.toLocaleString("en-US");
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The one-line banner on history pages, with the real block range. */
 export function historyBanner(h: HistoryView, name: string): string {
-  const from = h.oldestBlock ? `blocks ${Number(h.oldestBlock).toLocaleString("en-US")} to the head are indexed (${historyPercent(h)}%)` : `${historyPercent(h)}% indexed`;
-  const before = h.oldestBlock ? ` Charts before block ${Number(h.oldestBlock).toLocaleString("en-US")} are incomplete.` : " Charts are incomplete until it ends.";
-  return `${name} history is still loading: ${from}.${before}`;
+  if (h.indexedBlock === undefined || h.chainHead === undefined) return `${name} history is still loading: ${historyPercent(h)}% indexed. Charts are incomplete until it ends.`;
+  const from = h.incompleteFrom ? ` Charts from about ${day(h.incompleteFrom)} on are incomplete.` : " Recent charts are incomplete.";
+  return `${name} history is still loading: blocks 1 to ${n(h.indexedBlock)} of ${n(h.chainHead)} indexed.${from}`;
 }

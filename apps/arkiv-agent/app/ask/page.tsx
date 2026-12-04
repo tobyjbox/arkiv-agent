@@ -1,7 +1,7 @@
 import { hasAskKey } from "@arkiv-agent/ask";
 import { AskView } from "../../components/ask/ask-view";
 import { askContext, askExamples } from "../../lib/ask";
-import { isIndexReady } from "../../lib/db";
+import { isIndexReady, onPageIndex } from "../../lib/db";
 import { titled } from "../../lib/metadata";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export const generateMetadata = () => titled("Ask Arkiv");
 
 const SCOPE_OPTIONS = 40;
 
-export default async function AskPage({ searchParams }: { searchParams: Promise<{ scope?: string; q?: string; pending?: string }> }) {
+async function renderAskPage({ searchParams }: { searchParams: Promise<{ scope?: string; q?: string; pending?: string }> }) {
   if (!(await isIndexReady())) return null;
   const { scope, q, pending } = await searchParams;
   const ctx = askContext();
@@ -33,4 +33,9 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
       </div>
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function AskPage(props: { searchParams: Promise<{ scope?: string; q?: string; pending?: string }> }) {
+  return onPageIndex(() => renderAskPage(props));
 }

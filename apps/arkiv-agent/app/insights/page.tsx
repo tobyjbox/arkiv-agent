@@ -8,7 +8,7 @@ import { estimatedSpend } from "@arkiv-agent/cost";
 import { formatCount } from "../../lib/format";
 import { AboutInfo } from "../../components/ui/about-info";
 import { glm } from "../../lib/glm";
-import { isIndexReady, pageNetwork } from "../../lib/db";
+import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
 import { historyStatus } from "../../lib/history-status";
 import { NETWORKS } from "../../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../../lib/network-links";
@@ -28,7 +28,7 @@ const delta = (now: number, before: number | undefined, period: number, network:
   return `${pct > 0 ? "+" : ""}${pct}% vs previous ${period} d`;
 };
 
-export default async function PulsePage({ searchParams }: { searchParams: Promise<{ period?: string; load?: string }> }) {
+async function renderPulsePage({ searchParams }: { searchParams: Promise<{ period?: string; load?: string }> }) {
   if (!(await isIndexReady())) return null;
   const params = await searchParams;
   const period = (PERIODS as readonly number[]).includes(Number(params.period)) ? (Number(params.period) as Period) : 30;
@@ -141,4 +141,9 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
       <p className="caption text-text-tertiary">From the ArkivAgent index of {name} since {dayLabel(p.firstDay)}, days in UTC. Projects are named by their records' project label; a wallet's records count for the label it uses most.</p>
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function PulsePage(props: { searchParams: Promise<{ period?: string; load?: string }> }) {
+  return onPageIndex(() => renderPulsePage(props));
 }

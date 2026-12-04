@@ -8,7 +8,7 @@ import { RefreshForPrice } from "../../components/cost/refresh-for-price";
 import { glm, usd } from "../../lib/glm";
 import { formatCount } from "../../lib/format";
 import { parseRange } from "../../lib/price-range";
-import { isIndexReady, pageNetwork } from "../../lib/db";
+import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
 import { NETWORKS } from "../../lib/network";
 import { HistoryBanner } from "../../components/shell/history-banner";
 import { ResultsPending } from "../../components/ui/results-pending";
@@ -37,7 +37,7 @@ const PERIODS: Record<SpendDays, { param: string; short: string; title: string }
   0: { param: "all", short: "All time", title: "all time" },
 };
 
-export default async function CostPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+async function renderCostPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!(await isIndexReady())) return null;
   const q = await searchParams;
   const includeLoad = q.load === "1";
@@ -112,4 +112,9 @@ export default async function CostPage({ searchParams }: { searchParams: Promise
       )}
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function CostPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  return onPageIndex(() => renderCostPage(props));
 }

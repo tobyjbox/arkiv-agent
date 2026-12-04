@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { CatalogueView } from "../../components/catalogue/catalogue-view";
 import { getCatalogueData } from "../../lib/catalogue";
-import { isIndexReady, pageNetwork } from "../../lib/db";
+import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
 import { NETWORKS } from "../../lib/network";
 import { titled } from "../../lib/metadata";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const generateMetadata = () => titled("Data catalogue");
 
 /** Server-rendered first paint (no skeleton); the client view keeps it live. */
-export default async function CataloguePage({ searchParams }: { searchParams: Promise<{ missing?: string }> }) {
+async function renderCataloguePage({ searchParams }: { searchParams: Promise<{ missing?: string }> }) {
   if (!(await isIndexReady())) return null;
   const data = getCatalogueData();
   const name = NETWORKS[await pageNetwork()].name;
@@ -33,4 +33,9 @@ export default async function CataloguePage({ searchParams }: { searchParams: Pr
       )}
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function CataloguePage(props: { searchParams: Promise<{ missing?: string }> }) {
+  return onPageIndex(() => renderCataloguePage(props));
 }

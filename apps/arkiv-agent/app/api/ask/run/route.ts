@@ -4,7 +4,7 @@ import { z } from "zod";
 import { arkiv, arkivRabdi, askContext, brief, explorerUrl } from "../../../../lib/ask";
 import { rabdiLimits } from "../../../../lib/ask-limits";
 import { apiNetwork } from "../../../../lib/network";
-import { indexNotReady } from "../../../../lib/db";
+import { indexNotReady, onRequestIndex } from "../../../../lib/db";
 import { refuseCrossSite } from "../../../../lib/guard";
 import { json } from "../../../../lib/json";
 
@@ -20,7 +20,7 @@ const Body = z.object({
  * Runs a plan live on Arkiv, one page. Takes a plan, never a query string: it is validated and
  * compiled here with the SDK builders, so an edited chip can't smuggle in anything else.
  */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const refused = refuseCrossSite(request) ?? indexNotReady(request);
   if (refused) return refused;
   const body = Body.safeParse(await request.json().catch(() => null));
@@ -45,3 +45,6 @@ export async function POST(request: Request) {
     : await runAsk(arkiv, c.value.expression, { limit: plan.limit, cursor: cursor ?? null, block: block ?? null });
   return json(request, page.ok ? { ok: true, ...compiled, ...page.value } : { ok: false, ...compiled, ...page.error });
 }
+
+/** Scoped to the network the request names (T04 index per network). */
+export const POST = onRequestIndex(handlePOST);
