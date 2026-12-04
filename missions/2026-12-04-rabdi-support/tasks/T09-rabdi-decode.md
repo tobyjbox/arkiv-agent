@@ -27,6 +27,7 @@
 - 2026-12-04T17:20:35Z M4 done (255316c): recorded `packages/indexer/test/fixtures/rabdi-window.json` by block walk (new `fixtures:record-rabdi`); fixture tests green. Correction to the line above: the getLogs failure at 100 blocks was not repeatable (150 worked minutes later, 400 failed); logged as F09.
 - 2026-12-04T17:20:35Z Gate: pnpm test 662/662, typecheck, build green. Handoff filled; flipping to review.
 - 2026-12-04T17:20:49Z Notify intent: event=review, task T09, candidate 255316c, board f8c0e0b; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (verified by ak-orch.sh thread); route ak-nudge.sh send; attempt 1, result pending.
+- 2026-12-04T17:20:55Z Notify result: queued (watcher live), message A2298A4D-A1D2-48E7-A55C-76B11E2FC02D. Queued only: not proof of receipt.
 
 ## Handoff
 **Branch:** `feat/rabdi-decode` (worktree `arkiv-agent-rabdi-decode`), not pushed. Code commits d9f797e, 255316c on top of main `ee031e0`.
