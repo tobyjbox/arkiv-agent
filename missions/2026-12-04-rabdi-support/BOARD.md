@@ -12,4 +12,4 @@
 | T07 | Security review | security_whitehat | alt-frontier | draft | — | — | T05 | 2026-12-04T16:28:18Z |
 | T08 | Rabdi access key and rate-limit spike | qa | fast | merged | 5/5 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-04T17:15:23Z |
 | T09 | Rabdi attribute decoding | coder2 | frontier | ready | 0/4 | — | — | 2026-12-04T17:09:01Z |
-| T10 | Light theme design spec (switchable, dark default) | ux_designer | fast | claimed | 0/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-04T17:17:17Z |
+| T10 | Light theme design spec (switchable, dark default) | ux_designer | fast | in-progress | 0/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-04T17:17:17Z |
