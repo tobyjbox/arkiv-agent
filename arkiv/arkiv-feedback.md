@@ -54,3 +54,13 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node · **Kind:** Friction · **Found in:** 2026-12-04-rabdi-support T09
 - **What happened:** while recording a test fixture, `eth_getLogs` on the registry for the last 100 and 300 blocks failed with `-32603 golemdb segment_range_of(transactions): NotImplemented`, while 30 blocks worked. Minutes later 150 blocks worked and 400 failed. The window F01 measured (~730–830 blocks) is not a span a client can rely on, so even a live tail needs the block-and-receipt fallback.
 - **What would help:** return the retained range in the error (as Tiramisu's "retry with the range A-B" does), or document a guaranteed minimum window.
+
+### F10 — No published brand palette; colours only recoverable from the site's CSS
+- **Date:** 2026-12-04 · **Network:** — · **Area:** docs · **Kind:** Suggestion · **Found in:** 2026-12-04-rabdi-support T10
+- **What happened:** to align ArkivAgent's light theme with Arkiv, the palette had to be read from arkiv.network's CSS custom properties (`--arkiv-orange` `#FE7446`, `--arkiv-blue` `#181EA9`, `--arkiv-sand` `#F6F4EF`, status colours). There is no brand or press page saying which colours are official, which are for text, or how the orange may be used (it is 2.7:1 on white, so too pale for text).
+- **What would help:** a short brand page or press kit for ecosystem builders: official colours with hex values, accessible text variants, and usage rules.
+
+### F11 — arkiv.network's own Content Security Policy blocks its error reporting
+- **Date:** 2026-12-04 · **Network:** — · **Area:** website · **Kind:** Friction · **Found in:** 2026-12-04-rabdi-support T10
+- **What happened:** every load of https://arkiv.network/ logs two console errors: the Sentry client posts to `http://arkiv.network:8888/api/1/envelope/` (plain http, port 8888), which the page's `connect-src` policy refuses. Error reporting from the site is lost, and the console is noisy for developers inspecting it.
+- **What would help:** point the Sentry DSN at an https endpoint that `connect-src` allows (or a tunnel route on the site), or remove it.
