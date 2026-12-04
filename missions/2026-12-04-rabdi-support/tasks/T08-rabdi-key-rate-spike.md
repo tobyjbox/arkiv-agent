@@ -26,6 +26,7 @@
 
 ## Progress log
 - 2026-12-04T17:14:38Z M1-M5 done (QA_claude-code_opus-5.5-low). ~7 min of traffic in total; each run stopped at its first 429; the public endpoint never ran above 150 calls/s.
+- 2026-12-04T17:14:56Z notify intent: key 2026-12-04-rabdi-support:T08@142127c6251cf6ea23238b5435abab7b82f286a7:review, to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge (mission notify=nudge).
 
 ## Handoff
 - Branch feat/rabdi-rate (local, not pushed). Files: `docs/rabdi-rate-spike.md`, `scripts/spike/ratekey.py`, `arkiv/arkiv-feedback.md` F07. No product code changes.
