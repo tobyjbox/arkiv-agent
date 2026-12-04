@@ -1,4 +1,4 @@
-# ArkivAgent design specs (T02, T09)
+# ArkivAgent design specs
 
 Dark mode only. Specs, not code: Coder lifts the token tables into the theme config.
 
@@ -11,6 +11,7 @@ Dark mode only. Specs, not code: Coder lifts the token tables into the theme con
 | [05-pulse.md](05-pulse.md) | Stretch (T09): ecosystem pulse, hackathon retention, activity, states, responsive |
 | [06-cost.md](06-cost.md) | Stretch (T09): cost calculator, observed spend, fee model charts, states, responsive |
 | [07-decode-progress.md](07-decode-progress.md) | T25: catalogue decode progress bar (replaces the amber banner), states, data needs, motion, 375 px, a11y |
+| [08-network-switcher.md](08-network-switcher.md) | Rabdi mission T02: network picker, URL and persistence, per-network links and copy, gaps, indexing, rate limits, acceptance checks |
 
 ## Rationale in brief
 
