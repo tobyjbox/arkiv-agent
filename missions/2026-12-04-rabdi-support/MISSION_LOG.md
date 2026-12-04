@@ -35,3 +35,4 @@
 - 2026-12-04T17:18:12Z INBOX A11 accepted: T04 backfill keyed + public in parallel (owner).
 - 2026-12-04T17:19:27Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live; identity now registered)
 - 2026-12-04T17:19:27Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id local_01e13dc5-31ff-496b-9a74-b33dbad6b51b
+- 2026-12-04T17:19:35Z HANDOVER correction: accepting thread id is local_0c31e9ca-c04a-47c3-8c1e-0cc0cb63bce9 (per ak-orch.sh claim), not the id in the line above
