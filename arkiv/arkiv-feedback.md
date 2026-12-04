@@ -44,3 +44,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node, docs · **Kind:** Gap · **Found in:** 2026-12-04-rabdi-support T03
 - **What happened:** `arkiv_query` with `atBlock` even one block behind the head fails (`-32006`), and a `cursor` from the previous page fails once a new block lands, about every 2 s (`-32005`). A multi-page read can't be pinned to one block, so pages may come from different blocks. Paging works only by `offset` over `ORDER BY $key ASC` at the head. Tiramisu keeps past state and its cursor works.
 - **What would help:** keep recent state for a short window, or make cursors survive new blocks; document the head-only behaviour.
+
+### F08 — Access-key limits undocumented; `Arkiv-Quota-Used-Percent` unexplained
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** hub, docs, node · **Kind:** Gap · **Found in:** 2026-12-04-rabdi-support T08
+- **What happened:** the access-keys page promises "elevated rate limits" but shows no numbers. Measured: the keyed limit is `RateLimit: limit=5000, reset=10` (public 2000), batches are charged per call, and a 429 carries `Retry-After`. Keyed responses also carry `Arkiv-Quota-Used-Percent` (1 throughout) with no stated period or size. During single-call runs `remaining` barely moved, while batches drained it per call. The RPC host returns Cloudflare `error code: 1010` to Python's default `urllib` user agent.
+- **What would help:** document the per-key window, the longer quota behind `Arkiv-Quota-Used-Percent`, how batches and `Arkiv-Cost` are charged, and the user-agent block (or relax it for JSON-RPC).
