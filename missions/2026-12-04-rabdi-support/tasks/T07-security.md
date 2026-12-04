@@ -11,6 +11,7 @@
 - [ ] Cross-network confusion: an index or cache from one network never served as the other
 
 ## Acceptance criteria
+- [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] Findings with severity in Handoff; no code changes
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 

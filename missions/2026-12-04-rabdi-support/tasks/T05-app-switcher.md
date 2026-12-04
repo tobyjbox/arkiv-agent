@@ -17,6 +17,7 @@
 - [ ] e2e for both networks and the switcher (375 px included)
 
 ## Acceptance criteria
+- [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] pnpm test, typecheck, build, prod e2e green; Tiramisu pages match main
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 

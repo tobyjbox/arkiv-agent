@@ -16,6 +16,7 @@
 - [ ] Tests: Tiramisu fixtures unchanged and green; Rabdi fixture recorded from the public endpoint
 
 ## Acceptance criteria
+- [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] Existing Tiramisu index keeps working without a rebuild, or a documented one-command migration
 - [ ] pnpm test, typecheck, build green
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>

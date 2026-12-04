@@ -11,6 +11,7 @@
 - [ ] Switcher per T02 checks, 375 px, keyboard; findings as a list for the Orchestrator
 
 ## Acceptance criteria
+- [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] Findings filed in Handoff with reproduction steps; no code changes
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 

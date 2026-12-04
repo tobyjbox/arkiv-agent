@@ -15,6 +15,7 @@
 - [ ] Spec written with acceptance checks the coder and QA can verify
 
 ## Acceptance criteria
+- [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] Spec covers every page in the app; no code
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 

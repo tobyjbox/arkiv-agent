@@ -1,0 +1,41 @@
+# Arkiv feedback log
+
+A running log of friction, gaps and improvement suggestions for Arkiv (nodes, SDK, docs, hub),
+found while building ArkivAgent. Append-only: add entries as you find them, in the same commit as
+the work that found them. The October 2026 Tiramisu report is `arkiv/friction.md` (items 1–14);
+this log starts with Rabdi.
+
+**Entry format:** `### F<nn> — <one-line finding>`, then: **Date**, **Network** (Tiramisu, Rabdi
+or both), **Area** (node, SDK, docs, hub, explorer), **Kind** (Friction, Gap, Suggestion),
+**Found in** (mission/task), **What happened** (with versions and exact errors), **What would help**.
+Never include access keys, session IDs or personal paths.
+
+### F01 — Rabdi `eth_getLogs` fails for history older than ~25 minutes
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node · **Kind:** Gap · **Found in:** 2026-12-04-rabdi-support T01
+- **What happened:** every range that includes a block with a user write older than the node's hot window (~730–830 blocks) fails with `-32603 golemdb segment_range_of(transactions): NotImplemented`, whatever the span, address, topic or `blockHash` filter. Blocks, transactions and receipts read fine at any age.
+- **What would help:** implement history `eth_getLogs` on Rabdi, or document the window and the receipt-walk workaround.
+
+### F02 — Attribute `typeId` gained an undocumented "indexed" flag (bit 7)
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node, docs · **Kind:** Friction · **Found in:** T01
+- **What happened:** Rabdi calldata carries type ids such as 136, 131, 130, 129 and 137 (type + 0x80). A decoder written against Tiramisu treats them as unknown and drops most attributes.
+- **What would help:** document the calldata attribute encoding and flag the change in release notes.
+
+### F03 — SDK 1.0 drops Tiramisu while Tiramisu is still live
+- **Date:** 2026-12-04 · **Network:** both · **Area:** SDK, docs · **Kind:** Friction · **Found in:** T01
+- **What happened:** `@arkiv-network/sdk` 1.0.1 has `rabdi()` but no `tiramisu`; 0.8.1 builders always select `payload`/`contentType`, which Rabdi rejects. 1.0 paging (`offset`, `count`, `ORDER BY`) is rejected by Tiramisu. One SDK can't serve both live testnets; no migration guide or Tiramisu sunset date is published.
+- **What would help:** a Tiramisu → Rabdi migration guide, a stated Tiramisu sunset date, or a compatibility mode in 1.x.
+
+### F04 — Rabdi query language: `NOT` unimplemented, non-indexed predicates silently empty
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** node · **Kind:** Gap · **Found in:** T01
+- **What happened:** `NOT (a = v)` returns `query: store: NotImplemented`. A predicate on a non-indexed attribute returns 0 rows with no error. Page limit is 100 (Tiramisu 200); `atBlock` older than ~2,000 blocks returns `state for this block is not retained`.
+- **What would help:** an error for predicates on non-indexed attributes, `NOT` support, and these limits in the docs.
+
+### F05 — Rabdi access key in the URL path leaks into error messages
+- **Date:** 2026-12-04 · **Network:** Rabdi · **Area:** SDK · **Kind:** Friction · **Found in:** T01
+- **What happened:** `rabdi({ accessKey })` puts the key in the RPC URL path, and viem prints the URL in every RPC error, so apps that log errors log the key.
+- **What would help:** a header option for the key, or SDK-side redaction in errors.
+
+### F06 — Hub resources page is a 404; docs omit SDK versions and Python
+- **Date:** 2026-12-04 · **Network:** — · **Area:** hub, docs · **Kind:** Friction · **Found in:** mission research
+- **What happened:** arkiv.network links to https://hub.arkiv.network/resources ("SDK references, guides, and examples"), which returns 404. The docs show install commands without versions and don't mention Tiramisu or a Python SDK.
+- **What would help:** fix the link; state SDK versions and network history in the docs.

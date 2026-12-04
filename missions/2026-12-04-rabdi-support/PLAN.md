@@ -45,3 +45,4 @@ Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi ke
 
 ## Amendments
 - 2026-12-04T16:58:28Z: A06 owner gate decision: option 1, full parity (tail + block-and-receipt backfill). SDK: 0.8.1 stays for Tiramisu, 1.0.1 via pnpm alias for Rabdi reads only in packages/core. Rabdi Ask must refuse NOT and non-indexed predicates clearly. T02, T03 released.
+- 2026-12-04T16:59:28Z: A07 owner rule: ongoing Arkiv feedback log in arkiv/arkiv-feedback.md (seeded F01-F06 from T01 and research); rule in repo-root CLAUDE.md and every open task's acceptance criteria.

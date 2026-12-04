@@ -265,7 +265,7 @@ the price and the history lookups.
 | `packages/projects` | Which project each wallet writes for, and which wallets are load generators. |
 | `packages/pulse` | Daily activity, retention cohorts and most active projects, from the index. |
 | `packages/cost` | Fee model (fit, hold-out range, calculator) and estimated spend. |
-| `arkiv/schema.md`, `arkiv/friction.md` | What ArkivAgent reads from Arkiv, and what was hard. |
+| `arkiv/schema.md`, `arkiv/friction.md`, `arkiv/arkiv-feedback.md` | What ArkivAgent reads from Arkiv, what was hard (October report), and the running feedback log. |
 | `docs/PLAN.md`, `design/` | Technical design and UX specs. |
 | `docs/demo.md` | A 3-minute demo script. |
 

@@ -16,6 +16,7 @@
 - [ ] Tests: registry, client per network, Tiramisu behaviour identical to main
 
 ## Acceptance criteria
+- [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] pnpm test, typecheck, build green; no Tiramisu behaviour change
 - [ ] Access key never logged or returned in errors
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
