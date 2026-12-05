@@ -106,3 +106,4 @@
 - 2026-12-05T10:54:33Z DISPATCH T17 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree fix/footer-theme from main, .env symlinked.
 - 2026-12-05T10:54:33Z NUDGE T17 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-05T10:59:33Z INBOX A20 accepted: T18 project picker group by domain (coder2, draft until T16 merges).
+- 2026-12-05T10:59:33Z T17 blocked (decision): phones below 400 px would lose the theme control; options A-D surfaced to owner.
