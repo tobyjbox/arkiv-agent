@@ -190,3 +190,4 @@
 - 2026-12-05T15:53:20Z HANDOFF T29@19c82f2 dispatched: none eligible (build rows wait for owner approval)
 - 2026-12-05T15:54:50Z INBOX A31 adjudicated (amend): owner approved T29 rules and T30 spec; build all four. T32 B1 (Coder) -> ready; T33 (Coder, dep T32), T34 (Coder2, deps T32, T31), T35 (Coder, dep T33) -> draft.
 - 2026-12-05T15:54:51Z HANDOFF T32 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board 797f524).
+- 2026-12-05T15:59:38Z HANDOFF T32@2ee9d64 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip f6d8441 on local main, own row only); handoff feat/name-inferred-module:tasks/T32-name-inferred-module.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
