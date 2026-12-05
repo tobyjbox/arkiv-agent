@@ -194,3 +194,4 @@
 - 2026-12-05T16:00:29Z HANDOFF T32@2ee9d64 adjudicated: accepted; integrated 7734ec2; row -> merged 7734ec2. Gate on merged tree (clean temp worktree): vitest 794/794, typecheck, build green; no dependency changes; hygiene clean. Counts lower than T29 because main's live indexes are being rebuilt by other work (Rabdi ~20f history); rules unchanged and unit-tested; re-check counts once the rebuild completes.
 - 2026-12-05T16:00:29Z HANDOFF T32@2ee9d64 dispatched: T33 draft -> ready (dep T32 merged); T34 still waits on T31.
 - 2026-12-05T16:00:36Z HANDOFF T33 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board 7d95780).
+- 2026-12-05T19:06:07Z INBOX A32 adjudicated (amend): owner UX feedback on Decode By domain headers. T36 added (Coder2, fast) -> ready; T34 now also depends on T36 (same file). Worktree fix/domain-header-style.

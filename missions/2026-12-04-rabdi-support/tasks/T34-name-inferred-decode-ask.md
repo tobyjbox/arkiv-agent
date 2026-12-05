@@ -2,7 +2,7 @@
 
 - **Persona:** coder2
 - **Model tier:** fast
-- **Depends on:** T32, T31
+- **Depends on:** T32, T31, T36 (T36 also edits project-panel.tsx)
 - **Workspace:** branch feat/name-inferred-decode-ask, worktree ~/dev/worktrees/arkiv-agent-name-inferred-decode-ask (from main once dependencies are merged; never push)
 
 ## Inputs

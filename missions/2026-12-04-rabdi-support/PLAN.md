@@ -1,2 +1,2 @@
 
-- 2026-12-05T15:54:41Z: A31 owner: build Project Name Inferred B1-B4 (T29 rules, T30 spec approved). T32 B1 (Coder), T33 B2 (Coder, after T32), T34 B3 (Coder2, after T32 and T31), T35 B4 (Coder, after T33). Item: inbox/A31-name-inferred-build.md.
+- 2026-12-05T19:06:00Z: A32 owner: Decode By domain headers restyled as headings (no dot, outdent, 24 px + rule, text.tertiary, Show all aligned). T36 (Coder2, fast); T34 now also depends on T36. Item: inbox/A32-domain-header-style.md.
