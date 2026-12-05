@@ -23,6 +23,7 @@
 
 ## Progress log
 - 2026-12-05T11:11:36Z M1-M3 done (QA_claude-code_opus-5.5-low). Sources from Arkiv's own pages (ethglobal.com returned 403 to automated fetches). Matching against a full local Rabdi index (T06 QA worktree, backfilled 2026-12-05, 1889 datasets), read-only.
+- 2026-12-05T11:11:44Z notify intent: key 2026-12-04-rabdi-support:T22@60f3f6f3ce6185ef8807bad028d917ffc86d0fc0:review, to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.
 
 ## Handoff
 - **Outcome:** review. 3/3. No code changes. Local branch review/mumbai-spike.
