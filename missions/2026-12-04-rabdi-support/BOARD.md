@@ -24,4 +24,4 @@
 | T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:08:52Z |
 | T20 | Switcher focus and 375 px menu (QA Q3, Q4) | coder | fast | claimed | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:07:59Z |
 | T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
-| T22 | Spike: Mumbai DevConn cohort on Rabdi | qa | fast | in-progress | 0/3 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T11:09:43Z |
+| T22 | Spike: Mumbai DevConn cohort on Rabdi | qa | fast | review | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T11:11:36Z |
