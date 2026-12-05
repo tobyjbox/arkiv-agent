@@ -1,4 +1,4 @@
-**Mission progress:** 14 tasks — 11 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14) · 2 accepted (T07, T10) · 1 draft (T06) · updated 2026-12-05T08:17:57Z
+**Mission progress:** 14 tasks — 11 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14) · 2 accepted (T07, T10) · 1 ready (T06) · updated 2026-12-05T08:18:09Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -8,7 +8,7 @@
 | T03 | Network layer in packages/core | coder | frontier | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | T01, owner gate | 2026-12-04T17:10:31Z |
 | T04 | Indexer and DB per network | coder | frontier | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T03, T08, T09 | 2026-12-04T20:31:35Z |
 | T05 | App network switcher, docs | coder2 | frontier | merged | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | T02, T03 | 2026-12-05T00:55:16Z |
-| T06 | QA: both networks, Tiramisu regression | qa | fast | draft | — | — | T05, T12 | 2026-12-04T16:28:18Z |
+| T06 | QA: both networks, Tiramisu regression | qa | fast | ready | — | — | T05, T12 | 2026-12-05T08:18:09Z |
 | T07 | Security review | security_whitehat | alt-frontier | accepted | 3/3 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T05 | 2026-12-05T00:58:07Z |
 | T08 | Rabdi access key and rate-limit spike | qa | fast | merged | 5/5 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-04T17:15:23Z |
 | T09 | Rabdi attribute decoding | coder2 | frontier | merged | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-04T17:21:18Z |
