@@ -84,3 +84,4 @@
 - 2026-12-05T01:04:39Z HANDOFF T14@1bc6033 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip committed on local main, own row only); handoff fix/network-scope:tasks/T14-network-scope-hardening.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T01:05:10Z HANDOFF T14@1bc6033 adjudicated: accepted; integrated 4c7b92d; row -> merged 4c7b92d. Gate on merged tree: vitest 731/731, typecheck, build green; hygiene clean. L1 and I1 from T07 closed. Board: T12 row synced from its branch (in-progress, claimed by Coder2).
 - 2026-12-05T01:05:10Z HANDOFF T14@1bc6033 dispatched: none eligible (no dependents; T06 waits on T12)
+- 2026-12-05T08:10:43Z CHASE T12: branch at 2/3 (e0491cd, 01:25); Coder2 respawned out at 01:26 waiting on owner OK to add dev dependency @axe-core/playwright (design/09 check 11). Owner decision, not a worker stall; surfaced to owner, no reassignment.
