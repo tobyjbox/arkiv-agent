@@ -1,2 +1,2 @@
 
-- 2026-12-05T19:15:11Z: A33 owner: build "Previously shown as" (design/10 check 14). T37 (Coder, fast, after T34 and T35). Item: inbox/A33-previously-shown-as.md.
+- 2026-12-05T19:50:46Z: A34 owner: use the inferred name whenever a project's name isn't human-readable: inferred-name projects show on the Decode map by default, and unreadable real labels (hex, UUID, hash-like) get a marked inferred name too. T38 (Coder2, fast). Item: inbox/A34-inferred-names-everywhere-unreadable.md.
