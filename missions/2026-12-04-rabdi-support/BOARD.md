@@ -35,6 +35,6 @@
 | T30 | UX spec: showing Project Name Inferred | ux_designer | fast | accepted | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-05T15:46:03Z |
 | T31 | Decode universe view speed-ups 1-3 | coder2 | fast | ready | — | — | T28 | 2026-12-05T15:49:04Z |
 | T32 | Project Name Inferred B1: naming module | coder | fast | merged 7734ec2 | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T16:00:29Z |
-| T33 | Project Name Inferred B2: Catalogue and search | coder | fast | ready | — | — | T32 | 2026-12-05T16:00:29Z |
+| T33 | Project Name Inferred B2: Catalogue and search | coder | fast | claimed | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | T32 | 2026-12-05T16:01:32Z |
 | T34 | Project Name Inferred B3: Decode and Ask | coder2 | fast | draft | — | — | T32, T31 | 2026-12-05T15:54:41Z |
 | T35 | Project Name Inferred B4: Insights and Financials | coder | fast | draft | — | — | T33 | 2026-12-05T15:54:41Z |
