@@ -147,3 +147,4 @@
 - 2026-12-05T13:28:16Z HANDOFF T21@c0eb33d dispatched: none eligible (no dependents)
 - 2026-12-05T13:28:50Z INBOX A24 adjudicated (amend): owner yes to the ETHGlobal Mumbai cohort build (day 2026-11-05). T23 added (Coder, fast, dep T22 accepted) -> ready; worktree feat/rabdi-cohorts.
 - 2026-12-05T13:28:59Z HANDOFF T23 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board c85d870).
+- 2026-12-05T13:34:08Z INBOX A25 adjudicated (amend): owner: canton-venues is finance; quotes, swaps, settlement count as finance. T24 added (Coder2, fast) -> ready; worktree fix/finance-domain.
