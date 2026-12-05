@@ -234,3 +234,5 @@
 - 2026-12-05T20:09:33Z HANDOFF T39@b4a299f detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med (board flip 2c5bacc on local main, own row only); handoff feat/record-summary-splitter:tasks/T39-record-summary-splitter.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T20:11:57Z HANDOFF T39@b4a299f adjudicated: accepted; merged 2559501 (gate: unit 839 pass, typecheck, build green; hygiene clean). Deviations accepted: width keyed per area width (bottom-pane layout at 960 px or wider); separator value is summary width in px. Released T41 (deps T39 merged).
 - 2026-12-05T20:11:57Z HANDOFF T41 dispatched: ready for arkiv-agent_coder_claude-code_opus-5.5-med; worktree feat/collapse-all-domains.
+- 2026-12-05T20:16:54Z inbox: A40 accepted (map fallback labels; owner declined hiding labels on inferred-only hubs). T43 draft for Coder2 after T40. :3140 rebuilt from main 3476088 and restarted.
+- 2026-12-05T20:16:54Z HANDOVER orchestrator context limit: next orchestrator reads checkpoint orchestrator_claude-code_opus-5.5-med latest (handover), id <session>.
