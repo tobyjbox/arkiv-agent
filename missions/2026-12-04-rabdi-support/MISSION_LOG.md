@@ -100,3 +100,5 @@
 - 2026-12-05T10:49:07Z HANDOFF T15@609ec55 adjudicated: accepted; integrated aff9d94; row -> merged aff9d94. Gate on merged tree: vitest 741/741, typecheck, build green; no dependency changes; hygiene clean. Pace shows from xl only (lg overflowed); live check used a simulated cursor. Noted for later: top bar overflows by 10 px at exactly 1024 px on main (pre-existing).
 - 2026-12-05T10:49:07Z HANDOFF T15@609ec55 dispatched: none eligible (no dependents; T06 in progress)
 - 2026-12-05T10:49:56Z INBOX A18 accepted: T16 decode map search (coder2, ready).
+- 2026-12-05T10:49:56Z DISPATCH T16 -> arkiv-agent_coder2_claude-code_opus-5.5-med. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/map-search from main, .env symlinked.
+- 2026-12-05T10:49:56Z NUDGE T16 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live)
