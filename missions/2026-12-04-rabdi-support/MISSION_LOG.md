@@ -171,3 +171,4 @@
 - 2026-12-05T15:42:03Z INBOX A23 adjudicated (amend, was new-mission backlog): owner picked it up now; folded into this mission ahead of A16. T29 (Coder, frontier, spike) and T30 (UX designer, spec) -> ready; build rows after owner approval.
 - 2026-12-05T15:42:03Z HANDOFF T29 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board bab79f3).
 - 2026-12-05T15:42:03Z HANDOFF T30 dispatched: ready, nudge to arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (board bab79f3).
+- 2026-12-05T15:43:00Z HANDOFF T28@63ef917 detected: row review by arkiv-agent_QA_claude-code_opus-5.5-low (board 2c77fb5 on worker branch); handoff review/universe-perf:tasks/T28-universe-perf-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
