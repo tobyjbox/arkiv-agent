@@ -139,3 +139,5 @@
 - 2026-12-05T11:13:13Z HANDOFF T20@52faf3a adjudicated: accepted; trivial fix by orchestrator: handoff text moved from the Inputs line to ## Handoff (same template issue as T19). Integrated ceae0b1; row -> merged ceae0b1. Gate on merged tree: vitest 764/764, typecheck, build green; no dependency changes; hygiene clean.
 - 2026-12-05T11:13:13Z HANDOFF T20@52faf3a dispatched: none eligible (no dependents)
 - 2026-12-05T11:16:24Z HANDOFF T17@a1f36fb detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip on local main, own row only); handoff fix/footer-theme:tasks/T17-remove-footer-theme.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T11:16:58Z HANDOFF T17@a1f36fb adjudicated: accepted; integrated fa62963; row -> merged fa62963. Gate on merged tree: vitest 764/764, typecheck, build green; no dependency changes; hygiene clean. Option A per A21 (row kept below 400 px).
+- 2026-12-05T11:16:58Z HANDOFF T17@a1f36fb dispatched: none eligible (no dependents)
