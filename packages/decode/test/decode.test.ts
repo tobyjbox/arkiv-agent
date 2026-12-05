@@ -116,6 +116,20 @@ describe("assembleDecode", () => {
     expect(d.nodes.map((n) => n.id).sort()).toEqual(["buyers", "label:crm", "label:shop", "orders"]);
     expect(d.links).toContainEqual({ source: "orders", target: "buyers", kind: "ref", count: 1, broken: 0 });
   });
+  it("carries each dataset's latest recorded write and the latest across its project", () => {
+    const result = assembleDecode({
+      datasets: [
+        { ...dataset("orders", "shop", []), lastWriteBlock: 20 },
+        { ...dataset("returns", "shop", []), lastWriteBlock: 35 },
+        { ...dataset("archive", "crm", []), lastWriteBlock: 7 },
+        { ...dataset("noise", "shop", [], true), lastWriteBlock: 50 },
+      ],
+      membersById: new Map(), indexedBlock: 50, resolve: () => null,
+    });
+    expect(Object.fromEntries(result.nodes.map((n) => [n.id, n.lastWriteBlock]))).toEqual({
+      "label:shop": 35, "label:crm": 7, orders: 20, returns: 35, archive: 7,
+    });
+  });
   it("carries a project's inferred name: wallets (T34) and unreadable labels (A34); none where the catalogue set none", () => {
     const inferred = { name: "Lookout", token: "lookout", from: "dataset-prefix" as const, confidence: 0.85, examples: ["lookout.alert"], agree: 2, of: 2, sharedWith: 0 };
     const wallet = (id: string) => ({ ...dataset(id, "0xabc", ["x"]), project: { ...dataset(id, "0xabc", []).project, method: "creator" as const, inferred } });

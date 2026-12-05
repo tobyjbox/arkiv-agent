@@ -46,7 +46,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
 ];
 
 /** The (i) on the map: every mark, colour and control, what it means and why it is useful, in plain words. */
-export function MapGuide() {
+export function MapGuide({ hasWriteDepth }: { hasWriteDepth: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -62,6 +62,7 @@ export function MapGuide() {
             <div>
               <h2 id="guide-title" className="text-[18px] font-semibold">How to read Arkiv-Decode</h2>
               <p className="mt-1 text-text-secondary">Arkiv stores records but has no tables, no joins and no picture of how data connects. This page works those out from attribute names, types and record keys, and draws them.</p>
+              {hasWriteDepth && <p className="mt-1 text-text-secondary">In the default view, the map pulls more recently written projects nearer you.</p>}
             </div>
             <button type="button" onClick={() => dialog.current?.close()} className="caption shrink-0 rounded-full border border-border-default px-3 py-1 text-text-secondary hover:text-text-primary">Close</button>
           </div>
