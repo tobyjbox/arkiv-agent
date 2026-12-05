@@ -4,8 +4,9 @@ import { type KeyboardEvent, useRef } from "react";
 import { THEME_OPTIONS, ThemeIcon, useTheme } from "./theme-context";
 
 /**
- * Footer "Theme" row on every width (design/09 §3 Footer): a three-option segmented control with
- * radiogroup semantics. Arrow keys move and choose (roving tabindex); 44 px targets below 400 px.
+ * Footer "Theme" row on phones only, below 400 px where the top bar has no theme button (design/09
+ * §3 Footer; A19 removed it elsewhere, A21 kept it here): a three-option segmented control with
+ * radiogroup semantics. Arrow keys move and choose (roving tabindex); 44 px targets.
  */
 export function ThemeFooter() {
   const { theme, choose } = useTheme();
@@ -22,7 +23,7 @@ export function ThemeFooter() {
   };
 
   return (
-    <div className="mt-4 flex items-center gap-3">
+    <div className="mt-4 flex items-center gap-3 min-[400px]:hidden">
       <span id="footer-theme-label" className="caption text-text-secondary">Theme</span>
       <div role="radiogroup" aria-labelledby="footer-theme-label" className="inline-flex rounded-md border border-border-subtle p-0.5" data-testid="theme-footer">
         {THEME_OPTIONS.map((o, i) => {
@@ -37,7 +38,7 @@ export function ThemeFooter() {
               tabIndex={isOn ? 0 : -1}
               onClick={() => choose(o.id)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`flex min-h-11 items-center gap-1.5 rounded-sm px-3 caption min-[400px]:min-h-8 ${isOn ? "bg-raised text-text-primary" : "text-text-secondary hover:text-text-primary"}`}
+              className={`flex min-h-11 items-center gap-1.5 rounded-sm px-3 caption ${isOn ? "bg-raised text-text-primary" : "text-text-secondary hover:text-text-primary"}`}
             >
               <ThemeIcon theme={o.id} size={14} />
               {o.short}
