@@ -26,16 +26,37 @@ function labelSprite(text: string, color: string): THREE.Sprite {
   const font = "500 40px Inter, system-ui, sans-serif";
   const probe = document.createElement("canvas").getContext("2d")!;
   probe.font = font;
-  const width = Math.ceil(probe.measureText(text).width) + 16;
-  const canvas = Object.assign(document.createElement("canvas"), { width, height: 56 });
+  probe.textBaseline = "middle";
+  const ink = probe.measureText(text);
+  const width = Math.ceil(ink.width) + 16;
+  const height = 56;
+  const x = 8;
+  const y = height / 2;
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
   const ctx = canvas.getContext("2d")!;
   ctx.font = font;
   ctx.fillStyle = color;
   ctx.textBaseline = "middle";
-  ctx.fillText(text, 8, 28);
+  ctx.fillText(text, x, y);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false, depthTest: false, opacity: 0.85, sizeAttenuation: false, fog: false }));
   // Without size attenuation the scale is a share of the view height: names stay one size near and far.
-  sprite.scale.set((width / 56) * 0.027, 0.027, 1);
+  sprite.scale.set((width / height) * 0.027, 0.027, 1);
+  const left = (x - ink.actualBoundingBoxLeft) / width;
+  const right = (x + ink.actualBoundingBoxRight) / width;
+  const bottom = 1 - (y + ink.actualBoundingBoxDescent) / height;
+  const top = 1 - (y - ink.actualBoundingBoxAscent) / height;
+  if (left < right && bottom < top) {
+    sprite.raycast = (raycaster, intersections) => {
+      if (!sprite.visible) return;
+      const count = intersections.length;
+      THREE.Sprite.prototype.raycast.call(sprite, raycaster, intersections);
+      const uv = intersections[count]?.uv;
+      // Ignore the canvas padding. Three still orders the kept hit by its real depth among the balls.
+      if (uv && (uv.x < left || uv.x > right || uv.y < bottom || uv.y > top)) intersections.length = count;
+    };
+  } else {
+    sprite.raycast = noHit;
+  }
   return sprite;
 }
 
@@ -44,10 +65,7 @@ function labelSprite(text: string, color: string): THREE.Sprite {
 const HUB_SHADE = 0.38;
 const DIM_SHADE = 0.09;
 
-/**
- * Only a node's ball answers the pointer. Its glow, ring and name are far larger than the ball, and a
- * project's would otherwise catch the hover and the click meant for the datasets inside them.
- */
+/** The glow and ring are decorative and never catch the pointer. */
 const noHit = () => {};
 const RING_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2.4, 0, 0));
 /** One ring for every hub, scaled to its radius: tube and size grow together. */
@@ -124,7 +142,6 @@ export function applyLook(group: THREE.Object3D, look: NodeLook): void {
     }
     if (text) {
       parts.label = labelSprite(text, "#9aa6bc");
-      parts.label.raycast = noHit;
       group.add(parts.label);
     }
     parts.labelText = text;

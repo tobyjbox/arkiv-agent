@@ -1,0 +1,84 @@
+import { expect, type Locator, test } from "@playwright/test";
+import { E2E_NETWORK, open } from "./open";
+
+// Playwright cannot locate text drawn into WebGL. Trace one label with a unique ink colour in the
+// test browser, then find its rendered pixels and use real mouse events on the map canvas.
+function markOneLabel(inferred: boolean) {
+  const original = CanvasRenderingContext2D.prototype.fillText;
+  let label: string | undefined;
+  CanvasRenderingContext2D.prototype.fillText = function (...args) {
+    const [text] = args;
+    const isLabel = this.canvas.height === 56 && this.textBaseline === "middle" && this.font.includes("40px Inter");
+    if (!label && isLabel && text.startsWith("≈ ") === inferred) {
+      label = text;
+      document.documentElement.dataset.testMapLabel = text;
+    }
+    if (!isLabel || text !== label) return original.apply(this, args);
+    const saved = this.fillStyle;
+    this.fillStyle = "#ff00ff";
+    try { original.apply(this, args); } finally { this.fillStyle = saved; }
+  };
+}
+
+async function labelPoints(canvas: Locator) {
+  const png = await canvas.screenshot({ scale: "css" });
+  return canvas.evaluate(async (_, source) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${source}`;
+    await image.decode();
+    const offscreen = new OffscreenCanvas(image.width, image.height);
+    const ctx = offscreen.getContext("2d")!;
+    ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
+    const points = new Map<string, { x: number; y: number }>();
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < image.width; x++) {
+        const at = (y * image.width + x) * 4;
+        const [r, g, b] = [pixels[at]!, pixels[at + 1]!, pixels[at + 2]!];
+        if (r < 115 || b < 115 || g > Math.min(r, b) / 4 || Math.abs(r - b) > 40) continue;
+        const cell = `${Math.floor(x / 4)}:${Math.floor(y / 4)}`;
+        if (!points.has(cell)) points.set(cell, { x, y });
+      }
+    }
+    return [...points.values()];
+  }, png.toString("base64"));
+}
+
+test("a visible map label shows the project tooltip and opens the same project pane", async ({ page }) => {
+  test.setTimeout(60_000);
+  // Run on both network fixtures. Rabdi has displayable inferred labels; the Tiramisu fixture uses named labels.
+  const inferred = E2E_NETWORK === "rabdi";
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: inferred ? "light" : "dark" });
+  await page.addInitScript(markOneLabel, inferred);
+  await open(page, "/decode");
+  await page.getByRole("button", { name: "Full screen", exact: true }).click();
+  if (inferred) await page.getByRole("button", { name: "Pane at bottom", exact: true }).click();
+  const map = page.getByRole("region", { name: "Map" });
+  const canvas = map.getByRole("img", { name: /3D map/ }).locator("canvas");
+  const tooltip = map.locator(".float-tooltip-kap");
+  await expect(canvas).toBeVisible({ timeout: 25_000 });
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-test-map-label", /.+/);
+  const label = (await html.getAttribute("data-test-map-label"))!.replace(/…$/, "");
+  const box = (await canvas.boundingBox())!;
+
+  let chosen = "";
+  await expect.poll(async () => {
+    for (const point of (await labelPoints(canvas)).slice(0, 12)) {
+      const at = { x: box.x + point.x + 0.5, y: box.y + point.y + 0.5 };
+      await page.mouse.move(at.x, at.y);
+      const title = await tooltip.evaluate((el) => el.firstElementChild?.firstChild?.textContent?.trim());
+      if (!title?.startsWith(label) || !(await tooltip.innerText()).includes("the whole project")) continue;
+      await expect(canvas).toHaveCSS("cursor", "pointer");
+      await page.mouse.click(at.x, at.y);
+      chosen = title.replace(/^≈ /, "").replace(/ \(inferred\)$/, "");
+      return chosen;
+    }
+    return "";
+  }, { timeout: 30_000 }).not.toBe("");
+  const heading = map.getByRole("heading", { level: 2 }).last();
+  if (inferred) await expect(heading.getByText(chosen, { exact: true })).toBeVisible();
+  else await expect(heading).toHaveText(chosen);
+  await expect(map.getByRole("button", { name: "Back to the full map" })).toBeVisible();
+});
