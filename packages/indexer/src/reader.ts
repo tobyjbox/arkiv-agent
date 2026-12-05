@@ -4,6 +4,8 @@ import { type EntityEvent, MAX_SPAN, readEvents } from "./chain.ts";
 import type { Lanes } from "./lanes.ts";
 import { type BlockReader, walkEvents } from "./walk.ts";
 
+export type ChainSpan = { events: EntityEvent[]; inputs?: ReadonlyMap<Hex, Hex> };
+
 /** Where a network's entity events come from: the one thing that differs between Tiramisu and Rabdi indexing. */
 export type ChainReader = {
   network: Network;
@@ -13,8 +15,8 @@ export type ChainReader = {
   lookahead: number;
   head(): Promise<bigint>;
   identity(): Promise<{ chainId: number; genesisHash: Hex }>;
-  /** Entity events in [from, to], in chain order; `head` is the chain head this sync tick saw. */
-  events(from: bigint, to: bigint, head: bigint): Promise<EntityEvent[]>;
+  /** Read [from, to] in chain order; `head` is the chain head this sync tick saw. */
+  readSpan(from: bigint, to: bigint, head: bigint): Promise<ChainSpan>;
 };
 
 type Client = TiramisuClient | RabdiClient;
@@ -28,7 +30,7 @@ const identity = (client: Client) => async () => {
 /** Tiramisu: `eth_getLogs` at any age, in spans of up to 5,000 blocks (unchanged from before networks). */
 export const tiramisuReader = (network: Network, client: TiramisuClient): ChainReader => ({
   network, span: MAX_SPAN, lookahead: 1, head: () => client.getBlockNumber(), identity: identity(client),
-  events: (from, to) => readEvents(client, from, to),
+  readSpan: async (from, to) => ({ events: await readEvents(client, from, to) }),
 });
 
 /** Rabdi answers `eth_getLogs` only this many blocks behind its head (spike: ~730 to 830), with margin. */
@@ -51,10 +53,10 @@ export const isHistoryGap = (error: unknown) =>
  */
 export const rabdiReader = (network: Network, tail: RabdiClient, lanes: Lanes<BlockReader>): ChainReader => ({
   network, span: RABDI_SPAN, lookahead: RABDI_LOOKAHEAD, head: () => tail.getBlockNumber(), identity: identity(tail),
-  events: async (from, to, head) => {
+  readSpan: async (from, to, head) => {
     if (to + RABDI_HOT_WINDOW < head) return walkEvents(lanes, from, to);
     try {
-      return await readEvents(tail as unknown as LogClient, from, to);
+      return { events: await readEvents(tail as unknown as LogClient, from, to) };
     } catch (error) {
       if (!isHistoryGap(error)) throw error;
       return walkEvents(lanes, from, to);

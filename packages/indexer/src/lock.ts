@@ -14,7 +14,7 @@ const isAlive = (pid: number) => {
 };
 
 /** One indexer per database: a second would race the first for the cursor. Stale locks are taken over. */
-export function acquireIndexerLock(dbPath: string): void {
+export function acquireIndexerLock(dbPath: string, onSignal: () => void): void {
   const path = `${dbPath}.indexer.lock`;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -23,7 +23,7 @@ export function acquireIndexerLock(dbPath: string): void {
       closeSync(fd);
       const release = () => rmSync(path, { force: true });
       process.on("exit", release);
-      for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(130));
+      for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, onSignal);
       return;
     } catch {
       const pid = Number(readFileSync(path, "utf8"));

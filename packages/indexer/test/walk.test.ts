@@ -1,13 +1,17 @@
 import { ENTITY_EVENTS_ABI } from "@arkiv-network/sdk";
 import { ARKIV_ADDRESS, NETWORKS } from "@arkiv-agent/core";
+import { createIndexStore } from "@arkiv-agent/db";
 import { encodeAbiParameters, encodeEventTopics, encodeFunctionData, type Hex, type Log } from "viem";
 import { describe, expect, it } from "vitest";
 import { EXECUTE_ABI } from "../src/abi.ts";
+import { createCalldataCache } from "../src/calldata-cache.ts";
 import { toEvents } from "../src/chain.ts";
+import { createEnricher } from "../src/enrich.ts";
 import { createLanes } from "../src/lanes.ts";
 import { isHistoryGap, rabdiReader } from "../src/reader.ts";
+import { syncEvents } from "../src/sync.ts";
 import { type BlockReader, isHousekeeping, walkEvents } from "../src/walk.ts";
-import { fixture } from "./helpers.ts";
+import { fixture, tempDb } from "./helpers.ts";
 
 const HOUSEKEEPING = encodeFunctionData({ abi: EXECUTE_ABI, functionName: "execute", args: [[]] });
 type Recorded = ReturnType<typeof fixture>["logs"][number];
@@ -48,9 +52,10 @@ describe("walkEvents (Rabdi block-and-receipt walk)", () => {
   it("reads the same events from blocks and receipts as getLogs would", async () => {
     const { f, reader, receipts } = chainFrom();
     const lanes = createLanes([{ name: "a", client: reader, perSecond: 100_000 }]);
-    const events = await walkEvents(lanes, f.fromBlock, f.toBlock);
-    expect(events.length).toBe(f.logs.length);
+    const { events, inputs } = await walkEvents(lanes, f.fromBlock, f.toBlock);
     expect(events).toEqual(toEvents(f.logs));
+    const needed = new Set(events.filter((e) => e.kind === "created" || e.kind === "patched").map((e) => e.tx));
+    expect(inputs).toEqual(new Map([...needed].map((tx) => [tx, f.inputs[tx]])));
     expect(receipts.length).toBe(Object.keys(f.inputs).length);
   });
 
@@ -71,12 +76,29 @@ describe("rabdiReader", () => {
     let failNext = false;
     const tail = { getLogs: async () => { getLogsCalls++; if (failNext) throw gap; return []; } };
     const r = rabdiReader(NETWORKS.rabdi, tail as never, lanes);
-    expect(await r.events(f.fromBlock, f.toBlock, f.toBlock + 10_000n)).toHaveLength(f.logs.length);
+    expect((await r.readSpan(f.fromBlock, f.toBlock, f.toBlock + 10_000n)).events).toHaveLength(f.logs.length);
     expect(getLogsCalls).toBe(0);
-    expect(await r.events(f.fromBlock, f.toBlock, f.toBlock + 10n)).toEqual([]);
+    expect(await r.readSpan(f.fromBlock, f.toBlock, f.toBlock + 10n)).toEqual({ events: [] });
     expect(getLogsCalls).toBe(1);
     failNext = true;
-    expect(await r.events(f.fromBlock, f.toBlock, f.toBlock + 10n)).toHaveLength(f.logs.length);
+    expect((await r.readSpan(f.fromBlock, f.toBlock, f.toBlock + 10n)).inputs!.size).toBeGreaterThan(0);
+  });
+
+  it("decodes the committed backfill without fetching its transactions again", async () => {
+    const { f, reader } = chainFrom();
+    const lanes = createLanes([{ name: "a", client: reader, perSecond: 100_000 }]);
+    const tail = { getBlockNumber: async () => f.toBlock + 2n, getLogs: async () => { throw gap; } };
+    const chain = rabdiReader(NETWORKS.rabdi, tail as never, lanes);
+    const { db } = tempDb();
+    const store = createIndexStore(db);
+    const state = { chainId: NETWORKS.rabdi.chainId, genesisHash: "0x00" as const, indexedBlock: f.fromBlock - 1n, chainHead: f.toBlock + 2n, syncedAtMs: 0n };
+    store.writeState(state);
+    const cache = createCalldataCache();
+    await syncEvents(chain, store, state, { rememberInputs: cache.remember });
+    const enricher = createEnricher(db, async () => { throw new Error("unexpected transaction RPC"); }, { cachedInput: cache.get, format: "rabdi" });
+    const creates = toEvents(f.logs).filter((e) => e.kind === "created").length;
+    expect(creates).toBeGreaterThan(0);
+    expect(await enricher.run(0n, 100, 0n)).toMatchObject({ written: creates, failed: 0 });
   });
 
   it("recognizes the node's history gap and nothing else", () => {

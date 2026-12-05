@@ -1,6 +1,7 @@
 import type { Hex } from "viem";
 import { describe, expect, it } from "vitest";
 import { toEvents } from "../src/chain.ts";
+import { createDecodeMetrics } from "../src/decode-metrics.ts";
 import { createEnricher } from "../src/enrich.ts";
 import { createIndexStore, type SyncRow } from "@arkiv-agent/db";
 import { executeInput, fixture, str, tempDb, u64, unset } from "./helpers.ts";
@@ -21,8 +22,17 @@ describe("enricher", () => {
       { kind: "created", block: 10n, logIndex: 0, tx: T1!, op: 0, key: KEY, owner: OWNER, expiresAt: 1_000n, flags: 0 },
       { kind: "patched", block: 20n, logIndex: 1, tx: T2!, op: 1, key: KEY, owner: OWNER },
     ], 30n, 0n, state);
-    const enricher = createEnricher(db, async (tx) => inputs[tx]!);
+    let time = 0;
+    const fetched: Hex[] = [];
+    const metrics = createDecodeMetrics(() => time);
+    const enricher = createEnricher(db, async (tx) => {
+      fetched.push(tx);
+      time += 100;
+      return inputs[tx]!;
+    }, { cachedInput: (tx) => tx === T1 ? inputs[tx] : undefined, metrics });
     expect(await enricher.run(0n, 10, 0n)).toEqual({ written: 1, failed: 0, txs: 2 });
+    expect(fetched).toEqual([T2]);
+    expect(metrics.takeWindow()).toMatchObject({ written: 1, reused: 1, rpcReads: 1, rpcWaitMs: 100, averageRpcMs: 100 });
     expect(db.prepare(`SELECT name, type, value FROM "Attribute"`).all()).toEqual([{ name: "v", type: "u64", value: "2" }]);
     expect(db.prepare(`SELECT contentType, payloadBytes, payloadPreview, schemaSig, decodedBlock FROM "Entity"`).safeIntegers().get())
       .toEqual({ contentType: "application/json", payloadBytes: 7n, payloadPreview: '{"a":1}', schemaSig: "v:u64", decodedBlock: 20n });
@@ -33,9 +43,24 @@ describe("enricher", () => {
   it("marks an operation that is not a create as undecodable instead of retrying it", async () => {
     const { db } = tempDb();
     createIndexStore(db).applySpan([{ kind: "created", block: 10n, logIndex: 0, tx: T3!, op: 0, key: KEY, owner: OWNER, expiresAt: 1_000n, flags: 0 }], 30n, 0n, state);
-    const enricher = createEnricher(db, async () => executeInput([{ other: 5 }]));
+    const metrics = createDecodeMetrics();
+    const enricher = createEnricher(db, async () => executeInput([{ other: 5 }]), { metrics });
     expect(await enricher.run(0n, 10, 0n)).toMatchObject({ written: 0, failed: 1 });
     expect(enricher.pendingCount(0n)).toBe(0);
+    expect(metrics.takeWindow()).toMatchObject({ written: 0, recordsPerMinute: 0, undecodable: 1 });
+  });
+
+  it("does not write a timed-out batch when its RPC finishes later", async () => {
+    const { db } = tempDb();
+    createIndexStore(db).applySpan([{ kind: "created", block: 10n, logIndex: 0, tx: T1!, op: 0, key: KEY, owner: OWNER, expiresAt: 1_000n, flags: 0 }], 30n, 0n, state);
+    const input = Promise.withResolvers<Hex>();
+    const enricher = createEnricher(db, () => input.promise);
+    const controller = new AbortController();
+    const batch = enricher.run(0n, 10, 0n, controller.signal);
+    controller.abort(new Error("batch timed out"));
+    input.resolve(executeInput([{ create: [str("v", "value")] }]));
+    await expect(batch).rejects.toThrow("batch timed out");
+    expect(enricher.pendingCount(0n)).toBe(1);
   });
 
   it("decodes every recorded load-generator create into a dataset signature", async () => {

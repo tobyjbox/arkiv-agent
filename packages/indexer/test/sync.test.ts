@@ -15,7 +15,10 @@ function fakeReader(head: bigint, events: EntityEvent[], over: Partial<ChainRead
   const reader: ChainReader = {
     network: NETWORKS.rabdi, span: 100n, lookahead: 1, head: async () => head,
     identity: async () => ({ chainId: NETWORKS.rabdi.chainId, genesisHash: "0xabc" }),
-    events: async (from, to) => (spans.push([from, to]), events.filter((e) => e.block >= from && e.block <= to)),
+    readSpan: async (from, to) => {
+      spans.push([from, to]);
+      return { events: events.filter((e) => e.block >= from && e.block <= to) };
+    },
     ...over,
   };
   return { reader, spans };
@@ -55,9 +58,9 @@ describe("syncEvents", () => {
     const store = createIndexStore(tempDb().db);
     let isDown = true;
     const { reader, spans } = fakeReader(252n, [], {});
-    const flaky: ChainReader = { ...reader, events: async (from, to, head) => {
+    const flaky: ChainReader = { ...reader, readSpan: async (from, to, head) => {
       if (from > 100n && isDown) throw new Error("node down");
-      return reader.events(from, to, head);
+      return reader.readSpan(from, to, head);
     } };
     const state = await openChain(flaky, store);
     await expect(syncEvents(flaky, store, state)).rejects.toThrow("node down");
