@@ -13,6 +13,27 @@ export type Attribution = {
   confidence: number;
   /** Set when unrelated wallets (no shared writers) use the same label. */
   conflictWallets: number | null;
+  /**
+   * Creator-grouped projects only: a name guessed from what the wallet writes (T29, design/10).
+   * Display only, always marked as inferred; `label` stays the wallet for queries, URLs and cohorts.
+   */
+  inferred?: InferredName;
+};
+
+/** Project Name Inferred. `confidence` below DISPLAY_MIN (0.5) is a hint, not a name to show. */
+export type InferredName = {
+  name: string;
+  /** Lowercase head the name came from: the search key, and what `sharedWith` compares. */
+  token: string;
+  from: "dataset-prefix" | "ens" | "app-attr";
+  confidence: number;
+  /** Up to 3 source values (dataset names, ENS names, app ids), for the evidence line. */
+  examples: string[];
+  /** How many of the project's datasets (or values) agree, out of how many. */
+  agree: number;
+  of: number;
+  /** Other wallets on this network with the same inferred name (not merged). */
+  sharedWith: number;
 };
 
 export type Ownership = "app" | "user" | "mixed";
