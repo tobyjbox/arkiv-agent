@@ -242,3 +242,6 @@
 - 2026-12-05T20:28:20Z HANDOFF T41@afd3f26 adjudicated: accepted; integrated 730a22e; row -> merged 730a22e. Independent gate: 842 unit tests, workspace typecheck and production build, 5 picker Chrome tests; publish hygiene clean.
 - 2026-12-05T20:28:20Z HANDOFF T41@afd3f26 dispatched: none eligible.
 - 2026-12-05T20:30:44Z PLAN restored the last intact approved plan from c85d870 and 17 later amendments from their Git commits. The working file had retained only A39 and A40. Scope, owner decisions and closure criteria unchanged.
+- 2026-12-05T20:37:06Z HANDOFF T40@d23e872 detected: owner-approved Codex coder2 subagent, local handoff codex/t40-clickable-map-labels; reviewer arkiv-agent_orchestrator_codex_gpt-6.2-sol-high.
+- 2026-12-05T20:37:55Z HANDOFF T40@d23e872 adjudicated: accepted; integrated 64cf1a6; row -> merged 64cf1a6. Gate: 844 unit tests, workspace typecheck, production build, 64 production Chrome tests plus focused Rabdi Light check; paired performance evidence in handoff.
+- 2026-12-05T20:37:55Z HANDOFF T40@d23e872 dispatched: T42 and T43 released from draft. As agreed in the handover, T43 runs first and T42 follows to avoid simultaneous map changes.

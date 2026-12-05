@@ -1,4 +1,4 @@
-**Mission progress:** 43 tasks · 33 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T23, T24, T25, T26, T27, T31, T32, T33, T34, T35, T36, T37, T38, T39, T41) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 1 in-progress (T40) · 2 draft (T42, T43) · updated 2026-12-05T20:28:20Z
+**Mission progress:** 43 tasks · 34 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T23, T24, T25, T26, T27, T31, T32, T33, T34, T35, T36, T37, T38, T39, T40, T41) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 2 ready (T42, T43) · updated 2026-12-05T20:37:55Z
 **Monitoring:** notify=unknown; mode=degraded: human-triggered · declared 2026-12-05T20:28:20Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -42,7 +42,7 @@
 | T37 | Previously shown as (real label replaces inferred) | coder | fast | merged 24d340b | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T34, T35 | 2026-12-05T19:39:36Z |
 | T38 | Inferred name when the project name isn't readable | coder2 | fast | merged 9c432d3 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T20:08:56Z |
 | T39 | Resizable splitter: records table / record summary | coder | fast | merged 2559501 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-05T20:07:55Z |
-| T40 | Click a project's name on the Decode map | coder2 | fast | in-progress | 0/4 | — | T38 | 2026-12-05T20:28:20Z |
+| T40 | Click a project's name on the Decode map | coder2 | fast | merged 64cf1a6 | 4/4 | — | T38 | 2026-12-05T20:37:55Z |
 | T41 | Decode picker: collapse all / expand all by domain | coder | fast | merged 730a22e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T39 | 2026-12-05T20:28:20Z |
-| T42 | Universe map depth by write recency | coder2 | fast | draft | — | — | T40 | 2026-12-05T20:04:51Z |
-| T43 | Map labels: weak guess, then truncated UUID (A40) | coder2 | fast | draft | — | — | T40 | 2026-12-05T20:16:54Z |
+| T42 | Universe map depth by write recency | coder2 | fast | ready | — | — | T40 | 2026-12-05T20:37:55Z |
+| T43 | Map labels: weak guess, then truncated UUID (A40) | coder2 | fast | ready | — | — | T40 | 2026-12-05T20:37:55Z |
