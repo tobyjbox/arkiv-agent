@@ -221,3 +221,4 @@
 - 2026-12-05T19:48:35Z OWNER: restart indexers on current code (done 19:48Z; aggregates re-stored both networks; inferred names now in Insights and Decode). T36 spacing kept (24 px total). T34 question (inferred names count as named for the map's Unlabelled wallets filter): answer ambiguous, asked again; no change.
 - 2026-12-05T19:50:54Z INBOX A34 adjudicated (amend): owner: use the inferred name whenever a project's name isn't human-readable. Read as: inferred-name projects show on the Decode map by default; unreadable real labels get a marked inferred name too. T38 (Coder2, fast) -> ready; worktree feat/inferred-when-unreadable.
 - 2026-12-05T19:50:54Z HANDOFF T38 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board e63e5f0).
+- 2026-12-05T20:01:17Z INBOX A35 adjudicated (amend): resizable splitter between Decode records table and record summary. T39 (Coder, fast) -> ready; worktree feat/record-summary-splitter.
