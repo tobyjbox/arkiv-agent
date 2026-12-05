@@ -108,3 +108,4 @@
 - 2026-12-05T10:59:33Z INBOX A20 accepted: T18 project picker group by domain (coder2, draft until T16 merges).
 - 2026-12-05T10:59:33Z T17 blocked (decision): phones below 400 px would lose the theme control; options A-D surfaced to owner.
 - 2026-12-05T11:01:38Z HANDOFF T06@f367c50 detected: row review 4/4 by arkiv-agent_QA_claude-code_opus-5.5-low (branch copy); handoff review/qa-both:tasks/T06-qa.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T11:02:04Z HANDOFF T06@f367c50 adjudicated: accepted; integrated a9fc13d; row -> accepted. Tiramisu regression pass; e2e 46/46 (decode fix T13 confirmed); design/08 mostly pass. Findings routed to coder rows: T19 (Q1, Q2, Q5, Q6 + not-built copy), T20 (Q3, Q4), T21 (Q7, Q8, Q9).
