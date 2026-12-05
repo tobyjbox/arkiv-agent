@@ -42,6 +42,55 @@ test("By domain groups the projects, Show all opens a group, a click selects, an
   await expect(picker(page).locator("h2")).toHaveText(name);
 });
 
+// Folding domains (T41, A38): each heading is a disclosure, and one control folds or opens them all.
+test("a heading folds its domain from the keyboard, Collapse all folds every domain, and the state lasts for the session", async ({ page }) => {
+  await open(page, "/decode");
+  await toggle(page, "By domain").click();
+  const domains = page.getByTestId("picker-domains");
+  const heads = domains.locator("h3 button");
+  const first = heads.first();
+  const group = domains.locator("section").first();
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+  // Heard as "AI agents and compute, 32 projects, collapsed": the name, the count, then the state.
+  await expect(first).toHaveAccessibleName(/^\S.*, \d[\d,]* projects?$/);
+  expect(await group.getByRole("listitem").count()).toBeGreaterThan(0);
+
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  await expect(first).toBeFocused();
+  await expect(group.getByRole("listitem")).toHaveCount(0);
+  await expect(group.getByRole("button", { name: /^Show all/ })).toHaveCount(0);
+  // Only that domain folded.
+  await expect(heads.nth(1)).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Space");
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+  await expect(first).toBeFocused();
+  expect(await group.getByRole("listitem").count()).toBeGreaterThan(0);
+
+  const all = domains.getByRole("button", { name: /^(Collapse|Expand) all$/ });
+  await expect(all).toHaveText("Collapse all");
+  await all.click();
+  await expect(all).toHaveText("Expand all");
+  for (const state of await heads.evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-expanded")))) expect(state).toBe("false");
+  await expect(domains.getByRole("listitem")).toHaveCount(0);
+
+  // Remembered for the session: a reload keeps every domain folded.
+  await page.reload();
+  await expect(toggle(page, "By domain")).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveText("Expand all");
+  await expect(domains.getByRole("listitem")).toHaveCount(0);
+
+  // Opening one domain by hand means not all are folded: the control offers Collapse all again.
+  await first.click();
+  await expect(all).toHaveText("Collapse all");
+  await all.click();
+  await expect(all).toHaveText("Expand all");
+  await all.click();
+  await expect(all).toHaveText("Collapse all");
+  for (const state of await heads.evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-expanded")))) expect(state).toBe("true");
+});
+
 // Where the By domain view's parts sit (A32): headings without a dot, their text at the rows' dot edge,
 // a rule between groups, 8 px to the first row, and "Show all" in line with the project names.
 async function measure(page: Page) {

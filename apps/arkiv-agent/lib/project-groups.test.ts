@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByDomain, readPickerMode } from "./project-groups";
+import { groupByDomain, isAllCollapsed, readCollapsed, readPickerMode, toggleCollapsed } from "./project-groups";
 
 const p = (id: string, archetype: string, live: number) => ({ id, live, purpose: { archetype } });
 
@@ -38,5 +38,27 @@ describe("readPickerMode", () => {
     expect(readPickerMode(() => "<script>")).toBe("list");
     expect(readPickerMode(() => null)).toBe("list");
     expect(readPickerMode(() => { throw new Error("private mode"); })).toBe("list");
+  });
+});
+
+describe("collapsed domains (T41)", () => {
+  it("reads the stored list, ignoring junk and storage errors", () => {
+    expect([...readCollapsed(() => JSON.stringify(["health", 3, "agents"]))]).toEqual(["health", "agents"]);
+    expect(readCollapsed(() => null).size).toBe(0);
+    expect(readCollapsed(() => "{not json").size).toBe(0);
+    expect(readCollapsed(() => JSON.stringify({ health: true })).size).toBe(0);
+    expect(readCollapsed(() => { throw new Error("blocked"); }).size).toBe(0);
+  });
+  it("toggles one domain without touching the old set", () => {
+    const before = new Set(["health"]);
+    const after = toggleCollapsed(before, "agents");
+    expect([...after].sort()).toEqual(["agents", "health"]);
+    expect([...toggleCollapsed(after, "health")]).toEqual(["agents"]);
+    expect([...before]).toEqual(["health"]);
+  });
+  it("is all collapsed only when every shown domain is folded", () => {
+    expect(isAllCollapsed(["health", "agents"], new Set(["health"]))).toBe(false);
+    expect(isAllCollapsed(["health", "agents"], new Set(["agents", "health", "gone"]))).toBe(true);
+    expect(isAllCollapsed([], new Set())).toBe(false);
   });
 });

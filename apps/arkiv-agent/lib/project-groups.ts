@@ -42,3 +42,26 @@ export const PICKER_MODE_KEY = "arkiv-agent:decode-picker";
 export function readPickerMode(get: () => string | null): PickerMode {
   try { return get() === "domain" ? "domain" : "list"; } catch { return "list"; }
 }
+
+/** Domains the viewer folded in By domain (T41, A38): kept for the browser session, not across sessions. */
+export const COLLAPSED_KEY = "arkiv-agent:decode-picker-collapsed";
+
+/** The folded domains stored this session; none when nothing (or something unreadable) is stored. */
+export function readCollapsed(get: () => string | null): ReadonlySet<string> {
+  try {
+    const v: unknown = JSON.parse(get() ?? "[]");
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+  } catch { return new Set(); }
+}
+
+/** One domain folded or unfolded; a new set, the old one untouched. */
+export function toggleCollapsed(collapsed: ReadonlySet<string>, archetype: string): ReadonlySet<string> {
+  const next = new Set(collapsed);
+  if (next.has(archetype)) next.delete(archetype); else next.add(archetype);
+  return next;
+}
+
+/** Every shown domain folded: the one top control then reads "Expand all", otherwise "Collapse all". */
+export function isAllCollapsed(archetypes: readonly string[], collapsed: ReadonlySet<string>): boolean {
+  return archetypes.length > 0 && archetypes.every((a) => collapsed.has(a));
+}

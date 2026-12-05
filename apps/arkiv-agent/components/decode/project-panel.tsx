@@ -3,11 +3,12 @@
 import type { ArchetypeId, Decode, DecodeProject } from "@arkiv-agent/decode";
 // The purpose module has no database imports, so it is safe in the browser bundle.
 import { archetypeLabel } from "@arkiv-agent/decode/purpose";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { decodeText } from "../../lib/decode-names";
 import { formatCount, middle } from "../../lib/format";
 import { type ProjectName, plainName } from "../../lib/project-name";
-import { GROUP_PREVIEW, groupByDomain, PICKER_MODE_KEY, type PickerMode, readPickerMode } from "../../lib/project-groups";
+import { COLLAPSED_KEY, GROUP_PREVIEW, groupByDomain, isAllCollapsed, PICKER_MODE_KEY, type PickerMode, readCollapsed, readPickerMode, toggleCollapsed } from "../../lib/project-groups";
 import { DatasetRecords } from "./dataset-records";
 import { ARCHETYPE_COLOR } from "./palette";
 import { NetAnchor } from "../shell/network-context";
@@ -72,6 +73,15 @@ function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; o
   // Within a domain, names (labels and inferred) by size, then wallets (design/10 Sorting).
   const groups = useMemo(() => groupByDomain(decoded, (p) => names.get(p.id)?.kind === "wallet"), [decoded, names]);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  // Folded domains (T41, A38): every domain open on the server and the first paint, then this session's.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => { setCollapsed(readCollapsed(() => sessionStorage.getItem(COLLAPSED_KEY))); }, []);
+  const fold = (next: ReadonlySet<string>) => {
+    setCollapsed(next);
+    try { sessionStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next])); } catch { /* storage blocked: lasts for this page only */ }
+  };
+  const archetypes = groups.map((g) => g.archetype);
+  const isAllFolded = isAllCollapsed(archetypes, collapsed);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -87,21 +97,37 @@ function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; o
         </ul>
       ) : (
         <div className="mt-3" data-testid="picker-domains">
+          {/* One control that flips: its label says what a click does. */}
+          <div className="-mt-1 mb-2 flex justify-end">
+            <button type="button" onClick={() => fold(isAllFolded ? new Set() : new Set(archetypes))}
+              className="caption min-h-11 px-2 text-accent hover:underline min-[400px]:min-h-0 min-[400px]:py-1">
+              {isAllFolded ? "Expand all" : "Collapse all"}
+            </button>
+          </div>
           {groups.map((g, i) => {
             const isOpen = open.has(g.archetype);
+            const isFolded = collapsed.has(g.archetype);
             const headId = `domain-${g.archetype}`;
+            const listId = `${headId}-list`;
             return (
               // A heading, not one more row (A32): no dot, its text at the rows' dot edge so the names sit
               // indented under it, quiet label type, and 24 px with a rule (12 + 1 + 12) between groups.
               <section key={g.archetype} aria-labelledby={headId} className={i > 0 ? "mt-3 border-t border-border-subtle pt-3" : undefined}>
-                <h3 id={headId} className="flex items-center gap-2 px-2 label text-text-tertiary">
-                  <span className="min-w-0 flex-1 truncate">{ARCHETYPE_LABEL(g.archetype)}</span>
-                  <span className="shrink-0 text-right tabular-nums" aria-label={`${g.projects.length} project${g.projects.length === 1 ? "" : "s"}`}>{formatCount(g.projects.length)}</span>
+                {/* A disclosure (A38): the chevron right after the name keeps the name at the dot edge and the count in
+                    line with the rows' counts; a reader hears "AI agents and compute, 32 projects, collapsed". */}
+                <h3 id={headId} className="label text-text-tertiary">
+                  <button type="button" aria-expanded={!isFolded} aria-controls={listId} aria-labelledby={`${headId}-name ${headId}-count`}
+                    onClick={() => fold(toggleCollapsed(collapsed, g.archetype))}
+                    className="flex min-h-11 w-full items-center gap-1 rounded-sm px-2 text-left hover:text-text-secondary min-[400px]:min-h-0">
+                    <span id={`${headId}-name`} className="min-w-0 truncate">{ARCHETYPE_LABEL(g.archetype)}<span className="sr-only">,</span></span>
+                    <ChevronDown size={14} aria-hidden className={`shrink-0 transition-transform motion-reduce:transition-none ${isFolded ? "-rotate-90" : ""}`} />
+                    <span id={`${headId}-count`} className="ml-auto shrink-0 pl-1 text-right tabular-nums" aria-label={`${g.projects.length} project${g.projects.length === 1 ? "" : "s"}`}>{formatCount(g.projects.length)}</span>
+                  </button>
                 </h3>
-                <ul className="mt-2 space-y-1">
+                <ul id={listId} hidden={isFolded} className="mt-2 space-y-1">
                   {(isOpen ? g.projects : g.projects.slice(0, GROUP_PREVIEW)).map((p) => <PickRow key={p.id} p={p} n={names.get(p.id)} onSelect={onSelect} showDomain={false} />)}
                 </ul>
-                {g.projects.length > GROUP_PREVIEW && (
+                {!isFolded && g.projects.length > GROUP_PREVIEW && (
                   <button type="button" aria-expanded={isOpen}
                     onClick={() => setOpen((prev) => { const next = new Set(prev); if (next.has(g.archetype)) next.delete(g.archetype); else next.add(g.archetype); return next; })}
                     className="caption mt-0.5 min-h-11 pl-6 pr-2 text-accent hover:underline min-[400px]:min-h-0 min-[400px]:py-1">
