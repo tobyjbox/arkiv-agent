@@ -23,4 +23,4 @@
 | T18 | Project picker: group by domain | coder2 | frontier | draft | — | — | T16 | 2026-12-05T10:59:33Z |
 | T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
 | T20 | Switcher focus and 375 px menu (QA Q3, Q4) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
-| T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
+| T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder2 | fast | claimed | 0/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T11:11:22Z |
