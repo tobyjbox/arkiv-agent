@@ -197,3 +197,5 @@
 - 2026-12-05T19:06:07Z INBOX A32 adjudicated (amend): owner UX feedback on Decode By domain headers. T36 added (Coder2, fast) -> ready; T34 now also depends on T36 (same file). Worktree fix/domain-header-style.
 - 2026-12-05T19:06:07Z HANDOFF T36 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board 07e5080).
 - 2026-12-05T19:06:18Z HANDOFF T31@ce2e422 detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med (board 50519e6 on worker branch); handoff perf/universe-speedups:tasks/T31-universe-speedups.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T19:07:06Z HANDOFF T31@ce2e422 adjudicated: accepted; integrated 3cdba2d; row -> merged 3cdba2d. Gate on merged tree (clean temp worktree): vitest 799/799, typecheck, build green; no dependency changes; hygiene clean. Rabdi select 15.6 -> 59.4 fps; 4x CPU idle/drag/zoom ~20 -> 26-31 fps; draw calls 5,431 -> 4,523; no GL object growth over 20 selects. Visible: no particles on Rabdi until a project is selected.
+- 2026-12-05T19:07:06Z HANDOFF T31@ce2e422 dispatched: T34 still waits on T36 (and T32 merged, T31 merged).
