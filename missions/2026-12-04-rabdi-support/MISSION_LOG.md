@@ -56,3 +56,4 @@
 - 2026-12-04T20:39:56Z HANDOFF T11@fb25cb6 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flips committed on local main, own row only); handoff feat/light-theme:tasks/T11-light-theme-build.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-04T20:40:38Z HANDOFF T11@fb25cb6 adjudicated: accepted. Merged 67593fd; gate on merged tree: vitest 715/715, typecheck, build green; hygiene clean. Trivial fix by orchestrator: spec 09 accent.fill contrast 3.31 -> 2.69 (worker flag). Remaining spec checks and the underline class moved to T12 inputs. Note: worker's own-row board commits landed on local main, not its branch (own row only, unpushed).
 - 2026-12-04T20:40:38Z HANDOFF T11@fb25cb6 dispatched: none eligible (T12 waits on T05)
+- 2026-12-05T00:37:39Z CHASE T05: no commits since 20:39 (3/5); Coder2 session waiting on owner input since 20:42; surfaced to owner, no reassignment
