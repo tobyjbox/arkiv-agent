@@ -236,3 +236,4 @@
 - 2026-12-05T20:11:57Z HANDOFF T41 dispatched: ready for arkiv-agent_coder_claude-code_opus-5.5-med; worktree feat/collapse-all-domains.
 - 2026-12-05T20:16:54Z inbox: A40 accepted (map fallback labels; owner declined hiding labels on inferred-only hubs). T43 draft for Coder2 after T40. :3140 rebuilt from main 3476088 and restarted.
 - 2026-12-05T20:16:54Z HANDOVER orchestrator context limit: next orchestrator reads checkpoint orchestrator_claude-code_opus-5.5-med latest (handover), id <session>.
+- 2026-12-05T20:19:11Z HANDOFF T41@afd3f26 detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med (board flip 1fb010a on local main, own row only); branch head d5fa941; handoff feat/collapse-all-domains:tasks/T41-collapse-all-domains.md. Left for the next orchestrator (handover).
