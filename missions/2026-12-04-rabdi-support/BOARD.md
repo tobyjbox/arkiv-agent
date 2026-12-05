@@ -1,4 +1,4 @@
-**Mission progress:** 36 tasks — 27 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 2 ready (T34, T35) · updated 2026-12-05T19:14:44Z
+**Mission progress:** 37 tasks — 27 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 1 in-progress (T35) · 1 ready (T34) · 1 draft (T37) · updated 2026-12-05T19:15:11Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -39,3 +39,4 @@
 | T34 | Project Name Inferred B3: Decode and Ask | coder2 | fast | ready | — | — | T32, T31, T36 | 2026-12-05T19:14:44Z |
 | T35 | Project Name Inferred B4: Insights and Financials | coder | fast | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T33 | 2026-12-05T19:13:39Z |
 | T36 | Decode picker: domain headers read as headings | coder2 | fast | merged a0fa2e6 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T19:14:44Z |
+| T37 | Previously shown as (real label replaces inferred) | coder | fast | draft | — | — | T34, T35 | 2026-12-05T19:15:11Z |

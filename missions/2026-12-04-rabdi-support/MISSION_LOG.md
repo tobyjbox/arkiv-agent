@@ -207,3 +207,4 @@
 - 2026-12-05T19:14:44Z HANDOFF T36@f18828f adjudicated: accepted; integrated a0fa2e6; row -> merged a0fa2e6. Gate on merged tree (clean temp worktree): vitest 810/810, typecheck, build green; no dependency changes; hygiene clean. Interpretation flagged to owner: 24 px = 12 + 1 px rule + 12 (25 px total); mt-6 if 24 px plus the rule was meant.
 - 2026-12-05T19:14:44Z HANDOFF T36@f18828f dispatched: T34 draft -> ready (deps T32, T31, T36 merged).
 - 2026-12-05T19:14:53Z HANDOFF T34 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board 0bf3d33).
+- 2026-12-05T19:15:16Z INBOX A33 adjudicated (amend): owner: build 'Previously shown as'. T37 added (Coder, fast) -> draft, deps T34, T35.
