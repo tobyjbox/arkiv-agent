@@ -82,3 +82,5 @@
 - 2026-12-05T00:58:50Z HANDOFF T13@ad092df dispatched: none eligible (T13 had no dependents; T14 already released to the same worker)
 - 2026-12-05T00:59:07Z T06 input added: full e2e in the standard environment (carried from T13 M3). Worktrees removed for merged/accepted T05, T07, T13 (branches kept).
 - 2026-12-05T01:04:39Z HANDOFF T14@1bc6033 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip committed on local main, own row only); handoff fix/network-scope:tasks/T14-network-scope-hardening.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T01:05:10Z HANDOFF T14@1bc6033 adjudicated: accepted; integrated 4c7b92d; row -> merged 4c7b92d. Gate on merged tree: vitest 731/731, typecheck, build green; hygiene clean. L1 and I1 from T07 closed. Board: T12 row synced from its branch (in-progress, claimed by Coder2).
+- 2026-12-05T01:05:10Z HANDOFF T14@1bc6033 dispatched: none eligible (no dependents; T06 waits on T12)
