@@ -28,7 +28,7 @@
 ## Progress log
 - 2026-12-05T20:02Z claimed (coder_claude-code_opus-5.5-med). Splitter rules in lib/splitter.ts, hook + handle in components/decode/summary-splitter.tsx, wired in dataset-records.tsx; decode-view.tsx untouched.
 - 2026-12-05T20:07Z review 3/3: candidate b4a299f, board 2c5bacc.
-- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board 2c5bacc).
+- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board 2c5bacc). Result: no-watcher (Orchestrator watcher not running), message D77FB9B4; delivery uncertain, not resent; pickup via the board.
 
 ## Handoff
 
