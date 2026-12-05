@@ -132,3 +132,4 @@
 - 2026-12-05T11:10:41Z HANDOFF T18@d2b8903 dispatched: none eligible (no dependents)
 - 2026-12-05T11:11:03Z REASSIGN T21 coder -> arkiv-agent_coder2_claude-code_opus-5.5-med (unclaimed; coder2 idle, coder holds T17, T20). Worktree fix/rabdi-ask-errors unchanged.
 - 2026-12-05T11:11:03Z NUDGE T21 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live)
+- 2026-12-05T11:11:56Z HANDOFF T22@58335ae detected: row review 3/3 by arkiv-agent_QA_claude-code_opus-5.5-low (branch copy); handoff review/mumbai-spike:tasks/T22-mumbai-cohort-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
