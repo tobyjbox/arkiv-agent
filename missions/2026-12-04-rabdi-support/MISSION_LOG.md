@@ -128,3 +128,5 @@
 - 2026-12-05T11:09:30Z NUDGE T22 -> arkiv-agent_QA_claude-code_opus-5.5-low queued (watcher live)
 - 2026-12-05T11:09:30Z DISPATCH T22 -> arkiv-agent_QA_claude-code_opus-5.5-low. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Read-only.
 - 2026-12-05T11:10:04Z HANDOFF T18@d2b8903 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/group-by-domain:tasks/T18-group-by-domain.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T11:10:41Z HANDOFF T18@d2b8903 adjudicated: accepted; integrated 79358bd; row -> merged 79358bd. Gate on merged tree: vitest 761/761, typecheck, build green; no dependency changes; hygiene clean. Worker e2e 51/51.
+- 2026-12-05T11:10:41Z HANDOFF T18@d2b8903 dispatched: none eligible (no dependents)
