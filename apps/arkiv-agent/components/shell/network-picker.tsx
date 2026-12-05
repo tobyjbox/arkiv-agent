@@ -2,21 +2,36 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { menuBox } from "../../lib/menu-box";
 import { switchNetwork, useNetwork } from "./network-context";
 
 const HUB = "https://hub.arkiv.network/";
+/** Set before a switch from this menu: the new page puts focus back on the chip (design/08 l.79). */
+const FOCUS_KEY = "arkiv-agent:focus-network-chip";
 
 /** The network chip and menu beside the wordmark (design/08 §1). */
 export function NetworkPicker() {
   const { id, name, networks } = useNetwork();
   const [isOpen, setOpen] = useState(false);
+  const [box, setBox] = useState({ width: 320, left: 0 });
   const chip = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const wrap = useRef<HTMLDivElement>(null);
 
   const focusItem = (i: number) => items.current[(i + networks.length) % networks.length]?.focus();
   const close = (refocus = true) => { setOpen(false); if (refocus) chip.current?.focus(); };
-  const open = () => setOpen(true);
+  const open = () => {
+    setBox(menuBox(chip.current?.getBoundingClientRect().left ?? 0, window.innerWidth));
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem(FOCUS_KEY)) return;
+      sessionStorage.removeItem(FOCUS_KEY);
+      chip.current?.focus();
+    } catch { /* storage blocked: focus starts at the top, as on any load */ }
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -30,6 +45,7 @@ export function NetworkPicker() {
   const choose = (to: (typeof networks)[number]) => {
     if (to.id === id) return close();
     setOpen(false);
+    try { sessionStorage.setItem(FOCUS_KEY, "1"); } catch { /* storage blocked */ }
     switchNetwork(to.id, to.name);
   };
 
@@ -68,7 +84,9 @@ export function NetworkPicker() {
           role="menu"
           aria-label="Network"
           onKeyDown={onMenuKey}
-          className="absolute left-0 top-full z-40 mt-2 w-[min(320px,calc(100vw-32px))] rounded-lg border border-border-default bg-overlay p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft"
+          // Measured on open (menu-box.ts): the width and shift depend on where the chip sits.
+          style={{ width: box.width, left: box.left }}
+          className="absolute top-full z-40 mt-2 rounded-lg border border-border-default bg-overlay p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft"
         >
           <p className="px-2.5 pb-1 pt-1.5 caption text-text-tertiary" aria-hidden>Network</p>
           {networks.map((n, i) => (
