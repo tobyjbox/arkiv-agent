@@ -227,3 +227,4 @@
 - 2026-12-05T20:02:21Z INBOX A37 adjudicated (amend): no hex suffix next to inferred names on the universe map. Folded into T38 (claimed by Coder2) as a task-file amendment; Coder2 nudged.
 - 2026-12-05T20:03:37Z INBOX A38 adjudicated (amend): collapse all / expand all in the Decode picker By domain. T41 (Coder, fast) -> draft, dep T39.
 - 2026-12-05T20:04:51Z INBOX A39 adjudicated (amend): universe map depth by write recency. T42 (Coder2, fast) -> draft, dep T40.
+- 2026-12-05T20:08:02Z HANDOFF T38@ca9cd02 detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med (board bca6d95 on worker branch); handoff feat/inferred-when-unreadable:tasks/T38-inferred-when-unreadable.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
