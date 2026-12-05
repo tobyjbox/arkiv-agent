@@ -32,4 +32,4 @@
 | T27 | Decode record summary in a side pane | coder2 | fast | ready | — | — | — | 2026-12-05T15:35:03Z |
 | T28 | Spike: Decode universe view performance | qa | frontier | ready | — | — | — | 2026-12-05T15:35:37Z |
 | T29 | Spike: Project Name Inferred, inference rules | coder | frontier | ready | — | — | — | 2026-12-05T15:41:52Z |
-| T30 | UX spec: showing Project Name Inferred | ux_designer | fast | claimed | 0/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-05T15:42:15Z |
+| T30 | UX spec: showing Project Name Inferred | ux_designer | fast | in-progress | 0/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-05T15:42:15Z |
