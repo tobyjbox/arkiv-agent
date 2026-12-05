@@ -1,4 +1,4 @@
-**Mission progress:** 15 tasks — 11 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14) · 2 accepted (T07, T10) · 1 ready (T15) · 1 in progress (T06) · updated 2026-12-05T10:20:48Z
+**Mission progress:** 15 tasks — 12 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15) · 2 accepted (T07, T10) · 1 in progress (T06) · updated 2026-12-05T10:49:07Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -17,4 +17,4 @@
 | T12 | Light theme build 2: theme control, 16 checks | coder2 | frontier | merged | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05, T11 | 2026-12-05T08:17:57Z |
 | T13 | Fix pre-existing decode e2e failure | coder | fast | merged | 2/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T00:58:50Z |
 | T14 | Network scope hardening (T07 L1, I1) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T01:05:10Z |
-| T15 | History badge: throughput and ETA | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:48:06Z |
+| T15 | History badge: throughput and ETA | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:49:07Z |

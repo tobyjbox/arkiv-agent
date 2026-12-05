@@ -7,8 +7,8 @@ import type { SyncState } from "./sync-state";
 export type Sample = { at: number; waiting: number };
 
 /** Samples, plus what has to be remembered between them. */
-export type Tracker = {
-  samples: Sample[];
+export type Tracker<S extends Sample = Sample> = {
+  samples: S[];
   /** When the waiting count last changed (stall detection). */
   changedAt: number;
   /** Since when the rate has been positive without a break; the ETA waits 60 s for it. */
@@ -29,7 +29,7 @@ const ETA_AFTER_MS = 60_000;
 const KEEP_MS = 75_000;
 
 /** Adds a poll's sample and updates the stall clock, the positive-rate clock and the smoothed ETA. */
-export function track(t: Tracker | null, s: Sample): Tracker {
+export function track<S extends Sample>(t: Tracker<S> | null, s: S): Tracker<S> {
   if (!t) return { samples: [s], changedAt: s.at, positiveSince: null, eta: null };
   const last = t.samples.at(-1)!;
   if (s.at <= last.at) return t;
