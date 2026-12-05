@@ -6,10 +6,10 @@ import { setTheme, type Theme } from "../../lib/theme";
 
 /** One entry per choice, in menu order (design/09 §3 Control). */
 export const THEME_OPTIONS = [
-  { id: "dark", label: "Dark", Icon: Moon, isDefault: true },
-  { id: "light", label: "Light", Icon: Sun, isDefault: false },
-  { id: "system", label: "Match system", Icon: Monitor, isDefault: false },
-] as const satisfies readonly { id: Theme; label: string; Icon: typeof Moon; isDefault: boolean }[];
+  { id: "dark", label: "Dark", short: "Dark", Icon: Moon, isDefault: true },
+  { id: "light", label: "Light", short: "Light", Icon: Sun, isDefault: false },
+  { id: "system", label: "Match system", short: "System", Icon: Monitor, isDefault: false },
+] as const satisfies readonly { id: Theme; label: string; short: string; Icon: typeof Moon; isDefault: boolean }[];
 
 export const themeLabel = (t: Theme) => THEME_OPTIONS.find((o) => o.id === t)!.label;
 

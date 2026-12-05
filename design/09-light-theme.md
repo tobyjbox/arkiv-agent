@@ -219,15 +219,16 @@ Row 1 at 375 px already holds the ◆ mark, the network chip, ⌘K and the sync 
 a fourth 44 px control does not fit beside them. So:
 
 - **400 px and wider:** the button is in the top bar as above.
-- **Below 400 px:** the button leaves the top bar. The theme is set from the footer and the
-  command palette. The footer gets a "Theme" row on every width (see below), so the setting is
-  always findable in the same place on a phone.
+- **Below 400 px:** the button leaves the top bar. The theme is set from the footer's "Theme" row
+  (see below) and the command palette. Phones have no visible Search button (it shows from 768 px),
+  so the footer row is their one tappable route.
 
 ### Footer
 
-A small labelled control at the end of the footer on every width: "Theme" then a three-option
-segmented control (Dark · Light · System), 44 px tall targets at 375 px, `radiogroup` semantics
-with arrow keys. It is the reliable place on phones and a second route on desktop.
+A small labelled control at the end of the footer, **below 400 px only**: "Theme" then a three-option
+segmented control (Dark · Light · System), 44 px tall targets, `radiogroup` semantics with arrow
+keys. From 400 px the top-bar button is the one control (owner, A19: the footer row duplicated it;
+A21: keep it on phones, where the button doesn't fit).
 
 ### Default and persistence
 
@@ -285,7 +286,8 @@ screens (08).
 6. At 400 px and wider, the theme button sits between ⌘K and the sync indicator, with a 44 × 44 px
    hit area and an icon matching the current theme.
 7. Below 400 px, the top bar has no theme button and nothing overflows. The footer's segmented
-   control and the command palette both change the theme.
+   control and the command palette both change the theme. From 400 px the footer has no theme row
+   (A19, A21).
 8. Keyboard only: open, move, choose and Esc behave as specified, focus returns to the button, and a
    screen reader announces the name, the checked item and "Light theme on."
 9. Switching applies without a reload, and charts and the decode canvas redraw in the new values.
@@ -307,8 +309,8 @@ screens (08).
     wordmark or Arkiv imagery is used.
 
 **Dark regression**
-16. In dark, every page matches main pixel for pixel, apart from the new theme button and the footer
-    theme row.
+16. In dark, every page matches main pixel for pixel, apart from the new theme button (and, below 400 px,
+    the footer theme row).
 
 ## Open points
 

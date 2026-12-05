@@ -82,18 +82,31 @@ test("at 400 px and wider the button sits between ⌘K and sync, 44 px hit area,
 
 test.describe("375 px", () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  test("no top-bar button, nothing overflows; the command palette changes the theme (check 7, A19)", async ({ page }) => {
+  test("no top-bar button, nothing overflows; the footer and ⌘K change the theme (check 7, A21)", async ({ page }) => {
     await open(page, "/catalogue");
     await expect(button(page)).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    // A19: no footer theme row on any width; on a phone the palette is the one route.
-    await expect(page.getByRole("radiogroup", { name: "Theme" })).toHaveCount(0);
-    await page.keyboard.press("Control+k");
-    await page.getByRole("option", { name: "Switch to light theme" }).click();
+    const light = page.getByTestId("theme-footer").getByRole("radio", { name: "Light" });
+    expect((await light.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await light.click();
     expect(await theme(page)).toBe("light");
+    // Footer radiogroup: arrows move and choose.
+    await page.keyboard.press("ArrowRight");
+    expect(await theme(page)).toBe("system");
+    await expect(page.getByTestId("theme-footer").getByRole("radio", { name: "System" })).toBeFocused();
     await page.keyboard.press("Control+k");
     await page.getByRole("option", { name: "Switch to dark theme" }).click();
     expect(await theme(page)).toBe("dark");
+    await expect(page.getByTestId("theme-footer").getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+test.describe("400 px and wider", () => {
+  test.use({ viewport: { width: 400, height: 800 } });
+  test("the header button is the one theme control: no footer row (A19)", async ({ page }) => {
+    await open(page, "/catalogue");
+    await expect(button(page)).toBeVisible();
+    await expect(page.getByTestId("theme-footer")).toBeHidden();
   });
 });
 
