@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { LiveProvider } from "../components/live/live-provider";
 import { IndexNotBuilt } from "../components/shell/index-not-built";
 import { NetworkAnnouncer, type NetworkInfo, NetworkProvider } from "../components/shell/network-context";
+import { ThemeProvider } from "../components/shell/theme-context";
+import { ThemeFooter } from "../components/shell/theme-footer";
 import { TopBar } from "../components/shell/top-bar";
 import { UnknownNetwork } from "../components/shell/unknown-network";
 import { AboutInfo } from "../components/ui/about-info";
@@ -56,27 +58,30 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-overlay focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <NetworkProvider id={id} networks={networks} history={historyView(id)}>
-          {content}
-          <NetworkAnnouncer />
-        </NetworkProvider>
-        <footer className="mx-auto max-w-[1280px] px-4 py-10 caption text-text-tertiary sm:px-6">
-          ArkivAgent reads Arkiv&apos;s public testnets, Rabdi and Tiramisu. Now showing {name}. Read-only. Not affiliated with Golem.{" "}
-          {dataExplorer && (
-            <>
-              <a href={dataExplorer} target="_blank" rel="noreferrer" aria-label={`Data explorer (${name})`} className="underline-offset-2 hover:underline">Data explorer</a>
-              {" · "}
-            </>
-          )}
-          <a href={blockExplorer(id)} target="_blank" rel="noreferrer" aria-label={`Block explorer (${name})`} className="underline-offset-2 hover:underline">Block explorer</a>{" "}
-          <AboutInfo placement="above" />
-          {" · "}
-          <a href="https://github.com/tobyjbox/arkiv-agent" className="underline-offset-2 hover:underline">Source</a>
-          <span className="mt-2 block">
-            © 2026 Digital 7 Ltd ·{" "}
-            <a href="https://github.com/tobyjbox/arkiv-agent/blob/main/LICENSE" className="underline-offset-2 hover:underline">MIT License</a>
-          </span>
-        </footer>
+        <ThemeProvider initial={theme}>
+          <NetworkProvider id={id} networks={networks} history={historyView(id)}>
+            {content}
+            <NetworkAnnouncer />
+          </NetworkProvider>
+          <footer className="mx-auto max-w-[1280px] px-4 py-10 caption text-text-tertiary sm:px-6">
+            ArkivAgent reads Arkiv&apos;s public testnets, Rabdi and Tiramisu. Now showing {name}. Read-only. Not affiliated with Golem.{" "}
+            {dataExplorer && (
+              <>
+                <a href={dataExplorer} target="_blank" rel="noreferrer" aria-label={`Data explorer (${name})`} className="underline-offset-2 hover:underline">Data explorer</a>
+                {" · "}
+              </>
+            )}
+            <a href={blockExplorer(id)} target="_blank" rel="noreferrer" aria-label={`Block explorer (${name})`} className="underline-offset-2 hover:underline">Block explorer</a>{" "}
+            <AboutInfo placement="above" />
+            {" · "}
+            <a href="https://github.com/tobyjbox/arkiv-agent" className="underline-offset-2 hover:underline">Source</a>
+            <span className="mt-2 block">
+              © 2026 Digital 7 Ltd ·{" "}
+              <a href="https://github.com/tobyjbox/arkiv-agent/blob/main/LICENSE" className="underline-offset-2 hover:underline">MIT License</a>
+            </span>
+            <ThemeFooter />
+          </footer>
+        </ThemeProvider>
       </body>
     </html>
   );
