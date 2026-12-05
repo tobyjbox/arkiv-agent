@@ -1,10 +1,5 @@
+import { FIRST_RUN } from "../../lib/first-run";
 import { NETWORKS, type NetworkId } from "../../lib/network";
-
-/** How long a first index takes, per network: only what has been measured (design/08 §2). */
-const FIRST_RUN: Record<NetworkId, string> = {
-  rabdi: "The first Rabdi run walks every block through the public endpoint and takes several hours.",
-  tiramisu: "The first Tiramisu run replays Arkiv from block 1.",
-};
 
 /**
  * In the content area while the chosen network's index isn't built (T21 M2, design/08 §2): the top

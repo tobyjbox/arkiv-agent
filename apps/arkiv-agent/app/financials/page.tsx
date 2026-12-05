@@ -9,7 +9,7 @@ import { glm, usd } from "../../lib/glm";
 import { formatCount } from "../../lib/format";
 import { parseRange } from "../../lib/price-range";
 import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
-import { NETWORKS } from "../../lib/network";
+import { cliCommand, NETWORKS } from "../../lib/network";
 import { HistoryBanner } from "../../components/shell/history-banner";
 import { ResultsPending } from "../../components/ui/results-pending";
 import { titled } from "../../lib/metadata";
@@ -75,7 +75,7 @@ async function renderCostPage({ searchParams }: { searchParams: Promise<Record<s
       {priceStatus === "off" ? <p className="caption text-text-tertiary">The GLM price chart is off (GLM_PRICE=off).</p> : <PriceChart spot={price} initialDays={parseRange(q.range)} />}
 
       {model ? <Calculator model={model} fittedAt={fittedAt} initial={initial} price={price} hasLifetimeFinding={hasLifetimeFinding} />
-        : <p className="rounded-md border border-border-subtle bg-surface p-5 text-text-secondary">Not enough observed fees to estimate yet (have {receipts} receipts; need about 30). Run <code className="font-mono">pnpm fees</code>.</p>}
+        : <p className="rounded-md border border-border-subtle bg-surface p-5 text-text-secondary">Not enough observed fees to estimate yet (have {receipts} receipts; need about 30). Run <code className="font-mono">{cliCommand("fees", network)}</code>.</p>}
 
       <section aria-labelledby="spend" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">

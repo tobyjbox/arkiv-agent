@@ -10,7 +10,7 @@ import { AboutInfo } from "../../components/ui/about-info";
 import { glm } from "../../lib/glm";
 import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
 import { historyStatus } from "../../lib/history-status";
-import { NETWORKS } from "../../lib/network";
+import { cliCommand, NETWORKS } from "../../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../../lib/network-links";
 import { HistoryBanner } from "../../components/shell/history-banner";
 import { NotOnNetwork } from "../../components/shell/not-on-network";
@@ -89,7 +89,7 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
         <NetAnchor href="/financials" className="rounded-md bg-surface p-5 hover:bg-raised" title="Estimated from the fee model and each write's payload size; see Cost for the model and its error.">
           <div className="label text-text-tertiary">GLM spent (est.)</div>
           <div className="stat mt-1">{spend ? glm(spend.glm) : "—"}</div>
-          <div className="caption mt-1 text-text-secondary">{spend ? `range ${glm(spend.low)} to ${glm(spend.high)}` : "needs sampled fees (pnpm fees)"}</div>
+          <div className="caption mt-1 text-text-secondary">{spend ? `range ${glm(spend.low)} to ${glm(spend.high)}` : `needs sampled fees (${cliCommand("fees", network)})`}</div>
         </NetAnchor>
       </section>
       {includeLoad && <p className="rounded-md px-4 py-2 caption tint-warn">Load generators included: {p.loadWallets} wallets that write thousands of records an hour dominate these totals.</p>}

@@ -84,3 +84,9 @@ export type RunResponse =
 /** `net` scopes the URL to the page's network (useNetHref). */
 export const askApi = (net: (href: string) => string, body: { question: string; scope: string | null; previous: AskPlan | null }) => post<InterpretResponse>(net("/api/ask"), body);
 export const runApi = (net: (href: string) => string, body: { plan: AskPlan; cursor?: string | null; block?: string | null }) => post<RunResponse>(net("/api/ask/run"), body);
+
+/** The screen-reader line once a question is interpreted, with singular and plural right (T06 Q6). */
+export function interpretedAnnouncement(conditions: number, unused: number): string {
+  const count = (n: number, noun: string) => `${n || "no"} ${n === 1 ? noun : `${noun}s`}`;
+  return `Interpreted as ${count(conditions, "condition")}.${unused ? ` ${count(unused, "word")} not used.` : ""}`;
+}

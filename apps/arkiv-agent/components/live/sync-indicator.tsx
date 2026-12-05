@@ -5,6 +5,7 @@ import { ago, formatCount } from "../../lib/format";
 import { RollingNumber } from "../ui/rolling-number";
 import type { SyncState as State } from "../../lib/sync-state";
 import { historySyncText } from "../../lib/history-copy";
+import { cliCommand } from "../../lib/network";
 import { useNetwork } from "../shell/network-context";
 import { useLive, useSecondsSince, useSyncState } from "./live-provider";
 import { useHistoryPace } from "./use-history-pace";
@@ -15,7 +16,7 @@ export function SyncIndicator() {
   const live = useLive();
   const age = useSecondsSince(live.syncedAt);
   const state = useSyncState();
-  const { history } = useNetwork();
+  const { history, id } = useNetwork();
   const isLoading = history.state === "loading" && state !== "offline";
   const { percent, pace } = useHistoryPace(history.state === "loading", history.percent ?? 0);
   const historyText = historySyncText({ ...history, percent }, pace);
@@ -25,7 +26,7 @@ export function SyncIndicator() {
   const announced = useAnnouncement(state);
   const dot = !isMounted ? "bg-text-tertiary" : isLoading ? "bg-warn" : { live: "bg-live", behind: "bg-warn", delayed: "bg-warn", stale: "bg-warn", offline: "bg-danger" }[state];
   const tooltip = `${isLoading ? `${historyText.full} · ` : ""}Last index sync ${live.syncedAt ?? "never"} · block ${formatCount(Number(live.indexedBlock))} · checks every 5 s · source: ArkivAgent index${
-    state === "stale" ? " · the indexer isn't running: start `pnpm index --watch` to keep it live" : ""}`;
+    state === "stale" ? ` · the indexer isn't running: start ${cliCommand("index", id)} --watch to keep it live` : ""}`;
 
   return (
     <div className="flex items-center gap-2 whitespace-nowrap caption text-text-tertiary" title={tooltip}>
