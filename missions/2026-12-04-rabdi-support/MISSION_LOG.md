@@ -169,3 +169,5 @@
 - 2026-12-05T15:35:37Z INBOX A29 adjudicated (amend): universe view slow on Rabdi. Spike T28 (QA, frontier) -> ready; options for the owner to choose.
 - 2026-12-05T15:35:37Z HANDOFF T28 dispatched: ready, nudge to arkiv-agent_QA_claude-code_opus-5.5-low queued (board 43e8c58).
 - 2026-12-05T15:42:03Z INBOX A23 adjudicated (amend, was new-mission backlog): owner picked it up now; folded into this mission ahead of A16. T29 (Coder, frontier, spike) and T30 (UX designer, spec) -> ready; build rows after owner approval.
+- 2026-12-05T15:42:03Z HANDOFF T29 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board bab79f3).
+- 2026-12-05T15:42:03Z HANDOFF T30 dispatched: ready, nudge to arkiv-agent_ux_designer_claude-code_opus-5.5-med queued (board bab79f3).
