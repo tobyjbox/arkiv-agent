@@ -6,6 +6,7 @@ import { SyncIndicator } from "../live/sync-indicator";
 import { CommandPalette } from "./command-palette";
 import { NetLink, useNetwork } from "./network-context";
 import { NetworkPicker } from "./network-picker";
+import { ThemeMenu } from "./theme-menu";
 
 /** Built pages only: unbuilt ones stay hidden, not disabled (design/03-catalogue.md, app shell). */
 const NAV = [{ href: "/catalogue", label: "Catalogue" }, { href: "/insights", label: "Insights" }, { href: "/financials", label: "Financials" }, { href: "/ask", label: "Ask Arkiv" }, { href: "/decode", label: "Arkiv-Decode" }];
@@ -32,7 +33,7 @@ export function TopBar({ isLive }: { isLive: boolean }) {
                 key={item.href}
                 href={item.href}
                 aria-current={isCurrent ? "page" : undefined}
-                className={`relative shrink-0 whitespace-nowrap py-2.5 font-medium md:py-4 ${isCurrent ? "text-text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent" : "text-text-secondary hover:text-text-primary"}`}
+                className={`relative shrink-0 whitespace-nowrap py-2.5 font-medium md:py-4 ${isCurrent ? "text-text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent light:after:bg-accent-fill-hover" : "text-text-secondary hover:text-text-primary"}`}
               >
                 {item.label}
               </NetLink>
@@ -41,6 +42,7 @@ export function TopBar({ isLive }: { isLive: boolean }) {
         </nav>
         <div className="ml-auto flex items-center gap-4">
           <CommandPalette isLive={isLive} />
+          <ThemeMenu />
           {isLive ? <SyncIndicator /> : <span className="flex items-center gap-2 caption text-text-secondary"><span className="h-2 w-2 rounded-full bg-text-disabled" aria-hidden />{name} index not built</span>}
         </div>
       </div>

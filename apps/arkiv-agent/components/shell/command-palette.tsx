@@ -5,17 +5,20 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { CatalogueData } from "../../lib/catalogue";
 import { switchNetwork, useNetHref, useNetwork } from "./network-context";
+import { THEME_COMMAND, THEME_OPTIONS, ThemeIcon, useTheme } from "./theme-context";
 
 type Option = { key: string; run: () => void; label: ReactNode; isCommand: boolean };
 
 /**
  * ⌘K: jump to a dataset by name, project or attribute, ask the text as a question, or switch network
- * (design/08: one "Switch to …" command per other network). Without an index only switching is offered.
+ * (design/08: one "Switch to …" command per other network), or change theme (design/09). Without an index
+ * only switching is offered.
  */
 export function CommandPalette({ isLive }: { isLive: boolean }) {
   const router = useRouter();
   const net = useNetHref();
   const { id, networks } = useNetwork();
+  const { theme, choose } = useTheme();
   const [isOpen, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -62,6 +65,11 @@ export function CommandPalette({ isLive }: { isLive: boolean }) {
     ...networks.filter((n) => n.id !== id && (!text || `switch to ${n.name}`.toLowerCase().includes(text.toLowerCase()))).map((n) => ({
       key: `net-${n.id}`, isCommand: true, run: () => { close(); switchNetwork(n.id, n.name); },
       label: <><ArrowLeftRight size={14} className="shrink-0 text-text-secondary" aria-hidden /><span>Switch to {n.name}</span></>,
+    })),
+    // design/09 §3: one command per theme other than the current one.
+    ...THEME_OPTIONS.filter((o) => o.id !== theme && (!text || THEME_COMMAND[o.id].toLowerCase().includes(text.toLowerCase()))).map((o) => ({
+      key: `theme-${o.id}`, isCommand: true, run: () => { close(); choose(o.id); },
+      label: <><span className="shrink-0 text-text-secondary"><ThemeIcon theme={o.id} size={14} /></span><span>{THEME_COMMAND[o.id]}</span></>,
     })),
   ];
 
