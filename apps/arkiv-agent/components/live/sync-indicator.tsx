@@ -7,6 +7,7 @@ import type { SyncState as State } from "../../lib/sync-state";
 import { historySyncText } from "../../lib/history-copy";
 import { useNetwork } from "../shell/network-context";
 import { useLive, useSecondsSince, useSyncState } from "./live-provider";
+import { useHistoryPace } from "./use-history-pace";
 
 
 /** Pattern 1: `● Synced 3 s ago · block 1,204,331`. Age is the index's own heartbeat, not ours. */
@@ -16,12 +17,14 @@ export function SyncIndicator() {
   const state = useSyncState();
   const { history } = useNetwork();
   const isLoading = history.state === "loading" && state !== "offline";
+  const { percent, pace } = useHistoryPace(history.state === "loading", history.percent ?? 0);
+  const historyText = historySyncText({ ...history, percent }, pace);
   // The server can't know the age when the page is read, so it doesn't claim one ("Synced 0 s ago").
   const [isMounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const announced = useAnnouncement(state);
   const dot = !isMounted ? "bg-text-tertiary" : isLoading ? "bg-warn" : { live: "bg-live", behind: "bg-warn", delayed: "bg-warn", stale: "bg-warn", offline: "bg-danger" }[state];
-  const tooltip = `Last index sync ${live.syncedAt ?? "never"} · block ${formatCount(Number(live.indexedBlock))} · checks every 5 s · source: ArkivAgent index${
+  const tooltip = `${isLoading ? `${historyText.full} · ` : ""}Last index sync ${live.syncedAt ?? "never"} · block ${formatCount(Number(live.indexedBlock))} · checks every 5 s · source: ArkivAgent index${
     state === "stale" ? " · the indexer isn't running: start `pnpm index --watch` to keep it live" : ""}`;
 
   return (
@@ -38,8 +41,15 @@ export function SyncIndicator() {
           <button type="button" onClick={live.retry} className="text-accent underline-offset-2 hover:underline">Retry</button>
         </span>
       ) : isLoading ? (
-        // Above "behind" in priority (design/08 §2): static warn dot, real cursor percentage, no ETA.
-        <span className="text-warn"><span className="hidden sm:inline">{historySyncText(history).long}</span><span className="sm:hidden">{historySyncText(history).short}</span></span>
+        // Above "behind" in priority (design/08 §2): static warn dot, real cursor percentage. Pace (A17) only
+        // once measured, and only where it fits: time left from lg, throughput from xl, the rest in the tooltip.
+        <span className="text-warn">
+          <span aria-hidden className="sm:hidden">{historyText.short}</span>
+          <span aria-hidden className="hidden sm:inline lg:hidden">{historyText.long}</span>
+          <span aria-hidden className="hidden lg:inline xl:hidden">{historyText.eta}</span>
+          <span aria-hidden className="hidden xl:inline">{historyText.pace}</span>
+          <span className="sr-only">{historyText.full}</span>
+        </span>
       ) : state === "behind" ? (
         <span className="text-warn">Index {formatCount(Number(live.lagBlocks))} blocks behind</span>
       ) : (

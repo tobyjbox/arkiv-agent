@@ -2,6 +2,8 @@
 // is history-status.ts. T04 walks history forward from genesis, so the done end is the old one and
 // the recent end is what's missing.
 
+import { type HistoryPace, NO_PACE } from "./history-pace";
+
 /**
  * Serializable for the client (the layout passes it through NetworkProvider). While loading:
  * blocks walked and the head at the last sync, and the UTC day from which charts are incomplete.
@@ -14,8 +16,20 @@ export type HistoryView = {
 /** Blocks walked over the head, rounded down: never claim more than is done. */
 export const historyPercent = (h: HistoryView) => Math.floor(h.percent ?? 0);
 
-/** Sync indicator text while history loads: "History loading · 54%", short "History 54%" at 375 px. */
-export const historySyncText = (h: HistoryView) => ({ long: `History loading · ${historyPercent(h)}%`, short: `History ${historyPercent(h)}%` });
+/**
+ * Sync indicator text while history loads: "History loading · 54%", short "History 54%" at 375 px. With a
+ * measured pace (A17), `eta` and `pace` add the time left and the throughput for wider screens, and
+ * `full` says everything, finish time included, for the tooltip and the accessible name.
+ */
+export function historySyncText(h: HistoryView, pace: HistoryPace = NO_PACE) {
+  const long = `History loading · ${historyPercent(h)}%`;
+  const join = (...parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
+  return {
+    long, short: `History ${historyPercent(h)}%`,
+    eta: join(long, pace.eta), pace: join(long, pace.throughput, pace.eta),
+    full: join(long, pace.throughput, pace.eta, pace.finish && `finishes around ${pace.finish}`),
+  };
+}
 
 const n = (x: number) => x.toLocaleString("en-US");
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
