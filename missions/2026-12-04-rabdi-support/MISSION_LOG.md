@@ -69,3 +69,6 @@
 - 2026-12-05T00:55:34Z DISPATCH T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med; T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/theme-switch from main, .env symlinked; T07 read-only on main.
 - 2026-12-05T00:55:34Z NUDGE T12 arkiv-agent_coder2_claude-code_opus-5.5-med ->  {"status":"bad-arguments","error":"unknown option ready"}
 - 2026-12-05T00:55:34Z NUDGE T07 arkiv-agent_security-whitehat_claude-code_opus-5.5-low ->  {"status":"bad-arguments","error":"unknown option ready"}
+- 2026-12-05T00:55:40Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live) (resend: previous two NUDGE lines were a local shell error, never delivered)
+- 2026-12-05T00:55:40Z NUDGE T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low queued (watcher live)
+- 2026-12-05T00:55:45Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id <session>
