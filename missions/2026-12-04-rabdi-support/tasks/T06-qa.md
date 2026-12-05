@@ -21,6 +21,7 @@
 - 2026-12-05T08:24:35Z M3 partial: design/08 checks 1, 2, 4, 6, 7 (except focus), 8, 11 pass; 9 hit area passes. Findings so far: Q1 aggregates CLI ignores --network; Q2 UI command hints lack --network; Q3 focus not kept on the chip after a switch; Q4 menu overflows at 375 px; Q5 menu says Live for a stale index. Waiting on the Rabdi backfill (~6%) for the Rabdi page checks and e2e.
 - 2026-12-05T10:58:56Z M2, M3 done after the Rabdi backfill (1889 datasets). Fault injection on local ports with env overrides: index missing, unreachable RPC, local 429 stub. New findings Q6-Q9 (Ask copy, page size 50 not 100, 429 wait hard-coded at 20 s with Retry enabled at once, unreachable shown as 'Arkiv returned an error'). No key or RPC URL in UI, console or logs. M4 e2e running.
 - 2026-12-05T11:01:13Z M4 done: full e2e 46/46 passed (1.0 min) in real Chrome per the committed playwright.config.ts. Check 14 passes after sampling Rabdi fees.
+- 2026-12-05T11:01:18Z notify intent: key 2026-12-04-rabdi-support:T06@f367c5025dd4edeecbf637fd696f2dafe3a9838e:review, to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge (mission notify=nudge).
 
 ## Handoff
 - **Outcome:** review. 4/4 milestones. No code changes. Local branch review/qa-both, never pushed. 7 findings for coder rows (Q1, Q3, Q4, Q8 medium; Q2, Q7, Q9 low) plus 2 trivial (Q5, Q6).
