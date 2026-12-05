@@ -76,7 +76,8 @@ test("first run, paused, caught up (announced, and stays), then a new backlog", 
 
   waiting = 3; // new records arrive: below 100% until they're decoded, then full again
   await expect(bar(page).getByText("99.9%", { exact: true })).toBeVisible(NEXT_POLL);
-  await expect(bar(page)).toHaveAttribute("data-phase", "decoding");
+  // 3 of 37,000 waiting is under 50 records: "Nearly done" in design/07's phase table.
+  await expect(bar(page)).toHaveAttribute("data-phase", "nearly-done");
   waiting = 0;
   await expect(bar(page)).toHaveAttribute("data-phase", "caught-up", NEXT_POLL);
 });
