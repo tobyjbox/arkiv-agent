@@ -14,7 +14,8 @@ export type Attribution = {
   /** Set when unrelated wallets (no shared writers) use the same label. */
   conflictWallets: number | null;
   /**
-   * Creator-grouped projects only: a name guessed from what the wallet writes (T29, design/10).
+   * Creator-grouped projects, and labelled ones whose label isn't readable (A34): a name guessed from what
+   * the project writes (T29, design/10).
    * Display only, always marked as inferred; `label` stays the wallet for queries, URLs and cohorts.
    */
   inferred?: InferredName;
@@ -41,6 +42,8 @@ export type InferredName = {
   of: number;
   /** Other wallets on this network with the same inferred name (not merged). */
   sharedWith: number;
+  /** Set when the project has a real label that isn't readable (A34): the label, shown in the evidence. */
+  rawLabel?: string;
 };
 
 export type Ownership = "app" | "user" | "mixed";

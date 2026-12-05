@@ -65,17 +65,17 @@ export function InferredEvidence({ n, isInline = false }: { n: Inferred; isInlin
   const i = n.evidence;
   return (
     <>
-      {!isInline && <span className="block"><b className="font-medium text-text-primary">Inferred name</b>, not a label set by the project.</span>}
+      {!isInline && <span className="block"><b className="font-medium text-text-primary">Inferred name</b>, {i.rawLabel ? "shown because the project's label isn't readable." : "not a label set by the project."}</span>}
       <span className="mt-1 block">
         From {signalOf(i)}: {i.examples.map((e, k) => <span key={e}>{k ? ", " : ""}<code className="font-mono text-text-secondary">{e}</code></span>)} ({agreementOf(i)}).
       </span>
-      <span className="mt-1 block">Confidence: {confidenceOf(i)} · Wallet <code className="font-mono text-text-secondary">{middle(n.key)}</code></span>
+      <span className="mt-1 block">Confidence: {confidenceOf(i)} · {i.rawLabel ? "Label" : "Wallet"} <code className="font-mono text-text-secondary">{middle(n.key)}</code></span>
       {i.sharedWith > 0 && (
         <NetLink href={`/catalogue?q=${encodeURIComponent(i.token)}`} className="relative z-10 mt-1 block text-accent hover:underline">
-          Same name on {i.sharedWith} other wallet{i.sharedWith === 1 ? "" : "s"}
+          Same name on {i.sharedWith} other {i.rawLabel ? "project" : "wallet"}{i.sharedWith === 1 ? "" : "s"}
         </NetLink>
       )}
-      <span className="mt-1 block">{INFERRED_NOTE}</span>
+      <span className="mt-1 block">{i.rawLabel ? INFERRED_NOTE.replace("the wallet", "the label") : INFERRED_NOTE}</span>
     </>
   );
 }

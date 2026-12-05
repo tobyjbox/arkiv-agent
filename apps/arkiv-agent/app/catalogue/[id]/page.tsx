@@ -123,7 +123,7 @@ function InferredHeader({ n }: { n: Extract<ReturnType<typeof projectName>, { ki
         <span>· name inferred from {signalOf(n.evidence)} · {percent(n.evidence.confidence)} confidence</span>
       </p>
       <p className="flex flex-wrap items-center gap-2 caption text-text-tertiary">
-        <span className="font-mono">{middle(n.key)}</span><CopyButton value={n.key} label="Copy wallet address" />
+        <span className="font-mono">{middle(n.key)}</span><CopyButton value={n.key} label={n.evidence.rawLabel ? "Copy label" : "Copy wallet address"} />
       </p>
       <p className="max-w-[72ch] caption text-text-tertiary"><InferredEvidence n={n} isInline /></p>
     </div>

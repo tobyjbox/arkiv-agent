@@ -1,6 +1,6 @@
 import type { GraphNode } from "@arkiv-agent/decode";
 import { describe, expect, it } from "vitest";
-import { decodeNames, decodeText, namedNodes } from "./decode-names";
+import { decodeNames, decodeText, mapProjects, namedNodes } from "./decode-names";
 
 const guess = (name: string, token: string, sharedWith = 0, confidence = 0.85) => ({ name, token, from: "dataset-prefix" as const, confidence, examples: [`${token}.v0.alert`], agree: 3, of: 3, sharedWith });
 const projects = [
@@ -26,14 +26,26 @@ describe("Decode project names (T34, design/10)", () => {
     expect(names.get("creator:0xea30aa00bb2c")).toMatchObject({ kind: "inferred", text: "Kinetic", suffix: "0xea30…" });
   });
 
-  it("marks inferred hubs on the map and leaves datasets and other hubs as they were", () => {
+  it("marks inferred hubs on the map, with no wallet suffix even on a clash (A37), and leaves the rest as they were", () => {
     const out = namedNodes([node("creator:0x532c4f00b047", "project", "0x532c4f…"), node("creator:0xea30aa00bb2c", "project", "0xea30aa…"), node("label:kinetic", "project", "kinetic"), node("lookout.v0.alert", "dataset", "lookout.v0.alert", "creator:0x532c4f00b047")], names);
-    expect(out.map((n) => [n.label, n.inferred ?? false])).toEqual([["Lookout", true], ["Kinetic · 0xea30…", true], ["kinetic", false], ["lookout.v0.alert", false]]);
+    expect(out.map((n) => [n.label, n.inferred ?? false])).toEqual([["Lookout", true], ["Kinetic", true], ["kinetic", false], ["lookout.v0.alert", false]]);
   });
 
   it("writes text-only mentions with the ≈, never bare", () => {
     expect(decodeText(names, "creator:0x532c4f00b047", "x")).toBe("≈ Lookout");
     expect(decodeText(names, "label:kinetic", "x")).toBe("kinetic");
     expect(decodeText(names, "nope", "fallback")).toBe("fallback");
+  });
+});
+
+describe("mapProjects (A34 Part A)", () => {
+  const ds = (id: string) => [{ id }] as never;
+  const ps = projects.map((p) => ({ id: p.id, refs: 0, datasets: ds(`${p.id}/d`) }));
+  it("keeps labels and inferred names by default, hides bare and weakly named wallets that link to nothing", () => {
+    expect([...mapProjects(ps, new Set(), names, false)]).toEqual(["label:kinetic", "creator:0x532c4f00b047", "creator:0xea30aa00bb2c"]);
+  });
+  it("keeps a linked wallet, and every wallet when Unlabelled wallets is on", () => {
+    expect(mapProjects(ps, new Set(["creator:0x99998888/d"]), names, false).has("creator:0x99998888")).toBe(true);
+    expect(mapProjects(ps, new Set(), names, true).size).toBe(ps.length);
   });
 });

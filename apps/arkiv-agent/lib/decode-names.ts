@@ -17,13 +17,14 @@ export function decodeNames(projects: readonly Named[]): Map<string, ProjectName
 }
 
 /**
- * The map's nodes with inferred names: a project hub's label becomes the name (with its wallet suffix on a
- * clash) and carries `inferred`, so the 3D labels, tooltips and map search mark it. Others are unchanged.
+ * The map's nodes with inferred names: a project hub's label becomes the name and carries `inferred`, so the
+ * 3D labels, tooltips and map search mark it. No wallet suffix on the map, even on a clash (A37): the wallet
+ * stays in the project pane and its evidence. Others are unchanged.
  */
 export function namedNodes(nodes: readonly GraphNode[], names: ReadonlyMap<string, ProjectName>): GraphNode[] {
   return nodes.map((n) => {
     const name = n.kind === "project" ? names.get(n.id) : undefined;
-    return name?.kind === "inferred" ? { ...n, label: `${name.text}${name.suffix ? ` · ${name.suffix}` : ""}`, inferred: true } : n;
+    return name?.kind === "inferred" ? { ...n, label: name.text, inferred: true } : n;
   });
 }
 
@@ -32,3 +33,14 @@ export const decodeText = (names: ReadonlyMap<string, ProjectName>, id: string, 
   const n = names.get(id);
   return n ? plainName(n, true) : fallback;
 };
+
+type Kept = Pick<DecodeProject, "id" | "refs" | "datasets">;
+
+/**
+ * The projects the map shows by default (A34 Part A): any with a name (a label, or an inferred name shown
+ * as one), or with record links; a bare wallet that links to nothing only when "Unlabelled wallets" is on.
+ */
+export function mapProjects(projects: readonly Kept[], linked: ReadonlySet<string>, names: ReadonlyMap<string, ProjectName>, showWallets: boolean): Set<string> {
+  const isNamed = (p: Kept) => { const k = names.get(p.id)?.kind; return k !== undefined && k !== "wallet"; };
+  return new Set(projects.filter((p) => showWallets || isNamed(p) || p.refs > 0 || p.datasets.some((d) => linked.has(d.id))).map((p) => p.id));
+}

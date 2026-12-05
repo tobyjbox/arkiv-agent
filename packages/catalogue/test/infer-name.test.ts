@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISPLAY_MIN, displayName, inferProjectName, withInferredNames } from "../src/infer-name.ts";
+import { DISPLAY_MIN, displayName, inferProjectName, isReadableLabel, withInferredNames } from "../src/infer-name.ts";
 import type { Dataset, SchemaField } from "../src/types.ts";
 
 const ds = (name: string, schema: SchemaField[] = [], nameSource: Dataset["nameSource"] = "discriminator") => ({ name, nameSource, schema });
@@ -69,5 +69,29 @@ describe("withInferredNames", () => {
     expect(out[2]!.project.inferred).toMatchObject({ sharedWith: 1, confidence: 0.6 });
     expect(out.map((d) => d.project.label)).toEqual([a, a, b, c, "haven"]);
     expect(out[4]!.project.inferred).toBeUndefined();
+  });
+
+  it("names an unreadable label once per label (A34), keeps the raw label and identity, never a readable one", () => {
+    const hex = "0x5f3a9c11d2", uuid = "3f2b8c1e-9a4d-4e2b-8f6a-1c2d3e4f5a6b";
+    const out = withInferredNames([
+      dataset("lookout.alert", project(hex, "label")), dataset("lookout.signal", project(hex, "label")),
+      dataset("haven.file", project(uuid, "label")),
+      dataset("lookout.alert", project("axis", "label")),
+    ]);
+    expect(out.map((d) => d.project.inferred?.token ?? null)).toEqual(["lookout", "lookout", "haven", null]);
+    expect(out[0]!.project.inferred).toMatchObject({ rawLabel: hex, sharedWith: 0, agree: 2, of: 2 });
+    expect(out[2]!.project.inferred).toMatchObject({ rawLabel: uuid });
+    expect(out.map((d) => d.project.label)).toEqual([hex, hex, uuid, "axis"]);
+  });
+});
+
+describe("isReadableLabel (A34)", () => {
+  it("keeps names, words with separators, versions and short tokens readable", () => {
+    for (const l of ["axis", "lookout-arkiv", "crossfare", "Lookout", "arkiv-graph-social-v3", "r_0_*", "haven", "ens.eth", "deadbeef", "my-app-2024-12-01", "kinetic_v2", "web3"])
+      expect(isReadableLabel(l), l).toBe(true);
+  });
+  it("flags addresses, hex, UUIDs and long hash-like tokens", () => {
+    for (const l of ["0x5f3a9c", "0x" + "a".repeat(40), "a1b2c3d4e5f6", "3f2b8c1e-9a4d-4e2b-8f6a-1c2d3e4f5a6b", "3f2b8c1e9a4d4e2b8f6a1c2d3e4f5a6b", "QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG"])
+      expect(isReadableLabel(l), l).toBe(false);
   });
 });

@@ -68,5 +68,8 @@ describe("Claude path (fake client)", () => {
     expect(with_({ ...wallet, inferred: { ...inferred, confidence: 0.4 } })).toBe("(unlabelled wallet)");
     expect(with_(wallet)).toBe("(unlabelled wallet)");
     expect(with_(datasets[0]!.project)).toBe(datasets[0]!.project.label);
+    // An unreadable label (A34): the guess, marked, with the label to query by.
+    const uuid = { ...datasets[0]!.project, method: "label" as const, label: "7a001269-ebe0-4a8f-9916-47fe190671b5" };
+    expect(with_({ ...uuid, inferred })).toBe("Lookout (inferred name; label 7a001269-ebe0-4a8f-9916-47fe190671b5)");
   });
 });

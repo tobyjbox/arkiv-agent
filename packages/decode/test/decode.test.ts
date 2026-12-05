@@ -116,12 +116,14 @@ describe("assembleDecode", () => {
     expect(d.nodes.map((n) => n.id).sort()).toEqual(["buyers", "label:crm", "label:shop", "orders"]);
     expect(d.links).toContainEqual({ source: "orders", target: "buyers", kind: "ref", count: 1, broken: 0 });
   });
-  it("carries an unlabelled project's inferred name, and never puts one on a labelled project (T34)", () => {
+  it("carries a project's inferred name: wallets (T34) and unreadable labels (A34); none where the catalogue set none", () => {
     const inferred = { name: "Lookout", token: "lookout", from: "dataset-prefix" as const, confidence: 0.85, examples: ["lookout.alert"], agree: 2, of: 2, sharedWith: 0 };
     const wallet = (id: string) => ({ ...dataset(id, "0xabc", ["x"]), project: { ...dataset(id, "0xabc", []).project, method: "creator" as const, inferred } });
-    const labelled = { ...dataset("feed", "news", ["y"]), project: { ...dataset("feed", "news", []).project, inferred } };
-    const r = assembleDecode({ datasets: [wallet("lookout.alert"), wallet("lookout.feed"), labelled], membersById: new Map(), indexedBlock: 1, resolve: () => null });
+    const labelled = { ...dataset("feed", "news", ["y"]), project: { ...dataset("feed", "news", []).project } };
+    const hex = { ...dataset("hexfeed", "0x5f3a9c11d2", ["z"]), project: { ...dataset("hexfeed", "0x5f3a9c11d2", []).project, inferred } };
+    const r = assembleDecode({ datasets: [wallet("lookout.alert"), wallet("lookout.feed"), labelled, hex], membersById: new Map(), indexedBlock: 1, resolve: () => null });
     expect(r.projects.find((p) => p.id === "creator:0xabc")?.inferred).toEqual(inferred);
     expect(r.projects.find((p) => p.id === "label:news")).not.toHaveProperty("inferred");
+    expect(r.projects.find((p) => p.id === "label:0x5f3a9c11d2")?.inferred).toEqual(inferred);
   });
 });

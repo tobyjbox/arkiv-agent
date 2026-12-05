@@ -30,6 +30,15 @@ describe("projectName", () => {
     expect(plainName(projectName(creator(inferred()), labelSet([label("Lookout")])), true)).toBe("≈ Lookout · 0x532c…");
     expect(projectName(creator(inferred({ sharedWith: 1 })))).toMatchObject({ kind: "inferred", suffix: "0x532c…" });
   });
+
+  it("shows an unreadable label's inferred name marked, keyed by the label; a weak guess leaves the label (A34)", () => {
+    const hex = "0x5f3a9c11d2";
+    const n = projectName({ ...label(hex), inferred: inferred({ rawLabel: hex }) });
+    expect(n).toMatchObject({ kind: "inferred", key: hex, text: "Lookout" });
+    expect(plainName(n)).toBe("≈ Lookout (inferred)");
+    expect(projectName({ ...label(hex), inferred: inferred({ rawLabel: hex, confidence: 0.4 }) })).toEqual({ kind: "label", key: hex, text: hex });
+    expect(projectName({ ...label("axis"), inferred: inferred() })).toEqual({ kind: "label", key: "axis", text: "axis" });
+  });
 });
 
 describe("nameRank (design/10 Search)", () => {
@@ -59,6 +68,7 @@ describe("stored aggregate rows (Insights, Financials)", () => {
   it("names a wallet row by its stored inferred name, keyed by the wallet, and leaves labels alone", () => {
     expect(inferredOnly({ project: W, isLabel: false, inferred: inferred() })).toMatchObject({ kind: "inferred", key: W, text: "Lookout" });
     expect(inferredOnly({ project: "alpha", isLabel: true, inferred: inferred() })).toBeNull();
+    expect(inferredOnly({ project: "0x5f3a9c11d2", isLabel: true, inferred: inferred({ rawLabel: "0x5f3a9c11d2" }) })).toMatchObject({ kind: "inferred", key: "0x5f3a9c11d2" });
     expect(inferredOnly({ project: W, isLabel: false })).toBeNull();
     expect(inferredOnly({ project: W, isLabel: false, inferred: inferred({ confidence: 0.3 }) })).toBeNull();
   });

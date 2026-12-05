@@ -44,7 +44,7 @@ export type PulseInput = {
   rows: ActivityRow[];
   /** Wallet (lowercase) to project label; wallets without one count as their own project. */
   projectOf: ReadonlyMap<string, string>;
-  /** Wallet (lowercase) to its inferred name, for wallets without a label: display only. */
+  /** Wallet (lowercase) to its inferred name, for wallets without a label, and `label:<label>` for unreadable labels (A34): display only. */
   inferredOf?: ReadonlyMap<string, InferredName>;
   /** Lowercase wallets to leave out (load generators), unless `includeLoad`. */
   loadWallets: ReadonlySet<string>;
@@ -134,7 +134,7 @@ export function aggregatePulse(input: PulseInput): PulseData {
   for (const r of rows) {
     if (r.day < start) continue;
     const p = project(r.wallet);
-    const inferred = isLabelled(r.wallet) ? undefined : input.inferredOf?.get(r.wallet);
+    const inferred = input.inferredOf?.get(isLabelled(r.wallet) ? `label:${p}` : r.wallet);
     const a = byProject.get(p) ?? { project: p, isLabel: isLabelled(r.wallet), writes: 0, activeDays: 0, lastDay: r.day, daily: Array(period).fill(0), ...(inferred ? { inferred } : {}) };
     a.writes += r.writes;
     a.lastDay = Math.max(a.lastDay, r.day);
