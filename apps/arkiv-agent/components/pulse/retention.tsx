@@ -2,12 +2,15 @@
 
 import { Check, Minus, X } from "lucide-react";
 import { useState } from "react";
+import type { InferredName } from "@arkiv-agent/catalogue";
+import { inferredOnly } from "../../lib/project-name";
 import { NetAnchor } from "../shell/network-context";
+import { ProjectNameText } from "../ui/project-name";
 
 type Marks = { d7: boolean | null; d14: boolean | null; d30: boolean | null };
 export type CohortView = {
   id: string; label: string; source: string;
-  projects: { project: string; search?: string; marks: Marks }[];
+  projects: { project: string; search?: string; inferred?: InferredName; marks: Marks }[];
   retention: Record<keyof Marks, { wrote: number; reached: number }>;
   /** Days until each window first closes for someone in the cohort, when none has. */
   opensIn: Record<keyof Marks, number | null>;
@@ -67,7 +70,12 @@ export function Retention({ cohorts, hasEvents }: { cohorts: CohortView[]; hasEv
           <ul className="max-h-[260px] divide-y divide-border-subtle overflow-auto">
             {c.projects.map((p) => (
               <li key={p.project} className="flex items-center justify-between gap-2 px-4 py-1.5">
-                <NetAnchor href={`/catalogue?q=${encodeURIComponent(p.search ?? p.project)}`} className="truncate font-mono text-[13px] hover:underline">{p.project}</NetAnchor>
+                {inferredOnly({ ...p, isLabel: false }) ? (
+                  // design/10 row 7: `≈ Name`, tag from sm, plain form and wallet in `title`; the link still uses the wallet.
+                  <NetAnchor href={`/catalogue?project=${encodeURIComponent(p.project)}`} className="min-w-0 hover:underline">
+                    <ProjectNameText n={inferredOnly({ ...p, isLabel: false })!} tag="text" isTagFromSm />
+                  </NetAnchor>
+                ) : <NetAnchor href={`/catalogue?q=${encodeURIComponent(p.search ?? p.project)}`} className="truncate font-mono text-[13px] hover:underline">{p.project}</NetAnchor>}
                 <span className="flex shrink-0 gap-2 caption">
                   {keys.map((k) => (
                     <span key={k} className="flex items-center gap-0.5" title={`${WINDOW_LABEL[k]} (${WINDOW_DAYS[k]}): ${p.marks[k] === null ? "window not reached" : p.marks[k] ? "wrote" : "did not write"}`}>

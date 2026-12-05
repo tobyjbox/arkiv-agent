@@ -1,5 +1,5 @@
 import { activeNetwork, dailyCreates, dailyUpdates, readAggregate, readCursor } from "@arkiv-agent/db";
-import { datasetsByProject, loadGeneratorOwners, projectsByWallet } from "@arkiv-agent/projects";
+import { datasetsByProject, inferredNamesByWallet, loadGeneratorOwners, projectsByWallet } from "@arkiv-agent/projects";
 import { type ActivityRow, aggregatePulse, cohortsOn, type EventCohort, type Period, PERIODS, type PulseData } from "./aggregate.ts";
 import eventCohorts from "./event-cohorts.json" with { type: "json" };
 
@@ -42,10 +42,11 @@ export function pulseAggregates(): [string, Pulse][] {
   const loadWallets = loadGeneratorOwners();
   const projectOf = projectsByWallet();
   const byProject = datasetsByProject();
+  const inferredOf = inferredNamesByWallet();
   const events = cohortsOn(EVENT_COHORTS, activeNetwork());
   return PERIODS.flatMap((period) => [false, true].map((includeLoad): [string, Pulse] => {
     const data = aggregatePulse({
-      rows: r.rows, projectOf, loadWallets, includeLoad, period,
+      rows: r.rows, projectOf, inferredOf, loadWallets, includeLoad, period,
       today: Math.floor((r.blockZeroMs + r.indexedBlock * BLOCK_MS) / DAY_MS),
       firstDay: Math.floor(r.blockZeroMs / DAY_MS),
       events,

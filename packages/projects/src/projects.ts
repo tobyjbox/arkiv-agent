@@ -1,6 +1,8 @@
-import { loadCatalogue } from "@arkiv-agent/catalogue";
+import { type InferredName, loadCatalogue } from "@arkiv-agent/catalogue";
 
-type ProjectDataset = { id: string; isLoadGenerator: boolean; project: { method: string; label: string } };
+export type { InferredName };
+
+type ProjectDataset = { id: string; isLoadGenerator: boolean; project: { method: string; label: string; inferred?: InferredName } };
 
 /** Each wallet (lowercase) and its project: the label on most of its records in labelled datasets. */
 export function assignProjects(datasets: readonly ProjectDataset[], membersById: ReadonlyMap<string, readonly { owner: string }[]>): Map<string, string> {
@@ -31,3 +33,17 @@ export function projectsByWallet(): Map<string, string> {
 
 /** Datasets per project in the current catalogue, leaving out load generators. */
 export const datasetsByProject = (): Record<string, number> => countDatasetsByProject(loadCatalogue().datasets);
+
+/**
+ * Each creator wallet (lowercase) with a name inferred by T32 (design/10), copied into stored aggregates
+ * so Insights and Financials show it without joining the catalogue at render. Display only: cohorts and
+ * spend stay keyed by wallet.
+ */
+export function inferredByWallet(datasets: readonly ProjectDataset[]): Map<string, InferredName> {
+  const out = new Map<string, InferredName>();
+  for (const ds of datasets) if (ds.project.method === "creator" && ds.project.inferred) out.set(ds.project.label.toLowerCase(), ds.project.inferred);
+  return out;
+}
+
+/** Inferred names by wallet, from the current catalogue (aggregation time only). */
+export const inferredNamesByWallet = (): Map<string, InferredName> => inferredByWallet(loadCatalogue().datasets);

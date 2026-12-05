@@ -1,5 +1,5 @@
 import { countTxFees, createsByWallet, readAggregate, readCursor, readTxFees, type TxFeeRow, updatesByWallet } from "@arkiv-agent/db";
-import { loadGeneratorOwners, projectsByWallet } from "@arkiv-agent/projects";
+import { type InferredName, inferredNamesByWallet, loadGeneratorOwners, projectsByWallet } from "@arkiv-agent/projects";
 import { type FeeModel, type FeeRow, fitFeeModel, GLM_PER_WEI } from "./model.ts";
 
 const BLOCKS_PER_DAY = 43_200;
@@ -61,23 +61,25 @@ function summarize({ rows, model, fittedAt }: Fit): FeeSummary {
   };
 }
 
-export type ProjectSpend = { project: string; isLabel: boolean; writes: number; glm: number; perWrite: number };
+/** `inferred`: a wallet project's inferred name (design/10), stored for display; `project` stays the wallet. */
+export type ProjectSpend = { project: string; isLabel: boolean; writes: number; glm: number; perWrite: number; inferred?: InferredName };
 export type Spend = { days: number; writes: number; glm: number; low: number; high: number; projects: ProjectSpend[]; receipts: number };
 
-type Activity = { creates: { w: string; n: number; bytes: number }[]; updates: { w: string; n: number }[]; load: ReadonlySet<string>; projectOf: Map<string, string> };
+type Activity = { creates: { w: string; n: number; bytes: number }[]; updates: { w: string; n: number }[]; load: ReadonlySet<string>; projectOf: Map<string, string>; inferredOf: ReadonlyMap<string, InferredName> };
 
 /**
  * Estimated GLM spent per project over `days`: each create priced by the model from its payload size,
  * each update at the median observed fee per update. An estimate, so it carries the model's range.
  */
-function estimate({ rows, model }: Fit, days: number, includeLoad: boolean, { creates, updates, load, projectOf }: Activity): Spend | null {
+function estimate({ rows, model }: Fit, days: number, includeLoad: boolean, { creates, updates, load, projectOf, inferredOf }: Activity): Spend | null {
   if (!model) return null;
   const perUpdate = median(rows.filter((r) => r.creates === 0 && r.updates > 0).map((r) => r.fee / r.updates)) ?? perCreateBase(model);
   const byProject = new Map<string, ProjectSpend>();
   const add = (w: string, writes: number, glm: number) => {
     if (!includeLoad && load.has(w)) return;
     const p = projectOf.get(w) ?? w;
-    const s = byProject.get(p) ?? { project: p, isLabel: projectOf.has(w), writes: 0, glm: 0, perWrite: 0 };
+    const inferred = projectOf.has(w) ? undefined : inferredOf.get(w);
+    const s = byProject.get(p) ?? { project: p, isLabel: projectOf.has(w), writes: 0, glm: 0, perWrite: 0, ...(inferred ? { inferred } : {}) };
     s.writes += writes;
     s.glm += glm;
     byProject.set(p, s);
@@ -101,10 +103,11 @@ export function costAggregates(): [string, FeeSummary | Spend | null][] {
   const indexed = readCursor()?.indexedBlock ?? 0;
   const load = loadGeneratorOwners();
   const projectOf = projectsByWallet();
+  const inferredOf = inferredNamesByWallet();
   const out: [string, FeeSummary | Spend | null][] = [["fees", summarize(f)]];
   for (const days of SPEND_DAYS) {
     const since = days === 0 ? 0 : indexed - days * BLOCKS_PER_DAY;
-    const activity = f.model ? { creates: createsByWallet(since), updates: updatesByWallet(since), load, projectOf } : { creates: [], updates: [], load, projectOf };
+    const activity = f.model ? { creates: createsByWallet(since), updates: updatesByWallet(since), load, projectOf, inferredOf } : { creates: [], updates: [], load, projectOf, inferredOf };
     for (const includeLoad of [false, true]) out.push([spendKey(days, includeLoad), estimate(f, days, includeLoad, activity)]);
   }
   return out;

@@ -11,11 +11,14 @@ export type ProjectName =
   /** `suffix`: a short wallet when the name collides with a real label or another wallet's name. */
   | { kind: "inferred"; key: string; text: string; suffix: string | null; evidence: InferredName };
 
+/** What naming needs of a project: the catalogue's `Attribution`, or a stored aggregate row (`storedName`). */
+type Named = Pick<Attribution, "label" | "method"> & { inferred?: InferredName | undefined };
+
 /** Real labels on the network, lowercased: an inferred name equal to one gets a wallet suffix. */
-export const labelSet = (projects: Iterable<Attribution>): Set<string> =>
+export const labelSet = (projects: Iterable<Named>): Set<string> =>
   new Set([...projects].filter((p) => p.method === "label").map((p) => p.label.toLowerCase()));
 
-export function projectName(p: Attribution, labels: ReadonlySet<string> = new Set()): ProjectName {
+export function projectName(p: Named, labels: ReadonlySet<string> = new Set()): ProjectName {
   if (p.method === "label") return { kind: "label", key: p.label, text: p.label };
   const i = p.inferred;
   // Below the threshold, or not inferred yet: the wallet, never a weak guess or a placeholder.
@@ -23,6 +26,20 @@ export function projectName(p: Attribution, labels: ReadonlySet<string> = new Se
   const isClash = i.sharedWith > 0 || labels.has(i.name.toLowerCase()) || labels.has(i.token);
   return { kind: "inferred", key: p.label, text: i.name, suffix: isClash ? `${p.label.slice(0, 6)}…` : null, evidence: i };
 }
+
+/** A project from a stored aggregate (Insights, Financials): its key, whether that is a label, its inferred name. */
+export const storedName = (p: { project: string; isLabel: boolean; inferred?: InferredName | undefined }, labels?: ReadonlySet<string>): ProjectName =>
+  projectName({ label: p.project, method: p.isLabel ? "label" : "creator", inferred: p.inferred }, labels);
+
+/** Real labels from project keys that aren't wallets (stored aggregates key wallet projects by wallet). */
+export const labelsFromKeys = (keys: Iterable<string>): Set<string> =>
+  new Set([...keys].filter((k) => !/^0x[0-9a-f]{40}$/i.test(k)).map((k) => k.toLowerCase()));
+
+/** A stored row's name when it is an inferred one shown as such (at or above the threshold), else null. */
+export const inferredOnly = (p: Parameters<typeof storedName>[0], labels?: ReadonlySet<string>) => {
+  const n = storedName(p, labels);
+  return n.kind === "inferred" ? n : null;
+};
 
 /** Where only text can go: `≈ Lookout (inferred)`; `isShort` drops the word (chips, map labels). */
 export function plainName(n: ProjectName, isShort = false): string {

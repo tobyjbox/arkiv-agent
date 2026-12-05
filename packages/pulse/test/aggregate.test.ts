@@ -69,4 +69,20 @@ describe("aggregatePulse", () => {
     // Team's days are 1 (0xb), 2 and 16 (0xc): D7 (days 9-15 after day 2) had no write, D14 has one.
     expect(team).toMatchObject({ project: "Team", search: "team.", firstDay: day0 + 1, marks: { d7: false, d14: true } });
   });
+
+  it("carries a wallet project's inferred name for display, keeping the wallet as its key and the counts unchanged", () => {
+    const wallet = "0x" + "ab".repeat(20);
+    const name = { name: "Lookout", token: "lookout", from: "dataset-prefix" as const, confidence: 0.85, examples: [], agree: 2, of: 2, sharedWith: 0 };
+    const rows = [row(1, wallet, 5), row(2, "0xa")];
+    const inferredOf = new Map([[wallet, name], ["0xa", name]]);
+    const named = aggregatePulse({ ...base, rows, inferredOf, period: 30, today: day0 + 20,
+      events: [{ id: "e", label: "Event", day: iso(0), source: "test", network: "tiramisu", projects: [wallet, "alpha"] }] });
+    const plain = aggregatePulse({ ...base, rows, period: 30, today: day0 + 20,
+      events: [{ id: "e", label: "Event", day: iso(0), source: "test", network: "tiramisu", projects: [wallet, "alpha"] }] });
+    expect(named.projects.find((p) => p.project === wallet)).toMatchObject({ isLabel: false, inferred: name });
+    expect(named.projects.find((p) => p.isLabel)?.inferred).toBeUndefined();
+    expect(named.events[0]!.projects.map((p) => p.inferred?.name ?? null)).toEqual(["Lookout", null]);
+    expect({ ...named.totals, cohorts: named.cohorts }).toEqual({ ...plain.totals, cohorts: plain.cohorts });
+    expect(named.events[0]!.retention).toEqual(plain.events[0]!.retention);
+  });
 });
