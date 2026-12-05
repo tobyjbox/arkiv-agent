@@ -47,11 +47,16 @@ test("the menu switches with a full load and keeps the page; keyboard works (che
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu", { name: "Network" })).toHaveCount(0);
   await expect(chip).toBeFocused();
-  await chip.click();
+  // Keyboard switch: focus opens on the current network, ↓ wraps to the other one.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
   const other = E2E_NETWORK === "tiramisu" ? "rabdi" : "tiramisu";
-  await page.getByRole("menuitemradio", { name: new RegExp(NAME[other]) }).click();
+  await expect(page.getByRole("menuitemradio", { name: new RegExp(NAME[other]) })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(other === "tiramisu" ? /\/insights\?network=tiramisu$/ : /\/insights$/);
-  await expect(page.getByRole("button", { name: `Network: ${NAME[other]} testnet. Change network` })).toBeVisible();
+  const after = page.getByRole("button", { name: `Network: ${NAME[other]} testnet. Change network` });
+  await expect(after).toBeVisible();
+  await expect(after).toBeFocused(); // design/08 l.79: focus stays on the chip (T06 Q3)
 });
 
 test("an unknown network is named, escaped, and offers both (check 6)", async ({ page }) => {
@@ -94,5 +99,16 @@ test.describe("375 px", () => {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     }
+  });
+  test("the open menu fits: the viewport less 16 px each side, under the chip (check 9, T06 Q4)", async ({ page }) => {
+    await open(page, "/catalogue");
+    const chip = page.getByRole("button", { name: /^Network: / });
+    await chip.click();
+    const menu = (await page.getByRole("menu", { name: "Network" }).boundingBox())!;
+    const chipBox = (await chip.boundingBox())!;
+    expect(menu.x).toBeCloseTo(16, 0);
+    expect(menu.width).toBeCloseTo(343, 0);
+    expect(menu.y).toBeGreaterThan(chipBox.y + chipBox.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 });
