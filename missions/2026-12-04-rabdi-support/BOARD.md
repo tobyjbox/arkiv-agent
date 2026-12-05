@@ -1,4 +1,4 @@
-**Mission progress:** 18 tasks — 12 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15) · 2 accepted (T07, T10) · 1 in progress (T06) · 1 ready (T16) · 1 blocked (T17) · 1 draft (T18) · updated 2026-12-05T10:59:33Z
+**Mission progress:** 21 tasks — 12 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15) · 3 accepted (T06, T07, T10) · 4 ready (T16, T19, T20, T21) · 1 blocked (T17) · 1 draft (T18) · updated 2026-12-05T11:02:04Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -21,3 +21,6 @@
 | T16 | Decode map search: find a cluster and zoom | coder2 | frontier | ready | — | — | — | 2026-12-05T10:49:56Z |
 | T17 | Remove footer theme switcher | coder | fast | blocked | 1/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:56:55Z |
 | T18 | Project picker: group by domain | coder2 | frontier | draft | — | — | T16 | 2026-12-05T10:59:33Z |
+| T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
+| T20 | Switcher focus and 375 px menu (QA Q3, Q4) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
+| T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
