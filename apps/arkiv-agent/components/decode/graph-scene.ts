@@ -1,5 +1,5 @@
 // Three.js objects for the Arkiv-Decode map: glowing nodes, name labels and a starfield.
-// Textures and geometry are shared, so a thousand nodes cost a thousand small meshes and no more.
+// Textures, geometry and materials are shared, so a thousand nodes cost a thousand small meshes and no more.
 import * as THREE from "three";
 
 let glow: THREE.Texture | null = null;
@@ -42,6 +42,7 @@ function labelSprite(text: string, color: string): THREE.Sprite {
 /** `isQuiet`: nothing was decoded about it, so it gets no halo and stays in the background. */
 /** A project's ball stands for the project, not for records: a darker shade of its colour sets it apart from its datasets. */
 const HUB_SHADE = 0.38;
+const DIM_SHADE = 0.09;
 
 /**
  * Only a node's ball answers the pointer. Its glow, ring and name are far larger than the ball, and a
@@ -49,37 +50,99 @@ const HUB_SHADE = 0.38;
  */
 const noHit = () => {};
 const RING_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2.4, 0, 0));
+/** One ring for every hub, scaled to its radius: tube and size grow together. */
+const torus = new THREE.TorusGeometry(1.9, 0.035, 8, 64);
+
+/**
+ * One material per colour and part, shared by every node that looks the same (T31 option 1). A few
+ * dozen materials for thousands of nodes: three.js can sort by them, and nothing is left to dispose
+ * when a node changes colour.
+ */
+const materials = new Map<string, THREE.Material>();
+function shared<M extends THREE.Material>(key: string, make: () => M): M {
+  let m = materials.get(key) as M | undefined;
+  if (!m) { m = make(); materials.set(key, m); }
+  return m;
+}
+const coreMaterial = (color: string, shade: number) => shared(`core:${color}:${shade}`, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(shade) }));
+const haloMaterial = (color: string, opacity: number) => shared(`halo:${color}:${opacity}`, () => new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(color), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+const ringMaterial = (color: string) => shared(`ring:${color}`, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: 0.5 }));
 
 export type NodeLook = { radius: number; color: string; isHub: boolean; isDimmed: boolean; isQuiet: boolean; label: string | null };
+/** A node's parts, kept on its group so a new look changes them in place (T31 option 2). */
+type Parts = { core: THREE.Mesh; halo: THREE.Sprite | null; ring: THREE.Mesh | null; label: THREE.Sprite | null; labelText: string | null };
+const partsOf = (group: THREE.Object3D) => group.userData.parts as Parts;
 
 /** A bright core with a halo; hubs get a ring and, when asked, their name above them. */
 export function nodeObject(look: NodeLook): THREE.Object3D {
   const group = new THREE.Group();
-  const color = new THREE.Color(look.color);
-  const core = new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ color: look.isDimmed ? color.clone().multiplyScalar(0.09) : look.isHub ? color.clone().multiplyScalar(HUB_SHADE) : color }));
-  core.scale.setScalar(look.radius);
+  const core = new THREE.Mesh(sphere, coreMaterial(look.color, 1));
   group.add(core);
-  if (look.isDimmed) return group;
-  if (look.isQuiet && !look.label) return group;
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity: look.isHub ? 0.26 : 0.28, blending: THREE.AdditiveBlending, depthWrite: false }));
-  halo.scale.setScalar(look.radius * (look.isHub ? 6 : 4));
-  halo.raycast = noHit;
-  group.add(halo);
-  if (look.isHub) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(look.radius * 1.9, look.radius * 0.035, 8, 64), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5 }));
-    // Always the same tilt towards the viewer: fixed in space it reads as an ellipse from one side and
-    // as a full circle around the project from another.
-    ring.onBeforeRender = (_renderer, _scene, camera) => { ring.quaternion.copy(camera.quaternion).multiply(RING_TILT); };
-    ring.raycast = noHit;
-    group.add(ring);
-  }
-  if (look.label) {
-    const label = labelSprite(look.label.length > 22 ? `${look.label.slice(0, 21)}…` : look.label, "#9aa6bc");
-    label.position.set(0, look.radius * 2 + 6, 0);
-    label.raycast = noHit;
-    group.add(label);
-  }
+  group.userData.parts = { core, halo: null, ring: null, label: null, labelText: null } satisfies Parts;
+  applyLook(group, look);
   return group;
+}
+
+/**
+ * Gives a node built by `nodeObject` a new look without rebuilding it: colours swap to shared
+ * materials, parts show or hide, and only a changed name draws a new label (the old one is disposed).
+ */
+export function applyLook(group: THREE.Object3D, look: NodeLook): void {
+  const parts = partsOf(group);
+  if (!parts) return;
+  parts.core.material = coreMaterial(look.color, look.isDimmed ? DIM_SHADE : look.isHub ? HUB_SHADE : 1);
+  parts.core.scale.setScalar(look.radius);
+  const isLit = !look.isDimmed && !(look.isQuiet && !look.label);
+  if (isLit && !parts.halo) {
+    parts.halo = new THREE.Sprite(haloMaterial(look.color, look.isHub ? 0.26 : 0.28));
+    parts.halo.raycast = noHit;
+    group.add(parts.halo);
+  }
+  if (parts.halo) {
+    parts.halo.visible = isLit;
+    parts.halo.material = haloMaterial(look.color, look.isHub ? 0.26 : 0.28);
+    parts.halo.scale.setScalar(look.radius * (look.isHub ? 6 : 4));
+  }
+  if (isLit && look.isHub && !parts.ring) {
+    // Always the same tilt towards the viewer: `tiltRings` turns every ring once a frame.
+    parts.ring = new THREE.Mesh(torus, ringMaterial(look.color));
+    parts.ring.raycast = noHit;
+    group.add(parts.ring);
+  }
+  if (parts.ring) {
+    parts.ring.visible = isLit && look.isHub;
+    parts.ring.material = ringMaterial(look.color);
+    parts.ring.scale.setScalar(look.radius);
+  }
+  const text = isLit && look.label ? (look.label.length > 22 ? `${look.label.slice(0, 21)}…` : look.label) : null;
+  if (text !== parts.labelText) {
+    if (parts.label) {
+      group.remove(parts.label);
+      parts.label.material.map?.dispose();
+      parts.label.material.dispose();
+      parts.label = null;
+    }
+    if (text) {
+      parts.label = labelSprite(text, "#9aa6bc");
+      parts.label.raycast = noHit;
+      group.add(parts.label);
+    }
+    parts.labelText = text;
+  }
+  parts.label?.position.set(0, look.radius * 2 + 6, 0);
+}
+
+/**
+ * Turns every hub ring towards the camera, once a frame for all of them (T31 option 3): fixed in
+ * space a ring reads as an ellipse from one side and as a full circle around the project from another.
+ */
+const tilt = new THREE.Quaternion();
+export function tiltRings(groups: Iterable<THREE.Object3D | undefined>, camera: THREE.Camera): void {
+  tilt.copy(camera.quaternion).multiply(RING_TILT);
+  for (const group of groups) {
+    const ring = group && partsOf(group)?.ring;
+    if (ring?.visible) ring.quaternion.copy(tilt);
+  }
 }
 
 /** Distant points in two tints, far outside the graph, for depth as the view turns. */

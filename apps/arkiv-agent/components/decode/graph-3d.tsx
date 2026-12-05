@@ -22,6 +22,8 @@ export const hubRadius = (live: number) => 3 + Math.log2(1 + live) * 0.85;
 export const datasetRadius = (live: number) => 1.1 + Math.log2(1 + live) * 0.32;
 /** Time between the start-up steps: long enough to watch each part arrive. */
 const STEP_MS = 1150;
+/** Record links up to this many all carry moving light; on a larger map only the selected project's do. */
+const PARTICLES_ALL_MAX = 200;
 const UNDECODED = "#5b6884";
 /** Cards shown for a clicked dataset, and how long they stay before dissolving. */
 const CLOUD_RECORDS = 10;
@@ -43,7 +45,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
   const [stage, setStage] = useState(0);
   // What the map shows in full: which nodes and links (shape), and the nodes' facts (detail).
   const drawn = useRef({ shape: "", detail: "" });
-  const state = useRef({ colorBy, selected, onSelect, isDecoded: false, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
+  const state = useRef({ colorBy, selected, onSelect, isDecoded: false, refLinks: 0, restyle: () => {}, particles: (_l: object): number => 0, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
   Object.assign(state.current, { colorBy, selected, onSelect });
   const intro: IntroStep[] = [
     { label: "Placing projects", count: nodes.filter((n) => n.kind === "project").length, unit: "projects" },
@@ -65,18 +67,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
         const g = new ForceGraph3D(el, { controlType: "orbit" })
           .backgroundColor("#000000")
           .showNavInfo(false)
-          .nodeThreeObject((n: object) => {
-            const node = n as Node;
-            const s = state.current;
-            const isHub = node.kind === "project";
-            return scene.nodeObject({
-              radius: isHub ? hubRadius(node.live) : datasetRadius(node.live), isHub,
-              color: !s.isDecoded ? UNDECODED : s.colorBy === "privacy" ? flagColor(node.flags) : ARCHETYPE_COLOR[node.archetype],
-              isDimmed: s.selected !== null && node.project !== s.selected,
-              isQuiet: !s.isDecoded ? !isHub : s.colorBy === "purpose" ? node.archetype === "unclear" : node.flags === 0,
-              label: isHub && (node.live >= LABEL_MIN_LIVE || node.id === s.selected) ? node.label : null,
-            });
-          })
+          .nodeThreeObject((n: object) => scene.nodeObject(lookOf(n as Node)))
           .nodeLabel((n: object) => {
             const node = n as Node;
             // The centre ball is the project as a whole, not a dataset of its own: say so, with what it adds up.
@@ -88,7 +79,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
           .linkOpacity(0.42)
           .linkWidth((l: object) => { const link = l as Link; return link.kind === "member" ? 0 : Math.min(1.8, 0.35 + Math.log10(1 + link.count) * 0.4); })
           .linkCurvature((l: object) => ((l as Link).kind === "member" ? 0 : 0.22))
-          .linkDirectionalParticles((l: object) => { const link = l as Link; return link.kind === "ref" && !isStill ? Math.min(5, 1 + Math.round(Math.log10(1 + link.count))) : 0; })
+          .linkDirectionalParticles(particles)
           .linkDirectionalParticleWidth(1.5)
           .linkDirectionalParticleSpeed(0.005)
           .linkDirectionalParticleColor((l: object) => ((l as Link).broken * 2 > (l as Link).count ? "#ffb3b3" : "#b6fff3"))
@@ -128,6 +119,37 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
           })
           .onBackgroundClick(() => { cloudRef.current?.dismiss(); state.current.focus = null; state.current.onSelect(null); });
 
+        // Every node's look comes from its facts and the map's state; `restyle` applies it in place.
+        const lookOf = (node: Node) => {
+          const s = state.current;
+          const isHub = node.kind === "project";
+          return {
+            radius: isHub ? hubRadius(node.live) : datasetRadius(node.live), isHub,
+            color: !s.isDecoded ? UNDECODED : s.colorBy === "privacy" ? flagColor(node.flags) : ARCHETYPE_COLOR[node.archetype],
+            isDimmed: s.selected !== null && node.project !== s.selected,
+            isQuiet: !s.isDecoded ? !isHub : s.colorBy === "purpose" ? node.archetype === "unclear" : node.flags === 0,
+            label: isHub && (node.live >= LABEL_MIN_LIVE || node.id === s.selected) ? node.label : null,
+          };
+        };
+        // Selection, colour mode and new facts change nodes in place, never rebuilding them (T31 option 2).
+        state.current.restyle = () => {
+          for (const n of g.graphData().nodes as (Node & { __threeObj?: object })[]) if (n.__threeObj) scene.applyLook(n.__threeObj as never, lookOf(n));
+        };
+        // Light along record links. On a large map only the selected project's links carry it, so a
+        // thousand moving particles don't each cost a mesh and an update a frame (T31 option 3).
+        function particles(l: object) {
+          const link = l as Link;
+          if (link.kind !== "ref" || isStill) return 0;
+          const s = state.current;
+          if (s.refLinks >= PARTICLES_ALL_MAX) {
+            if (!s.selected) return 0;
+            const ends = [link.source, link.target].map((e) => (typeof e === "string" ? null : e.project));
+            if (!ends.includes(s.selected)) return 0;
+          }
+          return Math.min(5, 1 + Math.round(Math.log10(1 + link.count)));
+        }
+        state.current.particles = particles;
+
         // Where a click on a line leads: its target, or its source when you are already at the target.
         const farEnd = (link: Link): Node => {
           const [from, to] = [link.source as Node, link.target as Node];
@@ -164,8 +186,15 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
         g.d3Force("charge")?.strength(-70).distanceMax(380);
 
         g.scene().add(scene.starfield());
+        // Every hub ring faces the camera: one pass a frame, not a callback per ring (T31 option 3).
+        g.scene().onBeforeRender = (_r: unknown, _s: unknown, camera: import("three").Camera) => {
+          scene.tiltRings((g.graphData().nodes as { __threeObj?: import("three").Object3D }[]).map((n) => n.__threeObj), camera);
+        };
         g.scene().fog = new THREE.FogExp2(0x000000, 0.00028);
         const bloom = new UnrealBloomPass(new THREE.Vector2(el.clientWidth, el.clientHeight), 0.55, 0.3, 0.34);
+        // The glow is soft anyway: blur it at half the size the pass would pick, a quarter of the pixels (T31 option 3).
+        const setBloomSize = bloom.setSize.bind(bloom);
+        bloom.setSize = (w: number, h: number) => setBloomSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
         g.postProcessingComposer().addPass(bloom);
 
         const controls = g.controls() as { autoRotate: boolean; autoRotateSpeed: number; addEventListener: (type: string, f: () => void) => void };
@@ -211,7 +240,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
           },
         };
 
-        const resize = () => { g.width(el.clientWidth).height(el.clientHeight); bloom.resolution.set(el.clientWidth, el.clientHeight); };
+        const resize = () => { g.width(el.clientWidth).height(el.clientHeight); bloom.resolution.set(el.clientWidth / 2, el.clientHeight / 2); };
         resize();
         observer = new ResizeObserver(resize);
         observer.observe(el);
@@ -247,6 +276,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
     // A node already on the map keeps its object, and so its place, and takes the new facts.
     const all = nodes.map((n) => { const old = placed.get(n.id); return old ? Object.assign(old, n) : { ...n }; });
     const allLinks: Link[] = links.map((l) => ({ ...l }));
+    s.refLinks = links.filter((l) => l.kind === "ref").length;
     const of = (...kinds: string[]) => allLinks.filter((l) => kinds.includes(l.kind));
     const whole = () => { drawn.current = { shape, detail }; };
     const steps = [
@@ -254,14 +284,14 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
       () => { g.graphData({ nodes: all, links: of("member") }); s.frame(); },
       () => g.graphData({ nodes: all, links: of("member", "ref") }),
       () => { g.graphData({ nodes: all, links: allLinks }); whole(); },
-      () => { s.isDecoded = true; g.nodeThreeObject(g.nodeThreeObject()); s.frame(); },
+      () => { s.isDecoded = true; s.restyle(); s.frame(); },
     ];
     if (s.hasIntroRun || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       s.isDecoded = true;
       s.hasIntroRun = true;
       // Same nodes and links, new facts on the nodes: redraw the nodes in place, without restarting the layout.
       if (drawn.current.shape !== shape) g.graphData({ nodes: all, links: allLinks });
-      g.nodeThreeObject(g.nodeThreeObject());
+      s.restyle();
       whole();
       setStage(steps.length);
       return;
@@ -272,11 +302,14 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
     return () => { timers.forEach(clearTimeout); if (done > 0) s.hasIntroRun = true; };
   }, [isReady, nodes, links]);
 
-  // Selection and colour mode: rebuild the node objects, and fly to the selected project's hub.
+  // Selection and colour mode: restyle the nodes in place, and fly to the selected project's hub.
   useEffect(() => {
     const g = graph.current;
     if (!isReady || !g) return;
-    g.nodeThreeObject(g.nodeThreeObject()).linkVisibility((l: object) => {
+    state.current.restyle();
+    // On a large map the moving light follows the selection.
+    if (state.current.refLinks >= PARTICLES_ALL_MAX) g.linkDirectionalParticles(state.current.particles);
+    g.linkVisibility((l: object) => {
       const link = l as Link;
       if (!selected) return true;
       const ends = [link.source, link.target].map((e) => (typeof e === "string" ? null : e.project));
