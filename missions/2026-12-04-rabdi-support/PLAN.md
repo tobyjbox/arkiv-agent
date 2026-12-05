@@ -30,6 +30,7 @@ One ArkivAgent that serves **both** Tiramisu and Rabdi, with a network switcher 
 | T10 | Light theme design spec, switchable, dark default (A10) | ux_designer | fast | — |
 | T11 | Light theme build, part 1: light tokens behind `data-theme`, cookie persistence with server-rendered theme (no flash), chart, status and decode palettes, per `design/09-light-theme.md` and A12 (A13) | coder | frontier | T10 |
 | T12 | Light theme build, part 2: theme control on the right of the top bar, footer control below 400 px, command palette entries, keyboard and screen reader; run the spec's 16 acceptance checks (A13) | coder2 | frontier | T05, T11 |
+| T13 | Fix the pre-existing decode e2e failure (`decode.e2e.ts:52` vs `decode-progress.ts` phase rule) (A14) | coder | fast | — |
 
 Edges: T01 → gate → {T02, T03}; T03 → T04; {T02, T04} → T05; T05 → {T06, T07}. Light theme (A10, A12, A13): T10 → T11; {T05, T11} → T12 → T06 (QA covers the light theme too). Findings from T06/T07 become new coder rows.
 
@@ -58,3 +59,4 @@ Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi ke
 - 2026-12-04T17:18:12Z: A11 owner: T04 backfill uses keyed + public endpoints in parallel (~550 calls/s, ~55 min).
 - 2026-12-04T17:26:14Z: A12 owner: T10 decisions confirmed (control on right, 3D map dark, info neutral, pink series 5 fine). T11 build row added (coder2, deps T05, T10).
 - 2026-12-04T20:32:01Z: A13 owner: put the light theme build in the plan and fan it out to the coders. T11 split: T11 (Coder, now) tokens, persistence and palettes; T12 (Coder2, after T05 and T11) theme control and the 16 checks. T06 QA now also depends on T12.
+- 2026-12-05T00:52:26Z: A14 owner: T13 added (Coder) to fix the decode e2e failure that predates the mission, so prod e2e can go green.
