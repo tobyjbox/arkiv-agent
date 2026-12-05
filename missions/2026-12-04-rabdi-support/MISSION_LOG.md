@@ -97,3 +97,5 @@
 - 2026-12-05T10:20:48Z DISPATCH T15 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/history-eta from main, .env symlinked.
 - 2026-12-05T10:20:48Z NUDGE T15 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-05T10:48:30Z HANDOFF T15@609ec55 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip committed on local main, own row only); handoff feat/history-eta:tasks/T15-history-eta.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T10:49:07Z HANDOFF T15@609ec55 adjudicated: accepted; integrated aff9d94; row -> merged aff9d94. Gate on merged tree: vitest 741/741, typecheck, build green; no dependency changes; hygiene clean. Pace shows from xl only (lg overflowed); live check used a simulated cursor. Noted for later: top bar overflows by 10 px at exactly 1024 px on main (pre-existing).
+- 2026-12-05T10:49:07Z HANDOFF T15@609ec55 dispatched: none eligible (no dependents; T06 in progress)
