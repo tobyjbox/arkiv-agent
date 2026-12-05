@@ -1,5 +1,6 @@
 import { activeNetwork, withNetwork, busyOwners as readBusyOwners, catalogueAttributes, catalogueEntities, createBlocksSince, liveCounts, readCursor } from "@arkiv-agent/db";
 import { buildDatasets, hourlySeries, type Member } from "./build.ts";
+import { withInferredNames } from "./infer-name.ts";
 import type { Attr } from "./infer.ts";
 import type { Catalogue } from "./types.ts";
 
@@ -73,6 +74,7 @@ function build(s: State): Loaded {
   }));
   const busyOwnerSet = busyOwners(s, since);
   const { datasets, membersById } = buildDatasets(members, { indexedBlock: indexed, busyOwners: busyOwnerSet });
+  withInferredNames(datasets);
 
   const counts = liveCounts(busyOwnerSet, indexed);
   const recent = createBlocksSince(indexed - 24 * 1_800, busyOwnerSet);
