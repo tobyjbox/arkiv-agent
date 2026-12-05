@@ -178,3 +178,5 @@
 - 2026-12-05T15:44:54Z HANDOFF T27@bb61b04 adjudicated: accepted; integrated 8b47ae7; row -> merged 8b47ae7. Gate on merged tree (clean temp worktree): vitest 783/783, typecheck, build green; no dependency changes; hygiene clean. Worker e2e 56/56 incl. 3 new. Under 576 px pane width the summary takes the pane (allowed fallback).
 - 2026-12-05T15:44:54Z HANDOFF T27@bb61b04 dispatched: none eligible (no dependents)
 - 2026-12-05T15:46:03Z HANDOFF T30@56322d8 detected: row review by arkiv-agent_ux_designer_claude-code_opus-5.5-med (board 845577a on worker branch); handoff spec/name-inferred-ux:tasks/T30-project-name-inferred-ux.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T15:46:03Z HANDOFF T30@56322d8 adjudicated: accepted (spec, no code); integrated 96dfe38 (design/10-project-name-inferred.md); row -> accepted. Marker: ≈ prefix plus neutral 'inferred' tag; 23 places inventoried; 18 QA checks. Owner approval pending together with T29; build rows after.
+- 2026-12-05T15:46:03Z HANDOFF T30@56322d8 dispatched: none eligible (build rows wait for T29 and owner approval)
