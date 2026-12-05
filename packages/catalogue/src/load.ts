@@ -10,6 +10,8 @@ const BUSY_OWNER_CREATES = 5_000;
 const I64_MAX = 2n ** 63n - 1n;
 /** Rebuild at most this often; the UI polls every 5 s and shows the index block it is from. */
 const MIN_REBUILD_MS = 10_000;
+/** A stale read rebuilds this long after answering, once its response (up to ~9 MB of HTML) is out. */
+const REBUILD_AFTER_MS = 1_000;
 /** High-volume owners change slowly and the query scans a week of creates (~1.7 s): cache it. */
 const BUSY_TTL_MS = 5 * 60_000;
 
@@ -28,19 +30,27 @@ const stateOf = (n: NetworkId) => states.get(n) ?? states.set(n, { cache: null, 
 export function loadCatalogue(): Loaded {
   const network = activeNetwork();
   const s = stateOf(network);
-  if (!s.cache) s.cache = { at: Date.now(), value: build(s) };
+  if (!s.cache) s.cache = stamped(build(s));
   else if (Date.now() - s.cache.at > MIN_REBUILD_MS && !s.isRebuilding) {
     s.isRebuilding = true;
-    setImmediate(() => withNetwork(network, () => {
+    // Not setImmediate: the page streams, so an immediate (synchronous, ~10 s on Rabdi) build held
+    // back the very response that found the catalogue stale (T26). A second lets it finish first.
+    setTimeout(() => withNetwork(network, () => {
       try {
-        s.cache = { at: Date.now(), value: build(s) };
+        s.cache = stamped(build(s));
       } finally {
         s.isRebuilding = false;
       }
-    }));
+    }), REBUILD_AFTER_MS);
   }
   return s.cache.value;
 }
+
+/**
+ * Timed from when the build ends: Rabdi's takes ~10 s, so timing from its start left every build
+ * already 10 s old and the next request started another at once (T26: back-to-back rebuilds).
+ */
+const stamped = (value: Loaded) => ({ at: Date.now(), value });
 
 function busyOwners(s: State, since: number): Set<string> {
   if (!s.busy || Date.now() - s.busy.at > BUSY_TTL_MS) s.busy = { at: Date.now(), since, owners: new Set(readBusyOwners(since, BUSY_OWNER_CREATES)) };

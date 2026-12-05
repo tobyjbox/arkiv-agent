@@ -129,6 +129,8 @@
 .row-in { animation: row-in 240ms var(--ease-decel); }
 .flash { animation: flash 2000ms ease-out; }
 .fade-in { animation: fade-in 160ms var(--ease-decel); }
+/* Indeterminate progress (T26 slow-load cue); reduced motion drops it and keeps the words. */
+.progress-sweep { animation: progress 1.2s linear infinite; }
 /* Pattern 2 skeleton sweep. */
 .shimmer::after {
   content: ""; position: absolute; inset: 0;
@@ -141,6 +143,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .live-ring, .row-in, .shimmer::after { animation: none; }
+  .progress-sweep { display: none; }
   .flash { animation: flash 400ms linear; }
   .roll * { transition: none !important; }
 }
