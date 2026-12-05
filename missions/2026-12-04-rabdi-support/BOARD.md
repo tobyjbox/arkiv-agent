@@ -30,4 +30,4 @@
 | T25 | Finance domain label: "Finance" | coder2 | fast | merged 75b0461 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | T24 | 2026-12-05T14:03:20Z |
 | T26 | Loading feedback when switching tabs | coder | fast | claimed | 0/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:31:57Z |
 | T27 | Decode record summary in a side pane | coder2 | fast | ready | — | — | — | 2026-12-05T15:35:03Z |
-| T28 | Spike: Decode universe view performance | qa | frontier | ready | — | — | — | 2026-12-05T15:35:37Z |
+| T28 | Spike: Decode universe view performance | qa | frontier | claimed | 0/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T15:35:52Z |
