@@ -90,3 +90,6 @@
 - 2026-12-05T08:16:17Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live) (A15: no axe, skip check 11)
 - 2026-12-05T08:17:29Z HANDOFF T12@49ee083 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/theme-switch:tasks/T12-theme-switch.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
 - 2026-12-05T08:17:57Z HANDOFF T12@49ee083 adjudicated: accepted; integrated eeaf51b; row -> merged eeaf51b. Gate on merged tree: vitest 731/731, typecheck, build green; no dependency changes; hygiene clean. Checks 1-10, 12-16 pass per handoff; 11 skipped per A15. Board conflict resolved with main's copy.
+- 2026-12-05T08:18:09Z HANDOFF T12@49ee083 dispatched: T06 (draft -> ready, worker nudged)
+- 2026-12-05T08:18:09Z DISPATCH T06 -> arkiv-agent_QA_claude-code_opus-5.5-low. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Read-only on main (port 3125); includes full e2e in the standard environment (from T13).
+- 2026-12-05T08:18:09Z NUDGE T06 -> arkiv-agent_QA_claude-code_opus-5.5-low queued (watcher live)
