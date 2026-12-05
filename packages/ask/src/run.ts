@@ -17,7 +17,20 @@ export type AskRow = {
 };
 
 export type AskPage = { rows: AskRow[]; block: string; cursor: string | null; ms: number };
-export type RunError = { kind: "timeout" | "rate-limited" | "rpc"; message: string };
+/**
+ * `retryAfterS`: a rate limit's wait, from the node's Retry-After or a default; Retry stays locked
+ * until it ends (design/08 check 20). `unreachable`: no answer from the node at all (check 21).
+ */
+export type RunError = { kind: "timeout" | "rate-limited" | "unreachable" | "rpc"; message: string; retryAfterS?: number };
+
+/** Seconds to wait from a Retry-After header (seconds or an HTTP date), or null if it has none. */
+export function retryAfterSeconds(header: string | null, now = Date.now()): number | null {
+  if (!header) return null;
+  const s = header.trim();
+  if (/^\d+$/.test(s)) return Math.min(3600, Number(s));
+  const at = Date.parse(s);
+  return Number.isNaN(at) ? null : Math.min(3600, Math.max(0, Math.ceil((at - now) / 1000)));
+}
 
 const RATE_LIMITED = "Arkiv's free query budget is used up for now (HTTP 429). Try again in a few minutes, or set ARKIV_API_KEY for a monthly quota.";
 

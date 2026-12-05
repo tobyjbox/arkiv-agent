@@ -1,4 +1,5 @@
 import { AskPlanSchema, compile, runAsk, runAskRabdi } from "@arkiv-agent/ask";
+import { NETWORKS } from "@arkiv-agent/core";
 import { datasetPredicates } from "@arkiv-agent/catalogue";
 import { z } from "zod";
 import { arkiv, arkivRabdi, askContext, brief, explorerUrl } from "../../../../lib/ask";
@@ -41,7 +42,8 @@ async function handlePOST(request: Request) {
     if (limit) return json(request, { ok: false, ...compiled, kind: "refused", message: limit.message });
   }
   const page = net.id === "rabdi"
-    ? await runAskRabdi(arkivRabdi, c.value.query, { limit: plan.limit, cursor: cursor ?? null })
+    // Keyed or not decides the 429 wording only; the key itself never leaves core's transport.
+    ? await runAskRabdi(arkivRabdi, c.value.query, { limit: plan.limit, cursor: cursor ?? null, isKeyed: Boolean(process.env[NETWORKS.rabdi.env.key]) })
     : await runAsk(arkiv, c.value.expression, { limit: plan.limit, cursor: cursor ?? null, block: block ?? null });
   return json(request, page.ok ? { ok: true, ...compiled, ...page.value } : { ok: false, ...compiled, ...page.error });
 }

@@ -74,3 +74,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-05 · **Network:** Rabdi · **Area:** hub · **Kind:** Suggestion · **Found in:** 2026-12-04-rabdi-support T22
 - **What happened:** hub.arkiv.network/ecosystem lists builds per event (for example "ETHGlobal Mumbai · Nov 2026 · Rabdi") with repo and demo links, but no creator wallet, project label or dataset (kind) names. Linking a build to its records needs guessing from dataset name prefixes; several winners could not be matched. The event filter also has no page of its own giving dates or venue.
 - **What would help:** an optional wallet or `project` label per build (self-published by the team), and a short event page (dates, network, tracks).
+
+### F14 — Rabdi `arkiv_query` second page by `offset` is about 20× slower than the first
+- **Date:** 2026-12-05 · **Network:** Rabdi · **Area:** node · **Kind:** Friction · **Found in:** 2026-12-04-rabdi-support T21 (QA T06 Q7)
+- **What happened:** one Ask query over a 1,050-record dataset, 100-row pages at the head, `ORDER BY $key ASC`: page 1 (no offset) answered in 0.46 s, page 2 (`offset: 0x64`) in 9.65 s, both timed inside the server around the single `arkiv_query` call. T06 saw the same (0.4 s, then 9.7 s). Since cursors break with every new block (F07), offset is the only way to page on Rabdi, so every "Load more" pays this.
+- **What would help:** a cheap offset (or keyset `$key > last` paging that is documented as fast), or a cursor that survives new blocks.
