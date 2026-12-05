@@ -26,6 +26,8 @@
 
 ## Progress log
 - 2026-12-05T19:05Z claimed (coder_claude-code_opus-5.5-med, respawned from -extra). Built lib/project-name.ts (one naming rule: label / inferred above DISPLAY_MIN / wallet, collision suffix, A–Z compare, search rank) and components/ui/project-name.tsx (marker, sr text, evidence tag button + inline evidence); wired catalogue row, project filter and chips, catalogue search, detail header/breadcrumb/title, command palette ranking, map-search ranking and marker. Unit tests added; full gate running.
+- 2026-12-05T19:12Z review 3/3: candidate dc0092d, board 80a32a8.
+- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board 80a32a8).
 
 ## Handoff
 
