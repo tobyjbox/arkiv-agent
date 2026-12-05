@@ -1,4 +1,4 @@
-**Mission progress:** 14 tasks — 9 merged (T01, T02, T03, T04, T05, T08, T09, T11, T13) · 2 accepted (T07, T10) · 2 ready (T12, T14) · 1 draft (T06) · updated 2026-12-05T00:58:50Z
+**Mission progress:** 14 tasks — 10 merged (T01, T02, T03, T04, T05, T08, T09, T11, T13, T14) · 2 accepted (T07, T10) · 1 in progress (T12) · 1 draft (T06) · updated 2026-12-05T01:05:10Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -14,6 +14,6 @@
 | T09 | Rabdi attribute decoding | coder2 | frontier | merged | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-04T17:21:18Z |
 | T10 | Light theme design spec (switchable, dark default) | ux_designer | fast | accepted | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-04T17:22:31Z |
 | T11 | Light theme build 1: tokens, persistence, palettes | coder | frontier | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T10 | 2026-12-04T20:40:29Z |
-| T12 | Light theme build 2: theme control, 16 checks | coder2 | frontier | ready | — | — | T05, T11 | 2026-12-05T00:55:34Z |
+| T12 | Light theme build 2: theme control, 16 checks | coder2 | frontier | in-progress | 0/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05, T11 | 2026-12-05T00:57:49Z |
 | T13 | Fix pre-existing decode e2e failure | coder | fast | merged | 2/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T00:58:50Z |
-| T14 | Network scope hardening (T07 L1, I1) | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T01:04:26Z |
+| T14 | Network scope hardening (T07 L1, I1) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T01:05:10Z |

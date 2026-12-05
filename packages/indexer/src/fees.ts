@@ -9,7 +9,7 @@ import { busyOwners, countTxFees, createFeeCandidates, databasePath, type FeeCan
 import type { Hex } from "viem";
 import { missingTable, storeAggregates } from "./aggregates.ts";
 import { rateLimited } from "./enrich.ts";
-import { cliNetwork } from "./setup.ts";
+import { cliNetwork, safeMessage } from "./setup.ts";
 
 const arg = (name: string) => process.argv[process.argv.indexOf(name) + 1];
 const LIMIT = Number(process.argv.includes("--limit") ? arg("--limit") : 1_500);
@@ -58,7 +58,7 @@ for (const c of picked) {
     done++;
   } catch (error) {
     failed++;
-    if (failed <= 5) console.error(`  ${c.tx.slice(0, 12)}…`, error instanceof Error ? error.message.split("\n")[0] : error);
+    if (failed <= 5) console.error(`  ${c.tx.slice(0, 12)}…`, safeMessage(error).split("\n")[0]); // keys redacted (T07 I1)
   }
   if ((done + failed) % 100 === 0) console.log(`  ${done + failed} / ${picked.length} (${failed} failed)`);
 }

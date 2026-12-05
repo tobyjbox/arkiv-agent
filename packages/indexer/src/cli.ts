@@ -8,7 +8,7 @@ import { storeAggregates } from "./aggregates.ts";
 import { runBoth } from "./both.ts";
 import { createEnricher } from "./enrich.ts";
 import { acquireIndexerLock, migrate } from "./lock.ts";
-import { cliNetwork, indexerSetup } from "./setup.ts";
+import { cliNetwork, indexerSetup, safeMessage } from "./setup.ts";
 import { feedFloor, openChain, syncEvents } from "./sync.ts";
 
 const chosen = cliNetwork(process.argv, true);
@@ -86,7 +86,7 @@ if (!isWatch) {
         if (isBusy) continue;
       } catch (error) {
         backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
-        console.error(`${name} failed, retrying in ${backoff / 1000}s:`, error instanceof Error ? error.message : error);
+        console.error(`${name} failed, retrying in ${backoff / 1000}s:`, safeMessage(error)); // keys redacted (T07 I1)
       }
       await new Promise((r) => setTimeout(r, backoff));
     }
