@@ -23,5 +23,13 @@
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
 ## Progress log
+- 2026-12-05T10:54:45Z claimed (board 7757202, local main).
+- 2026-12-05T10:56Z WIP 67e797b: footer row removed (ThemeFooter deleted, unused `short` labels dropped); e2e checks 7 and 8 no longer use the footer. Unit 741, typecheck green.
+- 2026-12-05T10:56Z BLOCKED (decision): after removal, a touch-only phone below 400 px has no way to change the theme. The input assumed a Search button on phones, but the Search button is `hidden md:flex` (none below 768 px) and the header theme button is `max-[399px]:hidden`. Measured at 375 px: both are display none; row 1's left group ends at 209 px and the right group starts at 228 px, so a 44 px button (+16 px gap) doesn't fit beside the sync indicator. Only ⌘K reaches the palette, which a phone has no key for. Waits on: Orchestrator, with the owner if needed, to pick one:
+  A. Keep the footer theme row on phones only (below 400 px), removed at 400 px and up where the header button exists. Smallest change; departs from the letter of A19 on phones.
+  B. Put the theme button at the end of row 2 (the full-width nav row) below 400 px. No footer row; a small design/09 change.
+  C. Add a phone palette trigger (search icon) to row 1 below md, so the palette's theme commands are reachable. Same row 1 space problem as the theme button; likely needs B-style placement.
+  D. Accept that phones below 400 px can't change the theme (dark default; 400 px and wider unchanged).
+  Recommendation: A (keeps a findable route on phones, removes the duplicate wherever the header button shows). Next action: Orchestrator.
 
 ## Handoff
