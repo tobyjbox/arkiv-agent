@@ -133,3 +133,5 @@
 - 2026-12-05T11:11:03Z REASSIGN T21 coder -> arkiv-agent_coder2_claude-code_opus-5.5-med (unclaimed; coder2 idle, coder holds T17, T20). Worktree fix/rabdi-ask-errors unchanged.
 - 2026-12-05T11:11:03Z NUDGE T21 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live)
 - 2026-12-05T11:11:56Z HANDOFF T22@58335ae detected: row review 3/3 by arkiv-agent_QA_claude-code_opus-5.5-low (branch copy); handoff review/mumbai-spike:tasks/T22-mumbai-cohort-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T11:12:09Z HANDOFF T22@58335ae adjudicated: accepted; integrated b61692d; row -> accepted. Event is ETHGlobal Mumbai (hub label, Rabdi, Nov 2026); 7 winners high-confidence matched; proposal: EventCohort gets network, projects may be wallets; notice only when a network has no cohorts. Build row waits on owner confirming label and day (2026-11-05 estimate).
+- 2026-12-05T11:12:09Z HANDOFF T22@58335ae dispatched: none (build row pending owner confirmation)
