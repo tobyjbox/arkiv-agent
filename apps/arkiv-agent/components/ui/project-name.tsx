@@ -1,5 +1,6 @@
 "use client";
 
+import type { PreviousInferred } from "@arkiv-agent/catalogue";
 import { useEffect, useId, useRef, useState } from "react";
 import { middle } from "../../lib/format";
 import { agreementOf, confidenceOf, INFERRED_NOTE, type ProjectName, signalOf } from "../../lib/project-name";
@@ -43,6 +44,19 @@ export function InferredLinkCell({ n }: { n: Inferred }) {
       </span>
       <span className="hidden caption font-mono text-text-tertiary sm:block">{middle(n.key)}</span>
     </span>
+  );
+}
+
+/**
+ * design/10 "When a real label appears later" (T37): once, under a labelled project's name, for 7 days
+ * after its label replaced an inferred name. Plain text, no tag.
+ */
+export function PreviouslyShownAs({ label, previous, className = "" }: { label: string; previous?: PreviousInferred | undefined; className?: string }) {
+  if (!previous || previous.until <= Date.now()) return null;
+  return (
+    <p className={`caption text-text-tertiary ${className}`}>
+      Now labelled &apos;{label}&apos; by the project. Previously shown as <span aria-hidden>≈ </span>{previous.name} (inferred).
+    </p>
   );
 }
 

@@ -1,3 +1,4 @@
+import { trackInferredNames } from "@arkiv-agent/catalogue";
 import { costAggregates } from "@arkiv-agent/cost";
 import { decodeAggregates } from "@arkiv-agent/decode";
 import { openSqlite, readCursor, setDefaultNetwork, type Sqlite, writeAggregates } from "@arkiv-agent/db";
@@ -11,6 +12,8 @@ import { cliNetwork } from "./setup.ts";
 export function storeAggregates(db: Sqlite): { indexedBlock: number; seconds: string } {
   const started = performance.now();
   const indexedBlock = readCursor(db)?.indexedBlock ?? 0;
+  // "Previously shown as" ledger (T37): compared against the catalogue each run; the next build shows it.
+  trackInferredNames(db);
   writeAggregates([...pulseAggregates(), ...costAggregates(), ...decodeAggregates()], indexedBlock, db);
   return { indexedBlock, seconds: ((performance.now() - started) / 1000).toFixed(1) };
 }

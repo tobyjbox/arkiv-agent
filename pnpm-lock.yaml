@@ -198,6 +198,9 @@ importers:
 
   packages/indexer:
     dependencies:
+      '@arkiv-agent/catalogue':
+        specifier: workspace:*
+        version: link:../catalogue
       '@arkiv-agent/core':
         specifier: workspace:*
         version: link:../core
