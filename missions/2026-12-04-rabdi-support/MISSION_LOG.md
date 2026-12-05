@@ -85,3 +85,5 @@
 - 2026-12-05T01:05:10Z HANDOFF T14@1bc6033 adjudicated: accepted; integrated 4c7b92d; row -> merged 4c7b92d. Gate on merged tree: vitest 731/731, typecheck, build green; hygiene clean. L1 and I1 from T07 closed. Board: T12 row synced from its branch (in-progress, claimed by Coder2).
 - 2026-12-05T01:05:10Z HANDOFF T14@1bc6033 dispatched: none eligible (no dependents; T06 waits on T12)
 - 2026-12-05T08:10:43Z CHASE T12: branch at 2/3 (e0491cd, 01:25); Coder2 respawned out at 01:26 waiting on owner OK to add dev dependency @axe-core/playwright (design/09 check 11). Owner decision, not a worker stall; surfaced to owner, no reassignment.
+- 2026-12-05T08:16:17Z INBOX A15 accepted: no axe-core now or later (owner). T12 check 11 automated scan skipped; token contrast tests remain; T12 task amended; standing rule in AGENTS.md. Coder2 nudged.
+- 2026-12-05T08:16:17Z INBOX A16 seen (target new): dependency security review as the next mission; held until this mission closes, then scaffold and stop at the PLAN gate.

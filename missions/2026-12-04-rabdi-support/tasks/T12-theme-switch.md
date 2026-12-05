@@ -22,6 +22,9 @@
 - [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
+## Amendments
+- 2026-12-05T08:16:02Z A15 (owner): no axe-core or @axe-core/playwright, now or later, and no other new dependency for check 11. Do not run check 11 as an automated per-page scan; in the handoff list it as "skipped per A15" and cite the token contrast tests (theme-tokens.test.ts) as the remaining contrast cover. The other 15 checks are unchanged.
+
 ## Progress log
 
 ## Handoff
