@@ -155,3 +155,4 @@
 - 2026-12-05T13:39:57Z HANDOFF T24@c977afe detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med (board 1d8927a on worker branch); handoff fix/finance-domain:tasks/T24-finance-domain-heuristics.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T13:40:43Z HANDOFF T24@c977afe adjudicated: accepted; integrated 36fa650; row -> merged 36fa650. Gate on merged tree (clean temp worktree): vitest 775/775, typecheck, build green; no dependency changes; hygiene clean. canton-venues -> finance (execution, venue); 2 Tiramisu + 16 Rabdi projects change domain (listed in handoff). Open for owner: label 'Finance and lending' -> 'Finance and trading' proposed, not changed.
 - 2026-12-05T13:40:43Z HANDOFF T24@c977afe dispatched: none eligible (no dependents)
+- 2026-12-05T13:57:36Z OWNER decision on T24 label proposal: keep 'Finance and lending' (no rename).
