@@ -32,5 +32,6 @@
   D. Accept that phones below 400 px can't change the theme (dark default; 400 px and wider unchanged).
   Recommendation: A (keeps a findable route on phones, removes the duplicate wherever the header button shows). Next action: Orchestrator.
 - 2026-12-05T10:57Z notify intent: T17 + blocker evidence 9e7c40e02e517b05f1b7297cbeeeacef1f3e4dc5 + blocked. Recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread verified), route ak-nudge.sh send --kind blocked, board b269f8b. Attempt state: pending.
+- 2026-12-05T10:57Z notify result: queued (watcher live), ak-nudge message 8254CFA9-A8DB-4485-A017-A75D1FD11CAE. Not delivered or acknowledged; pickup also via board scan.
 
 ## Handoff
