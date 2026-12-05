@@ -74,3 +74,6 @@
 - 2026-12-05T00:55:45Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id <session>
 - 2026-12-05T00:58:07Z HANDOFF T07@902f9e7 detected: row review 3/3 by security-whitehat_claude-code_opus-5.5-low (branch copy); handoff review/security-t07:tasks/T07-security.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T00:58:27Z HANDOFF T07@902f9e7 adjudicated: accepted; integrated e849073; row -> accepted e849073. GO, no confirmed vulnerabilities. Findings routed: L1 + I1 -> T14 (coder, fast, ready); I2 not scheduled (operator misconfig only). Trivial fix by orchestrator: Claimed-by identity given its project prefix.
+- 2026-12-05T00:58:27Z HANDOFF T07@902f9e7 dispatched: T14 (new row, ready, worker nudged); no other dependents (T06 waits on T12)
+- 2026-12-05T00:58:27Z DISPATCH T14 -> arkiv-agent_coder_claude-code_opus-5.5-extra (after T13). Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree fix/network-scope from main, .env symlinked.
+- 2026-12-05T00:58:27Z NUDGE T14 -> arkiv-agent_coder_claude-code_opus-5.5-extra no-watcher (watcher none)
