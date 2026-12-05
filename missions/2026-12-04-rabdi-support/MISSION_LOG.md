@@ -62,3 +62,4 @@
 - 2026-12-05T00:51:45Z NUDGE T05 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (finding F05-01); details also by session message
 - 2026-12-05T00:52:26Z INBOX A14 accepted: T13 decode e2e fix (coder, ready).
 - 2026-12-05T00:52:33Z DISPATCH T13 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree fix/decode-e2e from main, .env symlinked.
+- 2026-12-05T00:52:33Z NUDGE T13 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued
