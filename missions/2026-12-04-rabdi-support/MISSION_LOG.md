@@ -143,3 +143,5 @@
 - 2026-12-05T11:16:58Z HANDOFF T17@a1f36fb dispatched: none eligible (no dependents)
 - 2026-12-05T11:17:26Z INBOX A23 seen (target new): Project Name Inferred, backlog for planning; held behind A16.
 - 2026-12-05T13:27:13Z HANDOFF T21@c0eb33d detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (board 056a93c on worker branch); handoff fix/rabdi-ask-errors:tasks/T21-rabdi-ask-errors.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med. Also: T17 row set to merged fa62963 (missed at its merge).
+- 2026-12-05T13:28:16Z HANDOFF T21@c0eb33d adjudicated: accepted; integrated d07096a; row -> merged d07096a. Gate on merged tree (clean temp worktree; main checkout has unrelated uncommitted indexer edits): vitest 770/770, typecheck, build green; no dependency changes; hygiene clean. F14 appended after F13.
+- 2026-12-05T13:28:16Z HANDOFF T21@c0eb33d dispatched: none eligible (no dependents)

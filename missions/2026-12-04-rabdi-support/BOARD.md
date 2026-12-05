@@ -23,5 +23,5 @@
 | T18 | Project picker: group by domain | coder2 | frontier | merged | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T16 | 2026-12-05T11:10:41Z |
 | T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:08:52Z |
 | T20 | Switcher focus and 375 px menu (QA Q3, Q4) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:13:13Z |
-| T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder2 | fast | merged | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T11:11:03Z |
+| T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder2 | fast | merged d07096a | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T13:28:16Z |
 | T22 | Spike: Mumbai DevConn cohort on Rabdi | qa | fast | accepted | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T11:12:09Z |
