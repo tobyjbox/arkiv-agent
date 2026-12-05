@@ -25,6 +25,9 @@
 - [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
+## Amendments
+- 2026-12-05T20:02:21Z A37 (owner): on the universe map (3D labels, node/link tooltips, map search rows) show an inferred name without the hex wallet suffix ("≈ AXIS", not "≈ AXIS · 0xe7…"), including for name collisions and unreadable labels from Part B; the wallet stays in the project pane, evidence and title attribute. Other pages keep design/10's suffix. Add a unit test and say it in the handoff.
+
 ## Progress log
 
 ## Handoff

@@ -1,2 +1,2 @@
 
-- 2026-12-05T20:01:37Z: A36 owner: clicking a project's name on the Decode map selects it like the planet. T40 (Coder2, fast, after T38). Item: inbox/A36-clickable-map-labels.md.
+- 2026-12-05T20:02:21Z: A37 owner: the universe map shows an inferred name without the hex wallet suffix. Folded into T38 (Coder2, claimed). Item: inbox/A37-no-hex-with-inferred-on-map.md.
