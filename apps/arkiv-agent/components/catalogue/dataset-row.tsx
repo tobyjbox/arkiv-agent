@@ -2,18 +2,19 @@ import { AlertTriangle, Clock, Sparkles } from "lucide-react";
 import { NetLink } from "../shell/network-context";
 import type { DatasetRow as Row } from "../../lib/catalogue";
 import { ago, duration, formatCount, middle, percent } from "../../lib/format";
+import { type ProjectName, signalOf } from "../../lib/project-name";
+import { ProjectNameText } from "../ui/project-name";
 import { RollingNumber } from "../ui/rolling-number";
 import { Sparkline } from "../ui/sparkline";
 
 const DAY = 86_400;
 
 /** One dataset (design/03-catalogue.md "Dataset row"): the whole row links to the detail page. */
-export function DatasetRow({ row, ageSeconds, description, flash, onPrefetch }: {
-  row: Row; ageSeconds: number; description?: string | undefined; flash: "new" | "changed" | null; onPrefetch: () => void;
+export function DatasetRow({ row, name, ageSeconds, description, flash, onPrefetch }: {
+  row: Row; name: ProjectName; ageSeconds: number; description?: string | undefined; flash: "new" | "changed" | null; onPrefetch: () => void;
 }) {
   const isActive = ageSeconds < 3_600;
   const types = [...new Set(row.fields.map((f) => f.type))];
-  const label = row.project.method === "label" ? row.project.label : middle(row.project.label);
   return (
     <tr className={`group relative border-b border-border-subtle hover:bg-raised ${flash === "new" ? "row-in flash" : flash === "changed" ? "flash" : ""}`}
       onMouseEnter={onPrefetch} onFocus={onPrefetch}>
@@ -34,16 +35,23 @@ export function DatasetRow({ row, ageSeconds, description, flash, onPrefetch }: 
       </td>
       <td className="px-3 py-2.5 align-top">
         <div className="flex items-center gap-1 text-text-primary">
-          <span className={row.project.method === "creator" ? "font-mono text-[13px]" : ""}>{label}</span>
+          <ProjectNameText n={name} tag="button" />
           {row.project.conflictWallets && (
             <AlertTriangle size={14} className="text-warn" aria-label={`This label is used by ${row.project.conflictWallets} unrelated wallets`}>
               <title>{`This label is used by ${row.project.conflictWallets} unrelated wallets. Labels on Arkiv aren't locks.`}</title>
             </AlertTriangle>
           )}
         </div>
-        <div className={`caption ${row.project.confidence < 0.7 ? "text-warn" : "text-text-tertiary"}`}>
-          {row.project.method === "label" ? "label" : "creator wallet"} · {percent(row.project.confidence)}
-        </div>
+        {name.kind === "inferred" ? (
+          <>
+            <div className="caption text-text-tertiary">inferred name · from {signalOf(name.evidence)} · {percent(name.evidence.confidence)}</div>
+            <div className="caption font-mono text-text-tertiary">{middle(name.key)}</div>
+          </>
+        ) : (
+          <div className={`caption ${row.project.confidence < 0.7 ? "text-warn" : "text-text-tertiary"}`}>
+            {row.project.method === "label" ? "label" : "creator wallet"} · {percent(row.project.confidence)}
+          </div>
+        )}
       </td>
       <td className="px-3 py-2.5 text-right align-top">
         <RollingNumber value={row.liveCount} />

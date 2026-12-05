@@ -60,3 +60,21 @@ describe("describeResults", () => {
     expect(describeResults(searchMap(NODES, "canton"))).toBe("1 project, 3 datasets.");
   });
 });
+
+describe("searchMap with inferred names (design/10)", () => {
+  const nodes: MapSearchNode[] = [
+    { id: "p:guess", kind: "project", label: "Lookout", project: "p:guess", inferred: true },
+    { id: "p:real", kind: "project", label: "lookout", project: "p:real" },
+    { id: "p:pre", kind: "project", label: "lookoutpost", project: "p:pre" },
+    { id: "d:a", kind: "dataset", label: "alert", project: "p:guess" },
+  ];
+  it("puts a real label above the same inferred name, both above a prefix", () => {
+    expect(searchMap(nodes, "≈ Lookout").projects.map((m) => m.id)).toEqual(["p:real", "p:guess", "p:pre"]);
+  });
+  it("marks inferred projects and datasets under them", () => {
+    const r = searchMap(nodes, "lookout");
+    expect(r.projects.find((m) => m.id === "p:guess")?.isInferred).toBe(true);
+    expect(r.projects.find((m) => m.id === "p:real")?.isInferred).toBe(false);
+    expect(r.datasets[0]).toMatchObject({ id: "d:a", project: "Lookout", isInferred: true });
+  });
+});

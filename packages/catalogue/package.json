@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./infer-name": "./src/infer-name.ts"
   },
   "scripts": {
     "build": "tsc -p .",

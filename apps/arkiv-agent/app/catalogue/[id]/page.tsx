@@ -1,4 +1,4 @@
-import { datasetPredicates, datasetSnippet, getDataset, rabdiSnippet, recentRecords } from "@arkiv-agent/catalogue";
+import { datasetPredicates, datasetSnippet, getDataset, loadCatalogue, rabdiSnippet, recentRecords } from "@arkiv-agent/catalogue";
 import { AlertTriangle, ExternalLink, Sparkles } from "lucide-react";
 import { NetLink } from "../../../components/shell/network-context";
 import type { Metadata } from "next";
@@ -15,17 +15,26 @@ import { isIndexReady, pageNetwork, onPageIndex } from "../../../lib/db";
 import { BLOCK_SECONDS, formatCount, middle, percent } from "../../../lib/format";
 import { titled } from "../../../lib/metadata";
 import { dataExplorerQuery } from "../../../lib/network-links";
+import { labelSet, plainName, projectName, signalOf } from "../../../lib/project-name";
+import { InferredEvidence, ProjectNameText } from "../../../components/ui/project-name";
 
 export const dynamic = "force-dynamic";
 
 /** One lookup per request, shared by the title and the page. */
 const datasetFor = cache(getDataset);
+/** The dataset's project as design/10 names it; real labels from the whole catalogue decide collisions. */
+const nameFor = cache((id: string) => {
+  const d = datasetFor(id)?.dataset;
+  return d ? projectName(d.project, labelSet(loadCatalogue().datasets.map((x) => x.project))) : null;
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   if (!(await isIndexReady())) return {};
   const { id } = await params;
   const detail = await onPageIndex(() => datasetFor(id));
-  return titled(detail ? detail.dataset.name : "Dataset not found");
+  const name = await onPageIndex(() => nameFor(id));
+  // An inferred project leads the title in its plain form, so a tab never shows the guess unmarked.
+  return titled(!detail ? "Dataset not found" : name?.kind === "inferred" ? `${plainName(name)} · ${detail.dataset.name}` : detail.dataset.name);
 }
 
 async function renderDatasetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
@@ -44,13 +53,13 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
     : datasetSnippet(d);
   const explorer = dataExplorerQuery(network, snippet.query);
   const isActive = (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
-  const project = d.project.method === "label" ? d.project.label : middle(d.project.label);
+  const name = nameFor(id)!;
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 pb-10 pt-8 sm:px-6">
       <header className="space-y-3">
         <nav aria-label="Breadcrumb" className="caption text-text-tertiary">
-          <NetLink href="/catalogue" className="hover:text-text-primary">← Catalogue</NetLink> / {project} / {d.name}
+          <NetLink href="/catalogue" className="hover:text-text-primary">← Catalogue</NetLink> / <ProjectNameText n={name} className="align-bottom" /> / {d.name}
         </nav>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">{d.name}</h1>
@@ -67,14 +76,14 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
             </a>}
           </div>}
         </div>
-        <p className="flex flex-wrap items-center gap-2 text-text-secondary">
-          <span className={d.project.method === "creator" ? "font-mono" : ""}>{project}</span>
+        {name.kind === "inferred" ? <InferredHeader n={name} /> : <p className="flex flex-wrap items-center gap-2 text-text-secondary">
+          <span className={d.project.method === "creator" ? "font-mono" : ""}>{name.text}</span>
           {d.project.method === "creator" && <CopyButton value={d.project.label} label="Copy wallet address" />}
           <span>· attributed by {d.project.method === "label" ? `the ${d.project.labelAttr} label` : "creator wallet"} · {percent(d.project.confidence)} confidence</span>
           {d.project.conflictWallets && (
             <span className="flex items-center gap-1 text-warn"><AlertTriangle size={14} aria-hidden />label used by {d.project.conflictWallets} unrelated wallets</span>
           )}
-        </p>
+        </p>}
       </header>
 
       {d.liveCount === 0 && (
@@ -100,6 +109,22 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
       </section>
 
       <SdkSnippet typescript={snippet.typescript} query={snippet.query} caption={network === "rabdi" ? "SDK 1.0 · Rabdi" : "SDK 0.8.1 · Tiramisu"} />
+    </div>
+  );
+}
+
+/** An inferred project (design/10 row 4): marked name, wallet line with copy, attribution, evidence inline. */
+function InferredHeader({ n }: { n: Extract<ReturnType<typeof projectName>, { kind: "inferred" }> }) {
+  return (
+    <div className="space-y-1 text-text-secondary">
+      <p className="flex flex-wrap items-center gap-2">
+        <ProjectNameText n={n} tag="text" className="text-text-primary" />
+        <span>· name inferred from {signalOf(n.evidence)} · {percent(n.evidence.confidence)} confidence</span>
+      </p>
+      <p className="flex flex-wrap items-center gap-2 caption text-text-tertiary">
+        <span className="font-mono">{middle(n.key)}</span><CopyButton value={n.key} label="Copy wallet address" />
+      </p>
+      <p className="max-w-[72ch] caption text-text-tertiary"><InferredEvidence n={n} isInline /></p>
     </div>
   );
 }

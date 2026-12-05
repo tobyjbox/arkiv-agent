@@ -4,6 +4,8 @@ import { ArrowLeftRight, Search, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { CatalogueData } from "../../lib/catalogue";
+import { labelSet, nameQuery, nameRank, projectName } from "../../lib/project-name";
+import { ProjectNameText } from "../ui/project-name";
 import { switchNetwork, useNetHref, useNetwork } from "./network-context";
 import { THEME_COMMAND, THEME_OPTIONS, ThemeIcon, useTheme } from "./theme-context";
 
@@ -44,18 +46,29 @@ export function CommandPalette({ isLive }: { isLive: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, isLive]);
 
+  const named = useMemo(() => {
+    const labels = labelSet(rows.map((r) => r.project));
+    return rows.map((r) => ({ r, n: projectName(r.project, labels) }));
+  }, [rows]);
+  // Best first (design/10 Search): dataset name or project name, exact before prefix before substring, a
+  // real label above the same inferred name, wallets and attribute-only hits last.
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const hit = (r: CatalogueData["rows"][number]) => !q || r.name.toLowerCase().includes(q) || r.project.label.toLowerCase().includes(q) || r.fields.some((f) => f.name.toLowerCase().includes(q));
-    return rows.filter(hit).slice(0, 8);
-  }, [rows, query]);
+    const q = nameQuery(query);
+    if (!q) return named.slice(0, 8);
+    const own = (s: string) => (s === q ? 0 : s.startsWith(q) ? 2 : s.includes(q) ? 3 : null);
+    const score = ({ r, n }: (typeof named)[number]) => {
+      const all = [own(r.name.toLowerCase()), nameRank(n, q), r.fields.some((f) => f.name.toLowerCase().includes(q)) ? 5 : null].filter((x) => x !== null);
+      return all.length ? Math.min(...all) : null;
+    };
+    return named.map((x) => ({ ...x, s: score(x) })).filter((x) => x.s !== null).sort((a, b) => a.s! - b.s!).slice(0, 8);
+  }, [named, query]);
 
   const close = () => { setOpen(false); setQuery(""); };
   const text = query.trim();
   const options: Option[] = [
-    ...matches.map((r) => ({
+    ...matches.map(({ r, n }) => ({
       key: r.id, isCommand: false, run: () => { close(); router.push(net(`/catalogue/${r.id}`)); },
-      label: <><span className="font-mono text-[13px]">{r.name}</span><span className="caption text-text-tertiary">{r.project.label}</span></>,
+      label: <><span className="min-w-0 truncate font-mono text-[13px]">{r.name}</span><ProjectNameText n={n} tag="text" className="caption shrink-0 text-text-tertiary" /></>,
     })),
     // The last dataset option: send the text to Ask Arkiv as a question.
     ...(text && isLive ? [{
