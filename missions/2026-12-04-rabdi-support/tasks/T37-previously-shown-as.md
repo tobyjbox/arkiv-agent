@@ -26,6 +26,8 @@
 
 ## Progress log
 - 2026-12-05T19:33Z claimed (coder_claude-code_opus-5.5-med). Ledger in the index Aggregate table, written by the indexer's aggregates step; `previousInferred` on labelled projects (catalogue and Decode); line in catalogue detail and Decode pane.
+- 2026-12-05T19:4xZ review 3/3: candidate c8a8f3c, board ebc2954.
+- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board ebc2954).
 
 ## Handoff
 
