@@ -130,3 +130,5 @@
 - 2026-12-05T11:10:04Z HANDOFF T18@d2b8903 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/group-by-domain:tasks/T18-group-by-domain.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T11:10:41Z HANDOFF T18@d2b8903 adjudicated: accepted; integrated 79358bd; row -> merged 79358bd. Gate on merged tree: vitest 761/761, typecheck, build green; no dependency changes; hygiene clean. Worker e2e 51/51.
 - 2026-12-05T11:10:41Z HANDOFF T18@d2b8903 dispatched: none eligible (no dependents)
+- 2026-12-05T11:11:03Z REASSIGN T21 coder -> arkiv-agent_coder2_claude-code_opus-5.5-med (unclaimed; coder2 idle, coder holds T17, T20). Worktree fix/rabdi-ask-errors unchanged.
+- 2026-12-05T11:11:03Z NUDGE T21 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live)
