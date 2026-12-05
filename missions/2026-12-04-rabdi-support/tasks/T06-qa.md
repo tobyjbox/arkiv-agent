@@ -6,7 +6,7 @@
 - **Workspace:** read-only review of main after T05 merges (port 3125)
 
 ## Milestones
-- [ ] Tiramisu regression against the pre-mission main: every page and Ask examples
+- [x] Tiramisu regression against the pre-mission main: every page and Ask examples
 - [ ] Rabdi: every page per the gate decision; gaps labelled, nothing broken; rate-limit behaviour
 - [ ] Switcher per T02 checks, 375 px, keyboard; findings as a list for the Orchestrator
 - [ ] Full e2e run (all suites, incl. T05's) with the repo config (installed Google Chrome, sandbox on; do not run `playwright install`) against a live Tiramisu index with fees; each failure labelled environment or code (carried from T13 M3, orchestrator)
@@ -17,6 +17,7 @@
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
 ## Progress log
+- 2026-12-05T08:22:27Z M1 done: pre-mission main (c3b07d6~1) on :3124 vs main on :3125 ?network=tiramisu, same index snapshot synced. Catalogue: 466 rows, ids and last-write blocks identical; age text gaps come from the two servers' different sync times (writeAgeSeconds unchanged). Insights, Financials, Decode, Ask: only intended network wording, theme control and footer. All 5 Ask examples give identical queries.
 
 ## Handoff
 
