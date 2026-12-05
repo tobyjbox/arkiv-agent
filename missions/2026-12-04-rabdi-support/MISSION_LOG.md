@@ -77,3 +77,4 @@
 - 2026-12-05T00:58:27Z HANDOFF T07@902f9e7 dispatched: T14 (new row, ready, worker nudged); no other dependents (T06 waits on T12)
 - 2026-12-05T00:58:27Z DISPATCH T14 -> arkiv-agent_coder_claude-code_opus-5.5-extra (after T13). Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree fix/network-scope from main, .env symlinked.
 - 2026-12-05T00:58:27Z NUDGE T14 -> arkiv-agent_coder_claude-code_opus-5.5-extra no-watcher (watcher none)
+- 2026-12-05T00:58:36Z HANDOFF T13@ad092df detected: row review 2/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip committed on local main, own row only); handoff fix/decode-e2e:tasks/T13-decode-e2e-fix.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
