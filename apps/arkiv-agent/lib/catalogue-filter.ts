@@ -1,4 +1,6 @@
 import type { DatasetRow } from "./catalogue";
+import type { ArchetypeId } from "@arkiv-agent/decode";
+import { ARCHETYPES, archetypeLabel } from "@arkiv-agent/decode/purpose";
 import { BLOCK_SECONDS } from "./format";
 import { nameQuery, nameRank, projectName } from "./project-name";
 
@@ -8,14 +10,17 @@ export type Sort = keyof typeof SORTS;
 export type Freshness = keyof typeof FRESHNESS;
 
 /** View state, round-tripped through the URL so views can be shared and Back works. */
-export type View = { q: string; project: string[]; ownership: string[]; freshness: Freshness | null; content: string[]; sort: Sort; showLoadGen: boolean };
+export type View = { q: string; project: string[]; domain: ArchetypeId[]; ownership: string[]; freshness: Freshness | null; content: string[]; sort: Sort; showLoadGen: boolean };
+
+export const isDomain = (id: string): id is ArchetypeId => id === "unclear" || Object.hasOwn(ARCHETYPES, id);
+export const domainLabel = (id: string) => isDomain(id) ? archetypeLabel(id) : id;
 
 export function viewFromParams(p: URLSearchParams): View {
   const list = (k: string) => p.get(k)?.split(",").filter(Boolean) ?? [];
   const sort = p.get("sort");
   const fresh = p.get("fresh");
   return {
-    q: p.get("q") ?? "", project: list("project"), ownership: list("own"), content: list("ct"),
+    q: p.get("q") ?? "", project: list("project"), domain: list("domain").filter(isDomain), ownership: list("own"), content: list("ct"),
     freshness: fresh && Object.hasOwn(FRESHNESS, fresh) ? (fresh as Freshness) : null,
     sort: sort && Object.hasOwn(SORTS, sort) ? (sort as Sort) : "active", showLoadGen: p.get("lg") === "1",
   };
@@ -25,6 +30,7 @@ export function viewToParams(v: View): string {
   const p = new URLSearchParams();
   if (v.q) p.set("q", v.q);
   if (v.project.length) p.set("project", v.project.join(","));
+  if (v.domain.length) p.set("domain", v.domain.join(","));
   if (v.ownership.length) p.set("own", v.ownership.join(","));
   if (v.content.length) p.set("ct", v.content.join(","));
   if (v.freshness) p.set("fresh", v.freshness);
@@ -56,6 +62,7 @@ export function applyView(rows: readonly DatasetRow[], v: View, ageOf: (r: Datas
   const kept = rows.filter((r) =>
     (v.showLoadGen || !r.isLoadGenerator) && matchesQuery(r, v.q) && fresh(r)
     && (!v.project.length || v.project.includes(r.project.label))
+    && (!v.domain.length || v.domain.includes(r.domain))
     && (!v.ownership.length || v.ownership.includes(r.ownership))
     && (!v.content.length || r.contentTypes.some((c) => v.content.includes(c))));
   const by: Record<Sort, (a: DatasetRow, b: DatasetRow) => number> = {

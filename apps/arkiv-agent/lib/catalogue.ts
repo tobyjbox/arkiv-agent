@@ -12,7 +12,7 @@ export type CatalogueSearchRow = Pick<DatasetRow, "id" | "name"> & {
 export type CataloguePageData = CatalogueData & {
   page: number; pages: number; total: number; hasDatasets: boolean;
   names: [string, ProjectName][];
-  options: { project: [string, number][]; ownership: [string, number][]; content: [string, number][] };
+  options: { project: [string, number][]; domain: [string, number][]; ownership: [string, number][]; content: [string, number][] };
 };
 
 const REFRESH_MS = 10_000;
@@ -51,7 +51,7 @@ export function cataloguePage(data: CatalogueData, params: URLSearchParams, now 
   const sync = data.summary.syncedAt ? Date.parse(data.summary.syncedAt) : now;
   const ageOf = (row: CatalogueData["rows"][number]) => writeAgeSeconds(row, data.summary.chainHead, Math.max(0, (now - sync) / 1000));
   const matched = applyView(data.rows, view, ageOf);
-  const base = applyView(data.rows, { ...view, project: [], ownership: [], content: [], freshness: null }, ageOf);
+  const base = applyView(data.rows, { ...view, project: [], domain: [], ownership: [], content: [], freshness: null }, ageOf);
   const requested = Number(params.get("page") ?? "1");
   const pages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
   const page = Number.isSafeInteger(requested) ? Math.min(pages, Math.max(1, requested)) : 1;
@@ -64,6 +64,6 @@ export function cataloguePage(data: CatalogueData, params: URLSearchParams, now 
   return {
     summary: data.summary, rows, page, pages, total: matched.length, hasDatasets: data.rows.length > 0,
     names: [...visibleNames].map((id) => [id, nameOf(id)]),
-    options: { project, ownership: countBy(base, (row) => [row.ownership]), content: countBy(base, (row) => row.contentTypes) },
+    options: { project, domain: countBy(base, (row) => [row.domain]), ownership: countBy(base, (row) => [row.ownership]), content: countBy(base, (row) => row.contentTypes) },
   };
 }

@@ -1,9 +1,10 @@
 // Three.js objects for the Arkiv-Decode map: glowing nodes, name labels and a starfield.
-// Textures, geometry and materials are shared, so a thousand nodes cost a thousand small meshes and no more.
+// Batch the cores and halos while keeping the original per-node hit targets.
 import * as THREE from "three";
 
 let glow: THREE.Texture | null = null;
 const sphere = new THREE.SphereGeometry(1, 20, 20);
+const haloPlane = new THREE.PlaneGeometry(1, 1);
 
 /** A soft white disc that fades out: tinted and added to the scene, it reads as light around a node. */
 function glowTexture(): THREE.Texture {
@@ -83,18 +84,19 @@ function shared<M extends THREE.Material>(key: string, make: () => M): M {
   return m;
 }
 const coreMaterial = (color: string, shade: number) => shared(`core:${color}:${shade}`, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(shade) }));
-const haloMaterial = (color: string, opacity: number) => shared(`halo:${color}:${opacity}`, () => new THREE.SpriteMaterial({ map: glowTexture(), color: new THREE.Color(color), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
 const ringMaterial = (color: string) => shared(`ring:${color}`, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: 0.5 }));
 
 export type NodeLook = { radius: number; color: string; isHub: boolean; isDimmed: boolean; isQuiet: boolean; label: string | null };
 /** A node's parts, kept on its group so a new look changes them in place (T31 option 2). */
-type Parts = { core: THREE.Mesh; halo: THREE.Sprite | null; ring: THREE.Mesh | null; label: THREE.Sprite | null; labelText: string | null };
+type Parts = { core: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>; halo: { color: string; scale: number; isHub: boolean } | null; ring: THREE.Mesh | null; label: THREE.Sprite | null; labelText: string | null };
 const partsOf = (group: THREE.Object3D) => group.userData.parts as Parts;
 
 /** A bright core with a halo; hubs get a ring and, when asked, their name above them. */
 export function nodeObject(look: NodeLook): THREE.Object3D {
   const group = new THREE.Group();
   const core = new THREE.Mesh(sphere, coreMaterial(look.color, 1));
+  // Raycaster still intersects an invisible mesh, at the same depth as before.
+  core.visible = false;
   group.add(core);
   group.userData.parts = { core, halo: null, ring: null, label: null, labelText: null } satisfies Parts;
   applyLook(group, look);
@@ -111,16 +113,7 @@ export function applyLook(group: THREE.Object3D, look: NodeLook): void {
   parts.core.material = coreMaterial(look.color, look.isDimmed ? DIM_SHADE : look.isHub ? HUB_SHADE : 1);
   parts.core.scale.setScalar(look.radius);
   const isLit = !look.isDimmed && !(look.isQuiet && !look.label);
-  if (isLit && !parts.halo) {
-    parts.halo = new THREE.Sprite(haloMaterial(look.color, look.isHub ? 0.26 : 0.28));
-    parts.halo.raycast = noHit;
-    group.add(parts.halo);
-  }
-  if (parts.halo) {
-    parts.halo.visible = isLit;
-    parts.halo.material = haloMaterial(look.color, look.isHub ? 0.26 : 0.28);
-    parts.halo.scale.setScalar(look.radius * (look.isHub ? 6 : 4));
-  }
+  parts.halo = isLit ? { color: look.color, scale: look.radius * (look.isHub ? 6 : 4), isHub: look.isHub } : null;
   if (isLit && look.isHub && !parts.ring) {
     // Always the same tilt towards the viewer: `tiltRings` turns every ring once a frame.
     parts.ring = new THREE.Mesh(torus, ringMaterial(look.color));
@@ -147,6 +140,79 @@ export function applyLook(group: THREE.Object3D, look: NodeLook): void {
     parts.labelText = text;
   }
   parts.label?.position.set(0, look.radius * 2 + 6, 0);
+}
+
+function billboardMaterial(opacity: number) {
+  const material = new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+  // Same screen-facing plane and perspective scaling as a Sprite. Camera motion needs no CPU updates.
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", `
+      vec4 mvPosition = modelViewMatrix * instanceMatrix[3];
+      mvPosition.xy += transformed.xy * vec2(instanceMatrix[0].x, instanceMatrix[1].y);
+      gl_Position = projectionMatrix * mvPosition;
+    `);
+  };
+  return material;
+}
+
+/** Render the opaque cores and additive halos in at most three draws per pass. The labels and rings
+ * keep their independent placement and the force graph keeps its own node and label raycasts. */
+export function createNodeBatches(scene: THREE.Scene) {
+  const coreMaterial = new THREE.MeshBasicMaterial();
+  const hubMaterial = billboardMaterial(0.26);
+  const datasetMaterial = billboardMaterial(0.28);
+  let cores: THREE.InstancedMesh | undefined;
+  let hubHalos: THREE.InstancedMesh | undefined;
+  let datasetHalos: THREE.InstancedMesh | undefined;
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const color = new THREE.Color();
+
+  function reserve(mesh: THREE.InstancedMesh | undefined, geometry: THREE.BufferGeometry, material: THREE.Material, count: number) {
+    if (mesh && mesh.instanceMatrix.count >= count) return mesh;
+    if (mesh) { scene.remove(mesh); mesh.dispose(); }
+    const next = new THREE.InstancedMesh(geometry, material, count);
+    // This batch spans the whole map and moves during the simulation.
+    next.frustumCulled = false;
+    next.raycast = noHit;
+    next.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(next);
+    return next;
+  }
+
+  return {
+    update(groups: readonly (THREE.Object3D | undefined)[]) {
+      cores = reserve(cores, sphere, coreMaterial, groups.length);
+      hubHalos = reserve(hubHalos, haloPlane, hubMaterial, groups.length);
+      datasetHalos = reserve(datasetHalos, haloPlane, datasetMaterial, groups.length);
+      cores.count = hubHalos.count = datasetHalos.count = 0;
+      for (const group of groups) {
+        const parts = group && partsOf(group);
+        if (!parts) continue;
+        const i = cores.count++;
+        cores.setMatrixAt(i, parts.core.matrixWorld);
+        cores.setColorAt(i, parts.core.material.color);
+        const halo = parts.halo;
+        if (!halo) continue;
+        const batch = halo.isHub ? hubHalos : datasetHalos;
+        const j = batch.count++;
+        position.setFromMatrixPosition(parts.core.matrixWorld);
+        matrix.makeScale(halo.scale, halo.scale, 1).setPosition(position);
+        batch.setMatrixAt(j, matrix);
+        batch.setColorAt(j, color.set(halo.color));
+      }
+      for (const batch of [cores, hubHalos, datasetHalos]) {
+        batch.instanceMatrix.needsUpdate = true;
+        if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+      }
+    },
+    dispose() {
+      for (const mesh of [cores, hubHalos, datasetHalos]) {
+        if (mesh) { scene.remove(mesh); mesh.dispose(); }
+      }
+      for (const material of [coreMaterial, hubMaterial, datasetMaterial]) material.dispose();
+    },
+  };
 }
 
 /**

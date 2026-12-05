@@ -72,10 +72,10 @@ async function renderCostPage({ searchParams }: { searchParams: Promise<Record<s
       </header>
       <HistoryBanner />
 
-      {priceStatus === "off" ? <p className="caption text-text-tertiary">The GLM price chart is off (GLM_PRICE=off).</p> : <PriceChart spot={price} initialDays={parseRange(q.range)} />}
-
       {model ? <Calculator model={model} fittedAt={fittedAt} initial={initial} price={price} hasLifetimeFinding={hasLifetimeFinding} />
         : <p className="rounded-md border border-border-subtle bg-surface p-5 text-text-secondary">Not enough observed fees to estimate yet (have {receipts} receipts; need about 30). Run <code className="font-mono">{cliCommand("fees", network)}</code>.</p>}
+
+      {priceStatus === "off" ? <p className="caption text-text-tertiary">The GLM price chart is off (GLM_PRICE=off).</p> : <PriceChart spot={price} initialDays={parseRange(q.range)} />}
 
       <section aria-labelledby="spend" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">

@@ -21,6 +21,17 @@ const flagKey = (flags: number) => `flag:${Math.min(flags, 2)}`;
 
 type LinkKind = (typeof LINK_KINDS)[number]["kind"];
 
+function MapSyncIndicator({ indexedBlock }: { indexedBlock: number }) {
+  const sync = useSyncState();
+  const isLive = sync !== "stale" && sync !== "offline";
+  return (
+    <span className="caption flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border-subtle bg-surface/80 px-2.5 py-1 text-text-secondary" title={isLive ? "The map re-reads the index about every 30 seconds and changes in place." : "The indexer isn't running, so the map shows the last stored result. Start it with pnpm live."}>
+      <span className={`h-1.5 w-1.5 rounded-full ${isLive ? "animate-pulse bg-live" : "bg-text-tertiary"}`} aria-hidden />
+      {sync === "behind" ? "Catching up" : isLive ? "Live" : "Paused"} · block {formatCount(indexedBlock)}
+    </span>
+  );
+}
+
 export function DecodeView({ decode }: { decode: Decode }) {
   const [selected, setSelectedProject] = useState<string | null>(null);
   // The dataset node that was clicked: its records fill the pane as a table.
@@ -58,9 +69,6 @@ export function DecodeView({ decode }: { decode: Decode }) {
   // A40 allows weak names on the map while the picker, pane and patterns retain the catalogue names.
   const names = useMemo(() => decodeNames(decode.projects), [decode]);
   const nodes = useMemo(() => namedNodes(decode.nodes, decode.projects), [decode]);
-  const sync = useSyncState();
-  // "behind": the indexer is running and working through blocks it missed, so the map is still moving.
-  const isLive = sync !== "stale" && sync !== "offline";
 
   // Items of the key that are switched off; everything is on to begin with.
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
@@ -155,10 +163,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
             </div>
             <div className="pointer-events-auto flex items-center gap-1.5">
             <MapGuide hasWriteDepth={graph.nodes.some((n) => n.kind === "project" && (n.lastWriteBlock ?? 0) > 0)} />
-            <span className="caption flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border-subtle bg-surface/80 px-2.5 py-1 text-text-secondary" title={isLive ? "The map re-reads the index about every 30 seconds and changes in place." : "The indexer isn't running, so the map shows the last stored result. Start it with pnpm live."}>
-              <span className={`h-1.5 w-1.5 rounded-full ${isLive ? "animate-pulse bg-live" : "bg-text-tertiary"}`} aria-hidden />
-              {sync === "behind" ? "Catching up" : isLive ? "Live" : "Paused"} · block {formatCount(decode.indexedBlock)}
-            </span>
+            <MapSyncIndicator indexedBlock={decode.indexedBlock} />
             <div className="flex overflow-hidden rounded-full border border-border-default bg-overlay caption" role="group" aria-label="Colour by">
               {(["purpose", "privacy"] as const).map((mode) => (
                 <button key={mode} type="button" aria-pressed={colorBy === mode} onClick={() => setColorBy(mode)} className={`px-3 py-1 ${colorBy === mode ? "bg-accent-fill text-on-accent" : "text-text-secondary hover:text-text-primary"}`}>

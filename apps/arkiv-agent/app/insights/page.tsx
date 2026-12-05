@@ -1,5 +1,6 @@
 import { type CohortView, Retention } from "../../components/pulse/retention";
 import { ActivityChart } from "../../components/pulse/activity";
+import { MetricHelp } from "../../components/pulse/metric-help";
 import { PulseControls } from "../../components/pulse/controls";
 import { RefreshOnChange } from "../../components/pulse/refresh";
 import { Sparkline } from "../../components/ui/sparkline";
@@ -52,8 +53,8 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
   const elsewhere = withCohorts.includes(network) ? [] : withCohorts;
   const cohorts: CohortView[] = [...p.events, ...p.cohorts].map((c) => ({ id: c.id, label: c.label, source: c.source, projects: c.projects, retention: c.retention, opensIn: opensIn(c) }));
   const tiles = [
-    { label: "Active wallets", value: p.totals.wallets, before: p.previous?.wallets, series: p.days.map((d) => d.wallets), tooltip: "Wallets that created or updated a record in the period." },
-    { label: "Active projects", value: p.totals.projects, before: p.previous?.projects, series: p.days.map((d) => d.projects), tooltip: "Projects with a project label (app, project…) that wrote in the period. Wallets without a label count under Active wallets only." },
+    { label: "Active wallets", value: p.totals.wallets, before: p.previous?.wallets, series: p.days.map((d) => d.wallets), definition: "Distinct wallets credited with at least one record creation or update in the selected period. Creations count toward the creator wallet, updates toward the record owner." },
+    { label: "Active projects", value: p.totals.projects, before: p.previous?.projects, series: p.days.map((d) => d.projects), definition: "Distinct project labels with at least one wallet that created or updated a record in the selected period. Multiple wallets with the same label count as one project. Unlabelled wallets count only under Active wallets." },
     { label: "Writes", value: p.totals.writes, before: p.previous?.writes, series: p.days.map((d) => d.writes), tooltip: "Creates plus updates, from the ArkivAgent index." },
     { label: "New projects", value: p.totals.newProjects, before: p.previous?.newProjects, series: p.days.map((d) => d.newProjects), tooltip: `Labelled projects whose first write on ${name} fell in the period.` },
   ];
@@ -86,7 +87,7 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
       <section aria-label="Totals" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {tiles.map((t) => (
           <div key={t.label} className="rounded-md bg-surface p-5" title={t.tooltip}>
-            <div className="label text-text-tertiary">{t.label}</div>
+            <div className="label relative flex items-center gap-1 text-text-tertiary">{t.label}{t.definition && <MetricHelp label={t.label} definition={t.definition} />}</div>
             <div className="stat mt-1">{formatCount(t.value)}</div>
             <div className={`caption mt-1 ${t.before !== undefined && t.value > t.before ? "text-live" : "text-text-secondary"}`}>{delta(t.value, t.before, period, name)}{isLoading ? " · so far" : ""}</div>
             <Sparkline points={t.series} height={28} className="mt-2 text-accent" />

@@ -1,20 +1,22 @@
 import { type AskContext, type AskPlan, exampleQuestions, interpretQuestion } from "@arkiv-agent/ask";
 import { activeNetwork } from "@arkiv-agent/db";
+import { type ArchetypeId, getDecode, projectId } from "@arkiv-agent/decode";
 import { type CatalogueSummary, type Dataset, findValues, getDataset, getOrCreateDescription, liveRecords, loadCatalogue, readDescriptions, recentRecords, schemaHash } from "@arkiv-agent/catalogue";
 
 /** List rows omit schema examples, which belong to dataset detail. */
-export type DatasetRow = Omit<Dataset, "schema"> & { fields: { name: string; type: Dataset["schema"][number]["type"] }[]; description: string | null };
+export type DatasetRow = Omit<Dataset, "schema"> & { fields: { name: string; type: Dataset["schema"][number]["type"] }[]; description: string | null; domain: ArchetypeId };
 export type CatalogueData = { summary: CatalogueSummary; rows: DatasetRow[] };
 
 function catalogue(): CatalogueData {
   const { summary, datasets } = loadCatalogue({ refreshNow: true });
   const described = readDescriptions();
+  const domains = new Map(getDecode()?.projects.map((project) => [project.id, project.purpose.archetype]));
   return {
     summary,
     rows: datasets.map(({ schema, ...d }) => {
       const desc = described.get(d.id);
       const description = desc && desc.schemaHash === schemaHash({ id: d.id, schema }) ? desc.summary : null;
-      return { ...d, description, fields: schema.map(({ name, type }) => ({ name, type })) };
+      return { ...d, domain: domains.get(projectId(d)) ?? "unclear", description, fields: schema.map(({ name, type }) => ({ name, type })) };
     }),
   };
 }

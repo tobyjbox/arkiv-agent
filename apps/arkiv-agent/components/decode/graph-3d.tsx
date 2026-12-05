@@ -50,6 +50,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
   const [stage, setStage] = useState(0);
   // What the map shows in full: which nodes and links (shape), and the nodes' facts (detail).
   const drawn = useRef({ shape: "", detail: "" });
+  const visible = useRef({ byId: new Map<string, Node>(), hubNames: new Map<string, string>(), datasetCounts: new Map<string, number>() });
   const recencyDepth = useRef<ReturnType<typeof createRecencyDepthForce> | null>(null);
   const state = useRef({ colorBy, selected, onSelect, isDecoded: false, refLinks: 0, restyle: () => {}, particles: (_l: object): number => 0, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
   Object.assign(state.current, { colorBy, selected, onSelect });
@@ -64,6 +65,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
   useEffect(() => {
     let isGone = false;
     let observer: ResizeObserver | null = null;
+    let disposeBatches: (() => void) | undefined;
     const el = box.current;
     if (!el) return;
     void Promise.all([import("3d-force-graph"), import("three"), import("three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("./graph-scene")])
@@ -77,7 +79,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
           .nodeLabel((n: object) => {
             const node = n as Node;
             // The centre ball is the project as a whole, not a dataset of its own: say so, with what it adds up.
-            const datasets = node.kind === "project" ? ((graph.current?.graphData().nodes ?? []) as Node[]).filter((d) => d.kind === "dataset" && d.project === node.id).length : 0;
+            const datasets = visible.current.datasetCounts.get(node.id) ?? 0;
             const what = node.kind === "project" ? `the whole project · ${datasets} dataset${datasets === 1 ? "" : "s"} · ${node.live.toLocaleString("en")} live records in all` : `dataset · ${node.live.toLocaleString("en")} live records`;
             const project = node.kind === "project" ? ` data-project-id="${escapeHtml(node.id)}"` : "";
             const key = node.kind === "project" ? (mapProjectKey(node.id) ?? node.id) : null;
@@ -106,8 +108,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
           .linkLabel((l: object) => {
             const link = l as Link;
             if (link.kind === "member" || typeof link.source === "string" || typeof link.target === "string") return "";
-            const hubs = new Map((g.graphData().nodes as Node[]).filter((n) => n.kind === "project").map((n) => [n.id, plain(n, true)]));
-            const name = (n: Node) => (n.kind === "project" ? plain(n) : `${hubs.get(n.project) ?? n.project} / ${n.label}`);
+            const name = (n: Node) => (n.kind === "project" ? plain(n) : `${visible.current.hubNames.get(n.project) ?? n.project} / ${n.label}`);
             const from = escapeHtml(name(link.source));
             const to = escapeHtml(name(link.target));
             const n = link.count.toLocaleString("en");
@@ -141,9 +142,11 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
             label: isHub && (node.live >= LABEL_MIN_LIVE || node.id === s.selected) ? plain(node, true) : null,
           };
         };
+        let batchesDirty = true;
         // Selection, colour mode and new facts change nodes in place, never rebuilding them (T31 option 2).
         state.current.restyle = () => {
           for (const n of g.graphData().nodes as (Node & { __threeObj?: object })[]) if (n.__threeObj) scene.applyLook(n.__threeObj as never, lookOf(n));
+          batchesDirty = true;
         };
         // Light along record links. On a large map only the selected project's links carry it, so a
         // thousand moving particles don't each cost a mesh and an update a frame (T31 option 3).
@@ -198,10 +201,19 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
         g.d3Force("writeDepth", writeDepth);
         recencyDepth.current = writeDepth;
 
-        g.scene().add(scene.starfield());
-        // Every hub ring faces the camera: one pass a frame, not a callback per ring (T31 option 3).
-        g.scene().onBeforeRender = (_r: unknown, _s: unknown, camera: import("three").Camera) => {
-          scene.tiltRings((g.graphData().nodes as { __threeObj?: import("three").Object3D }[]).map((n) => n.__threeObj), camera);
+        const world = g.scene() as import("three").Scene;
+        const batches = scene.createNodeBatches(world);
+        disposeBatches = batches.dispose;
+        world.add(scene.starfield());
+        g.onEngineTick(() => { batchesDirty = true; });
+        let groups: (import("three").Object3D | undefined)[] = [];
+        world.onBeforeRender = (_r, _s, camera) => {
+          if (batchesDirty) {
+            groups = (g.graphData().nodes as { __threeObj?: import("three").Object3D }[]).map((n) => n.__threeObj);
+            batches.update(groups);
+            batchesDirty = false;
+          }
+          scene.tiltRings(groups, camera);
         };
         g.scene().fog = new THREE.FogExp2(0x000000, 0.00028);
         const bloom = new UnrealBloomPass(new THREE.Vector2(el.clientWidth, el.clientHeight), 0.55, 0.3, 0.34);
@@ -228,7 +240,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
         };
         g.cameraPosition({ x: 0, y: 260, z: 1500 });
         state.current.frame = frame;
-        g.onEngineStop(() => frame());
+        g.onEngineStop(() => { batchesDirty = true; frame(); });
         // Close in on a project's hub, from the side the camera is already on.
         state.current.flyTo = (hub: Node) => {
           (g.controls() as { autoRotate: boolean }).autoRotate = false;
@@ -243,7 +255,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
             const token = ++pending;
             const tryFocus = (tries: number) => {
               if (token !== pending || isGone) return;
-              const n = (g.graphData().nodes as Node[]).find((x) => x.id === id);
+              const n = visible.current.byId.get(id);
               if (!n || n.x === undefined) { if (tries < 60) setTimeout(() => tryFocus(tries + 1), 100); return; }
               state.current.focus = n.kind === "dataset" ? n.id : null;
               if (n.kind === "dataset") state.current.showRecords(n); else { cloudRef.current?.dismiss(); state.current.flyTo(n); }
@@ -270,6 +282,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
       cloudRef.current?.dismiss();
       observer?.disconnect();
       if (api) api.current = null;
+      disposeBatches?.();
       graph.current?._destructor?.();
       graph.current = null;
       recencyDepth.current = null;
@@ -288,25 +301,41 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
     // New targets take effect during layout. An ordinary update keeps the existing cooldown.
     recencyDepth.current?.setTargets(nodes, indexedBlock);
     if (drawn.current.shape === shape && drawn.current.detail === detail) return;
-    const placed = new Map((g.graphData().nodes as Node[]).map((n) => [n.id, n]));
+    const placed = visible.current.byId;
     // A node already on the map keeps its object, and so its place, and takes the new facts.
     const all = nodes.map((n) => { const old = placed.get(n.id); return old ? Object.assign(old, n) : { ...n }; });
     const allLinks: Link[] = links.map((l) => ({ ...l }));
     s.refLinks = links.filter((l) => l.kind === "ref").length;
+    const indexNodes = (shown: Node[]) => {
+      const byId = new Map<string, Node>();
+      const hubNames = new Map<string, string>();
+      const datasetCounts = new Map<string, number>();
+      for (const node of shown) {
+        byId.set(node.id, node);
+        if (node.kind === "project") hubNames.set(node.id, plain(node, true));
+        else datasetCounts.set(node.project, (datasetCounts.get(node.project) ?? 0) + 1);
+      }
+      visible.current = { byId, hubNames, datasetCounts };
+    };
+    const setGraph = (shown: Node[], shownLinks: Link[]) => {
+      indexNodes(shown);
+      g.graphData({ nodes: shown, links: shownLinks });
+    };
     const of = (...kinds: string[]) => allLinks.filter((l) => kinds.includes(l.kind));
     const whole = () => { drawn.current = { shape, detail }; };
     const steps = [
-      () => g.graphData({ nodes: all.filter((n) => n.kind === "project"), links: [] }),
-      () => { g.graphData({ nodes: all, links: of("member") }); s.frame(); },
-      () => g.graphData({ nodes: all, links: of("member", "ref") }),
-      () => { g.graphData({ nodes: all, links: allLinks }); whole(); },
+      () => setGraph(all.filter((n) => n.kind === "project"), []),
+      () => { setGraph(all, of("member")); s.frame(); },
+      () => setGraph(all, of("member", "ref")),
+      () => { setGraph(all, allLinks); whole(); },
       () => { s.isDecoded = true; s.restyle(); s.frame(); },
     ];
     if (s.hasIntroRun || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       s.isDecoded = true;
       s.hasIntroRun = true;
       // Same nodes and links, new facts on the nodes: redraw the nodes in place, without restarting the layout.
-      if (drawn.current.shape !== shape) g.graphData({ nodes: all, links: allLinks });
+      if (drawn.current.shape !== shape) setGraph(all, allLinks);
+      else indexNodes(all);
       s.restyle();
       whole();
       setStage(steps.length);
@@ -342,7 +371,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
     state.current.hadSelection = true;
     // A dataset was clicked: the camera is already on its way there.
     if (state.current.focus) return;
-    const hub = (g.graphData().nodes as Node[]).find((n) => n.id === selected);
+    const hub = visible.current.byId.get(selected);
     if (hub?.x === undefined) return;
     state.current.flyTo(hub);
   }, [isReady, selected, colorBy]);

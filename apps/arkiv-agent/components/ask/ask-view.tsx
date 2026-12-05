@@ -113,64 +113,70 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, isPen
     if (initialQuestion && !isPending && !started.current) { started.current = true; void ask(initialQuestion); }
   }, [initialQuestion, isPending, ask]);
 
+  const at = !latest ? 1 : latest.failure || !latest.result ? 2 : latest.run?.status === "done" ? 6 : 5;
+
   return (
-    <div className="space-y-8">
-      <p className="sr-only" aria-live="polite">{announcement}</p>
-      {/* Examples are built across all datasets, so one runs there whatever the scope was. */}
-      <QuestionBox onAsk={(q) => ask(q)} onExample={(q) => { setScope(null); void ask(q, false, null); }} isBusy={isBusy} examples={turns.length === 0 ? examples : []} variant="main" />
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0 space-y-8">
+        <header className="space-y-2 text-center lg:text-left">
+          <h1 className="flex items-center justify-center gap-3 text-[32px] font-semibold leading-[40px] tracking-[-0.02em] lg:justify-start">
+            Ask Arkiv
+            <span className="rounded-full border border-ai/50 px-2.5 py-0.5 text-[12px] font-medium uppercase leading-5 tracking-[0.04em] text-ai">Experimental</span>
+          </h1>
+          <p className="text-text-secondary">Ask in plain English. See the query, the results, and the code.</p>
+          <p className="caption text-text-tertiary">Experimental: answers can be wrong or miss conditions. Always check the query shown before relying on a result.</p>
+        </header>
+        <p className="sr-only" aria-live="polite">{announcement}</p>
+        {/* Examples are built across all datasets, so one runs there whatever the scope was. */}
+        <QuestionBox onAsk={(q) => ask(q)} onExample={(q) => { setScope(null); void ask(q, false, null); }} isBusy={isBusy} examples={turns.length === 0 ? examples : []} variant="main" />
 
-      <div className="mx-auto flex max-w-[760px] flex-wrap items-center gap-x-4 gap-y-2 caption text-text-tertiary">
-        <label className="flex min-w-0 items-center gap-1.5">
-          Scope
-          <span className="relative min-w-0">
-            <select value={scope ?? ""} onChange={(e) => setScope(e.target.value || null)} className="h-7 w-full max-w-[min(300px,70vw)] appearance-none truncate rounded-sm border border-border-default bg-surface pl-2 pr-7 text-text-primary">
-              <option value="">All datasets</option>
-              {scopes.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-            </select>
-            <ChevronDown size={12} className="pointer-events-none absolute right-2 top-2 text-text-tertiary" aria-hidden />
-          </span>
-        </label>
-        <span>Read-only · runs live on Arkiv testnet</span>
-        <span>{engine === "claude" ? "Questions are read by Claude, checked against the catalogue." : "Questions are read by catalogue rules. Add ANTHROPIC_API_KEY to use Claude."}</span>
-      </div>
-
-      {turns.length === 0 && (
-        <p className="mx-auto max-w-[760px] text-text-secondary">
-          ArkivAgent turns your question into an Arkiv query using the catalogue's schema, then runs it live. You'll always see the query.
-        </p>
-      )}
-      {turns.length === 0 && isPending && initialQuestion && (
-        <div className="mx-auto flex max-w-[760px] flex-wrap items-center gap-3 rounded-md p-4 tint-info">
-          <p className="min-w-0 flex-1 text-text-secondary">You asked on {other.name}: <span className="text-text-primary">“{initialQuestion}”</span>. Those results were cleared.</p>
-          <button type="button" onClick={() => void ask(initialQuestion)} className="h-9 rounded-md bg-accent px-4 font-medium text-on-accent">Ask again on {name}</button>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 caption text-text-tertiary">
+          <label className="flex min-w-0 items-center gap-1.5">
+            Scope
+            <span className="relative min-w-0">
+              <select value={scope ?? ""} onChange={(e) => setScope(e.target.value || null)} className="h-7 w-full max-w-[min(300px,70vw)] appearance-none truncate rounded-sm border border-border-default bg-surface pl-2 pr-7 text-text-primary">
+                <option value="">All datasets</option>
+                {scopes.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
+              <ChevronDown size={12} className="pointer-events-none absolute right-2 top-2 text-text-tertiary" aria-hidden />
+            </span>
+          </label>
+          <span>Read-only · runs live on Arkiv testnet</span>
+          <span>{engine === "claude" ? "Questions are read by Claude, checked against the catalogue." : "Questions are read by catalogue rules. Add ANTHROPIC_API_KEY to use Claude."}</span>
         </div>
-      )}
-      {turns.length === 0 && <div className="mx-auto max-w-[760px]"><AskSteps engine={engine === "claude" ? "claude" : "rules"} at={1} /></div>}
 
-      {/* One question on screen at a time: the latest, with its answer. Earlier ones stay in memory so a
-          follow-up can build on them, and are reachable from the history button in the question box. */}
-      {turns.slice(-1).map((t) => {
-        // The numbered trail beside the latest question shows which stage it has reached.
-        const at = t.failure ? 2 : !t.result ? 2 : !t.run || t.run.status === "querying" ? 5 : t.run.status === "failed" ? 5 : 6;
-        return (
-          <div key={t.id} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <article className="min-w-0 space-y-3 fade-in">
-            <p className="caption text-text-tertiary">You asked: <span className="text-text-secondary">“{t.question}”</span></p>
-            {!t.result && !t.failure && <InterpretingCard />}
-            {t.failure && <NotUnderstood failure={t.failure} onAsk={ask} />}
-            {t.result && <InterpretationCard result={t.result} onEdit={(p, n) => edit(t, p, n)} isBusy={isBusy} limits={limitsOf(t.result)} onAskOther={() => askOn(t.question)} otherName={other.name} />}
-            {t.result && t.run && (
-              <Results result={t.result} run={t.run}
-                onLoadMore={() => t.run?.cursor && t.run.block && void run(t.id, t.result!, { cursor: t.run.cursor, block: t.run.block })}
-                onRetry={() => void run(t.id, t.result!)} onRemove={(p) => edit(t, p, null)} />
-            )}
-          </article>
-          <div className="lg:sticky lg:top-20"><AskSteps engine={engine === "claude" ? "claude" : "rules"} at={at} hasFailed={Boolean(t.failure) || t.run?.status === "failed"} /></div>
+        {turns.length === 0 && (
+          <p className="text-text-secondary">
+            ArkivAgent turns your question into an Arkiv query using the catalogue's schema, then runs it live. You'll always see the query.
+          </p>
+        )}
+        {turns.length === 0 && isPending && initialQuestion && (
+          <div className="flex flex-wrap items-center gap-3 rounded-md p-4 tint-info">
+            <p className="min-w-0 flex-1 text-text-secondary">You asked on {other.name}: <span className="text-text-primary">“{initialQuestion}”</span>. Those results were cleared.</p>
+            <button type="button" onClick={() => void ask(initialQuestion)} className="h-9 rounded-md bg-accent px-4 font-medium text-on-accent">Ask again on {name}</button>
           </div>
-        );
-      })}
+        )}
+        {/* One question on screen at a time: the latest, with its answer. Earlier ones stay in memory so a
+            follow-up can build on them, and are reachable from the history button in the question box. */}
+        {turns.slice(-1).map((t) => {
+          return (
+            <article key={t.id} className="min-w-0 space-y-3 fade-in">
+              <p className="caption text-text-tertiary">You asked: <span className="text-text-secondary">“{t.question}”</span></p>
+              {!t.result && !t.failure && <InterpretingCard />}
+              {t.failure && <NotUnderstood failure={t.failure} onAsk={ask} />}
+              {t.result && <InterpretationCard result={t.result} onEdit={(p, n) => edit(t, p, n)} isBusy={isBusy} limits={limitsOf(t.result)} onAskOther={() => askOn(t.question)} otherName={other.name} />}
+              {t.result && t.run && (
+                <Results result={t.result} run={t.run}
+                  onLoadMore={() => t.run?.cursor && t.run.block && void run(t.id, t.result!, { cursor: t.run.cursor, block: t.run.block })}
+                  onRetry={() => void run(t.id, t.result!)} onRemove={(p) => edit(t, p, null)} />
+              )}
+            </article>
+          );
+        })}
 
-      {turns.some((t) => t.result) && <QuestionBox onAsk={(q) => ask(q, true)} isBusy={isBusy} examples={[]} variant="follow-up" />}
+        {turns.some((t) => t.result) && <QuestionBox onAsk={(q) => ask(q, true)} isBusy={isBusy} examples={[]} variant="follow-up" />}
+      </div>
+      <AskSteps engine={engine} at={at} hasFailed={Boolean(latest?.failure) || latest?.run?.status === "failed"} />
     </div>
   );
 }
@@ -233,7 +239,7 @@ function QuestionBox({ onAsk, onExample, isBusy, examples, variant }: {
   const placeholder = isFirst ? (examples.length ? examples[tick % examples.length]! : "Ask a new question") : "Ask a follow-up, like “only in Surat”…";
 
   return (
-    <div className={isFirst ? "mx-auto max-w-[760px] space-y-3" : "space-y-2"}>
+    <div className={isFirst ? "space-y-3" : "space-y-2"}>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}
         className={`relative flex items-start gap-3 rounded-lg border bg-raised px-4 transition-[border-color,box-shadow] duration-200 ${isFirst ? "py-4" : "py-2.5"} ${isFocused ? "border-focus shadow-[0_0_0_1px_var(--color-focus),0_0_48px_color-mix(in_srgb,var(--color-ai)_12%,transparent)]" : "border-border-control shadow-[0_0_48px_var(--glow-ai)]"}`}>
         <Sparkles size={18} className="mt-0.5 shrink-0 text-ai" aria-hidden />

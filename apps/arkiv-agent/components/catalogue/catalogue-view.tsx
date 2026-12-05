@@ -4,7 +4,7 @@ import { Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CataloguePageData, DatasetRow as Row } from "../../lib/catalogue";
-import { FRESHNESS, SORTS, type Sort, type View, viewFromParams, viewToParams, writeAgeSeconds } from "../../lib/catalogue-filter";
+import { domainLabel, FRESHNESS, isDomain, SORTS, type Sort, type View, viewFromParams, viewToParams, writeAgeSeconds } from "../../lib/catalogue-filter";
 import { formatCount } from "../../lib/format";
 import { useLive, useSecondsSince } from "../live/live-provider";
 import { DatasetRow } from "./dataset-row";
@@ -68,6 +68,7 @@ export function CatalogueView({ initial }: { initial: CataloguePageData }) {
         </label>
         <FilterPopover label="Project" options={options.project} selected={view.project} onChange={(project) => setView({ project })}
           render={(key) => <ProjectNameText n={nameOf(key)} tag="text" />} />
+        <FilterPopover label="Domain" options={options.domain} selected={view.domain} onChange={(domain) => setView({ domain: domain.filter(isDomain) })} render={domainLabel} />
         <FilterPopover label="Ownership" options={options.ownership} selected={view.ownership} onChange={(ownership) => setView({ ownership })} />
         <FilterPopover label="Freshness" isSingle options={Object.entries(FRESHNESS)} selected={view.freshness ? [view.freshness] : []}
           onChange={([f]) => setView({ freshness: (f as View["freshness"]) ?? null })} />
@@ -89,6 +90,7 @@ export function CatalogueView({ initial }: { initial: CataloguePageData }) {
             Project: <ProjectNameText n={nameOf(p)} />
           </Chip>
         ))}
+        {view.domain.map((d) => <Chip key={d} label={`Domain: ${domainLabel(d)}`} onRemove={() => setView({ domain: view.domain.filter((x) => x !== d) })}>Domain: {domainLabel(d)}</Chip>)}
         {view.freshness && <Chip onRemove={() => setView({ freshness: null })}>{FRESHNESS[view.freshness]}</Chip>}
         {view.content.map((c) => <Chip key={c} onRemove={() => setView({ content: view.content.filter((x) => x !== c) })}>{c}</Chip>)}
         <span className="ml-auto">{formatCount(data.total)} datasets</span>

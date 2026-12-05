@@ -13,7 +13,7 @@ const STEPS = (engine: "claude" | "rules"): { title: string; text: string }[] =>
 
 export function AskSteps({ engine, at, hasFailed = false }: { engine: "claude" | "rules"; at: number; hasFailed?: boolean }) {
   return (
-    <aside aria-label="How Ask Arkiv works" className="rounded-md border border-border-subtle bg-surface p-5">
+    <aside aria-label="How Ask Arkiv works" className="min-w-0 rounded-md border border-border-subtle bg-surface p-5 lg:sticky lg:top-20">
       <h2 className="label text-text-tertiary">How it works</h2>
       <ol className="mt-3">
         {STEPS(engine).map((s, i) => {

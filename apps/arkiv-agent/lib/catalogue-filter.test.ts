@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DatasetRow } from "./catalogue";
-import { matchesQuery } from "./catalogue-filter";
+import { applyView, matchesQuery, viewFromParams, viewToParams } from "./catalogue-filter";
 
 const row = (inferred: boolean): DatasetRow => ({
   name: "alert", description: null, fields: [{ name: "level", type: "str" }],
@@ -18,4 +18,14 @@ describe("matchesQuery with inferred names (design/10 Search)", () => {
     expect(matchesQuery(row(true), "inferred")).toBe(false);
     expect(matchesQuery(row(false), "lookout")).toBe(false);
   });
+});
+
+it("round-trips valid domains and combines them with project filters", () => {
+  const a = { ...row(true), id: "a", domain: "finance" as const };
+  const b = { ...a, id: "b", domain: "game" as const };
+  const c = { ...a, id: "c", project: { ...a.project, label: "another-project" } };
+  const view = viewFromParams(new URLSearchParams({ project: a.project.label, domain: "finance,not-a-domain" }));
+  expect(view.domain).toEqual(["finance"]);
+  expect(viewFromParams(new URLSearchParams(viewToParams(view)))).toEqual(view);
+  expect(applyView([a, b, c], view, () => 0).map((entry) => entry.id)).toEqual(["a"]);
 });

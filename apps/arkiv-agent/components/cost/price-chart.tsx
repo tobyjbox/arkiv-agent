@@ -70,7 +70,7 @@ export function PriceChart({ spot, initialDays }: { spot: GlmPrice | null; initi
   };
 
   return (
-    <section aria-labelledby="glm-usd" className="max-w-[720px] rounded-md border border-border-subtle bg-surface p-4">
+    <section aria-labelledby="glm-usd" className="rounded-md border border-border-subtle bg-surface p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 id="glm-usd" className="label text-text-secondary">GLM / USD</h2>
         {data && now !== undefined && (

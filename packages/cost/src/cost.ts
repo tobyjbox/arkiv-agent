@@ -1,5 +1,5 @@
 import { countTxFees, createsByWallet, readAggregate, readCursor, readTxFees, type TxFeeRow, updatesByWallet } from "@arkiv-agent/db";
-import { type InferredName, inferredNamesByWallet, loadGeneratorOwners, projectsByWallet } from "@arkiv-agent/projects";
+import { type InferredName, type ProjectContact, inferredNamesByWallet, loadGeneratorOwners, projectContactsByProject, projectsByWallet } from "@arkiv-agent/projects";
 import { type FeeModel, type FeeRow, fitFeeModel, GLM_PER_WEI } from "./model.ts";
 
 const BLOCKS_PER_DAY = 43_200;
@@ -62,7 +62,7 @@ function summarize({ rows, model, fittedAt }: Fit): FeeSummary {
 }
 
 /** `inferred`: a wallet project's inferred name (design/10), stored for display; `project` stays the wallet. */
-export type ProjectSpend = { project: string; isLabel: boolean; writes: number; glm: number; perWrite: number; inferred?: InferredName };
+export type ProjectSpend = { project: string; isLabel: boolean; writes: number; glm: number; perWrite: number; inferred?: InferredName; contact?: ProjectContact };
 export type Spend = { days: number; writes: number; glm: number; low: number; high: number; projects: ProjectSpend[]; receipts: number };
 
 type Activity = { creates: { w: string; n: number; bytes: number }[]; updates: { w: string; n: number }[]; load: ReadonlySet<string>; projectOf: Map<string, string>; inferredOf: ReadonlyMap<string, InferredName> };
@@ -104,11 +104,19 @@ export function costAggregates(): [string, FeeSummary | Spend | null][] {
   const load = loadGeneratorOwners();
   const projectOf = projectsByWallet();
   const inferredOf = inferredNamesByWallet();
+  const contacts = f.model ? projectContactsByProject(projectOf) : new Map<string, ProjectContact>();
   const out: [string, FeeSummary | Spend | null][] = [["fees", summarize(f)]];
   for (const days of SPEND_DAYS) {
     const since = days === 0 ? 0 : indexed - days * BLOCKS_PER_DAY;
     const activity = f.model ? { creates: createsByWallet(since), updates: updatesByWallet(since), load, projectOf, inferredOf } : { creates: [], updates: [], load, projectOf, inferredOf };
-    for (const includeLoad of [false, true]) out.push([spendKey(days, includeLoad), estimate(f, days, includeLoad, activity)]);
+    for (const includeLoad of [false, true]) {
+      const spend = estimate(f, days, includeLoad, activity);
+      for (const project of spend?.projects ?? []) {
+        const contact = contacts.get(project.project);
+        if (contact) project.contact = contact;
+      }
+      out.push([spendKey(days, includeLoad), spend]);
+    }
   }
   return out;
 }
