@@ -4,7 +4,7 @@ import { applyLook, type NodeLook, nodeObject, tiltRings } from "./graph-scene";
 
 // The scene draws glows and names on canvases; Node has none, so a bare stand-in that does nothing.
 beforeAll(() => {
-  const ctx = new Proxy({}, { get: (_t, k) => (k === "measureText" ? () => ({ width: 40 }) : k === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+  const ctx = new Proxy({}, { get: (_t, k) => (k === "measureText" ? () => ({ width: 40, actualBoundingBoxLeft: -3, actualBoundingBoxRight: 39, actualBoundingBoxAscent: 12, actualBoundingBoxDescent: 9 }) : k === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
   vi.stubGlobal("document", { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) });
 });
 
@@ -64,5 +64,51 @@ describe("decode map nodes (T31)", () => {
     tiltRings([a, undefined, b], camera);
     expect(parts(a).ring!.quaternion.equals(parts(b).ring!.quaternion)).toBe(true);
     expect(parts(a).ring!.quaternion.equals(new THREE.Quaternion())).toBe(false);
+  });
+});
+
+describe("decode map label hits (T40)", () => {
+  function labelScene() {
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+    const scene = new THREE.Scene();
+    const project = nodeObject(hub({ label: "≈ project" }));
+    const label = parts(project).label!;
+    scene.add(project);
+    camera.position.z = 100;
+    camera.updateMatrixWorld();
+
+    function pick(u: number, v: number) {
+      scene.updateMatrixWorld(true);
+      const point = label.getWorldPosition(new THREE.Vector3());
+      const depth = camera.position.z - point.z;
+      point.x += (u - 0.5) * label.scale.x * depth;
+      point.y += (v - 0.5) * label.scale.y * depth;
+      const ndc = point.project(camera);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), camera);
+      return ray.intersectObjects(scene.children, true).map((hit) => hit.object);
+    }
+    return { scene, project, label, pick };
+  }
+
+  it("hits the inferred label's text and ignores horizontal and vertical canvas padding", () => {
+    const { label, pick } = labelScene();
+    expect(pick(0.5, 0.5)).toEqual([label]);
+    expect(pick(0.17, 0.5)).toEqual([]);
+    expect(pick(0.9, 0.5)).toEqual([]);
+    expect(pick(0.5, 0.18)).toEqual([]);
+    expect(pick(0.5, 0.82)).toEqual([]);
+  });
+
+  it("lets an overlapping nearer planet win and drops the label hit when dimmed", () => {
+    const { scene, project, label, pick } = labelScene();
+    const planet = nodeObject(hub({ radius: 2, isHub: false, isQuiet: true, label: null }));
+    const distance = 20;
+    planet.position.set(0, label.position.y * (1 - distance / 100), distance);
+    scene.add(planet);
+    expect(pick(0.5, 0.5)).toEqual([parts(planet).core, label]);
+    scene.remove(planet);
+    applyLook(project, hub({ isDimmed: true }));
+    expect(pick(0.5, 0.5)).toEqual([]);
   });
 });
