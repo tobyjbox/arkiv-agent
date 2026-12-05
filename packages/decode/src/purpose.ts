@@ -9,7 +9,7 @@ export const ARCHETYPES: Record<Exclude<ArchetypeId, "unclear">, { label: string
   registry: { label: "Registry and records", words: ["registry", "record", "certificate", "license", "document", "doc", "notice", "permit", "deed", "archive", "revision", "ledger", "log", "audit", "entry"] },
   logistics: { label: "Logistics and mobility", words: ["rider", "driver", "eta", "route", "delivery", "shipment", "parcel", "zone", "trip", "vehicle", "dest", "warehouse", "courier", "pickup", "supply"] },
   health: { label: "Health and medicines", words: ["hospital", "patient", "insurer", "medicine", "drug", "clinic", "lab", "dose", "mfr", "pharmacy", "diagnosis", "recall", "batch"] },
-  finance: { label: "Finance and lending", words: ["lender", "loan", "borrower", "interest", "invoice", "salary", "payroll", "asset", "balance", "repay", "wage", "debt", "lease", "rent", "tax",
+  finance: { label: "Finance", words: ["lender", "loan", "borrower", "interest", "invoice", "salary", "payroll", "asset", "balance", "repay", "wage", "debt", "lease", "rent", "tax",
     // Quotes, swaps and settlement (A25): trading data is finance, even next to marketplace words like price or bid.
     "quote", "rfq", "swap", "settle", "settlement", "trade", "fill", "venue", "execution", "notional", "counterparty", "spread", "liquidity", "pool", "slippage", "clearing", "custody",
     // Shared with marketplace: they vote for both, so the distinctive words above decide.
