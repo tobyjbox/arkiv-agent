@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type ActivityRow, aggregatePulse } from "../src/aggregate.ts";
+import { type ActivityRow, aggregatePulse, cohortsOn, type EventCohort } from "../src/aggregate.ts";
 
 const day0 = 20_000;
 const row = (d: number, wallet: string, writes = 1): ActivityRow => ({ day: day0 + d, wallet, writes });
+const iso = (d: number) => new Date((day0 + d) * 86_400_000).toISOString().slice(0, 10);
 const base = {
   projectOf: new Map([["0xa", "alpha"], ["0xb", "beta"], ["0xc", "gamma"]]),
   loadWallets: new Set(["0xload"]),
@@ -41,7 +42,31 @@ describe("aggregatePulse", () => {
   });
 
   it("scores event cohorts from the event day, with silent projects as not writing", () => {
-    const p = aggregatePulse({ ...base, rows, period: 30, today: day0 + 20, events: [{ id: "e", label: "Event", day: new Date(day0 * 86_400_000).toISOString().slice(0, 10), source: "test", projects: ["alpha", "nobody"] }] });
+    const p = aggregatePulse({ ...base, rows, period: 30, today: day0 + 20, events: [{ id: "e", label: "Event", day: iso(0), source: "test", network: "tiramisu", projects: ["alpha", "nobody"] }] });
     expect(p.events[0]!.retention.d7).toEqual({ wrote: 1, reached: 2 });
+  });
+
+  it("shows each network only its own event cohorts", () => {
+    const all: EventCohort[] = [
+      { id: "t", label: "On Tiramisu", day: iso(0), source: "test", network: "tiramisu", projects: ["alpha"] },
+      { id: "r", label: "On Rabdi", day: iso(0), source: "test", network: "rabdi", projects: ["beta"] },
+    ];
+    const ids = (network: string) => aggregatePulse({ ...base, rows, period: 30, today: day0 + 20, events: cohortsOn(all, network) }).events.map((e) => e.id);
+    expect(ids("tiramisu")).toEqual(["t"]);
+    expect(ids("rabdi")).toEqual(["r"]);
+  });
+
+  it("matches a wallet member to its creator-grouped project, and a named member to all its wallets", () => {
+    const creator = `0x${"d".repeat(40)}`;
+    const p = aggregatePulse({ ...base, rows: [...rows, row(9, creator)], period: 30, today: day0 + 20, events: [{
+      id: "e", label: "Event", day: iso(2), source: "test", network: "rabdi",
+      // The creator wallet has no label (a creator-grouped project), written in any case; "Team" is
+      // two labelled wallets (beta, gamma) under one name.
+      projects: [creator.toUpperCase().replace("0X", "0x"), { name: "Team", wallets: ["0xb", "0xc"], search: "team." }],
+    }] });
+    const [solo, team] = p.events[0]!.projects;
+    expect(solo).toMatchObject({ firstDay: day0 + 9, marks: { d7: true, d14: null } });
+    // Team's days are 1 (0xb), 2 and 16 (0xc): D7 (days 9-15 after day 2) had no write, D14 has one.
+    expect(team).toMatchObject({ project: "Team", search: "team.", firstDay: day0 + 1, marks: { d7: false, d14: true } });
   });
 });

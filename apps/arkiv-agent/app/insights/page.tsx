@@ -3,14 +3,14 @@ import { ActivityChart } from "../../components/pulse/activity";
 import { PulseControls } from "../../components/pulse/controls";
 import { RefreshOnChange } from "../../components/pulse/refresh";
 import { Sparkline } from "../../components/ui/sparkline";
-import { dayLabel, getPulse, type Period, PERIODS, WINDOWS } from "@arkiv-agent/pulse";
+import { cohortNetworks, dayLabel, getPulse, type Period, PERIODS, WINDOWS } from "@arkiv-agent/pulse";
 import { estimatedSpend } from "@arkiv-agent/cost";
 import { formatCount } from "../../lib/format";
 import { AboutInfo } from "../../components/ui/about-info";
 import { glm } from "../../lib/glm";
 import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
 import { historyStatus } from "../../lib/history-status";
-import { cliCommand, NETWORKS } from "../../lib/network";
+import { cliCommand, NETWORKS, type NetworkId } from "../../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../../lib/network-links";
 import { HistoryBanner } from "../../components/shell/history-banner";
 import { NotOnNetwork } from "../../components/shell/not-on-network";
@@ -43,8 +43,11 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
   const days = p.days.map((d) => ({ ...d, day: dayLabel(d.day) }));
   const opensIn = (c: (typeof p.cohorts)[number]) =>
     Object.fromEntries((Object.keys(WINDOWS) as (keyof typeof WINDOWS)[]).map((k) => [k, c.retention[k].reached ? null : Math.max(1, Math.min(...c.projects.map((x) => x.day0 + WINDOWS[k][1] + 1 - p.today)))])) as CohortView["opensIn"];
-  const events = network === "tiramisu" ? p.events : [];
-  const cohorts: CohortView[] = [...events, ...p.cohorts].map((c) => ({ id: c.id, label: c.label, source: c.source, projects: c.projects, retention: c.retention, opensIn: opensIn(c) }));
+  // Event cohorts are per network (the indexer keeps each network's own). A network with none points
+  // to the networks that have some.
+  const withCohorts = cohortNetworks().filter((n): n is NetworkId => n in NETWORKS);
+  const elsewhere = withCohorts.includes(network) ? [] : withCohorts;
+  const cohorts: CohortView[] = [...p.events, ...p.cohorts].map((c) => ({ id: c.id, label: c.label, source: c.source, projects: c.projects, retention: c.retention, opensIn: opensIn(c) }));
   const tiles = [
     { label: "Active wallets", value: p.totals.wallets, before: p.previous?.wallets, series: p.days.map((d) => d.wallets), tooltip: "Wallets that created or updated a record in the period." },
     { label: "Active projects", value: p.totals.projects, before: p.previous?.projects, series: p.days.map((d) => d.projects), tooltip: "Projects with a project label (app, project…) that wrote in the period. Wallets without a label count under Active wallets only." },
@@ -96,9 +99,9 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
 
       <section aria-labelledby="retention" className="space-y-3">
         <h2 id="retention" className="text-[20px] font-semibold">Retention</h2>
-        {network !== "tiramisu" && <NotOnNetwork title={`Hackathon cohorts aren't tracked on ${name}.`} line="ArkivAgent has cohort data for Tiramisu only." to="tiramisu" toName={NETWORKS.tiramisu.name} anchor="retention" />}
-        {/* Off Tiramisu the notice above answers "where are the hackathon cohorts", not the event-list hint. */}
-        <Retention cohorts={cohorts} hasEvents={events.length > 0 || network !== "tiramisu"} />
+        {elsewhere[0] && <NotOnNetwork title={`Hackathon cohorts aren't tracked on ${name}.`} line={`ArkivAgent has cohort data for ${elsewhere.map((n) => NETWORKS[n].name).join(" and ")} only.`} to={elsewhere[0]} toName={NETWORKS[elsewhere[0]].name} anchor="retention" />}
+        {/* Where the notice shows, it answers "where are the hackathon cohorts", not the event-list hint. */}
+        <Retention cohorts={cohorts} hasEvents={p.events.length > 0 || elsewhere.length > 0} />
       </section>
 
       <section aria-labelledby="activity" className="space-y-3">

@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "ethglobal-mumbai-2026",
+    "label": "ETHGlobal Mumbai",
+    "day": "2026-11-05",
+    "source": "https://hub.arkiv.network/ecosystem",
+    "network": "rabdi",
+    "projects": [
+      { "name": "AXIS", "wallets": ["0xe7ac45525bd9fec84902371aaa65cf53c7d89909", "0x4ef7b87c31ed098e5e128a27a3a772698ab8dd9b", "0x8b4c77601c4874971d0656b6adc388d83a96e21a"], "search": "axis." },
+      "graphpay",
+      { "name": "Any%", "wallets": ["0x3d3260425cb52f0c6716212274a883337afa3f63", "0xb65bf2156c09883c06e24f08d969d890bc5ea484", "0xda2855662f95b4a02232e3eee445270ec6902f89"], "search": "anypercent." },
+      { "name": "Bid3", "wallets": ["0xcf11cea33b48a48901dd2a03730524a69e64e32d", "0xca499f30eb36b6cd76520b90457e1a3fcbc3242f"], "search": "bid3." },
+      { "name": "GPU Pool", "wallets": ["0xfeb19eb223236427a31b2d909851025abc55db1b", "0xa436022385e651f0d7d2c05882e0b064dc1659d9"], "search": "gpupool." },
+      { "name": "Lookout-Arkiv!", "wallets": ["0x37324a0cc17959ee99233c8552e741519983573e", "0x6046ff995fee7125e7459311a5152c404e73b7df", "0xdf0c705dc965e5c899363515c49ededa4b0e9c8f"], "search": "lookout.v0." },
+      { "name": "Stryde", "wallets": ["0x47d877a30be79e3b1b0926943d675cd22f4b914a", "0xf22ac1607a7f670f70712af792b4a80774394907"], "search": "stryde_" }
+    ]
+  }
+]

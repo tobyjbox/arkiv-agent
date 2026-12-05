@@ -7,7 +7,7 @@ import { NetAnchor } from "../shell/network-context";
 type Marks = { d7: boolean | null; d14: boolean | null; d30: boolean | null };
 export type CohortView = {
   id: string; label: string; source: string;
-  projects: { project: string; marks: Marks }[];
+  projects: { project: string; search?: string; marks: Marks }[];
   retention: Record<keyof Marks, { wrote: number; reached: number }>;
   /** Days until each window first closes for someone in the cohort, when none has. */
   opensIn: Record<keyof Marks, number | null>;
@@ -67,7 +67,7 @@ export function Retention({ cohorts, hasEvents }: { cohorts: CohortView[]; hasEv
           <ul className="max-h-[260px] divide-y divide-border-subtle overflow-auto">
             {c.projects.map((p) => (
               <li key={p.project} className="flex items-center justify-between gap-2 px-4 py-1.5">
-                <NetAnchor href={`/catalogue?q=${encodeURIComponent(p.project)}`} className="truncate font-mono text-[13px] hover:underline">{p.project}</NetAnchor>
+                <NetAnchor href={`/catalogue?q=${encodeURIComponent(p.search ?? p.project)}`} className="truncate font-mono text-[13px] hover:underline">{p.project}</NetAnchor>
                 <span className="flex shrink-0 gap-2 caption">
                   {keys.map((k) => (
                     <span key={k} className="flex items-center gap-0.5" title={`${WINDOW_LABEL[k]} (${WINDOW_DAYS[k]}): ${p.marks[k] === null ? "window not reached" : p.marks[k] ? "wrote" : "did not write"}`}>

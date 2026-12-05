@@ -165,14 +165,15 @@ Tiramisu finding as a statement about Arkiv in general on the Rabdi view.
 
 ### Pattern: "Not on this network"
 
-For the few things that exist on one network only (today: Tiramisu's hackathon cohort data in
-`event-cohorts.json`; later anything else the coder finds).
+For the few things that exist on some networks only (today: hackathon cohorts, which
+`event-cohorts.json` records per network; later anything else the coder finds).
 
 - Inline notice in the place the feature would be, same size as the feature's empty state so the
   layout doesn't jump: `info` tint (01), icon `Info`, title and one line.
-- Copy: **"Hackathon cohorts aren't tracked on Rabdi."** "ArkivAgent has cohort data for Tiramisu
-  only." Then a text button "View on Tiramisu" (switches network and keeps the page and scroll
-  target).
+- Shown only on a network with no cohorts, naming the networks that have them (A24). Copy, today on
+  Tiramisu: **"Hackathon cohorts aren't tracked on Tiramisu."** "ArkivAgent has cohort data for
+  Rabdi only." Then a text button "View on Rabdi" (switches network and keeps the page and scroll
+  target). A network with cohorts shows them in the Retention cohort list, with no notice.
 - Nav items, tabs and page sections never disappear per network. The notice is the answer.
 
 ### Pattern: Ask query limits on Rabdi
@@ -276,8 +277,10 @@ Coder builds against these; QA (T06) verifies them. "Both" means run on Rabdi an
 14. The Financials lifetime finding appears on Rabdi only if computed from Rabdi data.
 
 **Gaps and limits**
-15. Rabdi Insights shows the "Hackathon cohorts aren't tracked on Rabdi" notice where cohorts are on
-    Tiramisu, and "View on Tiramisu" lands on the same section.
+15. The "Hackathon cohorts aren't tracked on <network>" notice shows only on a network with no event
+    cohorts, names the networks that have them, and "View on <network>" lands on the same section.
+    Today (A24): Rabdi Insights lists the ETHGlobal Mumbai cohort with no notice; Tiramisu shows the
+    notice pointing to Rabdi.
 16. On Rabdi, an Ask that compiles to `ne`/NOT, or that filters on a non-indexed attribute, can't be
     run: the chip is marked, the reason is shown next to the run button, and both actions work. No
     such query reaches the node (QA: check requests).
