@@ -1,2 +1,2 @@
 
-- 2026-12-05T15:35:03Z: A28 owner: Decode record rows open a summary pane on the right of the bottom pane (not a modal, not full height). T27 (Coder2, fast). Item: inbox/A28-record-summary-pane.md.
+- 2026-12-05T15:35:37Z: A29 owner: Decode universe view is slow on Rabdi; spike T28 (QA) measures and lists options; owner chooses, build rows after. Item: inbox/A29-universe-view-performance.md.

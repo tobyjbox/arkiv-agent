@@ -166,3 +166,4 @@
 - 2026-12-05T15:31:31Z HANDOFF T26 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board fb41d0c).
 - 2026-12-05T15:35:15Z INBOX A28 adjudicated (amend): Decode record rows open a summary pane on the right of the bottom pane, not a modal. T27 added (Coder2, fast) -> ready; worktree feat/record-summary-pane.
 - 2026-12-05T15:35:15Z HANDOFF T27 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board abd5191).
+- 2026-12-05T15:35:37Z INBOX A29 adjudicated (amend): universe view slow on Rabdi. Spike T28 (QA, frontier) -> ready; options for the owner to choose.
