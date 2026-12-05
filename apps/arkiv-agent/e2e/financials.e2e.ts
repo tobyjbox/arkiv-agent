@@ -16,3 +16,35 @@ test("cost: calculator shows an estimate with its range, keeps inputs in the URL
   await expect(main.getByText(/held-out creates/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("calculator presets update the inputs, estimate and shareable URL", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page, "/financials");
+  const calculator = page.getByRole("region", { name: "What would my app cost?" });
+  const estimate = calculator.getByText("Estimated fees per 30 days").locator("..").locator("p").nth(1);
+  const originalEstimate = await estimate.textContent();
+
+  const writes = calculator.getByLabel("Writes per day", { exact: true });
+  await writes.fill("invalid");
+  await expect(writes).toHaveAttribute("aria-invalid", "true");
+  const writesPresets = calculator.getByRole("group", { name: "Writes per day presets" });
+  await expect(writesPresets.getByRole("button")).toHaveText(["10", "50", "100", "1000"]);
+  const writesPreset = writesPresets.getByRole("button", { name: "50", exact: true });
+  await writesPreset.click();
+  await expect(writes).toHaveValue("50");
+  await expect(writes).toHaveAttribute("aria-invalid", "false");
+  await expect(writesPreset).toHaveAttribute("aria-pressed", "true");
+  await expect(calculator.getByRole("slider", { name: "Writes per day (slider)" })).toHaveAttribute("aria-valuetext", "50 writes per day");
+  await expect(estimate).not.toHaveText(originalEstimate!);
+
+  await calculator.getByRole("group", { name: "Payload size presets" }).getByRole("button", { name: "1 kB", exact: true }).click();
+  await expect(calculator.getByLabel("Payload size", { exact: true })).toHaveValue("1000");
+  await calculator.getByRole("group", { name: "Lifetime presets" }).getByRole("button", { name: "1 hour", exact: true }).click();
+  await expect(calculator.getByLabel("Lifetime", { exact: true })).toHaveValue("1");
+  await expect(calculator.getByLabel("Lifetime unit")).toHaveValue("hours");
+  await expect.poll(() => Object.fromEntries(new URL(page.url()).searchParams), SERVER_RENDER)
+    .toMatchObject({ writes: "50", payload: "1000", lifetime: "1", unit: "hours" });
+  await page.reload();
+  await expect(calculator.getByRole("button", { name: "1 hour", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await calculator.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(await calculator.evaluate((el) => el.clientWidth));
+});
