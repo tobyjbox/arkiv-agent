@@ -24,5 +24,6 @@
 
 ## Progress log
 - 2026-12-05T01:03:30Z M1, M2: ThemeProvider (seeded from the server's cookie read, polite announcer), ThemeMenu in the top bar between ⌘K and sync (hidden below 400 px, 44 px hit area, tooltip, network-picker keyboard model), ThemeFooter radiogroup on every width (44 px targets below 400 px), three ⌘K theme commands, light current-link underline accent-fill-hover. e2e/theme.e2e.ts covers checks 1 to 9 (8/8 on port 3135; 3133 is used by another worktree). Local Tiramisu snapshot copied from the run worktree and migrated (not committed). 725 tests, typecheck, build green.
+- 2026-12-05T01:25:47Z Full e2e 45/46 on 3135 (decode.e2e.ts:52 pre-existing, as on main). Check 16: dark pages vs a scratch build of main e175d72 on the same snapshot, theme button wrapper and footer row hidden: built pages identical apart from live data (Ask results block height, live GLM price and its time); no-index and unknown-network screens differ in 4 Search-box corner pixels (max 5/255). Visual: light menu at 1280 px, footer at 375 px. Check 11 (axe) waits on owner OK to download @axe-core/playwright.
 
 ## Handoff
