@@ -37,5 +37,5 @@
 | T32 | Project Name Inferred B1: naming module | coder | fast | merged 7734ec2 | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T16:00:29Z |
 | T33 | Project Name Inferred B2: Catalogue and search | coder | fast | merged 055eaa3 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T32 | 2026-12-05T19:13:21Z |
 | T34 | Project Name Inferred B3: Decode and Ask | coder2 | fast | draft | — | — | T32, T31, T36 | 2026-12-05T19:06:00Z |
-| T35 | Project Name Inferred B4: Insights and Financials | coder | fast | ready | — | — | T33 | 2026-12-05T19:13:21Z |
+| T35 | Project Name Inferred B4: Insights and Financials | coder | fast | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T33 | 2026-12-05T19:13:39Z |
 | T36 | Decode picker: domain headers read as headings | coder2 | fast | ready | — | — | — | 2026-12-05T19:06:00Z |
