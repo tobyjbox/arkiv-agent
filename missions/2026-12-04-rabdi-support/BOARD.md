@@ -9,7 +9,7 @@
 | T04 | Indexer and DB per network | coder | frontier | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T03, T08, T09 | 2026-12-04T20:31:35Z |
 | T05 | App network switcher, docs | coder2 | frontier | merged | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | T02, T03 | 2026-12-05T00:55:16Z |
 | T06 | QA: both networks, Tiramisu regression | qa | fast | draft | — | — | T05, T12 | 2026-12-04T16:28:18Z |
-| T07 | Security review | security_whitehat | alt-frontier | in-progress | 0/3 | security-whitehat_claude-code_opus-5.5-low | T05 | 2026-12-05T00:56:11Z |
+| T07 | Security review | security_whitehat | alt-frontier | review | 3/3 | security-whitehat_claude-code_opus-5.5-low | T05 | 2026-12-05T00:57:35Z |
 | T08 | Rabdi access key and rate-limit spike | qa | fast | merged | 5/5 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-04T17:15:23Z |
 | T09 | Rabdi attribute decoding | coder2 | frontier | merged | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-04T17:21:18Z |
 | T10 | Light theme design spec (switchable, dark default) | ux_designer | fast | accepted | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-04T17:22:31Z |
