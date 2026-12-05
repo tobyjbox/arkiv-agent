@@ -42,6 +42,20 @@ describe("classifyPurpose", () => {
   it("says unclear on one matching word", () => {
     expect(classifyPurpose(["price", "foo_id"]).archetype).toBe("unclear");
   });
+  // A25: data for quotes, swaps or settlement is finance.
+  it("reads canton-venues' real vocabulary as finance", () => {
+    const p = classifyPurpose(["canton-venues", "execution", "kind", "project", "schema", "src_sha256", "t", "quotecheck"]);
+    expect(p.archetype).toBe("finance");
+    expect(p.evidence).toEqual(["execution", "venue"]);
+  });
+  it("reads quotes, swaps and settlement as finance even with price, bid and offer present", () => {
+    const p = classifyPurpose(["rfq.quotes", "swapId", "settlementTx", "price", "bid", "offer", "seller"]);
+    expect(p.archetype).toBe("finance");
+    expect(p.runnerUp).toBe("marketplace");
+  });
+  it("keeps a shop a marketplace: price and offer alone don't make it finance", () => {
+    expect(classifyPurpose(["shop.listing", "sellerAddr", "buyer", "price", "offer", "cart"]).archetype).toBe("marketplace");
+  });
 });
 
 describe("privacyFlags", () => {
