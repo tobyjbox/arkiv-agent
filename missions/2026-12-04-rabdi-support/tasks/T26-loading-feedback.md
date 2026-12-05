@@ -49,3 +49,4 @@
 - **Deviations:** none from the brief. The loading line has no dataset count ("1,889 datasets" in the example): the count lives in the catalogue build this state is waiting for, so showing it would need another read; left out.
 - **Follow-up noticed (not done):** the catalogue's own refresh bar (catalogue-view.tsx) uses an inline progress animation that ignores prefers-reduced-motion; `.progress-sweep` now exists for it. The top bar's sync status still overflows horizontally on narrow desktop widths (pre-existing on main).
 - **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board aa38d1a).
+- **Notify result:** queued, watcher live, message 0C3C97B9-F189-444B-811A-78C996D340E7.
