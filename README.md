@@ -168,6 +168,12 @@ them once, the pages say so.
 `pnpm index` without `--watch` syncs once and exits. The app still works, and the sync indicator says
 "index not updating" until the indexer runs again.
 
+The indexer prints a status snapshot every 30 seconds and appends the same metrics to
+`data/logs/rabdi-YYYY-MM-DD.jsonl` or `data/logs/tiramisu-YYYY-MM-DD.jsonl`. Each snapshot includes
+the chain head, indexed block, decode queue, successful writes per minute, reused transaction inputs,
+and RPC wait. Files use UTC dates and keep today plus the previous six days for each network.
+One-off runs also write a final snapshot. The terminal continues reporting if file logging fails.
+
 For a production build: `pnpm build`, then `pnpm start`.
 
 ## Settings

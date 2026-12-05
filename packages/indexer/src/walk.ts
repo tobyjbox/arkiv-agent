@@ -34,15 +34,19 @@ export function isHousekeeping(tx: Tx): boolean {
 const chunks = <T>(items: readonly T[], size: number) =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
 
-/** Entity events in [from, to] from blocks and receipts, in chain order: the same result as `readEvents`. */
-export async function walkEvents(lanes: Lanes<BlockReader>, from: bigint, to: bigint, batch = WALK_BATCH): Promise<EntityEvent[]> {
+/** Entity events in chain order, plus the calldata the decoder can reuse for creates and patches. */
+export async function walkEvents(lanes: Lanes<BlockReader>, from: bigint, to: bigint, batch = WALK_BATCH) {
   const numbers = Array.from({ length: Number(to - from + 1n) }, (_, i) => from + BigInt(i));
   const blocks = await Promise.all(chunks(numbers, batch).map((part) =>
     lanes.run(part.length, (c) => Promise.all(part.map((blockNumber) => c.getBlock({ blockNumber, includeTransactions: true }))))));
-  const hashes = blocks.flat().flatMap((b) => b.transactions.filter((tx) => !isHousekeeping(tx)).map((tx) => tx.hash));
+  const transactions = blocks.flat().flatMap((b) => b.transactions.filter((tx) => !isHousekeeping(tx)));
+  const hashes = transactions.map((tx) => tx.hash);
   const receipts = await Promise.all(chunks(hashes, batch).map((part) =>
     lanes.run(part.length, (c) => Promise.all(part.map((hash) => c.getTransactionReceipt({ hash }))))));
   const logs = receipts.flat().filter((r) => r.status === "success")
     .flatMap((r) => r.logs.filter((l) => l.address.toLowerCase() === REGISTRY));
-  return toEvents(parseEventLogs({ abi: ENTITY_EVENTS_ABI, logs: logs as Log[], strict: true }) as unknown as RawLog[]);
+  const events: EntityEvent[] = toEvents(parseEventLogs({ abi: ENTITY_EVENTS_ABI, logs: logs as Log[], strict: true }) as unknown as RawLog[]);
+  const needed = new Set(events.filter((e) => e.kind === "created" || e.kind === "patched").map((e) => e.tx));
+  const inputs = new Map(transactions.filter((tx) => needed.has(tx.hash)).map((tx) => [tx.hash, tx.input]));
+  return { events, inputs };
 }

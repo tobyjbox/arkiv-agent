@@ -3,6 +3,7 @@ import type { Hex } from "viem";
 import type { AttrFormat } from "./abi.ts";
 import { applyWire, emptyState, type EntityState, payloadPreview, schemaSig } from "./attributes.ts";
 import { type DecodedOp, decodeOps } from "./calldata.ts";
+import type { DecodeMetrics } from "./decode-metrics.ts";
 
 /** Fetches a transaction's calldata. Injected so tests run on recorded fixtures. */
 export type InputSource = (tx: Hex) => Promise<Hex>;
@@ -16,6 +17,13 @@ const REDECODE_AFTER_BLOCKS = 150;
 const BUSY_TTL_MS = 5 * 60_000;
 
 type Pending = PendingDecode & { key: Hex; createdTx: Hex };
+type EnricherOptions = {
+  busyCreates?: number;
+  current?: CurrentSource;
+  format?: AttrFormat;
+  cachedInput?: (tx: Hex) => Hex | undefined;
+  metrics?: DecodeMetrics;
+};
 
 /** Over this many creates since `sinceBlock`, an owner is high-volume (Arkiv's load generators). */
 export const BUSY_OWNER_CREATES = 5_000;
@@ -26,8 +34,12 @@ export const BUSY_OWNER_CREATES = 5_000;
  * 1-in-16 sample of their live entities, by key. Everything else keeps its lifecycle only: decoding
  * a week of load-generator writes would take ~12 h at the public rate limit.
  */
-export function createEnricher(db: Sqlite, source: InputSource, { busyCreates = BUSY_OWNER_CREATES, current, format = "tiramisu" }: { busyCreates?: number; current?: CurrentSource; format?: AttrFormat } = {}) {
+export function createEnricher(
+  db: Sqlite, source: InputSource,
+  { busyCreates = BUSY_OWNER_CREATES, current, format = "tiramisu", cachedInput, metrics }: EnricherOptions = {},
+) {
   const store = createDecodeStore(db, REDECODE_AFTER_BLOCKS);
+  const readRpc = metrics?.rpc ?? (<T>(read: () => Promise<T>) => read());
   const write = (key: Hex, state: EntityState, decodedBlock: bigint, feedFloor: bigint) => store.write(key, {
     attrs: state.attrs, contentType: state.contentType, schemaSig: schemaSig(state.attrs),
     payloadBytes: state.payload?.length ?? null, payloadPreview: state.payload ? payloadPreview(state.payload) : null,
@@ -40,22 +52,36 @@ export function createEnricher(db: Sqlite, source: InputSource, { busyCreates = 
   };
 
   /** Decodes up to `limit` entities; returns how many were written and how many failed. */
-  async function run(sinceBlock: bigint, limit: number, feedFloor: bigint) {
+  async function run(sinceBlock: bigint, limit: number, feedFloor: bigint, signal?: AbortSignal) {
+    signal?.throwIfAborted();
     const batch = store.pending(sinceBlock, limit, busy(sinceBlock)) as Pending[];
     const refs = new Map(batch.map((e) => [e.key, store.patchRefs(e.key) as (PatchRef & { tx: Hex })[]]));
     const isHeavy = (key: Hex) => refs.get(key)!.length > MAX_REPLAY_PATCHES;
     const txs = new Set<Hex>(batch.flatMap((e) => [e.createdTx, ...(isHeavy(e.key) ? [] : refs.get(e.key)!.map((p) => p.tx))]));
     const ops = new Map<Hex, DecodedOp[]>();
-    await Promise.all([...txs].map(async (tx) => ops.set(tx, decodeOps(await source(tx)))));
+    await Promise.all([...txs].map(async (tx) => {
+      const cached = cachedInput?.(tx);
+      if (cached !== undefined) metrics?.reused();
+      const input = cached ?? await readRpc(() => source(tx));
+      signal?.throwIfAborted();
+      ops.set(tx, decodeOps(input));
+    }));
 
+    signal?.throwIfAborted();
     let written = 0, failed = 0;
     for (const e of batch) {
       const create = ops.get(e.createdTx)?.[e.createdOp];
-      if (create?.kind !== "create") { store.markUndecodable(e.key); failed++; continue; }
+      if (create?.kind !== "create") {
+        store.markUndecodable(e.key);
+        failed++;
+        metrics?.undecodable();
+        continue;
+      }
       const ps = refs.get(e.key)!;
       const decodedBlock = ps.at(-1)?.block ?? e.createdAtBlock;
       // Heavily patched: read the current state once (falls back to the create's attributes).
-      let state = isHeavy(e.key) && current ? await current(e.key) : null;
+      let state = isHeavy(e.key) && current ? await readRpc(() => current(e.key)) : null;
+      signal?.throwIfAborted();
       if (!state) {
         state = applyWire(emptyState(), create.attributes, format);
         // Heavy and unreadable (e.g. expired): keep the create's attributes rather than retry forever.
@@ -68,6 +94,7 @@ export function createEnricher(db: Sqlite, source: InputSource, { busyCreates = 
       }
       write(e.key, state, decodedBlock, feedFloor);
       written++;
+      metrics?.written();
     }
     return { written, failed, txs: txs.size };
   }

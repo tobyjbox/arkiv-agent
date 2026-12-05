@@ -1,6 +1,6 @@
 import { FEED_WINDOW_BLOCKS, type IndexStore as Store, type SyncRow } from "@arkiv-agent/db";
-import type { EntityEvent } from "./chain.ts";
-import type { ChainReader } from "./reader.ts";
+import type { Hex } from "viem";
+import type { ChainReader, ChainSpan } from "./reader.ts";
 
 /** Feed rows older than the window are never written, so a backfill does not flood the feed. */
 export const feedFloor = (head: bigint) => (head > FEED_WINDOW_BLOCKS ? head - FEED_WINDOW_BLOCKS : 0n);
@@ -10,6 +10,7 @@ export const CONFIRMATIONS = 2n;
 
 export type SyncResult = { from: bigint; to: bigint; head: bigint; events: number };
 export type Progress = (p: { to: bigint; target: bigint; events: number }) => void;
+type SyncOptions = { onProgress?: Progress; rememberInputs?: (inputs: ReadonlyMap<Hex, Hex>) => void };
 
 /**
  * Refuses an index built on another chain: a testnet reset keeps the chain id, not block 0. Also
@@ -30,7 +31,7 @@ export async function openChain(reader: ChainReader, store: Store): Promise<Sync
 }
 
 /** Replays entity events from the cursor to the confirmed head. Safe to stop and re-run at any point. */
-export async function syncEvents(reader: ChainReader, store: Store, state: SyncRow, onProgress?: Progress): Promise<SyncResult> {
+export async function syncEvents(reader: ChainReader, store: Store, state: SyncRow, { onProgress, rememberInputs }: SyncOptions = {}): Promise<SyncResult> {
   const head = await reader.head();
   const target = head - CONFIRMATIONS;
   const floor = feedFloor(target);
@@ -38,22 +39,23 @@ export async function syncEvents(reader: ChainReader, store: Store, state: SyncR
   const end = (start: bigint) => (start + reader.span - 1n < target ? start + reader.span - 1n : target);
   let events = 0;
   // Read up to `lookahead` spans ahead while the oldest is written, in order.
-  const pending: { to: bigint; events: Promise<EntityEvent[]> }[] = [];
+  const pending: { to: bigint; read: Promise<ChainSpan> }[] = [];
   let next = from;
   const fill = () => {
     while (next <= target && pending.length <= reader.lookahead) {
       const to = end(next);
-      const read = reader.events(next, to, head);
+      const read = reader.readSpan(next, to, head);
       read.catch(() => {}); // awaited in order below; this only stops an unhandled-rejection warning
-      pending.push({ to, events: read });
+      pending.push({ to, read });
       next = to + 1n;
     }
   };
   fill();
   for (let span = pending.shift(); span; span = pending.shift()) {
-    const batch = await span.events;
+    const { events: batch, inputs } = await span.read;
     fill();
     store.applySpan(batch, span.to, floor, { ...state, chainHead: head, syncedAtMs: BigInt(Date.now()) });
+    if (inputs?.size) rememberInputs?.(inputs);
     events += batch.length;
     onProgress?.({ to: span.to, target, events });
   }
