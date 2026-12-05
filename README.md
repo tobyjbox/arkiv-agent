@@ -74,7 +74,7 @@ ArkivAgent reads Rabdi and Tiramisu, one at a time, and never mixes them on a pa
 
 ## Screens
 
-The four screens in the top bar, plus the page for a single dataset. Captured on 29 Oct 2026 from a
+The four screens in the top bar, plus the page for a single dataset. Captured on 5 Dec 2026 from a
 local index of the Tiramisu testnet, at 1280 px in dark mode.
 
 ### Data catalogue (`/catalogue`)

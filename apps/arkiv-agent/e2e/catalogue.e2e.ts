@@ -1,10 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
-import { open, SERVER_RENDER, at } from "./open";
+import { open, SERVER_RENDER, at, E2E_NETWORK } from "./open";
 
 /** Fails the test on any console error (hydration mismatches surface here). */
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // Real Chrome asks for /favicon.ico, which the app does not serve: not an app error.
+  page.on("console", (m) => m.type() === "error" && !m.location().url.endsWith("/favicon.ico") && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   return errors;
 }
@@ -37,7 +38,7 @@ test("dataset detail shows schema, activity, records and a runnable snippet", as
   await open(page, href!);
   await expect(page).toHaveURL(/\/catalogue\/[0-9a-f]{12}(\?|$)/);
   const datasetName = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
-  await expect(page).toHaveTitle(`${datasetName} · ArkivAgent`);
+  await expect(page).toHaveTitle(`${datasetName} · ${E2E_NETWORK === "rabdi" ? "Rabdi" : "Tiramisu"} · ArkivAgent`);
   for (const name of ["Schema", "Activity", "Recent records", "Read this dataset"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }

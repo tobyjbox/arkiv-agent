@@ -5,7 +5,8 @@ const tryAsking = (main: Locator) => main.getByRole("group", { name: "Try asking
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // Real Chrome asks for /favicon.ico, which the app does not serve: not an app error.
+  page.on("console", (m) => m.type() === "error" && !m.location().url.endsWith("/favicon.ico") && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   return errors;
 }

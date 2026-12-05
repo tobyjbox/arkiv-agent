@@ -57,7 +57,7 @@ export function NetworkPicker() {
         onClick={() => (isOpen ? close() : open())}
         onKeyDown={onChipKey}
         data-testid="network-chip"
-        className="relative flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-raised px-2.5 text-text-primary before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-['']"
+        className="relative flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-raised px-2.5 text-text-primary before:absolute before:-inset-x-[5px] before:-inset-y-[7px] before:content-['']"
       >
         <span className="font-medium">{name}</span>
         <span className="hidden text-text-secondary sm:inline">testnet</span>
