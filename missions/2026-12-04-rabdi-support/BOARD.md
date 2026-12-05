@@ -19,4 +19,4 @@
 | T14 | Network scope hardening (T07 L1, I1) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T01:05:10Z |
 | T15 | History badge: throughput and ETA | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:49:07Z |
 | T16 | Decode map search: find a cluster and zoom | coder2 | frontier | ready | — | — | — | 2026-12-05T10:49:56Z |
-| T17 | Remove footer theme switcher | coder | fast | claimed | 0/2 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:54:45Z |
+| T17 | Remove footer theme switcher | coder | fast | blocked | 1/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:56:55Z |
