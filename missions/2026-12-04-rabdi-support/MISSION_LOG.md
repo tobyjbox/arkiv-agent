@@ -107,3 +107,4 @@
 - 2026-12-05T10:54:33Z NUDGE T17 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-05T10:59:33Z INBOX A20 accepted: T18 project picker group by domain (coder2, draft until T16 merges).
 - 2026-12-05T10:59:33Z T17 blocked (decision): phones below 400 px would lose the theme control; options A-D surfaced to owner.
+- 2026-12-05T11:01:38Z HANDOFF T06@f367c50 detected: row review 4/4 by arkiv-agent_QA_claude-code_opus-5.5-low (branch copy); handoff review/qa-both:tasks/T06-qa.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
