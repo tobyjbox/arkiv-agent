@@ -58,8 +58,8 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, isPen
     update(id, (t) => ({ run: more ? { ...t.run!, isLoadingMore: true } : EMPTY_RUN }));
     const r = await runApi(net, { plan: result.plan, ...(more && { cursor: more.cursor, block: more.block }) });
     if (!r.ok) {
-      update(id, (t) => ({ run: { ...(t.run ?? EMPTY_RUN), status: "failed", failure: { kind: r.kind, message: r.message }, isLoadingMore: false } }));
-      setAnnouncement(r.kind === "timeout" ? r.message : "The query failed.");
+      update(id, (t) => ({ run: { ...(t.run ?? EMPTY_RUN), status: "failed", failure: { kind: r.kind, message: r.message, ...(r.retryAfterS !== undefined && { retryAfterS: r.retryAfterS }) }, isLoadingMore: false } }));
+      setAnnouncement(r.kind === "timeout" || r.kind === "unreachable" ? r.message : r.kind === "rate-limited" ? `${r.message} Retry unlocks in ${r.retryAfterS ?? 20} seconds.` : "The query failed.");
       return;
     }
     update(id, (t) => {

@@ -179,12 +179,35 @@ function NoResults({ result, onRemove }: { result: Interpreted; onRemove: (path:
   );
 }
 
+/** Seconds left of a rate limit's wait, counting down from when the failure arrived (design/08 check 20). */
+function useCountdown(seconds: number | undefined): number {
+  const [left, setLeft] = useState(seconds ?? 0);
+  useEffect(() => {
+    if (!seconds) { setLeft(0); return; }
+    const end = Date.now() + seconds * 1000;
+    setLeft(seconds);
+    const t = setInterval(() => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); setLeft(s); if (s === 0) clearInterval(t); }, 250);
+    return () => clearInterval(t);
+  }, [seconds]);
+  return left;
+}
+
 function RunFailure({ failure, onRetry }: { failure: Failure; onRetry: () => void }) {
+  const isWait = failure.kind === "rate-limited";
+  const left = useCountdown(isWait ? failure.retryAfterS ?? 20 : undefined);
   if (failure.kind === "invalid") return <p className="px-4 py-5 text-danger">This query can't run: {failure.message}</p>;
+  const isLocked = isWait && left > 0;
   return (
-    <div className="m-4 flex flex-wrap items-center gap-3 rounded-md px-4 py-3 tint-danger">
-      <span>{failure.kind === "rpc" ? `Arkiv returned an error: ${failure.message}` : failure.message} The Query and TypeScript tabs still work.</span>
-      <button type="button" onClick={onRetry} className="ml-auto inline-flex items-center gap-1.5 rounded-sm border border-danger/40 px-2.5 py-1 hover:bg-danger/10"><RotateCw size={13} aria-hidden /> Retry</button>
+    <div className={`m-4 flex flex-wrap items-center gap-3 rounded-md px-4 py-3 ${isWait ? "tint-warn" : "tint-danger"}`} data-testid="run-failure">
+      <span>
+        {failure.kind === "rpc" ? `Arkiv returned an error: ${failure.message}` : failure.message}
+        {isWait && (isLocked ? <> Try again in <span className="tabular-nums" data-testid="retry-countdown">{left}</span> s.</> : " You can try again now.")}
+        {" "}The Query and TypeScript tabs still work.
+      </span>
+      <button type="button" onClick={onRetry} disabled={isLocked} aria-disabled={isLocked}
+        className={`ml-auto inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 disabled:cursor-not-allowed disabled:opacity-50 ${isWait ? "border-warn/40 enabled:hover:bg-warn/10" : "border-danger/40 hover:bg-danger/10"}`}>
+        <RotateCw size={13} aria-hidden /> {isLocked ? `Retry in ${left} s` : "Retry"}
+      </button>
     </div>
   );
 }
