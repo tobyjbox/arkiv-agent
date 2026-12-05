@@ -65,24 +65,25 @@ function Overview({ decode, onSelect }: { decode: Decode; onSelect: (id: string)
           {decoded.slice(0, 14).map((p) => <PickRow key={p.id} p={p} onSelect={onSelect} showDomain />)}
         </ul>
       ) : (
-        <div className="mt-3 space-y-4" data-testid="picker-domains">
-          {groups.map((g) => {
+        <div className="mt-3" data-testid="picker-domains">
+          {groups.map((g, i) => {
             const isOpen = open.has(g.archetype);
             const headId = `domain-${g.archetype}`;
             return (
-              <section key={g.archetype} aria-labelledby={headId}>
-                <h3 id={headId} className="flex items-center gap-2 px-2 label text-text-secondary">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ARCHETYPE_COLOR[g.archetype] }} aria-hidden />
+              // A heading, not one more row (A32): no dot, its text at the rows' dot edge so the names sit
+              // indented under it, quiet label type, and 24 px with a rule (12 + 1 + 12) between groups.
+              <section key={g.archetype} aria-labelledby={headId} className={i > 0 ? "mt-3 border-t border-border-subtle pt-3" : undefined}>
+                <h3 id={headId} className="flex items-center gap-2 px-2 label text-text-tertiary">
                   <span className="min-w-0 flex-1 truncate">{ARCHETYPE_LABEL(g.archetype)}</span>
-                  <span className="tabular-nums text-text-tertiary" aria-label={`${g.projects.length} project${g.projects.length === 1 ? "" : "s"}`}>{formatCount(g.projects.length)}</span>
+                  <span className="shrink-0 text-right tabular-nums" aria-label={`${g.projects.length} project${g.projects.length === 1 ? "" : "s"}`}>{formatCount(g.projects.length)}</span>
                 </h3>
-                <ul className="mt-1 space-y-1">
+                <ul className="mt-2 space-y-1">
                   {(isOpen ? g.projects : g.projects.slice(0, GROUP_PREVIEW)).map((p) => <PickRow key={p.id} p={p} onSelect={onSelect} showDomain={false} />)}
                 </ul>
                 {g.projects.length > GROUP_PREVIEW && (
                   <button type="button" aria-expanded={isOpen}
                     onClick={() => setOpen((prev) => { const next = new Set(prev); if (next.has(g.archetype)) next.delete(g.archetype); else next.add(g.archetype); return next; })}
-                    className="caption mt-0.5 min-h-11 px-2 text-accent hover:underline min-[400px]:min-h-0 min-[400px]:py-1">
+                    className="caption mt-0.5 min-h-11 pl-6 pr-2 text-accent hover:underline min-[400px]:min-h-0 min-[400px]:py-1">
                     {isOpen ? "Show fewer" : `Show all ${formatCount(g.projects.length)}`}
                   </button>
                 )}
