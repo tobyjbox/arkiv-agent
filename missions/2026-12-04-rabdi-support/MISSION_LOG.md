@@ -174,3 +174,4 @@
 - 2026-12-05T15:43:00Z HANDOFF T28@63ef917 detected: row review by arkiv-agent_QA_claude-code_opus-5.5-low (board 2c77fb5 on worker branch); handoff review/universe-perf:tasks/T28-universe-perf-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T15:43:00Z HANDOFF T28@63ef917 adjudicated: accepted (spike, no code); task file integrated 87130fa; row -> accepted. Measurements on both networks incl. 4x CPU; 8 options ranked; recommended 2,3,1,6 as one small build row, then owner decides 4(+5). Options to owner.
 - 2026-12-05T15:43:00Z HANDOFF T28@63ef917 dispatched: none eligible (build rows wait for owner choice)
+- 2026-12-05T15:44:07Z HANDOFF T27@bb61b04 detected: row review 5/5 by arkiv-agent_coder2_claude-code_opus-5.5-med (board 8438f1d on worker branch); handoff feat/record-summary-pane:tasks/T27-record-summary-pane.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
