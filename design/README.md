@@ -13,6 +13,7 @@ Dark by default, with a switchable light theme (09). Specs, not code: Coder lift
 | [07-decode-progress.md](07-decode-progress.md) | T25: catalogue decode progress bar (replaces the amber banner), states, data needs, motion, 375 px, a11y |
 | [08-network-switcher.md](08-network-switcher.md) | Rabdi mission T02: network picker, URL and persistence, per-network links and copy, gaps, indexing, rate limits, acceptance checks |
 | [09-light-theme.md](09-light-theme.md) | Rabdi mission T10: light theme from the arkiv.network palette, light token table with contrast ratios, theme switch (dark default), persistence without flash, acceptance checks |
+| [10-project-name-inferred.md](10-project-name-inferred.md) | Rabdi mission T30: how an inferred project name is marked (≈ + tag), evidence, inventory of every place a project shows, links, search, sorting, collisions, QA checks |
 
 ## Rationale in brief
 

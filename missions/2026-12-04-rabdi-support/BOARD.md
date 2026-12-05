@@ -1,4 +1,4 @@
-**Mission progress:** 30 tasks — 22 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27) · 5 accepted (T06, T07, T10, T22, T28) · 1 claimed (T26) · 2 ready (T29, T30) · updated 2026-12-05T15:44:54Z
+**Mission progress:** 30 tasks — 22 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27) · 6 accepted (T06, T07, T10, T22, T28, T30) · 1 claimed (T26) · 1 ready (T29) · updated 2026-12-05T15:44:54Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -32,4 +32,4 @@
 | T27 | Decode record summary in a side pane | coder2 | fast | merged 8b47ae7 | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T15:44:54Z |
 | T28 | Spike: Decode universe view performance | qa | frontier | accepted | 4/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T15:43:00Z |
 | T29 | Spike: Project Name Inferred, inference rules | coder | frontier | ready | — | — | — | 2026-12-05T15:41:52Z |
-| T30 | UX spec: showing Project Name Inferred | ux_designer | fast | ready | — | — | — | 2026-12-05T15:41:52Z |
+| T30 | UX spec: showing Project Name Inferred | ux_designer | fast | accepted | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-05T15:46:03Z |
