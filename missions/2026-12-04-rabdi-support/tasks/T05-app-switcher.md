@@ -31,6 +31,7 @@
 - 2026-12-05T00:50:13Z notify intent: T05 review candidate 0ccef12 (board cb7e2bd) -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge (kind review); attempt 1, pending.
 - 2026-12-05T00:50:19Z notify result: attempt 1 queued (ak-nudge message F751CB0E-AADE-420B-9633-3CC7F75F5431, watcher live). Queued only; not delivered or acknowledged.
 - 2026-12-05T00:53:19Z F05-01: merged main (T11 light theme) in f9d5f79; conflicts resolved as the finding says (dataset page accent-fill button, layout theme cookie + data-theme, palette light:shadow-soft); picker popover light:shadow-soft. 725 tests, typecheck, build green; e2e 37/38 (decode.e2e.ts:52 pre-existing).
+- 2026-12-05T00:53:27Z notify intent: T05 review candidate 1f48bd3 (board 7ba12b1) -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge (kind review); attempt 1, pending.
 
 ## Handoff
 
