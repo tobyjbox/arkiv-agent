@@ -3,12 +3,12 @@ import { readDb } from "./read.ts";
 import type { Sqlite } from "./sqlite.ts";
 
 /** One stored attribute: entity key, name, type tag, canonical text value, indexed (1, or 0 for a Rabdi attribute the node does not index). */
-export type AttributeRow = { k: string; n: string; t: string; v: string; i: 0 | 1 };
+export type AttributeRow = [key: string, name: string, type: string, value: string, indexed: 0 | 1];
 
 /** Attributes of the entities in the catalogue's scope, streamed. */
 export function catalogueAttributes(sinceBlock: number, db: Sqlite = readDb()): Iterable<AttributeRow> {
-  return db.prepare(`SELECT a.entityKey AS k, a.name AS n, a.type AS t, a.value AS v, a.indexed AS i FROM "Attribute" a JOIN "Entity" e ON e.key = a.entityKey WHERE ${catalogueScope(sinceBlock)}`)
-    .iterate() as Iterable<AttributeRow>;
+  return db.prepare(`SELECT a.entityKey, a.name, a.type, a.value, a.indexed FROM "Attribute" a JOIN "Entity" e ON e.key = a.entityKey WHERE ${catalogueScope(sinceBlock)}`)
+    .raw(true).iterate() as Iterable<AttributeRow>;
 }
 
 /** Text attributes among `fields` whose value equals `text`, ignoring case (at most 5,000). */

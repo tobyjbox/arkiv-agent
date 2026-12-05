@@ -1,4 +1,4 @@
-import { datasetPredicates, datasetSnippet, getDataset, loadCatalogue, rabdiSnippet, recentRecords } from "@arkiv-agent/catalogue";
+import { datasetPredicates, datasetSnippet, rabdiSnippet } from "@arkiv-agent/catalogue";
 import { AlertTriangle, ExternalLink, Sparkles } from "lucide-react";
 import { NetLink } from "../../../components/shell/network-context";
 import type { Metadata } from "next";
@@ -11,28 +11,24 @@ import { DatasetLive } from "../../../components/dataset/dataset-live";
 import { SchemaTable } from "../../../components/dataset/schema-table";
 import { SdkSnippet } from "../../../components/dataset/sdk-snippet";
 import { CopyButton } from "../../../components/ui/copy-button";
+import { catalogueQuery } from "../../../lib/catalogue-service";
 import { isIndexReady, pageNetwork, onPageIndex } from "../../../lib/db";
 import { BLOCK_SECONDS, formatCount, middle, percent } from "../../../lib/format";
 import { titled } from "../../../lib/metadata";
 import { dataExplorerQuery } from "../../../lib/network-links";
-import { labelSet, plainName, projectName, signalOf } from "../../../lib/project-name";
+import { plainName, projectName, signalOf } from "../../../lib/project-name";
 import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../../../components/ui/project-name";
 
 export const dynamic = "force-dynamic";
 
 /** One lookup per request, shared by the title and the page. */
-const datasetFor = cache(getDataset);
-/** The dataset's project as design/10 names it; real labels from the whole catalogue decide collisions. */
-const nameFor = cache((id: string) => {
-  const d = datasetFor(id)?.dataset;
-  return d ? projectName(d.project, labelSet(loadCatalogue().datasets.map((x) => x.project))) : null;
-});
+const datasetFor = cache((id: string) => catalogueQuery("datasetPage", id));
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   if (!(await isIndexReady())) return {};
   const { id } = await params;
   const detail = await onPageIndex(() => datasetFor(id));
-  const name = await onPageIndex(() => nameFor(id));
+  const name = detail ? projectName(detail.dataset.project, new Set(detail.labels)) : null;
   // An inferred project leads the title in its plain form, so a tab never shows the guess unmarked.
   return titled(!detail ? "Dataset not found" : name?.kind === "inferred" ? `${plainName(name)} · ${detail.dataset.name}` : detail.dataset.name);
 }
@@ -40,12 +36,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 async function renderDatasetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
   if (!(await isIndexReady())) return null;
   const { id } = await params;
-  const detail = datasetFor(id);
+  const detail = await datasetFor(id);
   // Arrived by a network switch and this network hasn't got it: its catalogue, saying so (design/08 §1).
   if (!detail && (await searchParams).switched === "1") redirect(onNetwork("/catalogue?missing=1", await pageNetwork()));
   if (!detail) notFound();
   const { dataset: d, chainHead, activity } = detail;
-  const live = { dataset: d, chainHead, records: recentRecords(id) };
+  const live = { dataset: d, chainHead, records: detail.records };
   const network = await pageNetwork();
   // Rabdi reads through SDK 1.0, so its snippet is 1.0 code, never Tiramisu's 0.8.1 (design/08 §2).
   const snippet = network === "rabdi" && !d.unqueryable
@@ -53,7 +49,7 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
     : datasetSnippet(d);
   const explorer = dataExplorerQuery(network, snippet.query);
   const isActive = (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
-  const name = nameFor(id)!;
+  const name = projectName(d.project, new Set(detail.labels));
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 pb-10 pt-8 sm:px-6">

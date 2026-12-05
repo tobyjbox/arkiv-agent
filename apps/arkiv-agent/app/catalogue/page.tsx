@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { CatalogueView } from "../../components/catalogue/catalogue-view";
-import { getCatalogueData } from "../../lib/catalogue";
+import { cataloguePage, getCatalogueData } from "../../lib/catalogue";
 import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
 import { cliCommand, NETWORKS } from "../../lib/network";
 import { titled } from "../../lib/metadata";
@@ -9,12 +9,17 @@ export const dynamic = "force-dynamic";
 export const generateMetadata = () => titled("Data catalogue");
 
 /** Server-rendered first paint (no skeleton); the client view keeps it live. */
-async function renderCataloguePage({ searchParams }: { searchParams: Promise<{ missing?: string }> }) {
+async function renderCataloguePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!(await isIndexReady())) return null;
-  const data = getCatalogueData();
+  const search = await searchParams;
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(search)) {
+    for (const item of typeof value === "string" ? [value] : value ?? []) params.append(key, item);
+  }
+  const data = cataloguePage(await getCatalogueData(), params);
   const network = await pageNetwork();
   const name = NETWORKS[network].name;
-  const isMissing = (await searchParams).missing === "1";
+  const isMissing = search.missing === "1";
   return (
     <div className="mx-auto max-w-[1280px] space-y-8 px-4 pb-10 pt-10 sm:px-6">
       <header>
@@ -37,6 +42,6 @@ async function renderCataloguePage({ searchParams }: { searchParams: Promise<{ m
 }
 
 /** Every index read in the page runs on the network its URL names (T04 index per network). */
-export default async function CataloguePage(props: { searchParams: Promise<{ missing?: string }> }) {
+export default async function CataloguePage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return onPageIndex(() => renderCataloguePage(props));
 }

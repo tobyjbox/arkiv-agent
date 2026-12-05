@@ -1,4 +1,4 @@
-import { getOrCreateDescription } from "@arkiv-agent/catalogue";
+import { catalogueQuery } from "../../lib/catalogue-service";
 import { Sparkles } from "lucide-react";
 import { headers } from "next/headers";
 import { onPageIndex } from "../../lib/db";
@@ -11,7 +11,7 @@ export async function AiSummary({ id }: { id: string }) {
   // Only a visit from ArkivAgent itself (or typed into the address bar) may call the model.
   const site = (await headers()).get("sec-fetch-site");
   // Rendered after the page, outside its index scope: scope its own read.
-  const state = await onPageIndex(() => getOrCreateDescription(id, undefined, { allowNew: site === null || site === "same-origin" || site === "none" }));
+  const state = await onPageIndex(() => catalogueQuery("description", id, site === null || site === "same-origin" || site === "none"));
   if (state.status !== "ready") {
     return (
       <div className="rounded-md border border-border-default bg-surface p-5 text-text-secondary">

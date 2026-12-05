@@ -16,8 +16,8 @@ export function viewFromParams(p: URLSearchParams): View {
   const fresh = p.get("fresh");
   return {
     q: p.get("q") ?? "", project: list("project"), ownership: list("own"), content: list("ct"),
-    freshness: fresh && fresh in FRESHNESS ? (fresh as Freshness) : null,
-    sort: sort && sort in SORTS ? (sort as Sort) : "active", showLoadGen: p.get("lg") === "1",
+    freshness: fresh && Object.hasOwn(FRESHNESS, fresh) ? (fresh as Freshness) : null,
+    sort: sort && Object.hasOwn(SORTS, sort) ? (sort as Sort) : "active", showLoadGen: p.get("lg") === "1",
   };
 }
 

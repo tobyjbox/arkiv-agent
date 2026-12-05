@@ -1,77 +1,84 @@
 "use client";
 
 import { type RefObject, useEffect, useRef, useState } from "react";
-import type { CatalogueData, DatasetRow } from "../../lib/catalogue";
+import type { CataloguePageData, DatasetRow } from "../../lib/catalogue";
 import { useNetHref } from "../shell/network-context";
 
 const FLASH_MS = 2_000;
-/** Pattern 4 batch rule: more changes than this in one tick are applied without per-row motion. */
 const MAX_ANIMATED = 8;
 const ANNOUNCE_EVERY_MS = 30_000;
-
 type Flash = "new" | "changed";
+const NO_FLASHES = new Map<string, Flash>();
 const isChanged = (a: DatasetRow, b: DatasetRow) => a.liveCount !== b.liveCount || a.writes24h !== b.writes24h || a.lastWriteBlock !== b.lastWriteBlock;
 
-/**
- * Keeps the list in step with the index: refetches when the change feed moves, flashes what
- * changed, and holds updates while the pointer or focus is in the list, or it is scrolled (no
- * reorder under the hand). `list` is the list's scroll pane.
- */
-export function useLiveRows(initial: CatalogueData, version: number, list: RefObject<HTMLElement | null>) {
+type Update = { source: CataloguePageData; data: CataloguePageData; diff: Map<string, Flash> };
+
+/** Refresh only the visible page. A navigation retires results and held updates from the old URL. */
+export function useLiveRows(initial: CataloguePageData, query: string, version: number, list: RefObject<HTMLElement | null>) {
   const net = useNetHref();
-  const [data, setData] = useState(initial);
-  const [flashes, setFlashes] = useState(new Map<string, Flash>());
-  const [held, setHeld] = useState<{ next: CatalogueData; diff: Map<string, Flash> } | null>(null);
-  const [isRefreshing, setRefreshing] = useState(false);
+  const params = new URLSearchParams(query);
+  params.set("paged", "1");
+  const url = net(`/api/catalogue?${params}`);
+  const [applied, setApplied] = useState<Update | null>(null);
+  const [held, setHeld] = useState<Update | null>(null);
+  const [refreshing, setRefreshing] = useState<CataloguePageData | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const data = applied?.source === initial ? applied.data : initial;
   const current = useRef(data);
   current.current = data;
+  const requested = useRef({ source: initial, version });
   const tally = useRef({ datasets: 0, at: Date.now() });
 
-  const apply = (next: CatalogueData, diff: Map<string, Flash>) => {
-    setData(next);
+  const apply = (update: Update) => {
+    const next = update.diff.size <= MAX_ANIMATED ? update : { ...update, diff: NO_FLASHES };
+    setApplied(next);
     setHeld(null);
-    if (diff.size === 0 || diff.size > MAX_ANIMATED) return;
-    setFlashes(diff);
-    setTimeout(() => setFlashes(new Map()), FLASH_MS);
+    if (next.diff.size) setTimeout(() => setApplied((active) => active === next ? { ...next, diff: NO_FLASHES } : active), FLASH_MS);
   };
 
   useEffect(() => {
-    if (version === 0) return;
-    let isStale = false;
-    setRefreshing(true);
-    void fetch(net("/api/catalogue"), { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<CatalogueData>) : null))
+    const prior = requested.current;
+    requested.current = { source: initial, version };
+    if (prior.source !== initial || prior.version === version || version === 0) return;
+    const controller = new AbortController();
+    setRefreshing(initial);
+    void fetch(url, { cache: "no-store", signal: controller.signal })
+      .then((response) => response.ok ? response.json() as Promise<CataloguePageData> : null)
       .then((next) => {
-        if (!next || isStale) return;
-        const before = new Map(current.current.rows.map((r) => [r.id, r]));
+        if (!next || controller.signal.aborted) return;
+        const previous = current.current;
+        const equivalentPage = next.page === previous.page;
+        const before = new Map(previous.rows.map((row) => [row.id, row]));
         const diff = new Map<string, Flash>();
-        for (const r of next.rows) {
-          const old = before.get(r.id);
-          if (!old) diff.set(r.id, "new");
-          else if (isChanged(old, r)) diff.set(r.id, "changed");
+        if (equivalentPage) for (const row of next.rows) {
+          const old = before.get(row.id);
+          if (!old) diff.set(row.id, "new");
+          else if (isChanged(old, row)) diff.set(row.id, "changed");
         }
-        tally.current.datasets += [...diff.values()].filter((f) => f === "new").length;
+        tally.current.datasets += Math.max(0, next.summary.datasets - previous.summary.datasets);
         if (Date.now() - tally.current.at > ANNOUNCE_EVERY_MS && tally.current.datasets > 0) {
           setAnnouncement(`${tally.current.datasets} new datasets since the last update.`);
           tally.current = { datasets: 0, at: Date.now() };
         }
         const el = list.current;
         const isUserInList = !!el && (el.matches(":hover") || el.contains(document.activeElement) || el.scrollTop > 0);
-        if (isUserInList && diff.size) setHeld({ next, diff });
-        else apply(next, diff);
-      })
-      .finally(() => !isStale && setRefreshing(false));
-    return () => { isStale = true; };
-  }, [version, list]);
+        const update = { source: initial, data: next, diff };
+        if (isUserInList && diff.size) setHeld(update);
+        else apply(update);
+      }).catch(() => { /* The current page stays readable while a later poll retries. */ })
+      .finally(() => { if (!controller.signal.aborted) setRefreshing(null); });
+    return () => controller.abort();
+  }, [version, url, initial, list]);
 
+  const pending = held?.source === initial ? held : null;
   return {
-    data, flashes, isRefreshing, announcement,
-    pending: held?.diff.size ?? 0,
+    data, flashes: applied?.source === initial ? applied.diff : NO_FLASHES,
+    isRefreshing: refreshing === initial, announcement,
+    pending: pending?.diff.size ?? 0,
     applyPending: () => {
-      if (!held) return;
-      apply(held.next, held.diff);
-      list.current?.scrollTo({ top: 0, behavior: "smooth" });
+      if (!pending) return;
+      apply(pending);
+      list.current?.scrollTo({ top: 0 });
     },
   };
 }

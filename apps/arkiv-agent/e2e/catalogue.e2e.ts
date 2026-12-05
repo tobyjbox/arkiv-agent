@@ -30,6 +30,29 @@ test("catalogue list renders live data, filters through the URL, and syncs", asy
   expect(errors).toEqual([]);
 });
 
+test("catalogue renders a bounded page and searches datasets beyond it", async ({ page }) => {
+  await open(page, "/catalogue");
+  const main = page.locator("#main");
+  const rows = main.locator("tbody tr");
+  const pages = main.getByRole("navigation", { name: "Catalogue pages" });
+  await expect(rows).toHaveCount(50);
+  const first = await rows.first().locator("a").first().getAttribute("href");
+  await pages.getByRole("button", { name: "Next" }).click();
+  await expect(page).toHaveURL(/(?:\?|&)page=2(?:&|$)/, SERVER_RENDER);
+  await expect(pages).toContainText("Page 2 of");
+  const later = rows.first().locator("a").first();
+  await expect(later).not.toHaveAttribute("href", first!);
+  const laterHref = (await later.getAttribute("href"))!;
+  const laterName = (await later.textContent())!.trim();
+  await page.reload();
+  await expect(pages).toContainText("Page 2 of");
+  await expect(rows.first().locator("a").first()).toHaveAttribute("href", laterHref);
+  await main.getByRole("textbox", { name: "Search datasets" }).fill(laterName);
+  await expect(page).toHaveURL(/(?:\?|&)q=/, SERVER_RENDER);
+  await expect(page).not.toHaveURL(/(?:\?|&)page=2(?:&|$)/);
+  await expect(rows.locator(`a[href="${laterHref}"]`).first()).toBeVisible(SERVER_RENDER);
+});
+
 test("dataset detail shows schema, activity, records and a runnable snippet", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(at("/catalogue"));
@@ -38,12 +61,15 @@ test("dataset detail shows schema, activity, records and a runnable snippet", as
   await open(page, href!);
   await expect(page).toHaveURL(/\/catalogue\/[0-9a-f]{12}(\?|$)/);
   const datasetName = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
-  await expect(page).toHaveTitle(`${datasetName} · ${E2E_NETWORK === "rabdi" ? "Rabdi" : "Tiramisu"} · ArkivAgent`);
+  const inference = page.locator('#main header [title^="≈ "]:visible').first();
+  const inferredName = await inference.count() ? (await inference.getAttribute("title"))?.split(" · ")[0] : null;
+  const title = [inferredName, datasetName, E2E_NETWORK === "rabdi" ? "Rabdi" : "Tiramisu", "ArkivAgent"].filter(Boolean).join(" · ");
+  await expect(page).toHaveTitle(title);
   for (const name of ["Schema", "Activity", "Recent records", "Read this dataset"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await page.getByRole("tab", { name: "Query string" }).click();
-  await expect(page.locator("pre code")).toContainText(/=|EXISTS|STARTSWITH/);
+  await expect(page.locator("#main pre code").filter({ visible: true })).toContainText(/=|EXISTS|STARTSWITH/);
   expect(errors).toEqual([]);
 });
 

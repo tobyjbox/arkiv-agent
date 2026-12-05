@@ -1,4 +1,5 @@
-import { getDataset, LIVE_RECORDS_MAX, liveRecords, recentRecords } from "@arkiv-agent/catalogue";
+import { LIVE_RECORDS_MAX } from "@arkiv-agent/catalogue";
+import { catalogueQuery } from "../../../../lib/catalogue-service";
 import { indexNotReady, onRequestIndex } from "../../../../lib/db";
 import { json } from "../../../../lib/json";
 
@@ -12,17 +13,18 @@ async function handleGET(request: Request, { params }: { params: Promise<{ id: s
   const notReady = indexNotReady(request);
   if (notReady) return notReady;
   const { id } = await params;
-  const detail = getDataset(id);
-  if (!detail) return Response.json({ error: "not found" }, { status: 404 });
   const q = new URL(request.url).searchParams;
   if (q.get("records") === "live") {
     // Read in pages (`offset`, `limit`), so the table can show how far it has got on a large dataset.
     const whole = (name: string, fallback: number) => { const n = Number(q.get(name)); return Number.isInteger(n) && n >= 0 ? n : fallback; };
     const offset = Math.min(whole("offset", 0), LIVE_RECORDS_MAX);
     const limit = Math.min(whole("limit", LIVE_RECORDS_MAX), LIVE_RECORDS_MAX - offset);
-    return json(request, liveRecords(id, limit, offset), { headers: { "Cache-Control": "no-store" } });
+    const data = await catalogueQuery("dataset", id, { limit, offset });
+    return data ? json(request, data, { headers: { "Cache-Control": "no-store" } }) : Response.json({ error: "not found" }, { status: 404 });
   }
-  return json(request, { dataset: detail.dataset, chainHead: detail.chainHead, records: recentRecords(id) }, { headers: { "Cache-Control": "no-store" } });
+  const detail = await catalogueQuery("dataset", id);
+  if (!detail || !("dataset" in detail)) return Response.json({ error: "not found" }, { status: 404 });
+  return json(request, { dataset: detail.dataset, chainHead: detail.chainHead, records: detail.records }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** Scoped to the network the request names (T04 index per network). */

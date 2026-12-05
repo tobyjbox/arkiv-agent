@@ -1,19 +1,58 @@
-import { type CatalogueSummary, type Dataset, loadCatalogue, readDescriptions, schemaHash } from "@arkiv-agent/catalogue";
+import { activeNetwork } from "@arkiv-agent/db";
+import { applyView, countBy, viewFromParams, writeAgeSeconds } from "./catalogue-filter";
+import { catalogueQuery } from "./catalogue-service";
+import type { CatalogueData } from "./catalogue-queries";
+import { compareNames, labelSet, projectName, type ProjectName } from "./project-name";
 
-/** What the list needs per dataset: everything but schema examples (kept for the detail page). */
-export type DatasetRow = Omit<Dataset, "schema"> & { fields: { name: string; type: Dataset["schema"][number]["type"] }[]; description: string | null };
-export type CatalogueData = { summary: CatalogueSummary; rows: DatasetRow[] };
+export type { CatalogueData, DatasetRow } from "./catalogue-queries";
+export type CataloguePageData = CatalogueData & {
+  page: number; pages: number; total: number; hasDatasets: boolean;
+  names: [string, ProjectName][];
+  options: { project: [string, number][]; ownership: [string, number][]; content: [string, number][] };
+};
 
-export function getCatalogueData(): CatalogueData {
-  const { summary, datasets } = loadCatalogue();
-  const described = readDescriptions();
+const REFRESH_MS = 10_000;
+const PAGE_SIZE = 50;
+type Snapshot = { current?: { data: CatalogueData; at: number }; refreshing?: Promise<CatalogueData> };
+const globalCache = globalThis as typeof globalThis & { arkivCatalogueSnapshots?: Map<ReturnType<typeof activeNetwork>, Snapshot> };
+const cache = globalCache.arkivCatalogueSnapshots ??= new Map();
+
+function getCatalogueData(): Promise<CatalogueData> {
+  const network = activeNetwork();
+  const snapshot = cache.get(network) ?? {};
+  cache.set(network, snapshot);
+  if (!snapshot.refreshing && (!snapshot.current || Date.now() - snapshot.current.at >= REFRESH_MS)) {
+    snapshot.refreshing = catalogueQuery("catalogue").then((data) => {
+      snapshot.current = { data, at: Date.now() };
+      return data;
+    }).finally(() => { delete snapshot.refreshing; });
+    // Refreshes serve the last complete snapshot and retry after failures. A cold request awaits its refresh.
+    if (snapshot.current) void snapshot.refreshing.catch(() => {});
+  }
+  return snapshot.current ? Promise.resolve(snapshot.current.data) : snapshot.refreshing!;
+}
+
+/** Retain the all-dataset API used by the command palette. The page and its live refresh use slices. */
+export { getCatalogueData };
+
+export function cataloguePage(data: CatalogueData, params: URLSearchParams, now = Date.now()): CataloguePageData {
+  const view = viewFromParams(params);
+  const sync = data.summary.syncedAt ? Date.parse(data.summary.syncedAt) : now;
+  const ageOf = (row: CatalogueData["rows"][number]) => writeAgeSeconds(row, data.summary.chainHead, Math.max(0, (now - sync) / 1000));
+  const matched = applyView(data.rows, view, ageOf);
+  const base = applyView(data.rows, { ...view, project: [], ownership: [], content: [], freshness: null }, ageOf);
+  const requested = Number(params.get("page") ?? "1");
+  const pages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+  const page = Number.isSafeInteger(requested) ? Math.min(pages, Math.max(1, requested)) : 1;
+  const rows = matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const labels = labelSet(data.rows.map((row) => row.project));
+  const names = new Map(data.rows.map((row) => [row.project.label, projectName(row.project, labels)]));
+  const nameOf = (name: string) => names.get(name) ?? projectName({ label: name, method: "creator" });
+  const project = countBy(base, (row) => [row.project.label]).sort((a, b) => b[1] - a[1] || compareNames(nameOf(a[0]), nameOf(b[0])));
+  const visibleNames = new Set([...project.map(([id]) => id), ...rows.map((row) => row.project.label), ...view.project]);
   return {
-    summary,
-    rows: datasets.map(({ schema, ...d }) => {
-      const desc = described.get(d.id);
-      // A description written for an older schema is not shown in the list (the detail page refreshes it).
-      const description = desc && desc.schemaHash === schemaHash({ id: d.id, schema }) ? desc.summary : null;
-      return { ...d, description, fields: schema.map(({ name, type }) => ({ name, type })) };
-    }),
+    summary: data.summary, rows, page, pages, total: matched.length, hasDatasets: data.rows.length > 0,
+    names: [...visibleNames].map((id) => [id, nameOf(id)]),
+    options: { project, ownership: countBy(base, (row) => [row.ownership]), content: countBy(base, (row) => row.contentTypes) },
   };
 }

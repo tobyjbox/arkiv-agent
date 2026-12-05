@@ -3,8 +3,8 @@
 import { Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CatalogueData, DatasetRow as Row } from "../../lib/catalogue";
-import { applyView, countBy, FRESHNESS, SORTS, type Sort, type View, viewFromParams, viewToParams, writeAgeSeconds } from "../../lib/catalogue-filter";
+import type { CataloguePageData, DatasetRow as Row } from "../../lib/catalogue";
+import { FRESHNESS, SORTS, type Sort, type View, viewFromParams, viewToParams, writeAgeSeconds } from "../../lib/catalogue-filter";
 import { formatCount } from "../../lib/format";
 import { useLive, useSecondsSince } from "../live/live-provider";
 import { DatasetRow } from "./dataset-row";
@@ -14,33 +14,35 @@ import { StatTiles } from "./stat-tiles";
 import { useLiveRows } from "./use-live-rows";
 import { NetAnchor, useNetHref, useNetwork } from "../shell/network-context";
 import { historyPercent } from "../../lib/history-copy";
-import { compareNames, labelSet, plainName, projectName } from "../../lib/project-name";
+import { plainName, projectName } from "../../lib/project-name";
 import { ProjectNameText } from "../ui/project-name";
 
-export function CatalogueView({ initial }: { initial: CatalogueData }) {
+export function CatalogueView({ initial }: { initial: CataloguePageData }) {
   const net = useNetHref();
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
-  const view = useMemo(() => viewFromParams(new URLSearchParams(params.toString())), [params]);
-  const setView = (patch: Partial<View>) => router.replace(net(`${path}?${viewToParams({ ...view, ...patch })}`), { scroll: false });
+  const query = params.toString();
+  const view = useMemo(() => viewFromParams(new URLSearchParams(query)), [query]);
+  const href = (params: string) => net(params ? `${path}?${params}` : path);
+  const setView = (patch: Partial<View>) => router.replace(href(viewToParams({ ...view, ...patch })), { scroll: false });
+  const [search, setSearch] = useState(view.q);
+  useEffect(() => setSearch(view.q), [view.q]);
+  const goTo = (page: number) => {
+    const next = new URLSearchParams(viewToParams(view));
+    if (page > 1) next.set("page", String(page));
+    list.current?.scrollTo({ top: 0 });
+    router.push(href(next.toString()), { scroll: false });
+  };
 
   const live = useLive();
   const sinceSync = useSecondsSince(live.syncedAt) ?? 0;
   const list = useRef<HTMLDivElement>(null);
-  const { data, flashes, pending, applyPending, isRefreshing, announcement } = useLiveRows(initial, live.version, list);
+  const { data, flashes, pending, applyPending, isRefreshing, announcement } = useLiveRows(initial, query, live.version, list);
   const ageOf = (r: Row) => writeAgeSeconds(r, data.summary.chainHead, sinceSync);
-  const rows = applyView(data.rows, view, ageOf);
-  const base = applyView(data.rows, { ...view, project: [], ownership: [], content: [], freshness: null }, ageOf);
-  const s = data.summary;
-  // How each project is named (design/10), keyed by its identity: the label or the wallet.
-  const names = useMemo(() => {
-    const labels = labelSet(data.rows.map((r) => r.project));
-    return new Map(data.rows.map((r) => [r.project.label, projectName(r.project, labels)]));
-  }, [data.rows]);
+  const { rows, summary: s, options } = data;
+  const names = useMemo(() => new Map(data.names), [data.names]);
   const nameOf = (key: string) => names.get(key) ?? projectName({ label: key, method: "creator" });
-  // Most datasets first; ties A–Z by name, the ≈ ignored, wallets last.
-  const projectOptions = countBy(base, (r) => [r.project.label]).sort((a, b) => b[1] - a[1] || compareNames(nameOf(a[0]), nameOf(b[0])));
   // One polite region for the page (Pattern 6): list updates and the decode bar both speak through it.
   const [spoken, setSpoken] = useState("");
   useEffect(() => { if (announcement) setSpoken(announcement); }, [announcement]);
@@ -61,15 +63,15 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
         <label className="relative flex min-w-64 flex-1 items-center">
           <Search size={16} className="absolute left-3 text-text-tertiary" aria-hidden />
           <span className="sr-only">Search datasets</span>
-          <input value={view.q} onChange={(e) => setView({ q: e.target.value })} placeholder="Search datasets, attributes, projects…"
+          <input value={search} onChange={(e) => { setSearch(e.target.value); setView({ q: e.target.value }); }} placeholder="Search datasets, attributes, projects…"
             className="h-9 w-full rounded-sm border border-border-control bg-raised pl-9 pr-3 outline-none placeholder:text-text-tertiary focus:border-accent" />
         </label>
-        <FilterPopover label="Project" options={projectOptions} selected={view.project} onChange={(project) => setView({ project })}
+        <FilterPopover label="Project" options={options.project} selected={view.project} onChange={(project) => setView({ project })}
           render={(key) => <ProjectNameText n={nameOf(key)} tag="text" />} />
-        <FilterPopover label="Ownership" options={countBy(base, (r) => [r.ownership])} selected={view.ownership} onChange={(ownership) => setView({ ownership })} />
+        <FilterPopover label="Ownership" options={options.ownership} selected={view.ownership} onChange={(ownership) => setView({ ownership })} />
         <FilterPopover label="Freshness" isSingle options={Object.entries(FRESHNESS)} selected={view.freshness ? [view.freshness] : []}
           onChange={([f]) => setView({ freshness: (f as View["freshness"]) ?? null })} />
-        <FilterPopover label="Content type" options={countBy(base, (r) => r.contentTypes)} selected={view.content} onChange={(content) => setView({ content })} />
+        <FilterPopover label="Content type" options={options.content} selected={view.content} onChange={(content) => setView({ content })} />
         <label className="flex h-8 items-center gap-2 rounded-sm border border-border-control px-3 text-text-secondary">
           <span>Sort</span>
           <select value={view.sort} onChange={(e) => setView({ sort: e.target.value as Sort })} className="bg-transparent text-text-primary outline-none">
@@ -89,11 +91,11 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
         ))}
         {view.freshness && <Chip onRemove={() => setView({ freshness: null })}>{FRESHNESS[view.freshness]}</Chip>}
         {view.content.map((c) => <Chip key={c} onRemove={() => setView({ content: view.content.filter((x) => x !== c) })}>{c}</Chip>)}
-        <span className="ml-auto">{formatCount(rows.length)} datasets</span>
+        <span className="ml-auto">{formatCount(data.total)} datasets</span>
       </div>
 
       <div className="relative overflow-hidden rounded-md bg-surface">
-        {isRefreshing && <div className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden" aria-hidden><div className="h-full w-1/3 bg-accent [animation:progress_1.2s_linear_infinite]" /></div>}
+        {isRefreshing && <div className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden" aria-hidden><div className="h-full w-1/3 bg-accent [animation:progress_1.2s_linear_infinite] motion-reduce:animate-none" /></div>}
         {pending > 0 && (
           <button type="button" onClick={applyPending} className="w-full border-b border-border-subtle bg-raised px-4 py-2 text-left text-accent">
             ↑ {pending > 8 ? `${pending} updates` : `${pending} updated dataset${pending === 1 ? "" : "s"}`} · Show
@@ -114,9 +116,18 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
               </tbody>
             </table>
           ) : (
-            <NoResults view={view} onClear={() => router.replace(net(path), { scroll: false })} isEmpty={data.rows.length === 0} />
+            <NoResults view={view} onClear={() => router.replace(net(path), { scroll: false })} isEmpty={!data.hasDatasets} />
           )}
         </div>
+        {data.pages > 1 && (
+          <nav aria-label="Catalogue pages" className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle px-3 py-2 caption text-text-secondary">
+            <span aria-live="polite">Page {formatCount(data.page)} of {formatCount(data.pages)}</span>
+            <div className="flex gap-2">
+              <button type="button" disabled={data.page === 1} onClick={() => goTo(data.page - 1)} className="min-h-11 rounded-sm border border-border-control px-3 text-text-primary hover:bg-raised disabled:opacity-50 sm:min-h-8">Previous</button>
+              <button type="button" disabled={data.page === data.pages} onClick={() => goTo(data.page + 1)} className="min-h-11 rounded-sm border border-border-control px-3 text-text-primary hover:bg-raised disabled:opacity-50 sm:min-h-8">Next</button>
+            </div>
+          </nav>
+        )}
       </div>
     </div>
   );

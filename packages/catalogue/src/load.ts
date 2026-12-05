@@ -29,17 +29,18 @@ const stateOf = (n: NetworkId) => states.get(n) ?? states.set(n, { cache: null, 
  * The whole catalogue. The first call builds it; later calls return the last build at once and,
  * when it is over 10 s old, rebuild after the response (stale-while-revalidate).
  */
-export function loadCatalogue(): Loaded {
+export function loadCatalogue({ refreshNow = false } = {}): Loaded {
   const network = activeNetwork();
   const s = stateOf(network);
-  if (!s.cache) s.cache = stamped(build(s));
+  if (!s.cache || (refreshNow && Date.now() - s.cache.at > MIN_REBUILD_MS)) s.cache = stamped(build(s));
   else if (Date.now() - s.cache.at > MIN_REBUILD_MS && !s.isRebuilding) {
+    const cached = s.cache;
     s.isRebuilding = true;
     // Not setImmediate: the page streams, so an immediate (synchronous, ~10 s on Rabdi) build held
     // back the very response that found the catalogue stale (T26). A second lets it finish first.
     setTimeout(() => withNetwork(network, () => {
       try {
-        s.cache = stamped(build(s));
+        if (s.cache === cached) s.cache = stamped(build(s));
       } finally {
         s.isRebuilding = false;
       }
@@ -65,8 +66,16 @@ function build(s: State): Loaded {
   const since = Math.max(0, indexed - HISTORY_BLOCKS);
   const rows = catalogueEntities(since);
   const attrs = new Map<string, Map<string, Attr>>();
-  for (const a of catalogueAttributes(since)) {
-    (attrs.get(a.k) ?? attrs.set(a.k, new Map()).get(a.k)!).set(a.n, { type: a.t as Attr["type"], value: a.v, ...(a.i === 0 ? { indexed: false as const } : {}) });
+  let previousKey: string | undefined;
+  let fields: Map<string, Attr> | undefined;
+  for (const [key, name, type, value, indexed] of catalogueAttributes(since)) {
+    // SQLite normally returns an entity’s attributes together. Looking up a new key still works in any row order.
+    if (key !== previousKey || !fields) {
+      fields = attrs.get(key) ?? new Map();
+      attrs.set(key, fields);
+      previousKey = key;
+    }
+    fields.set(name, indexed ? { type: type as Attr["type"], value } : { type: type as Attr["type"], value, indexed: false });
   }
   const members: Member[] = rows.map((r) => ({
     key: r.key, owner: r.owner, status: r.status, createdAtBlock: Number(r.createdAtBlock), updatedAtBlock: Number(r.updatedAtBlock),
