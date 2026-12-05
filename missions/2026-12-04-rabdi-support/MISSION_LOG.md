@@ -206,3 +206,4 @@
 - 2026-12-05T19:13:53Z HANDOFF T36@f18828f detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med (board f7201a9 on worker branch); handoff fix/domain-header-style:tasks/T36-domain-header-style.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T19:14:44Z HANDOFF T36@f18828f adjudicated: accepted; integrated a0fa2e6; row -> merged a0fa2e6. Gate on merged tree (clean temp worktree): vitest 810/810, typecheck, build green; no dependency changes; hygiene clean. Interpretation flagged to owner: 24 px = 12 + 1 px rule + 12 (25 px total); mt-6 if 24 px plus the rule was meant.
 - 2026-12-05T19:14:44Z HANDOFF T36@f18828f dispatched: T34 draft -> ready (deps T32, T31, T36 merged).
+- 2026-12-05T19:14:53Z HANDOFF T34 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board 0bf3d33).
