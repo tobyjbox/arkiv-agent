@@ -44,21 +44,23 @@ async function labelPoints(canvas: Locator) {
   }, png.toString("base64"));
 }
 
-test("a visible map label shows the project tooltip and opens the same project pane", async ({ page }) => {
+test("a visible map label shows the project tooltip and opens the same project pane", async ({ page, context, baseURL }) => {
   test.setTimeout(60_000);
   // Run on both network fixtures. Rabdi has displayable inferred labels; the Tiramisu fixture uses named labels.
   const inferred = E2E_NETWORK === "rabdi";
+  const theme = inferred ? "light" : "dark";
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ colorScheme: inferred ? "light" : "dark" });
+  await context.addCookies([{ name: "theme", value: theme, url: baseURL! }]);
   await page.addInitScript(markOneLabel, inferred);
   await open(page, "/decode");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", theme);
   await page.getByRole("button", { name: "Full screen", exact: true }).click();
   if (inferred) await page.getByRole("button", { name: "Pane at bottom", exact: true }).click();
   const map = page.getByRole("region", { name: "Map" });
   const canvas = map.getByRole("img", { name: /3D map/ }).locator("canvas");
   const tooltip = map.locator(".float-tooltip-kap");
   await expect(canvas).toBeVisible({ timeout: 25_000 });
-  const html = page.locator("html");
   await expect(html).toHaveAttribute("data-test-map-label", /.+/);
   const label = (await html.getAttribute("data-test-map-label"))!.replace(/…$/, "");
   const box = (await canvas.boundingBox())!;
