@@ -7,7 +7,6 @@ import { LiveProvider } from "../components/live/live-provider";
 import { IndexNotBuilt } from "../components/shell/index-not-built";
 import { NetworkAnnouncer, type NetworkInfo, NetworkProvider } from "../components/shell/network-context";
 import { ThemeProvider } from "../components/shell/theme-context";
-import { ThemeFooter } from "../components/shell/theme-footer";
 import { TopBar } from "../components/shell/top-bar";
 import { UnknownNetwork } from "../components/shell/unknown-network";
 import { AboutInfo } from "../components/ui/about-info";
@@ -79,7 +78,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               © 2026 Digital 7 Ltd ·{" "}
               <a href="https://github.com/tobyjbox/arkiv-agent/blob/main/LICENSE" className="underline-offset-2 hover:underline">MIT License</a>
             </span>
-            <ThemeFooter />
           </footer>
         </ThemeProvider>
       </body>

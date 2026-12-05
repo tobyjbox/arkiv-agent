@@ -82,18 +82,18 @@ test("at 400 px and wider the button sits between ⌘K and sync, 44 px hit area,
 
 test.describe("375 px", () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  test("no top-bar button, nothing overflows; the footer and ⌘K change the theme (check 7)", async ({ page }) => {
+  test("no top-bar button, nothing overflows; the command palette changes the theme (check 7, A19)", async ({ page }) => {
     await open(page, "/catalogue");
     await expect(button(page)).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    const light = page.getByTestId("theme-footer").getByRole("radio", { name: "Light" });
-    expect((await light.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await light.click();
+    // A19: no footer theme row on any width; on a phone the palette is the one route.
+    await expect(page.getByRole("radiogroup", { name: "Theme" })).toHaveCount(0);
+    await page.keyboard.press("Control+k");
+    await page.getByRole("option", { name: "Switch to light theme" }).click();
     expect(await theme(page)).toBe("light");
     await page.keyboard.press("Control+k");
     await page.getByRole("option", { name: "Switch to dark theme" }).click();
     expect(await theme(page)).toBe("dark");
-    await expect(page.getByTestId("theme-footer").getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
   });
 });
 
@@ -118,11 +118,6 @@ test("keyboard only: open, move, choose, Esc; focus returns; announced (check 8)
   await expect(button(page)).toBeFocused();
   expect(await theme(page)).toBe("light");
   await expect(page.getByTestId("theme-announcer")).toHaveText("Light theme on.");
-  // Footer radiogroup: arrows move and choose.
-  await page.getByTestId("theme-footer").getByRole("radio", { name: "Light" }).focus();
-  await page.keyboard.press("ArrowRight");
-  expect(await theme(page)).toBe("system");
-  await expect(page.getByTestId("theme-footer").getByRole("radio", { name: "System" })).toBeFocused();
 });
 
 test("switching applies without a reload; charts repaint in the new values (check 9)", async ({ page }) => {
