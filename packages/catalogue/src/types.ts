@@ -18,7 +18,14 @@ export type Attribution = {
    * Display only, always marked as inferred; `label` stays the wallet for queries, URLs and cohorts.
    */
   inferred?: InferredName;
+  /**
+   * Labelled projects only: the inferred name this label replaced, until 7 days after (T37, design/10
+   * "When a real label appears later"). `until` is ms since epoch.
+   */
+  previousInferred?: PreviousInferred;
 };
+
+export type PreviousInferred = { name: string; until: number };
 
 /** Project Name Inferred. `confidence` below DISPLAY_MIN (0.5) is a hint, not a name to show. */
 export type InferredName = {

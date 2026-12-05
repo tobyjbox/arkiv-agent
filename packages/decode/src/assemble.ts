@@ -51,7 +51,7 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
     const r = refsBy.get(id) ?? { refs: 0, broken: 0 };
     const writers = new Set(list.flatMap((d) => (members.get(d.id) ?? []).map((m) => m.owner.toLowerCase())));
     return {
-      id, label: first.project.label, isLabel, ...(!isLabel && first.project.inferred && { inferred: first.project.inferred }), live: list.reduce((n, d) => n + d.liveCount, 0), writers: writers.size,
+      id, label: first.project.label, isLabel, ...(!isLabel && first.project.inferred && { inferred: first.project.inferred }), ...(isLabel && first.project.previousInferred && { previousInferred: first.project.previousInferred }), live: list.reduce((n, d) => n + d.liveCount, 0), writers: writers.size,
       purpose: classifyPurpose(vocabulary), traits: traitsOf(list, r.refs, r.broken), refs: r.refs, broken: r.broken,
       datasets: list.map((d) => ({ id: d.id, name: d.name, live: d.liveCount, writers: d.writers, fields: d.schema.length, flags: privacyFlags(d.schema), isSealed: isSealed(d.contentTypes) }))
         .sort((a, b) => b.live - a.live),

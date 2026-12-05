@@ -16,7 +16,7 @@ import { BLOCK_SECONDS, formatCount, middle, percent } from "../../../lib/format
 import { titled } from "../../../lib/metadata";
 import { dataExplorerQuery } from "../../../lib/network-links";
 import { labelSet, plainName, projectName, signalOf } from "../../../lib/project-name";
-import { InferredEvidence, ProjectNameText } from "../../../components/ui/project-name";
+import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../../../components/ui/project-name";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +84,7 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
             <span className="flex items-center gap-1 text-warn"><AlertTriangle size={14} aria-hidden />label used by {d.project.conflictWallets} unrelated wallets</span>
           )}
         </p>}
+        {d.project.method === "label" && <PreviouslyShownAs label={d.project.label} previous={d.project.previousInferred} />}
       </header>
 
       {d.liveCount === 0 && (

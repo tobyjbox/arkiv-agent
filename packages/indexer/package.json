@@ -13,6 +13,7 @@
     "aggregates": "tsx --env-file-if-exists=../../.env src/aggregates-cli.ts"
   },
   "dependencies": {
+    "@arkiv-agent/catalogue": "workspace:*",
     "@arkiv-agent/core": "workspace:*",
     "@arkiv-agent/cost": "workspace:*",
     "@arkiv-agent/db": "workspace:*",

@@ -1,7 +1,7 @@
 // Arkiv-Decode: what the index says about how projects model and use their data. Everything here is
 // inferred from attribute names, types and record links; the UI presents it as inference.
 
-import type { InferredName } from "@arkiv-agent/catalogue";
+import type { InferredName, PreviousInferred } from "@arkiv-agent/catalogue";
 
 /** A group of record-to-record references: `attr` on records of `from` points at records of `to`. */
 export type RefEdge = {
@@ -45,6 +45,8 @@ export type DecodeProject = {
   id: string; label: string; isLabel: boolean;
   /** Unlabelled projects: a name guessed from their data (T29/T32), shown only marked (design/10). */
   inferred?: InferredName;
+  /** Labelled projects: the inferred name this label replaced, for 7 days (T37). */
+  previousInferred?: PreviousInferred;
   live: number; writers: number;
   purpose: Purpose;
   /** Plain statements about how the data behaves: lifetime, ownership, links. */

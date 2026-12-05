@@ -12,7 +12,7 @@ import { DatasetRecords } from "./dataset-records";
 import { ARCHETYPE_COLOR } from "./palette";
 import { NetAnchor } from "../shell/network-context";
 import { CopyButton } from "../ui/copy-button";
-import { InferredEvidence, ProjectNameText } from "../ui/project-name";
+import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../ui/project-name";
 
 export const ARCHETYPE_LABEL = (id: ArchetypeId) => archetypeLabel(id);
 const name = (p: Pick<DecodeProject, "label" | "isLabel">) => (p.isLabel ? p.label : middle(p.label));
@@ -158,6 +158,7 @@ export function ProjectPanel({ decode, names, project, datasetId, onCloseDataset
           <button type="button" onClick={() => onSelect(null)} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Back</button>
         </div>
         <p className="caption mt-1 text-text-secondary">{formatCount(project.live)} live records · {project.datasets.length} dataset{project.datasets.length === 1 ? "" : "s"} · {project.writers} writer{project.writers === 1 ? "" : "s"}</p>
+        {project.isLabel && <PreviouslyShownAs label={project.label} previous={project.previousInferred} className="mt-1" />}
         {project.isLabel && <NetAnchor href={`/catalogue?q=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>}
         {ownName?.kind === "inferred" && (
           // design/10 row 14: the wallet one step away with copy, the evidence inline, the catalogue by wallet.
