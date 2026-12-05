@@ -1,0 +1,43 @@
+/**
+ * "By domain" in the decode project picker (T18, A20): decoded projects grouped by their guessed
+ * purpose. Pure, so the grouping is unit-tested apart from the panel.
+ */
+
+export type GroupableProject = { id: string; live: number; purpose: { archetype: string } };
+
+export type DomainGroup<P extends GroupableProject> = {
+  archetype: P["purpose"]["archetype"];
+  projects: P[];
+  /** Live records across the group's projects: what the groups are ordered by. */
+  live: number;
+};
+
+/** Projects shown under a heading before "Show all N". */
+export const GROUP_PREVIEW = 4;
+
+/**
+ * One group per domain, projects biggest first; groups ordered by their total live records, then by
+ * how many projects, then A to Z. Projects whose purpose could not be read ("unclear") are left out,
+ * as in the plain list.
+ */
+export function groupByDomain<P extends GroupableProject>(projects: readonly P[]): DomainGroup<P>[] {
+  const groups = new Map<string, DomainGroup<P>>();
+  for (const p of projects) {
+    const a = p.purpose.archetype;
+    if (a === "unclear") continue;
+    const g: DomainGroup<P> = groups.get(a) ?? { archetype: a, projects: [], live: 0 };
+    g.projects.push(p);
+    g.live += p.live;
+    groups.set(a, g);
+  }
+  for (const g of groups.values()) g.projects.sort((x, y) => y.live - x.live || x.id.localeCompare(y.id));
+  return [...groups.values()].sort((x, y) => y.live - x.live || y.projects.length - x.projects.length || x.archetype.localeCompare(y.archetype));
+}
+
+export type PickerMode = "list" | "domain";
+export const PICKER_MODE_KEY = "arkiv-agent:decode-picker";
+
+/** The viewer's last choice; the plain list when nothing (or something unknown) is stored. */
+export function readPickerMode(get: () => string | null): PickerMode {
+  try { return get() === "domain" ? "domain" : "list"; } catch { return "list"; }
+}

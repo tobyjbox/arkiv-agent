@@ -3,7 +3,9 @@
 import type { ArchetypeId, Decode, DecodeProject } from "@arkiv-agent/decode";
 // The purpose module has no database imports, so it is safe in the browser bundle.
 import { archetypeLabel } from "@arkiv-agent/decode/purpose";
+import { useEffect, useMemo, useState } from "react";
 import { formatCount, middle } from "../../lib/format";
+import { GROUP_PREVIEW, groupByDomain, PICKER_MODE_KEY, type PickerMode, readPickerMode } from "../../lib/project-groups";
 import { DatasetRecords } from "./dataset-records";
 import { ARCHETYPE_COLOR } from "./palette";
 import { NetAnchor } from "../shell/network-context";
@@ -11,23 +13,84 @@ import { NetAnchor } from "../shell/network-context";
 export const ARCHETYPE_LABEL = (id: ArchetypeId) => archetypeLabel(id);
 const name = (p: Pick<DecodeProject, "label" | "isLabel">) => (p.isLabel ? p.label : middle(p.label));
 
+/** One project in the picker: a click selects it on the map. 44 px tall below 400 px. */
+function PickRow({ p, onSelect, showDomain }: { p: DecodeProject; onSelect: (id: string) => void; showDomain: boolean }) {
+  return (
+    <li>
+      <button type="button" onClick={() => onSelect(p.id)} className="flex min-h-11 w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-raised min-[400px]:min-h-0">
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ARCHETYPE_COLOR[p.purpose.archetype] }} aria-hidden />
+        <span className="mono-sm min-w-0 flex-1 truncate">{name(p)}</span>
+        <span className="caption shrink-0 text-text-tertiary">{showDomain ? ARCHETYPE_LABEL(p.purpose.archetype) : `${formatCount(p.live)} live`}</span>
+      </button>
+    </li>
+  );
+}
+
+/** List / By domain (A20): the same segmented style as "Colour by" on the map. */
+function ModeToggle({ mode, onChange }: { mode: PickerMode; onChange: (m: PickerMode) => void }) {
+  return (
+    <div role="group" aria-label="Show projects as" className="flex shrink-0 overflow-hidden rounded-full border border-border-default bg-overlay caption">
+      {(["list", "domain"] as const).map((m) => (
+        <button key={m} type="button" aria-pressed={mode === m} onClick={() => onChange(m)}
+          className={`min-h-11 px-3 py-1 min-[400px]:min-h-0 ${mode === m ? "bg-accent-fill text-on-accent" : "text-text-secondary hover:text-text-primary"}`}>
+          {m === "list" ? "List" : "By domain"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Overview({ decode, onSelect }: { decode: Decode; onSelect: (id: string) => void }) {
-  const decoded = decode.projects.filter((p) => p.purpose.archetype !== "unclear").slice(0, 14);
+  const decoded = useMemo(() => decode.projects.filter((p) => p.purpose.archetype !== "unclear"), [decode]);
+  // The plain list on the server and the first paint, then the viewer's remembered choice.
+  const [mode, setMode] = useState<PickerMode>("list");
+  useEffect(() => { setMode(readPickerMode(() => localStorage.getItem(PICKER_MODE_KEY))); }, []);
+  const choose = (m: PickerMode) => {
+    setMode(m);
+    try { localStorage.setItem(PICKER_MODE_KEY, m); } catch { /* private mode: the choice lasts for this page only */ }
+  };
+  const groups = useMemo(() => groupByDomain(decoded), [decoded]);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   return (
     <>
-      <h2 className="text-[16px] font-semibold">Pick a project</h2>
-      <p className="mt-1 text-text-secondary">Click a node, or start with one of the largest projects whose purpose could be read from its data.</p>
-      <ul className="mt-3 space-y-1">
-        {decoded.map((p) => (
-          <li key={p.id}>
-            <button type="button" onClick={() => onSelect(p.id)} className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-raised">
-              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ARCHETYPE_COLOR[p.purpose.archetype] }} aria-hidden />
-              <span className="mono-sm min-w-0 flex-1 truncate">{name(p)}</span>
-              <span className="caption shrink-0 text-text-tertiary">{ARCHETYPE_LABEL(p.purpose.archetype)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[16px] font-semibold">Pick a project</h2>
+        <ModeToggle mode={mode} onChange={choose} />
+      </div>
+      <p className="mt-1 text-text-secondary">
+        {mode === "list" ? "Click a node, or start with one of the largest projects whose purpose could be read from its data." : "Projects whose purpose could be read from their data, by domain, the biggest domain first."}
+      </p>
+      {mode === "list" ? (
+        <ul className="mt-3 space-y-1">
+          {decoded.slice(0, 14).map((p) => <PickRow key={p.id} p={p} onSelect={onSelect} showDomain />)}
+        </ul>
+      ) : (
+        <div className="mt-3 space-y-4" data-testid="picker-domains">
+          {groups.map((g) => {
+            const isOpen = open.has(g.archetype);
+            const headId = `domain-${g.archetype}`;
+            return (
+              <section key={g.archetype} aria-labelledby={headId}>
+                <h3 id={headId} className="flex items-center gap-2 px-2 label text-text-secondary">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ARCHETYPE_COLOR[g.archetype] }} aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{ARCHETYPE_LABEL(g.archetype)}</span>
+                  <span className="tabular-nums text-text-tertiary" aria-label={`${g.projects.length} project${g.projects.length === 1 ? "" : "s"}`}>{formatCount(g.projects.length)}</span>
+                </h3>
+                <ul className="mt-1 space-y-1">
+                  {(isOpen ? g.projects : g.projects.slice(0, GROUP_PREVIEW)).map((p) => <PickRow key={p.id} p={p} onSelect={onSelect} showDomain={false} />)}
+                </ul>
+                {g.projects.length > GROUP_PREVIEW && (
+                  <button type="button" aria-expanded={isOpen}
+                    onClick={() => setOpen((prev) => { const next = new Set(prev); if (next.has(g.archetype)) next.delete(g.archetype); else next.add(g.archetype); return next; })}
+                    className="caption mt-0.5 min-h-11 px-2 text-accent hover:underline min-[400px]:min-h-0 min-[400px]:py-1">
+                    {isOpen ? "Show fewer" : `Show all ${formatCount(g.projects.length)}`}
+                  </button>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }
