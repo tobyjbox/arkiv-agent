@@ -8,7 +8,7 @@
 | T03 | Network layer in packages/core | coder | frontier | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | T01, owner gate | 2026-12-04T17:10:31Z |
 | T04 | Indexer and DB per network | coder | frontier | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T03, T08, T09 | 2026-12-04T20:31:35Z |
 | T05 | App network switcher, docs | coder2 | frontier | merged | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | T02, T03 | 2026-12-05T00:55:16Z |
-| T06 | QA: both networks, Tiramisu regression | qa | fast | in-progress | 1/4 | arkiv-agent_QA_claude-code_opus-5.5-low | T05, T12 | 2026-12-05T08:22:21Z |
+| T06 | QA: both networks, Tiramisu regression | qa | fast | in-progress | 3/4 | arkiv-agent_QA_claude-code_opus-5.5-low | T05, T12 | 2026-12-05T10:58:56Z |
 | T07 | Security review | security_whitehat | alt-frontier | accepted | 3/3 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T05 | 2026-12-05T00:58:07Z |
 | T08 | Rabdi access key and rate-limit spike | qa | fast | merged | 5/5 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-04T17:15:23Z |
 | T09 | Rabdi attribute decoding | coder2 | frontier | merged | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-04T17:21:18Z |
