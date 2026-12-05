@@ -26,6 +26,8 @@
 ## Progress log
 - 2026-12-05T20:13Z claimed (coder_claude-code_opus-5.5-med). Fold state helpers in lib/project-groups.ts; header disclosure + Collapse all in components/decode/project-panel.tsx.
 - 2026-12-05T20:18Z implementation afd3f26; gate green (unit 842, typecheck, build; e2e 60 passed, 3 known env failures).
+- 2026-12-05T20:19Z review 3/3: candidate afd3f26, board 1fb010a.
+- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board 1fb010a). Result: pending.
 
 ## Handoff
 
