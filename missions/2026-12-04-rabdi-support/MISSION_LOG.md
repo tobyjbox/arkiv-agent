@@ -103,3 +103,5 @@
 - 2026-12-05T10:49:56Z DISPATCH T16 -> arkiv-agent_coder2_claude-code_opus-5.5-med. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/map-search from main, .env symlinked.
 - 2026-12-05T10:49:56Z NUDGE T16 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live)
 - 2026-12-05T10:54:33Z INBOX A19 accepted: T17 remove footer theme switcher (coder, ready).
+- 2026-12-05T10:54:33Z DISPATCH T17 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree fix/footer-theme from main, .env symlinked.
+- 2026-12-05T10:54:33Z NUDGE T17 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
