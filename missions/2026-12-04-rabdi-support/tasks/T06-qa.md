@@ -18,6 +18,7 @@
 
 ## Progress log
 - 2026-12-05T08:22:27Z M1 done: pre-mission main (c3b07d6~1) on :3124 vs main on :3125 ?network=tiramisu, same index snapshot synced. Catalogue: 466 rows, ids and last-write blocks identical; age text gaps come from the two servers' different sync times (writeAgeSeconds unchanged). Insights, Financials, Decode, Ask: only intended network wording, theme control and footer. All 5 Ask examples give identical queries.
+- 2026-12-05T08:24:35Z M3 partial: design/08 checks 1, 2, 4, 6, 7 (except focus), 8, 11 pass; 9 hit area passes. Findings so far: Q1 aggregates CLI ignores --network; Q2 UI command hints lack --network; Q3 focus not kept on the chip after a switch; Q4 menu overflows at 375 px; Q5 menu says Live for a stale index. Waiting on the Rabdi backfill (~6%) for the Rabdi page checks and e2e.
 
 ## Handoff
 
