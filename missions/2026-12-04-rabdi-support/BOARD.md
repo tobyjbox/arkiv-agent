@@ -39,4 +39,4 @@
 | T34 | Project Name Inferred B3: Decode and Ask | coder2 | fast | merged cec4c1d | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T32, T31, T36 | 2026-12-05T19:32:45Z |
 | T35 | Project Name Inferred B4: Insights and Financials | coder | fast | merged 2e27b1e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T33 | 2026-12-05T19:21:19Z |
 | T36 | Decode picker: domain headers read as headings | coder2 | fast | merged a0fa2e6 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T19:14:44Z |
-| T37 | Previously shown as (real label replaces inferred) | coder | fast | ready | — | — | T34, T35 | 2026-12-05T19:32:45Z |
+| T37 | Previously shown as (real label replaces inferred) | coder | fast | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T34, T35 | 2026-12-05T19:33:02Z |
