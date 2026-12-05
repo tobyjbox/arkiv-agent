@@ -189,3 +189,4 @@
 - 2026-12-05T15:53:20Z HANDOFF T29@19c82f2 adjudicated: accepted (spike); task file and Arkiv feedback F15 taken onto main; prototype under packages/catalogue/spike/ not merged (by design). Rabdi: 655 unnamed, 467 displayable (>=0.5), 0 wrong in T22 ground truth and 40-sample; no merging by name. Proposed build rows B1-B4; owner approval pending with T30.
 - 2026-12-05T15:53:20Z HANDOFF T29@19c82f2 dispatched: none eligible (build rows wait for owner approval)
 - 2026-12-05T15:54:50Z INBOX A31 adjudicated (amend): owner approved T29 rules and T30 spec; build all four. T32 B1 (Coder) -> ready; T33 (Coder, dep T32), T34 (Coder2, deps T32, T31), T35 (Coder, dep T33) -> draft.
+- 2026-12-05T15:54:51Z HANDOFF T32 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board 797f524).
