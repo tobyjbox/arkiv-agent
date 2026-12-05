@@ -42,6 +42,55 @@ test("By domain groups the projects, Show all opens a group, a click selects, an
   await expect(picker(page).locator("h2")).toHaveText(name);
 });
 
+// Where the By domain view's parts sit (A32): headings without a dot, their text at the rows' dot edge,
+// a rule between groups, 8 px to the first row, and "Show all" in line with the project names.
+async function measure(page: Page) {
+  return page.getByTestId("picker-domains").evaluate((root) => {
+    const textLeft = (el: Element) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left; };
+    const sections = [...root.querySelectorAll("section")];
+    const withShowAll = sections.find((s) => s.querySelector(":scope > button"))!;
+    const [first, second] = sections;
+    const firstRow = first!.querySelector("li button")!;
+    const dot = firstRow.querySelector("span[aria-hidden]")!.getBoundingClientRect();
+    const h3 = first!.querySelector("h3")!;
+    const count = h3.querySelector("[aria-label]")!;
+    const beforeSecond = first!.lastElementChild!.getBoundingClientRect().bottom;
+    return {
+      headerDots: root.querySelectorAll("h3 .rounded-full").length,
+      headerTextX: textLeft(h3.firstElementChild!), dotX: dot.left,
+      showAllX: textLeft(withShowAll.querySelector(":scope > button")!), nameX: textLeft(withShowAll.querySelector("li button .mono-sm")!),
+      headerToRow: firstRow.getBoundingClientRect().top - h3.getBoundingClientRect().bottom,
+      firstRule: getComputedStyle(first!).borderTopWidth, secondRule: getComputedStyle(second!).borderTopWidth,
+      aboveHeader: second!.querySelector("h3")!.getBoundingClientRect().top - beforeSecond,
+      headerColor: getComputedStyle(h3).color, tertiary: getComputedStyle(document.documentElement).getPropertyValue("--color-text-tertiary").trim(),
+      countRight: count.getBoundingClientRect().right, rowCountRight: firstRow.lastElementChild!.getBoundingClientRect().right,
+      countNums: getComputedStyle(count).fontVariantNumeric,
+    };
+  });
+}
+
+for (const theme of ["dark", "light"] as const) {
+  test(`By domain headings read as headings, not rows (A32, ${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await open(page, "/decode");
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+    await toggle(page, "By domain").click();
+    const m = await measure(page);
+    expect(m.headerDots).toBe(0);
+    expect(Math.abs(m.headerTextX - m.dotX)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.showAllX - m.nameX)).toBeLessThanOrEqual(1);
+    expect(Math.round(m.headerToRow)).toBe(8);
+    expect(m.firstRule).toBe("0px");
+    expect(m.secondRule).toBe("1px");
+    expect(Math.round(m.aboveHeader)).toBe(25); // 12 px, the 1 px rule, 12 px
+    expect(Math.abs(m.countRight - m.rowCountRight)).toBeLessThanOrEqual(1);
+    expect(m.countNums).toContain("tabular-nums");
+    // The heading's colour is the text.tertiary token, resolved the same way.
+    const tertiary = await page.evaluate((v) => { const s = document.createElement("span"); s.style.color = v; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; }, m.tertiary);
+    expect(m.headerColor).toBe(tertiary);
+  });
+}
+
 test.describe("375 px", () => {
   test.use({ viewport: { width: 375, height: 812 } });
   test("44 px targets and no overflow in both views", async ({ page }) => {
