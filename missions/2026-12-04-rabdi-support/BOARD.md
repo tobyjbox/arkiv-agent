@@ -43,6 +43,6 @@
 | T38 | Inferred name when the project name isn't readable | coder2 | fast | merged 9c432d3 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T20:08:56Z |
 | T39 | Resizable splitter: records table / record summary | coder | fast | merged 2559501 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-05T20:07:55Z |
 | T40 | Click a project's name on the Decode map | coder2 | fast | ready | — | — | T38 | 2026-12-05T20:08:56Z |
-| T41 | Decode picker: collapse all / expand all by domain | coder | fast | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T39 | 2026-12-05T20:13:34Z |
+| T41 | Decode picker: collapse all / expand all by domain | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T39 | 2026-12-05T20:18:55Z |
 | T42 | Universe map depth by write recency | coder2 | fast | draft | — | — | T40 | 2026-12-05T20:04:51Z |
 | T43 | Map labels: weak guess, then truncated UUID (A40) | coder2 | fast | draft | — | — | T40 | 2026-12-05T20:16:54Z |
