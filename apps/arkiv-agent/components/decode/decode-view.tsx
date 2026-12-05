@@ -77,6 +77,8 @@ export function DecodeView({ decode }: { decode: Decode }) {
 
   // Map search: a chosen node that the key or the wallet switch hides is put back first, then flown to.
   const mapApi = useRef<MapApi | null>(null);
+  // Chosen before the 3D view has loaded: flown to as soon as it has.
+  const queued = useRef<string | null>(null);
   const findOnMap = (id: string) => {
     const node = decode.nodes.find((n) => n.id === id);
     const hub = node && decode.nodes.find((n) => n.kind === "project" && n.id === node.project);
@@ -84,8 +86,9 @@ export function DecodeView({ decode }: { decode: Decode }) {
     if (!base.some((n) => n.id === hub.id)) setShowWallets(true);
     const key = colorBy === "purpose" ? hub.archetype : flagKey(hub.flags);
     if (off.has(key)) toggle(key);
-    mapApi.current?.focus(id);
+    if (mapApi.current) mapApi.current.focus(id); else queued.current = id;
   };
+  const onApiReady = () => { if (queued.current) mapApi.current?.focus(queued.current); queued.current = null; };
 
   const project = selected ? decode.projects.find((p) => p.id === selected) ?? null : null;
   const select = (node: GraphNode | null) => { setSelectedProject(node ? node.project : null); setDatasetId(node?.kind === "dataset" ? node.id : null); };
@@ -122,7 +125,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
         <div className={`flex min-h-0 min-w-0 flex-col gap-2 ${isFull ? "h-full" : "h-[620px]"}`}>
         <MapSearch nodes={decode.nodes} onChoose={findOnMap} />
         <div className={`relative min-h-0 flex-1 overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)] light:shadow-none`}>
-          <Graph3D nodes={graph.nodes} links={graph.links} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} />
+          <Graph3D nodes={graph.nodes} links={graph.links} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} />
           <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
             <div className="pointer-events-auto flex flex-wrap gap-1.5">
               {LINK_KINDS.map((k) => (

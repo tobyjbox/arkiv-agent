@@ -12,7 +12,7 @@ type Node = GraphNode & { x?: number; y?: number; z?: number };
 type Link = Omit<GraphLink, "source" | "target"> & { source: string | Node; target: string | Node };
 /** What the page can ask of the map: fly to a node and select it, as a click would (map search, T16). */
 export type MapApi = { focus: (id: string) => void };
-type Props = { nodes: GraphNode[]; links: GraphLink[]; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null> };
+type Props = { nodes: GraphNode[]; links: GraphLink[]; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null>; onApiReady?: () => void };
 
 const LINK_COLOR = Object.fromEntries(LINK_KINDS.map((k) => [k.kind, k.color])) as Record<string, string>;
 const endId = (end: string | Node) => (typeof end === "string" ? end : end.id);
@@ -29,7 +29,7 @@ const CLOUD_HOLD_S = 12;
 type Cloud = { id: string; label: string; shown: number; live: number; status: "loading" | "shown" | "empty" | "failed" };
 
 /** The 3D map: projects are glowing hubs, their datasets orbit them, and light runs along the links between records. */
-export function Graph3D({ nodes, links, colorBy, selected, onSelect, api }: Props) {
+export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiReady }: Props) {
   const net = useNetHref();
   const box = useRef<HTMLDivElement>(null);
   // biome-ignore lint/suspicious/noExplicitAny: 3d-force-graph's instance type is a chained builder
@@ -220,6 +220,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api }: Prop
         if (process.env.NODE_ENV !== "production") (window as unknown as { __decodeScreen?: (id: string) => unknown }).__decodeScreen = (id) => { const n = (g.graphData().nodes as Node[]).find((x) => x.id === id); const box = el.getBoundingClientRect(); const at = n ? g.graph2ScreenCoords(n.x ?? 0, n.y ?? 0, n.z ?? 0) : null; return at ? { x: Math.round(at.x + box.left), y: Math.round(at.y + box.top) } : null; };
         if (process.env.NODE_ENV !== "production") (window as unknown as { __decodeShowRecords?: (id: string) => void }).__decodeShowRecords = (id) => { const n = (g.graphData().nodes as Node[]).find((x) => x.id === id); if (n) { state.current.focus = n.id; state.current.showRecords(n); state.current.onSelect(n); } };
         setReady(true);
+        onApiReady?.();
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "The 3D view could not load"));
     return () => {
