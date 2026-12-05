@@ -191,3 +191,5 @@
 - 2026-12-05T15:54:50Z INBOX A31 adjudicated (amend): owner approved T29 rules and T30 spec; build all four. T32 B1 (Coder) -> ready; T33 (Coder, dep T32), T34 (Coder2, deps T32, T31), T35 (Coder, dep T33) -> draft.
 - 2026-12-05T15:54:51Z HANDOFF T32 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board 797f524).
 - 2026-12-05T15:59:38Z HANDOFF T32@2ee9d64 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip f6d8441 on local main, own row only); handoff feat/name-inferred-module:tasks/T32-name-inferred-module.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T16:00:29Z HANDOFF T32@2ee9d64 adjudicated: accepted; integrated 7734ec2; row -> merged 7734ec2. Gate on merged tree (clean temp worktree): vitest 794/794, typecheck, build green; no dependency changes; hygiene clean. Counts lower than T29 because main's live indexes are being rebuilt by other work (Rabdi ~20f history); rules unchanged and unit-tested; re-check counts once the rebuild completes.
+- 2026-12-05T16:00:29Z HANDOFF T32@2ee9d64 dispatched: T33 draft -> ready (dep T32 merged); T34 still waits on T31.
