@@ -1,4 +1,4 @@
-**Mission progress:** 37 tasks — 29 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36, T35, T34) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 1 ready (T37) · updated 2026-12-05T19:32:45Z
+**Mission progress:** 37 tasks — 30 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36, T35, T34, T37) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · updated 2026-12-05T19:39:36Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -39,4 +39,4 @@
 | T34 | Project Name Inferred B3: Decode and Ask | coder2 | fast | merged cec4c1d | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T32, T31, T36 | 2026-12-05T19:32:45Z |
 | T35 | Project Name Inferred B4: Insights and Financials | coder | fast | merged 2e27b1e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T33 | 2026-12-05T19:21:19Z |
 | T36 | Decode picker: domain headers read as headings | coder2 | fast | merged a0fa2e6 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T19:14:44Z |
-| T37 | Previously shown as (real label replaces inferred) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T34, T35 | 2026-12-05T19:38:36Z |
+| T37 | Previously shown as (real label replaces inferred) | coder | fast | merged 24d340b | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T34, T35 | 2026-12-05T19:39:36Z |

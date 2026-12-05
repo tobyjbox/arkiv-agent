@@ -216,3 +216,5 @@
 - 2026-12-05T19:32:45Z HANDOFF T34@ff083e7 dispatched: T37 draft -> ready (deps T34, T35 merged).
 - 2026-12-05T19:32:53Z HANDOFF T37 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-med queued (board 6f62981).
 - 2026-12-05T19:38:53Z HANDOFF T37@c8a8f3c detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med (board flip ebc2954 on local main, own row only); handoff feat/previously-shown-as:tasks/T37-previously-shown-as.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T19:39:36Z HANDOFF T37@c8a8f3c adjudicated: accepted; integrated 24d340b; row -> merged 24d340b. Gate on merged tree (clean temp worktree): vitest 828/828, typecheck, build green; hygiene clean. package.json/lock: internal workspace link @arkiv-agent/catalogue -> indexer only, no third-party dependency. Ledger starts empty (no backfill); only written once caught up, so rebuilds don't invent lines.
+- 2026-12-05T19:39:36Z HANDOFF T37@c8a8f3c dispatched: none eligible (no dependents). Board: no ready or review rows.
