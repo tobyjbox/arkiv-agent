@@ -146,3 +146,4 @@
 - 2026-12-05T13:28:16Z HANDOFF T21@c0eb33d adjudicated: accepted; integrated d07096a; row -> merged d07096a. Gate on merged tree (clean temp worktree; main checkout has unrelated uncommitted indexer edits): vitest 770/770, typecheck, build green; no dependency changes; hygiene clean. F14 appended after F13.
 - 2026-12-05T13:28:16Z HANDOFF T21@c0eb33d dispatched: none eligible (no dependents)
 - 2026-12-05T13:28:50Z INBOX A24 adjudicated (amend): owner yes to the ETHGlobal Mumbai cohort build (day 2026-11-05). T23 added (Coder, fast, dep T22 accepted) -> ready; worktree feat/rabdi-cohorts.
+- 2026-12-05T13:28:59Z HANDOFF T23 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board c85d870).
