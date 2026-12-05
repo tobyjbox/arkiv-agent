@@ -25,6 +25,7 @@
 
 ## Progress log
 - 2026-12-05T15:44:14Z claimed (6671c47), in-progress (b0f96d7). Inventory from source (23 places, files named; screens described in words, no screenshots taken). Spec design/10-project-name-inferred.md + README row: candidate 56322d8. M1 to M4 done. No new Arkiv finding (missing project identifiers already F13). Local branch only (never push).
+- 2026-12-05T15:44:14Z notify intent: key 2026-12-04-rabdi-support:T30@56322d8618f1097697b83837fa55b764e336d09d:review; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (verified via ak-orch.sh get); route ak-nudge.sh (board notify=nudge); attempt 1.
 
 ## Handoff
 - **Candidate:** 56322d8 on spec/name-inferred-ux (local, not pushed). Files: design/10-project-name-inferred.md, design/README.md.
