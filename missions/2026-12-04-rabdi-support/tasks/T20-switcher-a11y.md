@@ -6,7 +6,7 @@
 - **Workspace:** branch fix/switcher-a11y, worktree ~/dev/worktrees/arkiv-agent-switcher-a11y (from main; never push)
 
 ## Inputs
-- T06 QA handoff (`tasks/T06-qa.md` ## Handoff, "Findings (reproduction)"): each finding below has its repro there
+- T06 QA handoff (`tasks/T06-qa.md`, Handoff section, "Findings (reproduction)"): each finding below has its repro there
 - Q3 (medium): focus not kept on the network chip after a switch (design/08 l.79); add the assertion to network.e2e.ts
 - Q4 (medium): network menu overflows at 375 px (design/08 check 9, l.45 width calc(100vw − 32px)); add an e2e that opens the menu at 375 px
 

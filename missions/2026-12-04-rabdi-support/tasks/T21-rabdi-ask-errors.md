@@ -6,7 +6,7 @@
 - **Workspace:** branch fix/rabdi-ask-errors, worktree ~/dev/worktrees/arkiv-agent-rabdi-ask-errors (from main; never push)
 
 ## Inputs
-- T06 QA handoff (`tasks/T06-qa.md` ## Handoff, "Findings (reproduction)"): each finding below has its repro there
+- T06 QA handoff (`tasks/T06-qa.md`, Handoff section, "Findings (reproduction)"): each finding below has its repro there
 - Q7 (low): Rabdi Ask pages in 50s, spec says 100s (design/08 l.192, check 17); also note the 9.7 s second page
 - Q8 (medium): 429 copy hard-coded in packages/ask/src/run-rabdi.ts:5: honour Retry-After, don't say "public" when keyed, show a countdown, keep Retry locked until the wait ends (design/08 check 20)
 - Q9 (low): unreachable endpoint shows "fetch failed"; show "Can't reach Rabdi · Retry" (design/08 check 21)
