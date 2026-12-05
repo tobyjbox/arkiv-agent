@@ -89,3 +89,4 @@
 - 2026-12-05T08:16:17Z INBOX A16 seen (target new): dependency security review as the next mission; held until this mission closes, then scaffold and stop at the PLAN gate.
 - 2026-12-05T08:16:17Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live) (A15: no axe, skip check 11)
 - 2026-12-05T08:17:29Z HANDOFF T12@49ee083 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/theme-switch:tasks/T12-theme-switch.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
+- 2026-12-05T08:17:57Z HANDOFF T12@49ee083 adjudicated: accepted; integrated eeaf51b; row -> merged eeaf51b. Gate on merged tree: vitest 731/731, typecheck, build green; no dependency changes; hygiene clean. Checks 1-10, 12-16 pass per handoff; 11 skipped per A15. Board conflict resolved with main's copy.
