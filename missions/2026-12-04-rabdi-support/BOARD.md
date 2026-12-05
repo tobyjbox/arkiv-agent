@@ -1,4 +1,4 @@
-**Mission progress:** 16 tasks — 12 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15) · 2 accepted (T07, T10) · 1 in progress (T06) · 1 ready (T16) · updated 2026-12-05T10:49:56Z
+**Mission progress:** 17 tasks — 12 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15) · 2 accepted (T07, T10) · 1 in progress (T06) · 2 ready (T16, T17) · updated 2026-12-05T10:54:33Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -19,3 +19,4 @@
 | T14 | Network scope hardening (T07 L1, I1) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T01:05:10Z |
 | T15 | History badge: throughput and ETA | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:49:07Z |
 | T16 | Decode map search: find a cluster and zoom | coder2 | frontier | ready | — | — | — | 2026-12-05T10:49:56Z |
+| T17 | Remove footer theme switcher | coder | fast | ready | — | — | — | 2026-12-05T10:54:33Z |
