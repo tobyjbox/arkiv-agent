@@ -127,3 +127,4 @@
 - 2026-12-05T11:09:30Z NUDGE T17 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-05T11:09:30Z NUDGE T22 -> arkiv-agent_QA_claude-code_opus-5.5-low queued (watcher live)
 - 2026-12-05T11:09:30Z DISPATCH T22 -> arkiv-agent_QA_claude-code_opus-5.5-low. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Read-only.
+- 2026-12-05T11:10:04Z HANDOFF T18@d2b8903 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/group-by-domain:tasks/T18-group-by-domain.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
