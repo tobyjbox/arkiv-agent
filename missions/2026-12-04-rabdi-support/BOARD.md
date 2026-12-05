@@ -1,4 +1,4 @@
-**Mission progress:** 26 tasks — 21 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25) · 4 accepted (T06, T07, T10, T22) · 1 ready (T26) · updated 2026-12-05T15:31:23Z
+**Mission progress:** 27 tasks — 21 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25) · 4 accepted (T06, T07, T10, T22) · 1 claimed (T26) · 1 ready (T27) · updated 2026-12-05T15:35:03Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -29,3 +29,4 @@
 | T24 | Finance domain heuristics: quotes, swaps, settlement | coder2 | fast | merged 36fa650 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T13:40:43Z |
 | T25 | Finance domain label: "Finance" | coder2 | fast | merged 75b0461 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | T24 | 2026-12-05T14:03:20Z |
 | T26 | Loading feedback when switching tabs | coder | fast | claimed | 0/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:31:57Z |
+| T27 | Decode record summary in a side pane | coder2 | fast | ready | — | — | — | 2026-12-05T15:35:03Z |

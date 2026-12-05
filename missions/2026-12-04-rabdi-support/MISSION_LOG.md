@@ -164,3 +164,4 @@
 - 2026-12-05T14:03:20Z NOTE: the main checkout had been switched to local branch codex/rabdi-indexer-telemetry (unpushed) at about 13:4xZ, so this orchestrator's commits from a373e71 to 418f0de landed there and 'push origin main' pushed nothing new. Replayed onto main (cherry-pick plus T25 re-merge). The codex branch still carries those commits; left for the owner.
 - 2026-12-05T15:31:31Z INBOX A27 adjudicated (amend): loading feedback with text when switching tabs (Rabdi Catalogue ~5 s). T26 added (Coder, fast) -> ready; worktree feat/loading-feedback.
 - 2026-12-05T15:31:31Z HANDOFF T26 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board fb41d0c).
+- 2026-12-05T15:35:15Z INBOX A28 adjudicated (amend): Decode record rows open a summary pane on the right of the bottom pane, not a modal. T27 added (Coder2, fast) -> ready; worktree feat/record-summary-pane.

@@ -1,2 +1,2 @@
 
-- 2026-12-05T15:31:23Z: A27 owner: more feedback while a tab loads (text naming what is loading and the network; Rabdi Catalogue takes ~5 s). T26 (Coder, fast). Item: inbox/A27-loading-feedback.md.
+- 2026-12-05T15:35:03Z: A28 owner: Decode record rows open a summary pane on the right of the bottom pane (not a modal, not full height). T27 (Coder2, fast). Item: inbox/A28-record-summary-pane.md.
