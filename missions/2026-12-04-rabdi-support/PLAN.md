@@ -63,3 +63,4 @@ Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi ke
 - 2026-12-05T08:16:02Z: A15 owner: no axe-core (or @axe-core/playwright), now or in the future. T12 skips design/09 check 11's automated per-page scan; token contrast unit tests remain the contrast cover. Item: inbox/A15-no-axe-core.md.
 - 2026-12-05T10:20:48Z: A17 owner: top-bar history badge shows throughput and projected completion while history loads. T15 (Coder, fast). Item: inbox/A17-history-throughput-eta.md.
 - 2026-12-05T10:49:56Z: A18 owner: search on the decode 3D map with a dropdown of matches; choosing one zooms to its cluster. T16 (Coder2, frontier). Item: inbox/A18-decode-map-search.md.
+- 2026-12-05T10:54:33Z: A19 owner: remove the footer theme switcher (header button stays; phones use the command palette). T17 (Coder, fast). Item: inbox/A19-remove-footer-theme.md.
