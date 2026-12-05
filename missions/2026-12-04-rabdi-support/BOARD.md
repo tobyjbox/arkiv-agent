@@ -17,4 +17,4 @@
 | T12 | Light theme build 2: theme control, 16 checks | coder2 | frontier | merged | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05, T11 | 2026-12-05T08:17:57Z |
 | T13 | Fix pre-existing decode e2e failure | coder | fast | merged | 2/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T00:58:50Z |
 | T14 | Network scope hardening (T07 L1, I1) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T01:05:10Z |
-| T15 | History badge: throughput and ETA | coder | fast | in-progress | 1/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:37:11Z |
+| T15 | History badge: throughput and ETA | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:48:06Z |
