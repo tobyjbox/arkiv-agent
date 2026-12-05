@@ -4,6 +4,11 @@ import { groupByDomain, readPickerMode } from "./project-groups";
 const p = (id: string, archetype: string, live: number) => ({ id, live, purpose: { archetype } });
 
 describe("groupByDomain", () => {
+  it("puts wallet-named projects after every named one in their group (design/10 Sorting, T34)", () => {
+    const wallets = new Set(["big-wallet"]);
+    const groups = groupByDomain([p("big-wallet", "health", 900), p("lookout", "health", 20), p("label", "health", 50)], (x) => wallets.has(x.id));
+    expect(groups[0]!.projects.map((x) => x.id)).toEqual(["label", "lookout", "big-wallet"]);
+  });
   it("groups by purpose, biggest projects first, groups by total live records", () => {
     const groups = groupByDomain([p("a", "health", 10), p("b", "agents", 50), p("c", "health", 70), p("d", "agents", 5)]);
     expect(groups.map((g) => [g.archetype, g.live, g.projects.map((x) => x.id)])).toEqual([

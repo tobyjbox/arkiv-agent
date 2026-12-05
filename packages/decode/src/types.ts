@@ -1,6 +1,8 @@
 // Arkiv-Decode: what the index says about how projects model and use their data. Everything here is
 // inferred from attribute names, types and record links; the UI presents it as inference.
 
+import type { InferredName } from "@arkiv-agent/catalogue";
+
 /** A group of record-to-record references: `attr` on records of `from` points at records of `to`. */
 export type RefEdge = {
   from: string;
@@ -41,6 +43,8 @@ export type DecodeDataset = {
 
 export type DecodeProject = {
   id: string; label: string; isLabel: boolean;
+  /** Unlabelled projects: a name guessed from their data (T29/T32), shown only marked (design/10). */
+  inferred?: InferredName;
   live: number; writers: number;
   purpose: Purpose;
   /** Plain statements about how the data behaves: lifetime, ownership, links. */
@@ -53,7 +57,8 @@ export type Convention = { name: string; projects: number; types: { type: string
 export type SharedShape = { fields: string[]; projects: string[]; datasets: string[] };
 export type SharedBuilder = { a: string; b: string; wallets: number };
 
-export type GraphNode = { id: string; kind: "project" | "dataset"; label: string; project: string; live: number; archetype: ArchetypeId; flags: number };
+/** `inferred`: a project node whose `label` is an inferred name, drawn and searched marked (design/10). */
+export type GraphNode = { id: string; kind: "project" | "dataset"; label: string; project: string; live: number; archetype: ArchetypeId; flags: number; inferred?: boolean };
 export type GraphLink = { source: string; target: string; kind: "member" | "ref" | "shape" | "builder"; count: number; broken: number };
 
 export type Decode = {

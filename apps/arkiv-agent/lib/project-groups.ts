@@ -18,9 +18,10 @@ export const GROUP_PREVIEW = 4;
 /**
  * One group per domain, projects biggest first; groups ordered by their total live records, then by
  * how many projects, then A to Z. Projects whose purpose could not be read ("unclear") are left out,
- * as in the plain list.
+ * as in the plain list. `isWallet`: projects shown by a bare wallet go after every named one in their
+ * group (design/10 Sorting: labels and inferred names by size, then wallets).
  */
-export function groupByDomain<P extends GroupableProject>(projects: readonly P[]): DomainGroup<P>[] {
+export function groupByDomain<P extends GroupableProject>(projects: readonly P[], isWallet: (p: P) => boolean = () => false): DomainGroup<P>[] {
   const groups = new Map<string, DomainGroup<P>>();
   for (const p of projects) {
     const a = p.purpose.archetype;
@@ -30,7 +31,7 @@ export function groupByDomain<P extends GroupableProject>(projects: readonly P[]
     g.live += p.live;
     groups.set(a, g);
   }
-  for (const g of groups.values()) g.projects.sort((x, y) => y.live - x.live || x.id.localeCompare(y.id));
+  for (const g of groups.values()) g.projects.sort((x, y) => Number(isWallet(x)) - Number(isWallet(y)) || y.live - x.live || x.id.localeCompare(y.id));
   return [...groups.values()].sort((x, y) => y.live - x.live || y.projects.length - x.projects.length || x.archetype.localeCompare(y.archetype));
 }
 

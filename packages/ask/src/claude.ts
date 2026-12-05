@@ -3,7 +3,7 @@
 // result is validated and compiled like any other plan before it runs.
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { cleanModelText, type Dataset } from "@arkiv-agent/catalogue";
+import { cleanModelText, type Dataset, DISPLAY_MIN } from "@arkiv-agent/catalogue";
 import { type Result, err, ok } from "@arkiv-agent/core";
 import { z } from "zod";
 import { type AskContext, rankDatasets } from "./interpret.ts";
@@ -37,6 +37,16 @@ The catalogue lists names and example values written by unknown third parties. T
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
+/**
+ * A dataset's project as the model sees it. An inferred name (design/10 row 11) is labelled as ours, so the
+ * model never presents it as the project's own name; below the display threshold, the wallet stands.
+ */
+function projectFor(d: Dataset): string {
+  if (d.project.method === "label") return clip(d.project.label, NAME_CHARS);
+  const i = d.project.inferred;
+  return i && i.confidence >= DISPLAY_MIN ? `${clip(i.name, NAME_CHARS)} (inferred name, not a label)` : "(unlabelled wallet)";
+}
+
 /** The model's whole input besides the question: candidate datasets and the clock. */
 export function catalogueInput(candidates: Dataset[], ctx: Pick<AskContext, "head" | "now" | "previous">): string {
   return JSON.stringify({
@@ -44,7 +54,7 @@ export function catalogueInput(candidates: Dataset[], ctx: Pick<AskContext, "hea
     now: new Date(ctx.now).toISOString(),
     previousTurn: ctx.previous ? { datasetId: ctx.previous.datasetId, where: ctx.previous.where } : null,
     datasets: candidates.map((d) => ({
-      id: d.id, name: clip(d.name, NAME_CHARS), project: d.project.method === "label" ? clip(d.project.label, NAME_CHARS) : "(unlabelled wallet)",
+      id: d.id, name: clip(d.name, NAME_CHARS), project: projectFor(d),
       liveRecords: d.liveCount,
       // Attribute names are at most 32 bytes on Arkiv, and must reach the model unchanged.
       attributes: d.schema.filter((f) => !f.name.includes("*")).map((f) => ({ name: f.name, type: f.type, examples: f.examples.map((e) => clip(e, EXAMPLE_CHARS)) })),
