@@ -1,4 +1,4 @@
-**Mission progress:** 30 tasks — 22 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27) · 6 accepted (T06, T07, T10, T22, T28, T30) · 1 claimed (T26) · 1 ready (T29) · updated 2026-12-05T15:44:54Z
+**Mission progress:** 30 tasks — 23 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26) · 6 accepted (T06, T07, T10, T22, T28, T30) · 1 ready (T29) · updated 2026-12-05T15:48:40Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -28,7 +28,7 @@
 | T23 | Per-network event cohorts; ETHGlobal Mumbai on Rabdi | coder | fast | merged 8f85bcb | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T22 | 2026-12-05T13:38:49Z |
 | T24 | Finance domain heuristics: quotes, swaps, settlement | coder2 | fast | merged 36fa650 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T13:40:43Z |
 | T25 | Finance domain label: "Finance" | coder2 | fast | merged 75b0461 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | T24 | 2026-12-05T14:03:20Z |
-| T26 | Loading feedback when switching tabs | coder | fast | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:47:25Z |
+| T26 | Loading feedback when switching tabs | coder | fast | merged c4f5e19 | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:48:40Z |
 | T27 | Decode record summary in a side pane | coder2 | fast | merged 8b47ae7 | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T15:44:54Z |
 | T28 | Spike: Decode universe view performance | qa | frontier | accepted | 4/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T15:43:00Z |
 | T29 | Spike: Project Name Inferred, inference rules | coder | frontier | claimed | 0/5 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:47:41Z |
