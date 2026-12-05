@@ -3,7 +3,7 @@
 import { ArrowLeftRight, Search, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import type { CatalogueData } from "../../lib/catalogue";
+import type { CatalogueSearchRow } from "../../lib/catalogue";
 import { labelSet, nameQuery, nameRank, projectName } from "../../lib/project-name";
 import { ProjectNameText } from "../ui/project-name";
 import { switchNetwork, useNetHref, useNetwork } from "./network-context";
@@ -24,7 +24,7 @@ export function CommandPalette({ isLive }: { isLive: boolean }) {
   const [isOpen, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [rows, setRows] = useState<CatalogueData["rows"]>([]);
+  const [rows, setRows] = useState<CatalogueSearchRow[]>([]);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -42,9 +42,13 @@ export function CommandPalette({ isLive }: { isLive: boolean }) {
     if (!isOpen) return;
     input.current?.focus();
     if (!isLive) return;
-    void fetch(net("/api/catalogue")).then((r) => r.json()).then((d: CatalogueData) => setRows(d.rows.filter((x) => !x.isLoadGenerator))).catch(() => setRows([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, isLive]);
+    const controller = new AbortController();
+    void fetch(net("/api/catalogue?view=search"), { signal: controller.signal })
+      .then((response) => response.ok ? response.json() as Promise<{ rows: CatalogueSearchRow[] }> : { rows: [] })
+      .then(({ rows }) => { if (!controller.signal.aborted) setRows(rows); })
+      .catch(() => { if (!controller.signal.aborted) setRows([]); });
+    return () => controller.abort();
+  }, [isOpen, isLive, net]);
 
   const named = useMemo(() => {
     const labels = labelSet(rows.map((r) => r.project));
@@ -57,7 +61,7 @@ export function CommandPalette({ isLive }: { isLive: boolean }) {
     if (!q) return named.slice(0, 8);
     const own = (s: string) => (s === q ? 0 : s.startsWith(q) ? 2 : s.includes(q) ? 3 : null);
     const score = ({ r, n }: (typeof named)[number]) => {
-      const all = [own(r.name.toLowerCase()), nameRank(n, q), r.fields.some((f) => f.name.toLowerCase().includes(q)) ? 5 : null].filter((x) => x !== null);
+      const all = [own(r.name.toLowerCase()), nameRank(n, q), r.fields.some((f) => f.toLowerCase().includes(q)) ? 5 : null].filter((x) => x !== null);
       return all.length ? Math.min(...all) : null;
     };
     return named.map((x) => ({ ...x, s: score(x) })).filter((x) => x.s !== null).sort((a, b) => a.s! - b.s!).slice(0, 8);

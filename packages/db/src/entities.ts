@@ -41,9 +41,12 @@ export const DECODE_GRACE_BLOCKS = 15;
 
 /** Live records, and how many of them the decoder still has to decode (older than the grace period at `indexedBlock`). */
 export function liveCounts(busyOwners: Iterable<string> = [], indexedBlock = Number.MAX_SAFE_INTEGER, db: Sqlite = readDb()): { live: number; undecoded: number } {
-  const c = db.prepare(`SELECT COUNT(*) AS live, SUM(e.decodedBlock IS NULL AND ${decodeWaitingScope(busyOwners)} AND e.createdAtBlock <= ?) AS undecoded
-    FROM "Entity" e WHERE e.status = 'live'`).get(indexedBlock - DECODE_GRACE_BLOCKS) as { live: number; undecoded: number | null };
-  return { live: c.live, undecoded: c.undecoded ?? 0 };
+  // Separate the counts so SQLite can use the covering live index and the partial decode index.
+  return db.prepare(`SELECT
+    (SELECT COUNT(*) FROM "Entity" WHERE status = 'live') AS live,
+    (SELECT COUNT(*) FROM "Entity" e
+      WHERE e.status = 'live' AND e.decodedBlock IS NULL AND e.createdAtBlock <= ? AND ${decodeWaitingScope(busyOwners)}) AS undecoded`
+  ).get(indexedBlock - DECODE_GRACE_BLOCKS) as { live: number; undecoded: number };
 }
 
 /** Live records (the indexer's status line). */

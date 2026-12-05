@@ -53,6 +53,25 @@ test("catalogue renders a bounded page and searches datasets beyond it", async (
   await expect(rows.locator(`a[href="${laterHref}"]`).first()).toBeVisible(SERVER_RENDER);
 });
 
+test("the command palette fetches compact search rows and opens a dataset", async ({ page }) => {
+  await open(page, "/catalogue");
+  const response = page.waitForResponse((r) => {
+    const url = new URL(r.url());
+    return url.pathname === "/api/catalogue" && url.searchParams.get("view") === "search";
+  });
+  await page.keyboard.press("Control+k");
+  const search = await response;
+  expect(search.ok()).toBe(true);
+  const { rows } = await search.json();
+  const first = rows[0];
+  expect(Object.keys(first).sort()).toEqual(["fields", "id", "name", "project"]);
+  expect(first.fields.every((field: unknown) => typeof field === "string")).toBe(true);
+  const palette = page.getByRole("dialog", { name: "Search datasets and commands" });
+  await palette.getByRole("combobox").fill(first.name);
+  await palette.getByText(first.name, { exact: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/catalogue/${first.id}(\\?|$)`), SERVER_RENDER);
+});
+
 test("dataset detail shows schema, activity, records and a runnable snippet", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(at("/catalogue"));

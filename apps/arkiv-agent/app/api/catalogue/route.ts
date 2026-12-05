@@ -1,4 +1,4 @@
-import { cataloguePage, getCatalogueData } from "../../../lib/catalogue";
+import { cataloguePage, catalogueSearch, getCatalogueData } from "../../../lib/catalogue";
 import { indexNotReady, onRequestIndex } from "../../../lib/db";
 import { json } from "../../../lib/json";
 
@@ -10,6 +10,9 @@ async function handleGET(request: Request) {
   if (notReady) return notReady;
   const params = new URL(request.url).searchParams;
   const data = await getCatalogueData();
+  if (params.get("view") === "search") {
+    return json(request, { rows: catalogueSearch(data) }, { headers: { "Cache-Control": "no-store" } });
+  }
   const result = params.get("paged") === "1" ? cataloguePage(data, params) : data;
   return json(request, result, { headers: { "Cache-Control": "no-store" } });
 }

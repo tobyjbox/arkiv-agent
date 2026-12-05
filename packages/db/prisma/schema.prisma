@@ -36,6 +36,7 @@ model Entity {
   attributes     Attribute[]
   patches        Patch[]
 
+  /// The SQL migration also indexes live, undecoded records for the decode backlog count.
   @@index([status, expiresAt])
   @@index([owner])
   @@index([schemaSig])

@@ -1,10 +1,14 @@
 import { activeNetwork } from "@arkiv-agent/db";
 import { applyView, countBy, viewFromParams, writeAgeSeconds } from "./catalogue-filter";
 import { catalogueQuery } from "./catalogue-service";
-import type { CatalogueData } from "./catalogue-queries";
+import type { CatalogueData, DatasetRow } from "./catalogue-queries";
 import { compareNames, labelSet, projectName, type ProjectName } from "./project-name";
 
 export type { CatalogueData, DatasetRow } from "./catalogue-queries";
+export type CatalogueSearchRow = Pick<DatasetRow, "id" | "name"> & {
+  project: Pick<DatasetRow["project"], "label" | "method" | "inferred">;
+  fields: string[];
+};
 export type CataloguePageData = CatalogueData & {
   page: number; pages: number; total: number; hasDatasets: boolean;
   names: [string, ProjectName][];
@@ -32,8 +36,15 @@ function getCatalogueData(): Promise<CatalogueData> {
   return snapshot.current ? Promise.resolve(snapshot.current.data) : snapshot.refreshing!;
 }
 
-/** Retain the all-dataset API used by the command palette. The page and its live refresh use slices. */
 export { getCatalogueData };
+
+export function catalogueSearch(data: CatalogueData): CatalogueSearchRow[] {
+  return data.rows.filter((row) => !row.isLoadGenerator).map(({ id, name, project: { label, method, inferred }, fields }) => ({
+    id, name,
+    project: { label, method, ...(inferred ? { inferred } : {}) },
+    fields: fields.map((field) => field.name),
+  }));
+}
 
 export function cataloguePage(data: CatalogueData, params: URLSearchParams, now = Date.now()): CataloguePageData {
   const view = viewFromParams(params);
