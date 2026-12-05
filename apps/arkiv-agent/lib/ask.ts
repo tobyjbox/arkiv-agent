@@ -4,15 +4,19 @@ import { type AnyArkivClient, type ArkivClient, createArkivClient } from "@arkiv
 import { activeNetwork } from "@arkiv-agent/db";
 import type { NetworkId } from "./network";
 import { dataExplorerQuery } from "./network-links";
+import { plainName, projectName } from "./project-name";
 
 /** What the Ask screen needs about the chosen dataset: names, and table columns in schema order. */
 export type DatasetBrief = { id: string; name: string; project: string; liveCount: number; columns: { name: string; type: string; indexed?: false }[] };
 
-export function brief(d: Dataset): DatasetBrief {
+/** `labels`: real labels on the network (lowercase), so an inferred name that clashes gets its wallet suffix. */
+export function brief(d: Dataset, labels: ReadonlySet<string> = new Set()): DatasetBrief {
+  const n = projectName(d.project, labels);
   const skip = new Set([d.project.labelAttr, d.discriminator?.name]);
   return {
     id: d.id, name: d.name, liveCount: d.liveCount,
-    project: d.project.method === "label" ? d.project.label : `${d.project.label.slice(0, 8)}…${d.project.label.slice(-4)}`,
+    // design/10 row 10: an inferred project is shown `≈ Lookout`; a wallet as before.
+    project: n.kind === "inferred" ? plainName(n, true) : d.project.method === "label" ? d.project.label : `${d.project.label.slice(0, 8)}…${d.project.label.slice(-4)}`,
     columns: d.schema.filter((f) => !skip.has(f.name) && !f.name.includes("*")).map(({ name, type, indexed }) => ({ name, type, ...(indexed === false && { indexed }) })),
   };
 }

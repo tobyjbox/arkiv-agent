@@ -4,22 +4,42 @@ import type { ArchetypeId, Decode, DecodeProject } from "@arkiv-agent/decode";
 // The purpose module has no database imports, so it is safe in the browser bundle.
 import { archetypeLabel } from "@arkiv-agent/decode/purpose";
 import { useEffect, useMemo, useState } from "react";
+import { decodeText } from "../../lib/decode-names";
 import { formatCount, middle } from "../../lib/format";
+import { type ProjectName, plainName } from "../../lib/project-name";
 import { GROUP_PREVIEW, groupByDomain, PICKER_MODE_KEY, type PickerMode, readPickerMode } from "../../lib/project-groups";
 import { DatasetRecords } from "./dataset-records";
 import { ARCHETYPE_COLOR } from "./palette";
 import { NetAnchor } from "../shell/network-context";
+import { CopyButton } from "../ui/copy-button";
+import { InferredEvidence, ProjectNameText } from "../ui/project-name";
 
 export const ARCHETYPE_LABEL = (id: ArchetypeId) => archetypeLabel(id);
 const name = (p: Pick<DecodeProject, "label" | "isLabel">) => (p.isLabel ? p.label : middle(p.label));
 
+type Names = ReadonlyMap<string, ProjectName>;
+
+/**
+ * A project's name in the picker (design/10 row 13): an inferred name in sans with `≈`, its `inferred`
+ * tag from 400 px (the `≈` and the accessible name below); labels and wallets mono as before.
+ */
+function PickName({ n, fallback }: { n: ProjectName | undefined; fallback: string }) {
+  if (!n || n.kind !== "inferred") return <span className="mono-sm min-w-0 flex-1 truncate">{n?.text ?? fallback}</span>;
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-1 text-[14px]" title={`${plainName(n)} · ${n.key}`}>
+      <ProjectNameText n={n} className="min-w-0" />
+      <span aria-hidden className="hidden shrink-0 caption rounded-sm border border-border-default px-1 text-text-tertiary min-[400px]:inline-flex">inferred</span>
+    </span>
+  );
+}
+
 /** One project in the picker: a click selects it on the map. 44 px tall below 400 px. */
-function PickRow({ p, onSelect, showDomain }: { p: DecodeProject; onSelect: (id: string) => void; showDomain: boolean }) {
+function PickRow({ p, n, onSelect, showDomain }: { p: DecodeProject; n: ProjectName | undefined; onSelect: (id: string) => void; showDomain: boolean }) {
   return (
     <li>
       <button type="button" onClick={() => onSelect(p.id)} className="flex min-h-11 w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-raised min-[400px]:min-h-0">
         <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ARCHETYPE_COLOR[p.purpose.archetype] }} aria-hidden />
-        <span className="mono-sm min-w-0 flex-1 truncate">{name(p)}</span>
+        <PickName n={n} fallback={name(p)} />
         <span className="caption shrink-0 text-text-tertiary">{showDomain ? ARCHETYPE_LABEL(p.purpose.archetype) : `${formatCount(p.live)} live`}</span>
       </button>
     </li>
@@ -40,7 +60,7 @@ function ModeToggle({ mode, onChange }: { mode: PickerMode; onChange: (m: Picker
   );
 }
 
-function Overview({ decode, onSelect }: { decode: Decode; onSelect: (id: string) => void }) {
+function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; onSelect: (id: string) => void }) {
   const decoded = useMemo(() => decode.projects.filter((p) => p.purpose.archetype !== "unclear"), [decode]);
   // The plain list on the server and the first paint, then the viewer's remembered choice.
   const [mode, setMode] = useState<PickerMode>("list");
@@ -49,7 +69,8 @@ function Overview({ decode, onSelect }: { decode: Decode; onSelect: (id: string)
     setMode(m);
     try { localStorage.setItem(PICKER_MODE_KEY, m); } catch { /* private mode: the choice lasts for this page only */ }
   };
-  const groups = useMemo(() => groupByDomain(decoded), [decoded]);
+  // Within a domain, names (labels and inferred) by size, then wallets (design/10 Sorting).
+  const groups = useMemo(() => groupByDomain(decoded, (p) => names.get(p.id)?.kind === "wallet"), [decoded, names]);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   return (
     <>
@@ -62,7 +83,7 @@ function Overview({ decode, onSelect }: { decode: Decode; onSelect: (id: string)
       </p>
       {mode === "list" ? (
         <ul className="mt-3 space-y-1">
-          {decoded.slice(0, 14).map((p) => <PickRow key={p.id} p={p} onSelect={onSelect} showDomain />)}
+          {decoded.slice(0, 14).map((p) => <PickRow key={p.id} p={p} n={names.get(p.id)} onSelect={onSelect} showDomain />)}
         </ul>
       ) : (
         <div className="mt-3" data-testid="picker-domains">
@@ -78,7 +99,7 @@ function Overview({ decode, onSelect }: { decode: Decode; onSelect: (id: string)
                   <span className="shrink-0 text-right tabular-nums" aria-label={`${g.projects.length} project${g.projects.length === 1 ? "" : "s"}`}>{formatCount(g.projects.length)}</span>
                 </h3>
                 <ul className="mt-2 space-y-1">
-                  {(isOpen ? g.projects : g.projects.slice(0, GROUP_PREVIEW)).map((p) => <PickRow key={p.id} p={p} onSelect={onSelect} showDomain={false} />)}
+                  {(isOpen ? g.projects : g.projects.slice(0, GROUP_PREVIEW)).map((p) => <PickRow key={p.id} p={p} n={names.get(p.id)} onSelect={onSelect} showDomain={false} />)}
                 </ul>
                 {g.projects.length > GROUP_PREVIEW && (
                   <button type="button" aria-expanded={isOpen}
@@ -96,14 +117,17 @@ function Overview({ decode, onSelect }: { decode: Decode; onSelect: (id: string)
   );
 }
 
-export function ProjectPanel({ decode, project, datasetId, onCloseDataset, onSelect, heightClass }: { decode: Decode; project: DecodeProject | null; datasetId: string | null; onCloseDataset: () => void; onSelect: (id: string | null) => void; heightClass: string }) {
-  if (!project) return <aside className={`${heightClass} overflow-y-auto rounded-md border border-border-subtle bg-surface p-5`}><Overview decode={decode} onSelect={onSelect} /></aside>;
+export function ProjectPanel({ decode, names, project, datasetId, onCloseDataset, onSelect, heightClass }: { decode: Decode; names: Names; project: DecodeProject | null; datasetId: string | null; onCloseDataset: () => void; onSelect: (id: string | null) => void; heightClass: string }) {
+  if (!project) return <aside className={`${heightClass} overflow-y-auto rounded-md border border-border-subtle bg-surface p-5`}><Overview decode={decode} names={names} onSelect={onSelect} /></aside>;
+  // Text-only mentions (captions, data model): `≈ Lookout` for an inferred name (design/10 row 15).
+  const textOf = (p: DecodeProject) => decodeText(names, p.id, name(p));
+  const ownName = names.get(project.id);
   const ids = new Map(decode.projects.flatMap((p) => p.datasets.map((d) => [d.id, { name: d.name, project: p }] as const)));
   const own = new Set(project.datasets.map((d) => d.id));
   const model = decode.refEdges.filter((e) => own.has(e.from) || (e.to !== null && own.has(e.to))).slice(0, 14);
   const shapes = decode.sharedShapes.filter((s) => s.projects.includes(project.id));
   const builders = decode.sharedBuilders.filter((b) => b.a === project.id || b.b === project.id);
-  const labelOf = (id: string) => { const p = decode.projects.find((x) => x.id === id); return p ? name(p) : id; };
+  const labelOf = (id: string) => { const p = decode.projects.find((x) => x.id === id); return p ? textOf(p) : id; };
   const flagged = project.datasets.filter((d) => d.flags.length);
   const { purpose } = project;
   const dataset = datasetId ? project.datasets.find((d) => d.id === datasetId) ?? null : null;
@@ -114,12 +138,12 @@ export function ProjectPanel({ decode, project, datasetId, onCloseDataset, onSel
       <aside className={`${heightClass} flex flex-col gap-3 rounded-md border border-border-subtle bg-surface p-5`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="caption truncate text-text-tertiary">{name(project)}</p>
+            <p className="caption truncate text-text-tertiary">{textOf(project)}</p>
             <h2 className="mono-sm break-all text-[15px] font-semibold">{dataset.name}</h2>
           </div>
           <button type="button" onClick={onCloseDataset} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Project</button>
         </div>
-        <DatasetRecords key={dataset.id} id={dataset.id} live={dataset.live} />
+        <DatasetRecords key={dataset.id} id={dataset.id} live={dataset.live} project={ownName?.kind === "inferred" ? plainName(ownName) : null} />
       </aside>
     );
   }
@@ -128,11 +152,23 @@ export function ProjectPanel({ decode, project, datasetId, onCloseDataset, onSel
     <aside className={`${heightClass} space-y-5 overflow-y-auto rounded-md border border-border-subtle bg-surface p-5`} aria-live="polite">
       <div>
         <div className="flex items-start justify-between gap-2">
-          <h2 className="mono-sm min-w-0 break-all text-[15px] font-semibold">{name(project)}</h2>
+          {ownName?.kind === "inferred"
+            ? <h2 className="min-w-0 text-[15px] font-semibold"><ProjectNameText n={ownName} tag="button" className="max-w-full" /></h2>
+            : <h2 className="mono-sm min-w-0 break-all text-[15px] font-semibold">{name(project)}</h2>}
           <button type="button" onClick={() => onSelect(null)} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Back</button>
         </div>
         <p className="caption mt-1 text-text-secondary">{formatCount(project.live)} live records · {project.datasets.length} dataset{project.datasets.length === 1 ? "" : "s"} · {project.writers} writer{project.writers === 1 ? "" : "s"}</p>
         {project.isLabel && <NetAnchor href={`/catalogue?q=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>}
+        {ownName?.kind === "inferred" && (
+          // design/10 row 14: the wallet one step away with copy, the evidence inline, the catalogue by wallet.
+          <div className="mt-1 space-y-1">
+            <p className="flex flex-wrap items-center gap-2 caption text-text-tertiary">
+              <span className="font-mono">{middle(ownName.key)}</span><CopyButton value={ownName.key} label="Copy wallet address" />
+            </p>
+            <p className="caption text-text-tertiary"><InferredEvidence n={ownName} isInline /></p>
+            <NetAnchor href={`/catalogue?project=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>
+          </div>
+        )}
       </div>
 
       <section>
@@ -157,7 +193,7 @@ export function ProjectPanel({ decode, project, datasetId, onCloseDataset, onSel
                   <NetAnchor href={`/catalogue/${e.from}`} className="hover:underline">{ids.get(e.from)?.name ?? e.from}</NetAnchor>
                   <span className="text-text-tertiary">.{e.attr} → </span>
                   {to ? <NetAnchor href={`/catalogue/${e.to}`} className="hover:underline">{to.name}</NetAnchor> : <span className="text-danger">not in the catalogue</span>}
-                  {to && !own.has(e.to!) && <span className="caption text-info"> ({name(to.project)})</span>}
+                  {to && !own.has(e.to!) && <span className="caption text-info"> ({textOf(to.project)})</span>}
                   {!own.has(e.from) && <span className="caption text-info"> (from {labelOf(ids.get(e.from)?.project.id ?? "")})</span>}
                   <span className="caption block font-sans text-text-tertiary">{formatCount(e.count)} link{e.count === 1 ? "" : "s"}{e.broken ? <span className="text-danger">, {formatCount(e.broken)} broken</span> : ""}{e.isImplicit ? ", stored as text" : ""}</span>
                 </li>

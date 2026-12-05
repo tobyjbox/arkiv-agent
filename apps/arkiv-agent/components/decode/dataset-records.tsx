@@ -18,7 +18,8 @@ const FULL_MS = 900;
  * Every live record of one dataset as a table: one row per record, one column per attribute name.
  * Values are rendered as text by React, so nothing a record holds can run as markup.
  */
-export function DatasetRecords({ id, live }: { id: string; live: number }) {
+/** `project`: the plain-text form of the dataset's project when its name is inferred, for the record summary. */
+export function DatasetRecords({ id, live, project = null }: { id: string; live: number; project?: string | null }) {
   const net = useNetHref();
   const [data, setData] = useState<Loaded | null>(null);
   const [hasFailed, setFailed] = useState(false);
@@ -162,7 +163,7 @@ export function DatasetRecords({ id, live }: { id: string; live: number }) {
               </tbody>
             </table>
           </div>
-          {open && <RecordSummary key={open} recordKey={open} onClose={close} className="min-h-0 w-full @xl:w-[min(440px,48%)] @xl:shrink-0" />}
+          {open && <RecordSummary key={open} recordKey={open} project={project} onClose={close} className="min-h-0 w-full @xl:w-[min(440px,48%)] @xl:shrink-0" />}
         </div>
       </div>
     </>

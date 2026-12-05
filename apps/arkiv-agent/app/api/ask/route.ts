@@ -1,6 +1,7 @@
 import { AskPlanSchema, hasAskKey, interpretQuestion } from "@arkiv-agent/ask";
 import { z } from "zod";
 import { askContext, askExamples, brief, explorerUrl } from "../../../lib/ask";
+import { labelSet } from "../../../lib/project-name";
 import { indexNotReady, onRequestIndex } from "../../../lib/db";
 import { apiNetwork } from "../../../lib/network";
 import { createRateLimit, refuseCrossSite } from "../../../lib/guard";
@@ -30,7 +31,7 @@ async function handlePOST(request: Request) {
   const r = await interpretQuestion(body.data.question, ctx);
   if (!r.ok) return Response.json({ ...r, examples: askExamples(ctx).slice(0, 2) });
   const d = ctx.datasets.find((x) => x.id === r.plan.datasetId);
-  return json(request, { ...r, dataset: d ? brief(d) : null, explorerUrl: explorerUrl(net.id, r.query) });
+  return json(request, { ...r, dataset: d ? brief(d, labelSet(ctx.datasets.map((x) => x.project))) : null, explorerUrl: explorerUrl(net.id, r.query) });
 }
 
 /** Scoped to the network the request names (T04 index per network). */

@@ -58,4 +58,15 @@ describe("Claude path (fake client)", () => {
     expect(input.datasets[0].attributes[0].examples[0]).toHaveLength(41);
     expect(input.datasets[0]).not.toHaveProperty("soleOwner");
   });
+
+  it("names an inferred project as ours, never as its own label (design/10 row 11, T34)", () => {
+    const wallet = { ...datasets[0]!.project, method: "creator" as const, label: "0x532c4f0000000000000000000000000000b047" };
+    const inferred = { name: "Lookout", token: "lookout", from: "dataset-prefix" as const, confidence: 0.85, examples: ["lookout.v0.alert"], agree: 3, of: 3, sharedWith: 0 };
+    const with_ = (project: Dataset["project"]) => JSON.parse(catalogueInput([{ ...datasets[0]!, project }], ctx)).datasets[0].project;
+    expect(with_({ ...wallet, inferred })).toBe("Lookout (inferred name, not a label)");
+    // Below the display threshold the guess stays out: the wallet stands, as before.
+    expect(with_({ ...wallet, inferred: { ...inferred, confidence: 0.4 } })).toBe("(unlabelled wallet)");
+    expect(with_(wallet)).toBe("(unlabelled wallet)");
+    expect(with_(datasets[0]!.project)).toBe(datasets[0]!.project.label);
+  });
 });

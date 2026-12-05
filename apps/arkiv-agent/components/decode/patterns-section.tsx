@@ -1,12 +1,14 @@
 "use client";
 
 import type { Decode } from "@arkiv-agent/decode";
+import { decodeText } from "../../lib/decode-names";
 import { middle } from "../../lib/format";
-
-const label = (id: string) => { const l = id.slice(id.indexOf(":") + 1); return id.startsWith("creator:") ? middle(l) : l; };
+import type { ProjectName } from "../../lib/project-name";
 
 /** What projects chose in common: attribute names and their types, and whole record shapes. */
-export function PatternsSection({ decode, onSelect }: { decode: Decode; onSelect: (id: string) => void }) {
+export function PatternsSection({ decode, names, onSelect }: { decode: Decode; names: ReadonlyMap<string, ProjectName>; onSelect: (id: string) => void }) {
+  // A project by its name: `≈ Lookout` for an inferred one (design/10 row 19), else the label or short wallet.
+  const label = (id: string) => { const l = id.slice(id.indexOf(":") + 1); return decodeText(names, id, id.startsWith("creator:") ? middle(l) : l); };
   const conflicts = decode.conventions.filter((c) => c.types.length > 1).length;
   return (
     <section aria-labelledby="patterns" className="space-y-3">

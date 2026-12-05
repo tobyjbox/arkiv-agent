@@ -27,7 +27,7 @@ function Tx({ hash }: { hash: string }) {
  * its attributes with types, the transaction that created it, and later changes. Text from the chain
  * is rendered as text. The panel takes the height it is given and scrolls inside it.
  */
-export function RecordSummary({ recordKey, onClose, className = "" }: { recordKey: string; onClose: () => void; className?: string }) {
+export function RecordSummary({ recordKey, project = null, onClose, className = "" }: { recordKey: string; project?: string | null; onClose: () => void; className?: string }) {
   const net = useNetHref();
   const heading = useRef<HTMLHeadingElement>(null);
   const [data, setData] = useState<RecordDetail | null>(null);
@@ -79,6 +79,8 @@ export function RecordSummary({ recordKey, onClose, className = "" }: { recordKe
                 <Row label="Status">{data.status}</Row>
                 <Row label="Owner">{data.owner}</Row>
                 <Row label="Creator">{data.creator}</Row>
+                {/* design/10 row 21: the wallet stays as it is; the inferred project name goes on its own line, marked. */}
+                {project && <Row label="Project"><span className="font-sans">{project}</span></Row>}
                 <Row label="Expires at block">{formatCount(data.expiresAt)}</Row>
                 <Row label="Last change">block {formatCount(data.updatedAtBlock)}</Row>
                 {data.deletedAtBlock !== null && <Row label="Deleted at block">{formatCount(data.deletedAtBlock)}</Row>}

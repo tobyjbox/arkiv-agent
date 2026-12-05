@@ -16,6 +16,8 @@ type Props = { nodes: GraphNode[]; links: GraphLink[]; colorBy: ColorBy; selecte
 
 const LINK_COLOR = Object.fromEntries(LINK_KINDS.map((k) => [k.kind, k.color])) as Record<string, string>;
 const endId = (end: string | Node) => (typeof end === "string" ? end : end.id);
+/** A node's name where only text can go (design/10 row 17): an inferred project as `≈ Lookout (inferred)`. */
+const plain = (n: Node, isShort = false) => (n.inferred ? `≈ ${n.label}${isShort ? "" : " (inferred)"}` : n.label);
 /** Hubs with at least this many live records carry their name in the scene. */
 const LABEL_MIN_LIVE = 700;
 export const hubRadius = (live: number) => 3 + Math.log2(1 + live) * 0.85;
@@ -73,7 +75,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
             // The centre ball is the project as a whole, not a dataset of its own: say so, with what it adds up.
             const datasets = node.kind === "project" ? ((graph.current?.graphData().nodes ?? []) as Node[]).filter((d) => d.kind === "dataset" && d.project === node.id).length : 0;
             const what = node.kind === "project" ? `the whole project · ${datasets} dataset${datasets === 1 ? "" : "s"} · ${node.live.toLocaleString("en")} live records in all` : `dataset · ${node.live.toLocaleString("en")} live records`;
-            return `<div style="font:12px/16px var(--font-sans);background:#1b2232;border:1px solid #2a3447;border-radius:6px;padding:4px 8px;color:#e8ecf4">${escapeHtml(node.label)}<span style="color:#8590a6"> · ${what}</span></div>`;
+            return `<div style="font:12px/16px var(--font-sans);background:#1b2232;border:1px solid #2a3447;border-radius:6px;padding:4px 8px;color:#e8ecf4">${escapeHtml(plain(node))}<span style="color:#8590a6"> · ${what}</span></div>`;
           })
           .linkColor((l: object) => { const link = l as Link; return link.kind === "member" ? MEMBER_COLOR : link.kind === "ref" && link.broken * 2 > link.count ? BROKEN_COLOR : (LINK_COLOR[link.kind] ?? MEMBER_COLOR); })
           .linkOpacity(0.42)
@@ -97,8 +99,8 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
           .linkLabel((l: object) => {
             const link = l as Link;
             if (link.kind === "member" || typeof link.source === "string" || typeof link.target === "string") return "";
-            const hubs = new Map((g.graphData().nodes as Node[]).filter((n) => n.kind === "project").map((n) => [n.id, n.label]));
-            const name = (n: Node) => (n.kind === "project" ? n.label : `${hubs.get(n.project) ?? n.project} / ${n.label}`);
+            const hubs = new Map((g.graphData().nodes as Node[]).filter((n) => n.kind === "project").map((n) => [n.id, plain(n, true)]));
+            const name = (n: Node) => (n.kind === "project" ? plain(n) : `${hubs.get(n.project) ?? n.project} / ${n.label}`);
             const from = escapeHtml(name(link.source));
             const to = escapeHtml(name(link.target));
             const n = link.count.toLocaleString("en");
@@ -107,7 +109,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
               : link.kind === "shape" ? [`${from} ↔ ${to}`, `Same record shape: both store records with the same ${n} attribute${link.count === 1 ? "" : "s"}`]
               : [`${from} ↔ ${to}`, `Shared wallet: ${n} wallet${link.count === 1 ? "" : "s"} write for both`];
             const other = farEnd(link);
-            return `<div style="font:12px/17px var(--font-sans);background:#1b2232;border:1px solid #2a3447;border-radius:6px;padding:6px 9px;color:#e8ecf4;max-width:340px">${title}<div style="color:#a3aec2">${detail}</div><div style="color:#8590a6">Click to go to ${escapeHtml(other.label)}</div></div>`;
+            return `<div style="font:12px/17px var(--font-sans);background:#1b2232;border:1px solid #2a3447;border-radius:6px;padding:6px 9px;color:#e8ecf4;max-width:340px">${title}<div style="color:#a3aec2">${detail}</div><div style="color:#8590a6">Click to go to ${escapeHtml(plain(other, true))}</div></div>`;
           })
           .onLinkClick((l: object) => {
             const link = l as Link;
@@ -128,7 +130,8 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
             color: !s.isDecoded ? UNDECODED : s.colorBy === "privacy" ? flagColor(node.flags) : ARCHETYPE_COLOR[node.archetype],
             isDimmed: s.selected !== null && node.project !== s.selected,
             isQuiet: !s.isDecoded ? !isHub : s.colorBy === "purpose" ? node.archetype === "unclear" : node.flags === 0,
-            label: isHub && (node.live >= LABEL_MIN_LIVE || node.id === s.selected) ? node.label : null,
+            // An inferred name is drawn `≈ Lookout`: the ≈ leads, so the 22-character cut trims the name, never the glyph.
+            label: isHub && (node.live >= LABEL_MIN_LIVE || node.id === s.selected) ? plain(node, true) : null,
           };
         };
         // Selection, colour mode and new facts change nodes in place, never rebuilding them (T31 option 2).
