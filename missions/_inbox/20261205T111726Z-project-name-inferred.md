@@ -2,11 +2,11 @@
 inbox_version: 1
 from: Toby (in chat, filed by Orchestrator)
 created: 2026-12-05T11:17:26Z
-target: new
+target: 2026-12-04-rabdi-support
 kind: new-mission
-status: seen
+status: done
 alias: A23
-updated: 2026-12-05T11:17:26Z
+updated: 2026-12-05T15:41:52Z
 ---
 
 # new-mission · Project Name Inferred
@@ -19,3 +19,4 @@ updated: 2026-12-05T11:17:26Z
 
 ## Orchestrator response
 - 2026-12-05T11:17:26Z Seen as A23. Backlog for planning, not this mission. Held behind A16 (dependency security review, next mission); planned when the owner picks it: then the Orchestrator scaffolds BRIEF.md (this Instruction verbatim) and PLAN.md and stops at the owner's PLAN.md approval gate.
+- 2026-12-05T15:41:52Z Owner: "we put an item on the backlog about project name inference. Lets pick that up". Picked up ahead of A16, as an amendment to the open mission 2026-12-04-rabdi-support (workers and worktrees already running) instead of a new mission. Plan gate kept: T29 (Coder, frontier) designs and evaluates the inference rules and T30 (UX designer) specs how inferred names are shown; build rows follow the owner's approval of both.

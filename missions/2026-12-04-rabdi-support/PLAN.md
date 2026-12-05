@@ -1,2 +1,2 @@
 
-- 2026-12-05T15:35:37Z: A29 owner: Decode universe view is slow on Rabdi; spike T28 (QA) measures and lists options; owner chooses, build rows after. Item: inbox/A29-universe-view-performance.md.
+- 2026-12-05T15:41:52Z: A23 owner: picked up the Project Name Inferred backlog item in this mission (ahead of A16). T29 (Coder, frontier) designs and evaluates inference rules; T30 (UX designer) specs how inferred names are shown. Build rows after owner approval. Item: missions/_inbox/20261205T111726Z-project-name-inferred.md.
