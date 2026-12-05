@@ -150,3 +150,5 @@
 - 2026-12-05T13:34:08Z INBOX A25 adjudicated (amend): owner: canton-venues is finance; quotes, swaps, settlement count as finance. T24 added (Coder2, fast) -> ready; worktree fix/finance-domain.
 - 2026-12-05T13:34:09Z HANDOFF T24 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board b872669).
 - 2026-12-05T13:37:50Z HANDOFF T23@147ee99 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip on local main, own row only); handoff feat/rabdi-cohorts:tasks/T23-rabdi-event-cohorts.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T13:38:49Z HANDOFF T23@147ee99 adjudicated: accepted; integrated 8f85bcb (branch head 88cbfdd, notify log lines only on top); row -> merged 8f85bcb. Gate on merged tree (clean temp worktree): vitest 772/772, typecheck, build green; no dependency changes; hygiene clean. Deviations accepted: named wallet-group members; Tiramisu now shows the per-network notice pointing to Rabdi (per milestone 3); Mergit/Haven left out. Worker e2e 50/53, 3 env failures same as main.
+- 2026-12-05T13:38:49Z HANDOFF T23@147ee99 dispatched: none eligible (no dependents)
