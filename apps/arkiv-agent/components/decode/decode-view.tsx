@@ -140,7 +140,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
         <div className={`flex min-h-0 min-w-0 flex-col gap-2 ${isFull ? "h-full" : "h-[620px]"}`}>
         <MapSearch nodes={nodes} onChoose={findOnMap} />
         <div className={`relative min-h-0 flex-1 overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)] light:shadow-none`}>
-          <Graph3D nodes={graph.nodes} links={graph.links} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} />
+          <Graph3D nodes={graph.nodes} links={graph.links} indexedBlock={decode.indexedBlock} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} />
           <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
             <div className="pointer-events-auto flex flex-wrap gap-1.5">
               {LINK_KINDS.map((k) => (
@@ -154,7 +154,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
                 className={`caption rounded-full border px-2.5 py-1 ${showWallets ? "border-border-default bg-overlay text-text-primary" : "border-border-subtle bg-surface/80 text-text-tertiary"}`}>Unlabelled wallets</button>
             </div>
             <div className="pointer-events-auto flex items-center gap-1.5">
-            <MapGuide />
+            <MapGuide hasWriteDepth={graph.nodes.some((n) => n.kind === "project" && (n.lastWriteBlock ?? 0) > 0)} />
             <span className="caption flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border-subtle bg-surface/80 px-2.5 py-1 text-text-secondary" title={isLive ? "The map re-reads the index about every 30 seconds and changes in place." : "The indexer isn't running, so the map shows the last stored result. Start it with pnpm live."}>
               <span className={`h-1.5 w-1.5 rounded-full ${isLive ? "animate-pulse bg-live" : "bg-text-tertiary"}`} aria-hidden />
               {sync === "behind" ? "Catching up" : isLive ? "Live" : "Paused"} · block {formatCount(decode.indexedBlock)}

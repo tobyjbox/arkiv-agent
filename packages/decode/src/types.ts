@@ -59,8 +59,13 @@ export type Convention = { name: string; projects: number; types: { type: string
 export type SharedShape = { fields: string[]; projects: string[]; datasets: string[] };
 export type SharedBuilder = { a: string; b: string; wallets: number };
 
-/** `inferred`: a project node whose `label` is an inferred name, drawn and searched marked (design/10). */
-export type GraphNode = { id: string; kind: "project" | "dataset"; label: string; project: string; live: number; archetype: ArchetypeId; flags: number; inferred?: boolean };
+export type GraphNode = {
+  id: string; kind: "project" | "dataset"; label: string; project: string; live: number; archetype: ArchetypeId; flags: number;
+  /** A project label inferred from its data, drawn and searched with the inference marker. */
+  inferred?: boolean;
+  /** Latest indexed record mutation in the catalogue. Absent in older stored Decode aggregates. */
+  lastWriteBlock?: number;
+};
 export type GraphLink = { source: string; target: string; kind: "member" | "ref" | "shape" | "builder"; count: number; broken: number };
 
 export type Decode = {

@@ -5,6 +5,7 @@ import type { GraphLink, GraphNode } from "@arkiv-agent/decode";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { mapProjectKey } from "../../lib/map-search";
 import { IntroHud, type IntroStep } from "./intro-hud";
+import { createRecencyDepthForce } from "./recency-depth";
 import type { CloudRecord } from "./records-cloud";
 import { ARCHETYPE_COLOR, BROKEN_COLOR, escapeHtml, flagColor, LINK_KINDS, MEMBER_COLOR } from "./palette";
 import { NetAnchor, useNetHref } from "../shell/network-context";
@@ -14,7 +15,7 @@ type Node = GraphNode & { x?: number; y?: number; z?: number };
 type Link = Omit<GraphLink, "source" | "target"> & { source: string | Node; target: string | Node };
 /** What the page can ask of the map: fly to a node and select it, as a click would (map search, T16). */
 export type MapApi = { focus: (id: string) => void };
-type Props = { nodes: GraphNode[]; links: GraphLink[]; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null>; onApiReady?: () => void };
+type Props = { nodes: GraphNode[]; links: GraphLink[]; indexedBlock: number; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null>; onApiReady?: () => void };
 
 const LINK_COLOR = Object.fromEntries(LINK_KINDS.map((k) => [k.kind, k.color])) as Record<string, string>;
 const endId = (end: string | Node) => (typeof end === "string" ? end : end.id);
@@ -35,7 +36,7 @@ const CLOUD_HOLD_S = 12;
 type Cloud = { id: string; label: string; shown: number; live: number; status: "loading" | "shown" | "empty" | "failed" };
 
 /** The 3D map: projects are glowing hubs, their datasets orbit them, and light runs along the links between records. */
-export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiReady }: Props) {
+export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelect, api, onApiReady }: Props) {
   const net = useNetHref();
   const box = useRef<HTMLDivElement>(null);
   // biome-ignore lint/suspicious/noExplicitAny: 3d-force-graph's instance type is a chained builder
@@ -49,6 +50,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
   const [stage, setStage] = useState(0);
   // What the map shows in full: which nodes and links (shape), and the nodes' facts (detail).
   const drawn = useRef({ shape: "", detail: "" });
+  const recencyDepth = useRef<ReturnType<typeof createRecencyDepthForce> | null>(null);
   const state = useRef({ colorBy, selected, onSelect, isDecoded: false, refLinks: 0, restyle: () => {}, particles: (_l: object): number => 0, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
   Object.assign(state.current, { colorBy, selected, onSelect });
   const intro: IntroStep[] = [
@@ -192,6 +194,9 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
         g.d3Force("link")?.distance((l: Link) => (l.kind === "member" ? 26 : 110)).strength((l: Link) => (l.kind === "member" ? 0.9 : 0.04));
         // Repulsion fades with distance, so unlinked projects settle as a cloud instead of flying apart.
         g.d3Force("charge")?.strength(-70).distanceMax(380);
+        const writeDepth = createRecencyDepthForce();
+        g.d3Force("writeDepth", writeDepth);
+        recencyDepth.current = writeDepth;
 
         g.scene().add(scene.starfield());
         // Every hub ring faces the camera: one pass a frame, not a callback per ring (T31 option 3).
@@ -267,6 +272,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
       if (api) api.current = null;
       graph.current?._destructor?.();
       graph.current = null;
+      recencyDepth.current = null;
     };
   }, []);
 
@@ -279,6 +285,8 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
     // The page re-reads the decode every 30 s. Mostly nothing moved: leave the map alone, so it doesn't jolt.
     const shape = JSON.stringify([nodes.map((n) => n.id), links]);
     const detail = JSON.stringify(nodes);
+    // New targets take effect during layout. An ordinary update keeps the existing cooldown.
+    recencyDepth.current?.setTargets(nodes, indexedBlock);
     if (drawn.current.shape === shape && drawn.current.detail === detail) return;
     const placed = new Map((g.graphData().nodes as Node[]).map((n) => [n.id, n]));
     // A node already on the map keeps its object, and so its place, and takes the new facts.
@@ -308,7 +316,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
     const timers = steps.map((step, i) => setTimeout(() => { step(); done = i + 1; setStage(i + 1); if (done === steps.length) s.hasIntroRun = true; }, 300 + i * STEP_MS));
     // Interrupted (the data changed, or the page was left): the next run draws the whole map at once.
     return () => { timers.forEach(clearTimeout); if (done > 0) s.hasIntroRun = true; };
-  }, [isReady, nodes, links]);
+  }, [isReady, nodes, links, indexedBlock]);
 
   // Selection and colour mode: restyle the nodes in place, and fly to the selected project's hub.
   useEffect(() => {

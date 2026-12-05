@@ -66,8 +66,16 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
 
   const archetypeOf = new Map(projects.map((p) => [p.id, p.purpose.archetype]));
   const nodes: GraphNode[] = [
-    ...projects.map((p): GraphNode => ({ id: p.id, kind: "project", label: p.isLabel ? p.label : `${p.label.slice(0, 8)}…`, project: p.id, live: p.live, archetype: p.purpose.archetype, flags: p.datasets.filter((d) => d.flags.length).length })),
-    ...datasets.map((d): GraphNode => ({ id: d.id, kind: "dataset", label: d.name, project: projectId(d), live: d.liveCount, archetype: archetypeOf.get(projectId(d)) ?? "unclear", flags: privacyFlags(d.schema).length })),
+    ...projects.map((p): GraphNode => ({
+      id: p.id, kind: "project", label: p.isLabel ? p.label : `${p.label.slice(0, 8)}…`, project: p.id,
+      live: p.live, archetype: p.purpose.archetype, flags: p.datasets.filter((d) => d.flags.length).length,
+      lastWriteBlock: grouped.get(p.id)!.reduce((latest, d) => Math.max(latest, d.lastWriteBlock), 0),
+    })),
+    ...datasets.map((d): GraphNode => ({
+      id: d.id, kind: "dataset", label: d.name, project: projectId(d), live: d.liveCount,
+      archetype: archetypeOf.get(projectId(d)) ?? "unclear", flags: privacyFlags(d.schema).length,
+      lastWriteBlock: d.lastWriteBlock,
+    })),
   ];
   const refLinks = new Map<string, GraphLink>();
   for (const e of refEdges) {
