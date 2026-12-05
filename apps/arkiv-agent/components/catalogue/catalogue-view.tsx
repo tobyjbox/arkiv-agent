@@ -38,7 +38,7 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
     const labels = labelSet(data.rows.map((r) => r.project));
     return new Map(data.rows.map((r) => [r.project.label, projectName(r.project, labels)]));
   }, [data.rows]);
-  const nameOf = (key: string) => names.get(key) ?? projectName({ label: key, method: "creator", labelAttr: null, isPrefix: false, confidence: 0, conflictWallets: null });
+  const nameOf = (key: string) => names.get(key) ?? projectName({ label: key, method: "creator" });
   // Most datasets first; ties A–Z by name, the ≈ ignored, wallets last.
   const projectOptions = countBy(base, (r) => [r.project.label]).sort((a, b) => b[1] - a[1] || compareNames(nameOf(a[0]), nameOf(b[0])));
   // One polite region for the page (Pattern 6): list updates and the decode bar both speak through it.

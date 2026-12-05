@@ -1,6 +1,6 @@
 import type { Attribution, InferredName } from "@arkiv-agent/catalogue";
 import { describe, expect, it } from "vitest";
-import { compareNames, labelSet, nameRank, plainName, projectName } from "./project-name";
+import { compareNames, inferredOnly, labelSet, labelsFromKeys, nameRank, plainName, projectName } from "./project-name";
 
 const W = "0x532c4f00000000000000000000000000000b047";
 const inferred = (over: Partial<InferredName> = {}): InferredName =>
@@ -52,5 +52,19 @@ describe("compareNames", () => {
   it("sorts A–Z ignoring the ≈, wallets last (QA 12)", () => {
     const names = [projectName(creator(undefined, "0xaaaa00000000000000000000000000000000aaaa")), projectName(label("mergit")), projectName(creator(inferred())), projectName(label("axis"))];
     expect(names.sort(compareNames).map((n) => n.text)).toEqual(["axis", "Lookout", "mergit", "0xaaaa…aaaa"]);
+  });
+});
+
+describe("stored aggregate rows (Insights, Financials)", () => {
+  it("names a wallet row by its stored inferred name, keyed by the wallet, and leaves labels alone", () => {
+    expect(inferredOnly({ project: W, isLabel: false, inferred: inferred() })).toMatchObject({ kind: "inferred", key: W, text: "Lookout" });
+    expect(inferredOnly({ project: "alpha", isLabel: true, inferred: inferred() })).toBeNull();
+    expect(inferredOnly({ project: W, isLabel: false })).toBeNull();
+    expect(inferredOnly({ project: W, isLabel: false, inferred: inferred({ confidence: 0.3 }) })).toBeNull();
+  });
+  it("takes real labels from project keys, skipping wallet keys, for the collision suffix", () => {
+    const labels = labelsFromKeys(["Lookout", `0x${"ab".repeat(20)}`]);
+    expect(labels).toEqual(new Set(["lookout"]));
+    expect(inferredOnly({ project: W, isLabel: false, inferred: inferred() }, labels)?.suffix).toBe("0x532c…");
   });
 });

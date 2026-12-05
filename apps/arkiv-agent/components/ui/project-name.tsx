@@ -3,9 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { middle } from "../../lib/format";
 import { agreementOf, confidenceOf, INFERRED_NOTE, type ProjectName, signalOf } from "../../lib/project-name";
-import { NetLink } from "../shell/network-context";
+import { NetAnchor, NetLink } from "../shell/network-context";
 
-type Inferred = Extract<ProjectName, { kind: "inferred" }>;
+export type Inferred = Extract<ProjectName, { kind: "inferred" }>;
 
 /**
  * A project's name as design/10 marks it. Labels as today; wallets mono; inferred names `≈ Name` with an
@@ -26,6 +26,22 @@ export function ProjectNameText({ n, tag = "none", isTagFromSm = false, classNam
       <span className="sr-only">, inferred name</span>
       {tag === "text" && <span aria-hidden className={`${tagClass} shrink-0 caption rounded-sm border border-border-default px-1 text-text-tertiary`}>inferred</span>}
       {tag === "button" && <InferredTag n={n} className={tagClass} />}
+    </span>
+  );
+}
+
+/**
+ * A stored project row's inferred name (Insights, Financials; design/10 rows 6 and 8): the marked name links
+ * to the catalogue filtered by the wallet, the tag from sm, the wallet line below at sm+ (in `title` below).
+ */
+export function InferredLinkCell({ n }: { n: Inferred }) {
+  return (
+    <span className="block min-w-0">
+      <span className="flex min-w-0 items-center gap-1">
+        <NetAnchor href={`/catalogue?project=${encodeURIComponent(n.key)}`} className="min-w-0 hover:underline"><ProjectNameText n={n} /></NetAnchor>
+        <InferredTag n={n} className="hidden sm:inline-flex" />
+      </span>
+      <span className="hidden caption font-mono text-text-tertiary sm:block">{middle(n.key)}</span>
     </span>
   );
 }
@@ -51,7 +67,7 @@ export function InferredEvidence({ n, isInline = false }: { n: Inferred; isInlin
 }
 
 /** The `inferred` tag as a button: hover, focus or tap opens the evidence; Esc closes it and keeps focus. */
-function InferredTag({ n, className }: { n: Inferred; className: string }) {
+export function InferredTag({ n, className }: { n: Inferred; className: string }) {
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   const isOpen = at !== null;
   // Fixed to the viewport, clamped to a 16 px gutter: the catalogue table's scroll box would clip it.
@@ -86,7 +102,7 @@ function InferredTag({ n, className }: { n: Inferred; className: string }) {
         inferred
       </button>
       <span id={id} role="tooltip" hidden={!isOpen} style={at ?? undefined}
-        className={`fixed z-50 ${isOpen ? "block" : "hidden"} w-[min(320px,calc(100vw-32px))] rounded-md border border-border-default bg-overlay p-3 text-left text-[13px] font-normal leading-5 text-text-tertiary shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft`}>
+        className={`fixed z-50 ${isOpen ? "block" : "hidden"} w-[min(320px,calc(100vw-32px))] rounded-md border border-border-default bg-overlay p-3 text-left text-[13px] font-normal leading-5 whitespace-normal text-text-tertiary shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft`}>
         <InferredEvidence n={n} />
       </span>
     </span>

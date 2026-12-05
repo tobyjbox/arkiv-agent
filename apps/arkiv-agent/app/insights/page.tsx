@@ -17,6 +17,8 @@ import { NotOnNetwork } from "../../components/shell/not-on-network";
 import { ResultsPending } from "../../components/ui/results-pending";
 import { titled } from "../../lib/metadata";
 import { NetAnchor } from "../../components/shell/network-context";
+import { InferredLinkCell } from "../../components/ui/project-name";
+import { inferredOnly, labelsFromKeys } from "../../lib/project-name";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = () => titled("Insights");
@@ -40,6 +42,7 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
   const p = getPulse({ period, includeLoad });
   if (!p) return <ResultsPending title="Insights" />;
   const spend = estimatedSpend(period, includeLoad);
+  const labels = labelsFromKeys(Object.keys(p.datasetsByProject));
   const days = p.days.map((d) => ({ ...d, day: dayLabel(d.day) }));
   const opensIn = (c: (typeof p.cohorts)[number]) =>
     Object.fromEntries((Object.keys(WINDOWS) as (keyof typeof WINDOWS)[]).map((k) => [k, c.retention[k].reached ? null : Math.max(1, Math.min(...c.projects.map((x) => x.day0 + WINDOWS[k][1] + 1 - p.today)))])) as CohortView["opensIn"];
@@ -128,7 +131,7 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
                 <tr key={a.project} className="border-b border-border-subtle last:border-0">
                   <td className="max-w-[28ch] truncate px-4 py-2">
                     {a.isLabel ? <NetAnchor href={`/catalogue?q=${encodeURIComponent(a.project)}`} className="font-mono text-[13px] hover:underline">{a.project}</NetAnchor>
-                      : <span className="font-mono text-[13px] text-text-secondary" title="A wallet without a project label">{`${a.project.slice(0, 8)}…${a.project.slice(-4)}`}</span>}
+                      : inferredOnly(a, labels) ? <InferredLinkCell n={inferredOnly(a, labels)!} /> : <span className="font-mono text-[13px] text-text-secondary" title="A wallet without a project label">{`${a.project.slice(0, 8)}…${a.project.slice(-4)}`}</span>}
                   </td>
                   <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(a.writes)}</td>
                   <td className="hidden w-32 px-3 py-2 sm:table-cell"><Sparkline points={a.daily.slice(-Math.min(period, 30))} height={20} className="text-accent" /></td>

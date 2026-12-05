@@ -1,5 +1,6 @@
 // Pure aggregation for the ecosystem pulse: (day, wallet, writes) rows in, series, totals, project
 // activity and retention cohorts out. Days are UTC day numbers (ms since epoch / 86,400,000).
+import type { InferredName } from "@arkiv-agent/projects";
 
 export const PERIODS = [7, 30, 90] as const;
 export type Period = (typeof PERIODS)[number];
@@ -11,7 +12,8 @@ export type WindowKey = keyof typeof WINDOWS;
 export type ActivityRow = { day: number; wallet: string; writes: number };
 export type PulseDay = { day: number; writes: number; wallets: number; projects: number; newProjects: number };
 export type Totals = { writes: number; wallets: number; projects: number; newProjects: number };
-export type ProjectActivity = { project: string; isLabel: boolean; writes: number; activeDays: number; lastDay: number; daily: number[] };
+/** `inferred`: a wallet project's inferred name (design/10), stored for display; `project` stays the wallet. */
+export type ProjectActivity = { project: string; isLabel: boolean; writes: number; activeDays: number; lastDay: number; daily: number[]; inferred?: InferredName };
 /** true: wrote in the window; false: the window closed with no writes; null: the window hasn't closed and nothing yet. */
 export type Marks = Record<WindowKey, boolean | null>;
 export type Cohort = {
@@ -21,7 +23,7 @@ export type Cohort = {
   startDay: number;
   source: string;
   /** `search`: the catalogue query that finds the project's datasets, when its name doesn't. */
-  projects: { project: string; search?: string; firstDay: number; day0: number; marks: Marks }[];
+  projects: { project: string; search?: string; inferred?: InferredName; firstDay: number; day0: number; marks: Marks }[];
   retention: Record<WindowKey, { wrote: number; reached: number }>;
 };
 /**
@@ -42,6 +44,8 @@ export type PulseInput = {
   rows: ActivityRow[];
   /** Wallet (lowercase) to project label; wallets without one count as their own project. */
   projectOf: ReadonlyMap<string, string>;
+  /** Wallet (lowercase) to its inferred name, for wallets without a label: display only. */
+  inferredOf?: ReadonlyMap<string, InferredName>;
   /** Lowercase wallets to leave out (load generators), unless `includeLoad`. */
   loadWallets: ReadonlySet<string>;
   includeLoad: boolean;
@@ -130,7 +134,8 @@ export function aggregatePulse(input: PulseInput): PulseData {
   for (const r of rows) {
     if (r.day < start) continue;
     const p = project(r.wallet);
-    const a = byProject.get(p) ?? { project: p, isLabel: input.projectOf.has(r.wallet), writes: 0, activeDays: 0, lastDay: r.day, daily: Array(period).fill(0) };
+    const inferred = isLabelled(r.wallet) ? undefined : input.inferredOf?.get(r.wallet);
+    const a = byProject.get(p) ?? { project: p, isLabel: isLabelled(r.wallet), writes: 0, activeDays: 0, lastDay: r.day, daily: Array(period).fill(0), ...(inferred ? { inferred } : {}) };
     a.writes += r.writes;
     a.lastDay = Math.max(a.lastDay, r.day);
     a.daily[r.day - start] += r.writes;
@@ -167,7 +172,9 @@ export function aggregatePulse(input: PulseInput): PulseData {
     const project = typeof m === "string" ? m : m.name;
     const wallets = walletsOf(m);
     const days: ReadonlySet<number> = wallets ? new Set(wallets.flatMap((w) => [...(walletDays.get(w) ?? [])])) : activeDays.get(project) ?? new Set();
-    return { project, ...(typeof m !== "string" && m.search ? { search: m.search } : {}), days };
+    // A member named by one bare wallet carries that wallet's inferred name, if any; named members keep their name.
+    const inferred = typeof m === "string" && isWallet(m) ? input.inferredOf?.get(m.toLowerCase()) : undefined;
+    return { project, ...(typeof m !== "string" && m.search ? { search: m.search } : {}), ...(inferred ? { inferred } : {}), days };
   };
   const events: Cohort[] = (input.events ?? []).map((e) => {
     const day0 = dayNumber(e.day);
