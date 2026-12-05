@@ -1,4 +1,7 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { isReadableLabel } from "@arkiv-agent/catalogue/infer-name";
+import { middle } from "../lib/format";
+import { mapProjectKey } from "../lib/map-search";
 import { E2E_NETWORK, open } from "./open";
 
 // Playwright cannot locate text drawn into WebGL. Trace one label with a unique ink colour in the
@@ -66,21 +69,37 @@ test("a visible map label shows the project tooltip and opens the same project p
   const box = (await canvas.boundingBox())!;
 
   let chosen = "";
+  let projectId = "";
   await expect.poll(async () => {
     for (const point of (await labelPoints(canvas)).slice(0, 12)) {
       const at = { x: box.x + point.x + 0.5, y: box.y + point.y + 0.5 };
       await page.mouse.move(at.x, at.y);
-      const title = await tooltip.evaluate((el) => el.firstElementChild?.firstChild?.textContent?.trim());
-      if (!title?.startsWith(label) || !(await tooltip.innerText()).includes("the whole project")) continue;
+      const target = await tooltip.evaluate((el) => ({
+        title: el.firstElementChild?.firstChild?.textContent?.trim(),
+        id: el.firstElementChild?.getAttribute("data-project-id"),
+      }));
+      if (!target.id || !target.title?.startsWith(label) || !(await tooltip.innerText()).includes("the whole project")) continue;
       await expect(canvas).toHaveCSS("cursor", "pointer");
+      const key = mapProjectKey(target.id)!;
+      if (!isReadableLabel(key)) await expect(tooltip).toContainText(`Key ${key}`);
       await page.mouse.click(at.x, at.y);
-      chosen = title.replace(/^≈ /, "").replace(/ \(inferred\)$/, "");
+      chosen = target.title.replace(/^≈ /, "").replace(/ \(inferred\)$/, "");
+      projectId = target.id;
       return chosen;
     }
     return "";
   }, { timeout: 30_000 }).not.toBe("");
-  const heading = map.getByRole("heading", { level: 2 }).last();
-  if (inferred) await expect(heading.getByText(chosen, { exact: true })).toBeVisible();
-  else await expect(heading).toHaveText(chosen);
   await expect(map.getByRole("button", { name: "Back to the full map" })).toBeVisible();
+  const key = mapProjectKey(projectId)!;
+  const heading = map.getByRole("heading", { level: 2 }).last();
+  const inferredHeading = heading.getByText(chosen, { exact: true });
+  // Strong names appear in the pane too. The map can also use a weak guess, while the pane keeps
+  // its existing UUID or wallet text for that same project.
+  if (inferred && await inferredHeading.count()) await expect(inferredHeading).toBeVisible();
+  else await expect(heading).toHaveText(projectId.startsWith("label:") ? key : middle(key));
+
+  const search = map.getByRole("combobox", { name: "Find a project or dataset on the map" });
+  await search.fill(key);
+  const projects = map.getByRole("listbox").getByRole("group", { name: /^Projects/ });
+  await expect(projects.getByRole("option").filter({ hasText: chosen }).first()).toBeVisible();
 });

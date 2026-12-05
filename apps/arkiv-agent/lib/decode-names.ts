@@ -1,8 +1,10 @@
-// Project Name Inferred on Arkiv-Decode (T34, design/10): one map from project id to how the project is
-// named, built with the same rule as the catalogue (lib/project-name), so the picker, pane, map, search
-// and patterns mark a guessed name the same way. Identity stays the project id (`creator:<wallet>`).
+// Project Name Inferred on Arkiv-Decode (T34, design/10): the picker, pane and patterns share the
+// catalogue's naming rule. The universe map has its own fallback text (A40). Project ids stay stable.
 import type { Attribution } from "@arkiv-agent/catalogue";
+import { isReadableLabel } from "@arkiv-agent/catalogue/infer-name";
 import type { DecodeProject, GraphNode } from "@arkiv-agent/decode";
+import { middle } from "./format";
+import { mapProjectKey } from "./map-search";
 import { type ProjectName, plainName, projectName } from "./project-name";
 
 type Named = Pick<DecodeProject, "id" | "label" | "isLabel" | "inferred">;
@@ -16,15 +18,20 @@ export function decodeNames(projects: readonly Named[]): Map<string, ProjectName
   return new Map(projects.map((p) => [p.id, decodeName(p, labels)]));
 }
 
-/**
- * The map's nodes with inferred names: a project hub's label becomes the name and carries `inferred`, so the
- * 3D labels, tooltips and map search mark it. No wallet suffix on the map, even on a clash (A37): the wallet
- * stays in the project pane and its evidence. Others are unchanged.
- */
-export function namedNodes(nodes: readonly GraphNode[], names: ReadonlyMap<string, ProjectName>): GraphNode[] {
-  return nodes.map((n) => {
-    const name = n.kind === "project" ? names.get(n.id) : undefined;
-    return name?.kind === "inferred" ? { ...n, label: name.text, inferred: true } : n;
+/** Map hubs alone can use a weak guess. All guesses keep the ≈ and omit the wallet suffix (A37, A40). */
+export function namedNodes(nodes: readonly GraphNode[], projects: readonly Named[]): GraphNode[] {
+  const byId = new Map(projects.map((p) => [p.id, p]));
+  return nodes.map((node) => {
+    if (node.kind !== "project") return node;
+    const project = byId.get(node.id);
+    const label = project?.label ?? mapProjectKey(node.id) ?? node.label;
+    const isLabel = project?.isLabel ?? !node.id.startsWith("creator:");
+    if (isLabel && isReadableLabel(label)) return label === node.label ? node : { ...node, label };
+    const guess = project?.inferred?.name.trim();
+    if (guess && isReadableLabel(guess)) return { ...node, label: guess, inferred: true };
+    const key = label.trim();
+    // A short 0x-prefixed hex key can be just eight or nine characters and must still be shortened.
+    return { ...node, label: middle(key, key.length <= 9 ? 3 : 4) };
   });
 }
 
