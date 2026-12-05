@@ -28,7 +28,7 @@
 | T23 | Per-network event cohorts; ETHGlobal Mumbai on Rabdi | coder | fast | merged 8f85bcb | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T22 | 2026-12-05T13:38:49Z |
 | T24 | Finance domain heuristics: quotes, swaps, settlement | coder2 | fast | merged 36fa650 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T13:40:43Z |
 | T25 | Finance domain label: "Finance" | coder2 | fast | merged 75b0461 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | T24 | 2026-12-05T14:03:20Z |
-| T26 | Loading feedback when switching tabs | coder | fast | review | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:47:25Z |
+| T26 | Loading feedback when switching tabs | coder | fast | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:47:25Z |
 | T27 | Decode record summary in a side pane | coder2 | fast | merged 8b47ae7 | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T15:44:54Z |
 | T28 | Spike: Decode universe view performance | qa | frontier | accepted | 4/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T15:43:00Z |
 | T29 | Spike: Project Name Inferred, inference rules | coder | frontier | claimed | 0/5 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:47:41Z |
