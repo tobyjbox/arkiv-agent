@@ -21,6 +21,6 @@
 | T16 | Decode map search: find a cluster and zoom | coder2 | frontier | ready | — | — | — | 2026-12-05T10:49:56Z |
 | T17 | Remove footer theme switcher | coder | fast | blocked | 1/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:56:55Z |
 | T18 | Project picker: group by domain | coder2 | frontier | draft | — | — | T16 | 2026-12-05T10:59:33Z |
-| T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
+| T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | claimed | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:02:17Z |
 | T20 | Switcher focus and 375 px menu (QA Q3, Q4) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
 | T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder | fast | ready | — | — | — | 2026-12-05T11:02:04Z |
