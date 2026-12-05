@@ -162,3 +162,4 @@
 - 2026-12-05T14:03:20Z HANDOFF T25@39589fa adjudicated: accepted; integrated 75b0461; row -> merged 75b0461. Gate on merged tree (clean worktree on main): vitest 776/776, typecheck, build green; no dependency changes; hygiene clean. Add/add conflict on the task file (branch cut before A26 reached main): took worker's copy.
 - 2026-12-05T14:03:20Z HANDOFF T25@39589fa dispatched: none eligible (no dependents)
 - 2026-12-05T14:03:20Z NOTE: the main checkout had been switched to local branch codex/rabdi-indexer-telemetry (unpushed) at about 13:4xZ, so this orchestrator's commits from a373e71 to 418f0de landed there and 'push origin main' pushed nothing new. Replayed onto main (cherry-pick plus T25 re-merge). The codex branch still carries those commits; left for the owner.
+- 2026-12-05T15:31:31Z INBOX A27 adjudicated (amend): loading feedback with text when switching tabs (Rabdi Catalogue ~5 s). T26 added (Coder, fast) -> ready; worktree feat/loading-feedback.
