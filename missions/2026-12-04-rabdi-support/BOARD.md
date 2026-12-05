@@ -1,4 +1,4 @@
-**Mission progress:** 36 tasks — 25 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 1 in-progress (T33) · 1 ready (T36) · 2 draft (T34, T35) · updated 2026-12-05T19:07:06Z
+**Mission progress:** 36 tasks — 26 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 2 ready (T35, T36) · 1 draft (T34) · updated 2026-12-05T19:13:21Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -35,7 +35,7 @@
 | T30 | UX spec: showing Project Name Inferred | ux_designer | fast | accepted | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-05T15:46:03Z |
 | T31 | Decode universe view speed-ups 1-3 | coder2 | fast | merged 3cdba2d | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T28 | 2026-12-05T19:07:06Z |
 | T32 | Project Name Inferred B1: naming module | coder | fast | merged 7734ec2 | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T16:00:29Z |
-| T33 | Project Name Inferred B2: Catalogue and search | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T32 | 2026-12-05T19:12:12Z |
+| T33 | Project Name Inferred B2: Catalogue and search | coder | fast | merged 055eaa3 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T32 | 2026-12-05T19:13:21Z |
 | T34 | Project Name Inferred B3: Decode and Ask | coder2 | fast | draft | — | — | T32, T31, T36 | 2026-12-05T19:06:00Z |
-| T35 | Project Name Inferred B4: Insights and Financials | coder | fast | draft | — | — | T33 | 2026-12-05T15:54:41Z |
+| T35 | Project Name Inferred B4: Insights and Financials | coder | fast | ready | — | — | T33 | 2026-12-05T19:13:21Z |
 | T36 | Decode picker: domain headers read as headings | coder2 | fast | ready | — | — | — | 2026-12-05T19:06:00Z |
