@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { formatCount, middle } from "../../lib/format";
 import { RecordSummary } from "./record-summary";
+import { SplitHandle, useSummarySplit } from "./summary-splitter";
 import { NetAnchor, useNetHref } from "../shell/network-context";
 
 type Row = { key: string; createdAtBlock: number; attributes: { name: string; value: string }[] };
@@ -27,6 +28,7 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
   // back to once it closes.
   const [open, setOpen] = useState<string | null>(null);
   const table = useRef<HTMLDivElement>(null);
+  const area = useRef<HTMLDivElement>(null);
   const returnTo = useRef<string | null>(null);
   const close = () => { returnTo.current = open; setOpen(null); };
   useEffect(() => {
@@ -84,6 +86,7 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
     return () => clearInterval(timer);
   }, [progress, data]);
   const isCounting = progress.of > 0 && shown < 0.999;
+  const split = useSummarySplit(area, data !== null && !isCounting);
 
   // Columns: attribute names, the ones most records carry first.
   const columns = useMemo(() => {
@@ -136,7 +139,7 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
       {/* The summary sits right of the table, inside the pane and never taller than it. Where the pane
           is narrow (pane at side, a phone) the summary takes the pane's width instead, until closed. */}
       <div className="@container flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
-        <div className="flex min-h-0 flex-1 gap-3">
+        <div ref={area} style={split.style} className="flex min-h-0 flex-1">
           <div ref={table} className={`min-h-0 min-w-0 flex-1 overflow-auto rounded-sm border border-border-subtle ${open ? "hidden @xl:block" : ""}`} tabIndex={0} role="region" aria-label="Live records">
             <table className="w-max min-w-full border-collapse text-left">
               <thead className="sticky top-0 z-10 bg-raised">
@@ -163,7 +166,9 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
               </tbody>
             </table>
           </div>
-          {open && <RecordSummary key={open} recordKey={open} project={project} onClose={close} className="min-h-0 w-full @xl:w-[min(440px,48%)] @xl:shrink-0" />}
+          {open && <SplitHandle split={split} area={area} />}
+          {/* The handle sets --summary-w (T39); before the area is measured, T27's width. */}
+          {open && <RecordSummary key={open} recordKey={open} project={project} onClose={close} className="min-h-0 w-full @xl:w-[var(--summary-w,min(440px,48%))] @xl:shrink-0" />}
         </div>
       </div>
     </>
