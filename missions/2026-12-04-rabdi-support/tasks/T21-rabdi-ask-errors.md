@@ -1,6 +1,6 @@
 # T21 — Rabdi Ask paging, 429 and unreachable states (T06 Q7, Q8, Q9)
 
-- **Persona:** coder
+- **Persona:** coder2 (reassigned from coder, T18 done)
 - **Model tier:** fast
 - **Depends on:** — (QA findings from T06; base: main, current tip)
 - **Workspace:** branch fix/rabdi-ask-errors, worktree ~/dev/worktrees/arkiv-agent-rabdi-ask-errors (from main; never push)
