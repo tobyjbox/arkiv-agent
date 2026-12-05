@@ -34,12 +34,13 @@ describe("countDatasetsByProject", () => {
 
 describe("inferredByWallet", () => {
   const name = { name: "Lookout", token: "lookout", from: "dataset-prefix" as const, confidence: 0.85, examples: [], agree: 2, of: 2, sharedWith: 0 };
-  it("maps creator wallets, lowercased, to their inferred name and skips labels and unnamed wallets", () => {
+  it("maps creator wallets, lowercased, and unreadable labels (as label:<label>) to their inferred name; skips the rest", () => {
     const datasets = [
       { id: "c1", isLoadGenerator: false, project: { method: "creator", label: "0xABC", inferred: name } },
       { id: "c2", isLoadGenerator: false, project: { method: "creator", label: "0xdef" } },
-      { id: "l1", isLoadGenerator: false, project: { method: "label", label: "alpha", inferred: name } },
+      { id: "l1", isLoadGenerator: false, project: { method: "label", label: "0x5f3a9c", inferred: name } },
+      { id: "l2", isLoadGenerator: false, project: { method: "label", label: "alpha" } },
     ];
-    expect(inferredByWallet(datasets)).toEqual(new Map([["0xabc", name]]));
+    expect(inferredByWallet(datasets)).toEqual(new Map([["0xabc", name], ["label:0x5f3a9c", name]]));
   });
 });

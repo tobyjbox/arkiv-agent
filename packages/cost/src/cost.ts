@@ -78,7 +78,7 @@ function estimate({ rows, model }: Fit, days: number, includeLoad: boolean, { cr
   const add = (w: string, writes: number, glm: number) => {
     if (!includeLoad && load.has(w)) return;
     const p = projectOf.get(w) ?? w;
-    const inferred = projectOf.has(w) ? undefined : inferredOf.get(w);
+    const inferred = inferredOf.get(projectOf.has(w) ? `label:${p}` : w);
     const s = byProject.get(p) ?? { project: p, isLabel: projectOf.has(w), writes: 0, glm: 0, perWrite: 0, ...(inferred ? { inferred } : {}) };
     s.writes += writes;
     s.glm += glm;

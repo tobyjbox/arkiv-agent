@@ -84,3 +84,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-05 · **Network:** both · **Area:** SDK, docs · **Kind:** Suggestion · **Found in:** 2026-12-04-rabdi-support T29
 - **What happened:** 655 of 796 Rabdi projects (82%) and 62 of 168 on Tiramisu carry no `project`/`app`-like attribute, so tools can only group them by creator wallet. The app's name survives only as a dataset-name prefix (`lookout.v0.alert`, Rabdi's `arkiv.schema` values), and one app often writes from many wallets (one prefix spans 61 wallets), so wallet grouping splits it. Inferring names from prefixes works for about 77% of unnamed Rabdi projects, but is a guess and loses the owner's own spelling (AXIS, Any%, AutoNex).
 - **What would help:** a documented convention for an app identifier on every entity (an `app` attribute, or a namespace rule for `arkiv.schema` such as `<app>.<kind>.v<n>`), set by the SDK from one client option, plus a display name the app registers once.
+
+### F16 — Project labels are sometimes per-session UUIDs, not names
+- **Date:** 2026-12-05 · **Network:** Rabdi · **Area:** SDK, docs · **Kind:** Suggestion · **Found in:** 2026-12-04-rabdi-support T38
+- **What happened:** 30 of 141 real `project`-style labels on Rabdi are UUIDs (for example `7a001269-…`), every one written by the same app, whose dataset names read "Battle Arena". The label looks like a match or session id put in the project slot, so the one app shows as 30 unreadable projects. Tiramisu has none (0 of 106).
+- **What would help:** extends F15: say in the docs that the project or app attribute is a stable, human-readable app name, and put per-session ids in a separate attribute (for example `session`), ideally with an SDK option that sets the app name once.

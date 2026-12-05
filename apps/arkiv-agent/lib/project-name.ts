@@ -2,7 +2,7 @@
 // marks a guess the same way. Identity (URLs, filters, `key`) is always `Attribution.label`: the real label
 // or the wallet, never the inferred name.
 import type { Attribution, InferredName } from "@arkiv-agent/catalogue";
-import { DISPLAY_MIN } from "@arkiv-agent/catalogue/infer-name";
+import { DISPLAY_MIN, isReadableLabel } from "@arkiv-agent/catalogue/infer-name";
 import { middle } from "./format";
 
 export type ProjectName =
@@ -19,8 +19,10 @@ export const labelSet = (projects: Iterable<Named>): Set<string> =>
   new Set([...projects].filter((p) => p.method === "label").map((p) => p.label.toLowerCase()));
 
 export function projectName(p: Named, labels: ReadonlySet<string> = new Set()): ProjectName {
-  if (p.method === "label") return { kind: "label", key: p.label, text: p.label };
   const i = p.inferred;
+  // A real label wins unless it isn't readable (A34) and a name was found at or above the threshold; the
+  // label stays the key and shows in the evidence. A readable label is never replaced, whatever is stored.
+  if (p.method === "label" && (!i || i.confidence < DISPLAY_MIN || isReadableLabel(p.label))) return { kind: "label", key: p.label, text: p.label };
   // Below the threshold, or not inferred yet: the wallet, never a weak guess or a placeholder.
   if (!i || i.confidence < DISPLAY_MIN) return { kind: "wallet", key: p.label, text: middle(p.label) };
   const isClash = i.sharedWith > 0 || labels.has(i.name.toLowerCase()) || labels.has(i.token);

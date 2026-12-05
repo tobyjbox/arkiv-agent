@@ -3,7 +3,7 @@
 import type { Decode, GraphNode } from "@arkiv-agent/decode";
 import { ArrowLeft, Maximize2, Minimize2, PanelBottom, PanelRight, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { type CSSProperties, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { decodeNames, namedNodes } from "../../lib/decode-names";
+import { decodeNames, mapProjects, namedNodes } from "../../lib/decode-names";
 import { plainName } from "../../lib/project-name";
 import { formatCount } from "../../lib/format";
 import { useSyncState } from "../live/live-provider";
@@ -65,13 +65,14 @@ export function DecodeView({ decode }: { decode: Decode }) {
   // Items of the key that are switched off; everything is on to begin with.
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const toggle = (key: string) => setOff((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next; });
-  // Unlabelled wallets are 1-dataset islands, mostly: shown only when linked, unless asked for.
+  // Unlabelled wallets are 1-dataset islands, mostly: shown only when linked, unless asked for; a wallet
+  // with an inferred name counts as named (A34).
   // Before the key's filter: what the key lists, so an item switched off stays there to switch back on.
   const base = useMemo(() => {
     const linked = new Set(decode.links.filter((l) => l.kind !== "member").flatMap((l) => [l.source, l.target]));
-    const keep = new Set(decode.projects.filter((p) => showWallets || p.isLabel || p.refs > 0 || p.datasets.some((d) => linked.has(d.id))).map((p) => p.id));
+    const keep = mapProjects(decode.projects, linked, names, showWallets);
     return nodes.filter((n) => keep.has(n.project));
-  }, [decode, nodes, showWallets]);
+  }, [decode, nodes, names, showWallets]);
   const graph = useMemo(() => {
     // A project goes, with its datasets, when its colour in the key is switched off.
     const gone = new Set(base.filter((n) => n.kind === "project" && off.has(colorBy === "purpose" ? n.archetype : flagKey(n.flags))).map((n) => n.id));
@@ -149,7 +150,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
                   <span className="swatch h-0.5 w-3 rounded" style={{ background: kinds.has(k.kind) ? k.color : "var(--color-text-disabled)" }} aria-hidden />{k.label}
                 </button>
               ))}
-              <button type="button" aria-pressed={showWallets} onClick={() => setShowWallets((v) => !v)} title="Wallets that write without a project label, and link to nothing"
+              <button type="button" aria-pressed={showWallets} onClick={() => setShowWallets((v) => !v)} title="Wallets that write without a project label or an inferred name, and link to nothing"
                 className={`caption rounded-full border px-2.5 py-1 ${showWallets ? "border-border-default bg-overlay text-text-primary" : "border-border-subtle bg-surface/80 text-text-tertiary"}`}>Unlabelled wallets</button>
             </div>
             <div className="pointer-events-auto flex items-center gap-1.5">

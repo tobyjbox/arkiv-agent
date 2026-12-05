@@ -34,9 +34,10 @@ test("picker rows mark an inferred name with ≈ and the tag; the pane shows evi
   await expect(pane.getByRole("button", { name: "Inferred name: show evidence" })).toBeVisible();
   // Inline under the name (the tag's tooltip holds a hidden copy of the same words).
   await expect(pane.locator("p", { hasText: "Inferred names can change as the project writes more data." })).toBeVisible();
-  await expect(pane.getByRole("button", { name: "Copy wallet address" })).toBeVisible();
-  // Links use the wallet, never the guessed name (design/10 Links).
-  await expect(pane.getByRole("link", { name: "Open in the catalogue" })).toHaveAttribute("href", /[?&]project=0x[0-9a-f]+/i);
+  // The wallet, or the unreadable label it stands in for (A34), one step away.
+  await expect(pane.getByRole("button", { name: /^Copy (wallet address|label)$/ })).toBeVisible();
+  // Links use the wallet or label, never the guessed name (design/10 Links).
+  await expect(pane.getByRole("link", { name: "Open in the catalogue" })).toHaveAttribute("href", /[?&]project=(0x[0-9a-f]+|[0-9a-f-]{36})/i);
   await expect(page).toHaveTitle(new RegExp(`^≈ ${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.* \\(inferred\\) · `));
 });
 

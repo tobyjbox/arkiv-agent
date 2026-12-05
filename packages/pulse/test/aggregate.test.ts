@@ -85,4 +85,10 @@ describe("aggregatePulse", () => {
     expect({ ...named.totals, cohorts: named.cohorts }).toEqual({ ...plain.totals, cohorts: plain.cohorts });
     expect(named.events[0]!.retention).toEqual(plain.events[0]!.retention);
   });
+
+  it("carries an unreadable label's inferred name under label:<label> (A34), keyed by the label", () => {
+    const name = { name: "Lookout", token: "lookout", from: "dataset-prefix" as const, confidence: 0.85, examples: [], agree: 2, of: 2, sharedWith: 0, rawLabel: "alpha" };
+    const out = aggregatePulse({ ...base, rows: [row(2, "0xa")], inferredOf: new Map([["label:alpha", name]]), period: 30, today: day0 + 20 });
+    expect(out.projects.find((p) => p.isLabel)).toMatchObject({ project: "alpha", inferred: name });
+  });
 });

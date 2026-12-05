@@ -130,8 +130,8 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
               {p.projects.map((a) => (
                 <tr key={a.project} className="border-b border-border-subtle last:border-0">
                   <td className="max-w-[28ch] truncate px-4 py-2">
-                    {a.isLabel ? <NetAnchor href={`/catalogue?q=${encodeURIComponent(a.project)}`} className="font-mono text-[13px] hover:underline">{a.project}</NetAnchor>
-                      : inferredOnly(a, labels) ? <InferredLinkCell n={inferredOnly(a, labels)!} /> : <span className="font-mono text-[13px] text-text-secondary" title="A wallet without a project label">{`${a.project.slice(0, 8)}…${a.project.slice(-4)}`}</span>}
+                    {inferredOnly(a, labels) ? <InferredLinkCell n={inferredOnly(a, labels)!} />
+                      : a.isLabel ? <NetAnchor href={`/catalogue?q=${encodeURIComponent(a.project)}`} className="font-mono text-[13px] hover:underline">{a.project}</NetAnchor> : <span className="font-mono text-[13px] text-text-secondary" title="A wallet without a project label">{`${a.project.slice(0, 8)}…${a.project.slice(-4)}`}</span>}
                   </td>
                   <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(a.writes)}</td>
                   <td className="hidden w-32 px-3 py-2 sm:table-cell"><Sparkline points={a.daily.slice(-Math.min(period, 30))} height={20} className="text-accent" /></td>

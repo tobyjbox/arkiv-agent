@@ -92,7 +92,8 @@ export function previousForLabel(ledger: NameLedger, label: string, nowMs: numbe
 export function withPreviousNames<D extends LedgerDataset>(datasets: D[], ledger: NameLedger, nowMs: number): D[] {
   if (!Object.values(ledger).some((e) => e.labelledAt)) return datasets;
   for (const d of datasets) {
-    if (d.project.method !== "label") continue;
+    // An unreadable label shown with its own inferred name (A34) replaced nothing on screen.
+    if (d.project.method !== "label" || (d.project.inferred?.confidence ?? 0) >= DISPLAY_MIN) continue;
     const previous = previousForLabel(ledger, d.project.label, nowMs);
     if (previous) d.project = { ...d.project, previousInferred: previous };
   }

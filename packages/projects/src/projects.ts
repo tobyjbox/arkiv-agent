@@ -35,15 +35,22 @@ export function projectsByWallet(): Map<string, string> {
 export const datasetsByProject = (): Record<string, number> => countDatasetsByProject(loadCatalogue().datasets);
 
 /**
- * Each creator wallet (lowercase) with a name inferred by T32 (design/10), copied into stored aggregates
- * so Insights and Financials show it without joining the catalogue at render. Display only: cohorts and
- * spend stay keyed by wallet.
+ * Each creator wallet (lowercase) with a name inferred by T32 (design/10), and each unreadable real label
+ * with one (A34) under `inferredKey(label)`, copied into stored aggregates so Insights and Financials show it
+ * without joining the catalogue at render. Display only: cohorts and spend stay keyed by wallet or label.
  */
 export function inferredByWallet(datasets: readonly ProjectDataset[]): Map<string, InferredName> {
   const out = new Map<string, InferredName>();
-  for (const ds of datasets) if (ds.project.method === "creator" && ds.project.inferred) out.set(ds.project.label.toLowerCase(), ds.project.inferred);
+  for (const ds of datasets) {
+    if (!ds.project.inferred) continue;
+    if (ds.project.method === "creator") out.set(ds.project.label.toLowerCase(), ds.project.inferred);
+    else if (ds.project.method === "label") out.set(inferredKey(ds.project.label), ds.project.inferred);
+  }
   return out;
 }
+
+/** The `inferredByWallet` key for a real label's inferred name: never clashes with a wallet key. */
+export const inferredKey = (label: string) => `label:${label}`;
 
 /** Inferred names by wallet, from the current catalogue (aggregation time only). */
 export const inferredNamesByWallet = (): Map<string, InferredName> => inferredByWallet(loadCatalogue().datasets);

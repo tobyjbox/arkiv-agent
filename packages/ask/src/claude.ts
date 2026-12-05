@@ -42,9 +42,13 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s
  * model never presents it as the project's own name; below the display threshold, the wallet stands.
  */
 function projectFor(d: Dataset): string {
-  if (d.project.method === "label") return clip(d.project.label, NAME_CHARS);
   const i = d.project.inferred;
-  return i && i.confidence >= DISPLAY_MIN ? `${clip(i.name, NAME_CHARS)} (inferred name, not a label)` : "(unlabelled wallet)";
+  const isShown = !!i && i.confidence >= DISPLAY_MIN;
+  if (d.project.method === "label") {
+    // An unreadable label (A34) goes with its inferred name, marked, and stays the label to query by.
+    return isShown ? `${clip(i.name, NAME_CHARS)} (inferred name; label ${clip(d.project.label, NAME_CHARS)})` : clip(d.project.label, NAME_CHARS);
+  }
+  return isShown ? `${clip(i.name, NAME_CHARS)} (inferred name, not a label)` : "(unlabelled wallet)";
 }
 
 /** The model's whole input besides the question: candidate datasets and the clock. */

@@ -159,12 +159,12 @@ export function ProjectPanel({ decode, names, project, datasetId, onCloseDataset
         </div>
         <p className="caption mt-1 text-text-secondary">{formatCount(project.live)} live records · {project.datasets.length} dataset{project.datasets.length === 1 ? "" : "s"} · {project.writers} writer{project.writers === 1 ? "" : "s"}</p>
         {project.isLabel && <PreviouslyShownAs label={project.label} previous={project.previousInferred} className="mt-1" />}
-        {project.isLabel && <NetAnchor href={`/catalogue?q=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>}
+        {project.isLabel && ownName?.kind !== "inferred" && <NetAnchor href={`/catalogue?q=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>}
         {ownName?.kind === "inferred" && (
-          // design/10 row 14: the wallet one step away with copy, the evidence inline, the catalogue by wallet.
+          // design/10 row 14: the wallet (or unreadable label, A34) one step away with copy, the evidence inline, the catalogue by key.
           <div className="mt-1 space-y-1">
             <p className="flex flex-wrap items-center gap-2 caption text-text-tertiary">
-              <span className="font-mono">{middle(ownName.key)}</span><CopyButton value={ownName.key} label="Copy wallet address" />
+              <span className="font-mono">{middle(ownName.key)}</span><CopyButton value={ownName.key} label={project.isLabel ? "Copy label" : "Copy wallet address"} />
             </p>
             <p className="caption text-text-tertiary"><InferredEvidence n={ownName} isInline /></p>
             <NetAnchor href={`/catalogue?project=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>

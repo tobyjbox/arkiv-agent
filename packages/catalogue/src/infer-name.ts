@@ -24,6 +24,20 @@ const STAGE = new Set(["poc", "demo", "test", "testnet", "app", "mvp", "dev", "b
 const EVENT = /(ethglobal|hackathon|devcon|devconnect|mumbai|bangkok|\b20\d\d\b|\d{2}$)/i;
 const HEXISH = /^(0x)?[0-9a-f]{12,}$/i;
 
+/**
+ * Is a real label something a person can read as a name (A34)? Not when it is an address or id:
+ * `0x` and 6+ hex digits, 12+ bare hex digits, a UUID, or one 20+ character run of letters and digits
+ * with 3+ digits (hashes, base58/64 ids). Words with separators ("lookout-arkiv", "arkiv-graph-social-v3")
+ * and short names ("axis") always read as names.
+ */
+const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+export function isReadableLabel(label: string): boolean {
+  const t = label.trim();
+  if (/^0x[0-9a-f]{6,}$/i.test(t) || HEXISH.test(t) || UUID.test(t)) return false;
+  if (t.length >= 20 && /^[a-z0-9]+$/i.test(t) && (t.match(/\d/g)?.length ?? 0) >= 3) return false;
+  return true;
+}
+
 const usable = (t: string) => t.length >= 3 && !GENERIC.has(t) && !HEXISH.test(t) && !/^\d+$/.test(t) && !EVENT.test(t);
 
 /** "blind-report" → "Blind Report", "dutube-poc" → "Dutube", "axis" → "AXIS" (known spelling). */
@@ -83,20 +97,23 @@ export function inferProjectName(datasets: readonly NameInput[]): Omit<InferredN
 }
 
 /**
- * Sets `project.inferred` on every creator-grouped dataset, once per wallet, with `sharedWith`: how
- * many other wallets got the same name (never merged, design/10 Collisions). Labelled projects untouched.
+ * Sets `project.inferred` on every creator-grouped dataset, once per wallet, and on every dataset whose
+ * real label isn't readable (A34: `0x…`, UUIDs, hashes), once per label, with `rawLabel` kept for the
+ * evidence. `sharedWith`: how many other projects got the same name (never merged, design/10 Collisions).
+ * Readable labels are untouched.
  */
 export function withInferredNames(datasets: Dataset[]): Dataset[] {
-  const byWallet = Map.groupBy(datasets.filter((d) => d.project.method === "creator"), (d) => d.project.label);
+  const isNameless = (d: Dataset) => d.project.method === "creator" || (d.project.method === "label" && !isReadableLabel(d.project.label));
+  const byProject = Map.groupBy(datasets.filter(isNameless), (d) => `${d.project.method}:${d.project.label}`);
   const found = new Map<string, Omit<InferredName, "sharedWith">>();
-  for (const [wallet, ds] of byWallet) {
+  for (const [key, ds] of byProject) {
     const r = inferProjectName(ds);
-    if ("name" in r) found.set(wallet, r);
+    if ("name" in r) found.set(key, ds[0]!.project.method === "label" ? { ...r, rawLabel: ds[0]!.project.label } : r);
   }
-  const wallets = Map.groupBy(found.keys(), (w) => found.get(w)!.token);
-  for (const [wallet, r] of found) {
-    const inferred: InferredName = { ...r, sharedWith: wallets.get(r.token)!.length - 1 };
-    for (const d of byWallet.get(wallet)!) d.project = { ...d.project, inferred };
+  const byToken = Map.groupBy(found.keys(), (k) => found.get(k)!.token);
+  for (const [key, r] of found) {
+    const inferred: InferredName = { ...r, sharedWith: byToken.get(r.token)!.length - 1 };
+    for (const d of byProject.get(key)!) d.project = { ...d.project, inferred };
   }
   return datasets;
 }
