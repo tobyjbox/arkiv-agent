@@ -4,7 +4,7 @@ import { assembleDecode } from "../src/assemble.ts";
 import { inferLinks, type Target } from "../src/links.ts";
 import { conventions, sharedBuilders, sharedShapes } from "../src/patterns.ts";
 import { isSealed, privacyFlags } from "../src/privacy.ts";
-import { classifyPurpose } from "../src/purpose.ts";
+import { archetypeLabel, classifyPurpose } from "../src/purpose.ts";
 
 const key = (n: number) => `0x${n.toString(16).padStart(64, "0")}`;
 const member = (n: number, owner: string, attrs: Record<string, [Member["attrs"] extends ReadonlyMap<string, infer A> ? A extends { type: infer T } ? T : never : never, string]>, status: Member["status"] = "live"): Member => ({
@@ -34,6 +34,9 @@ describe("inferLinks", () => {
 });
 
 describe("classifyPurpose", () => {
+  it("labels the finance domain plainly \"Finance\" (A26)", () => {
+    expect(archetypeLabel("finance")).toBe("Finance");
+  });
   it("picks the archetype most words point at, with the evidence", () => {
     const p = classifyPurpose(["example_marketplace", "listing", "sellerAddr", "price", "orders"]);
     expect(p.archetype).toBe("marketplace");
