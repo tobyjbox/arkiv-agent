@@ -1,4 +1,4 @@
-**Mission progress:** 42 tasks — 30 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36, T35, T34, T37) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 2 ready (T38, T39) · 3 draft (T40, T41, T42) · updated 2026-12-05T20:04:51Z
+**Mission progress:** 42 tasks — 31 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36, T35, T34, T37, T38) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 1 in-progress (T39) · 1 ready (T40) · 2 draft (T41, T42) · updated 2026-12-05T20:08:56Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -40,8 +40,8 @@
 | T35 | Project Name Inferred B4: Insights and Financials | coder | fast | merged 2e27b1e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T33 | 2026-12-05T19:21:19Z |
 | T36 | Decode picker: domain headers read as headings | coder2 | fast | merged a0fa2e6 | 2/2 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T19:14:44Z |
 | T37 | Previously shown as (real label replaces inferred) | coder | fast | merged 24d340b | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T34, T35 | 2026-12-05T19:39:36Z |
-| T38 | Inferred name when the project name isn't readable | coder2 | fast | merged | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T19:50:46Z |
+| T38 | Inferred name when the project name isn't readable | coder2 | fast | merged 9c432d3 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T20:08:56Z |
 | T39 | Resizable splitter: records table / record summary | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-05T20:07:55Z |
-| T40 | Click a project's name on the Decode map | coder2 | fast | draft | — | — | T38 | 2026-12-05T20:01:37Z |
+| T40 | Click a project's name on the Decode map | coder2 | fast | ready | — | — | T38 | 2026-12-05T20:08:56Z |
 | T41 | Decode picker: collapse all / expand all by domain | coder | fast | draft | — | — | T39 | 2026-12-05T20:03:37Z |
 | T42 | Universe map depth by write recency | coder2 | fast | draft | — | — | T40 | 2026-12-05T20:04:51Z |
