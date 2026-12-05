@@ -157,3 +157,4 @@
 - 2026-12-05T13:40:43Z HANDOFF T24@c977afe dispatched: none eligible (no dependents)
 - 2026-12-05T13:57:36Z OWNER decision on T24 label proposal: keep 'Finance and lending' (no rename).
 - 2026-12-05T13:58:15Z INBOX A26 adjudicated (amend): owner: finance label is "Finance" (supersedes keep-label). T25 added (Coder2, fast, dep T24 merged) -> ready; worktree fix/finance-label.
+- 2026-12-05T13:58:15Z HANDOFF T25 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board 47e836d).
