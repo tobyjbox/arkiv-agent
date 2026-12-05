@@ -31,6 +31,6 @@
 | T26 | Loading feedback when switching tabs | coder | fast | merged c4f5e19 | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:48:40Z |
 | T27 | Decode record summary in a side pane | coder2 | fast | merged 8b47ae7 | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T15:44:54Z |
 | T28 | Spike: Decode universe view performance | qa | frontier | accepted | 4/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T15:43:00Z |
-| T29 | Spike: Project Name Inferred, inference rules | coder | frontier | claimed | 0/5 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:47:41Z |
+| T29 | Spike: Project Name Inferred, inference rules | coder | frontier | review | 5/5 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T15:53:02Z |
 | T30 | UX spec: showing Project Name Inferred | ux_designer | fast | accepted | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-05T15:46:03Z |
 | T31 | Decode universe view speed-ups 1-3 | coder2 | fast | ready | — | — | T28 | 2026-12-05T15:49:04Z |
