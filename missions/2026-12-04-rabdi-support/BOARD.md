@@ -16,4 +16,4 @@
 | T11 | Light theme build 1: tokens, persistence, palettes | coder | frontier | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T10 | 2026-12-04T20:40:29Z |
 | T12 | Light theme build 2: theme control, 16 checks | coder2 | frontier | ready | — | — | T05, T11 | 2026-12-05T00:55:34Z |
 | T13 | Fix pre-existing decode e2e failure | coder | fast | merged | 2/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T00:58:50Z |
-| T14 | Network scope hardening (T07 L1, I1) | coder | fast | claimed | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T00:59:01Z |
+| T14 | Network scope hardening (T07 L1, I1) | coder | fast | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T00:59:06Z |
