@@ -1,7 +1,12 @@
-import { createPrisma, databaseUrl, type Prisma, withNetwork } from "@arkiv-agent/db";
+import { createPrisma, databaseUrl, type Prisma, setDefaultNetwork, withNetwork } from "@arkiv-agent/db";
 import { headers } from "next/headers";
 import { historyStatus } from "./history-status";
 import { apiNetwork, DEFAULT_NETWORK, NETWORK_HEADER, NETWORK_IDS, type NetworkChoice, networkChoice, type NetworkId } from "./network";
+
+// No process-wide network in the app: every index read must sit inside onIndex / onPageIndex /
+// onRequestIndex, and one that doesn't throws rather than reading Tiramisu by default (T07 L1). Every
+// page, route and the layout import this module, so it runs before any read.
+setDefaultNetwork(null);
 
 // One client per network per server process (each network has its own index file, T04); dev hot
 // reload would otherwise open new ones per edit.

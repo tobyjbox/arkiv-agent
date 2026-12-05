@@ -1,4 +1,4 @@
-import { type AnyArkivClient, type EntityRow, err, NETWORKS, ok, queryPage, type Result } from "@arkiv-agent/core";
+import { type AnyArkivClient, type EntityRow, err, NETWORKS, ok, queryPage, redactKeys, type Result } from "@arkiv-agent/core";
 import { MAX_RESULTS } from "./query.ts";
 import { type AskPage, type AskRow, ASK_TIMEOUT_MS, type RunError } from "./run.ts";
 
@@ -48,7 +48,8 @@ export async function runAskRabdi(
     return ok({ rows: page.value.rows.map(toRow), block: String(page.value.block), cursor: page.value.next, ms: Math.round(performance.now() - started) });
   } catch (cause) {
     if (isRateLimited) return err({ kind: "rate-limited", message: RATE_LIMITED });
-    return err({ kind: "rpc", message: cause instanceof Error ? cause.message.split("\n")[0]! : String(cause) });
+    // Redacted as well as cut to one line: a thrown error can carry the keyed RPC URL (T07 I1).
+    return err({ kind: "rpc", message: redactKeys(cause instanceof Error ? cause.message.split("\n")[0]! : String(cause)) });
   } finally {
     clearTimeout(timer);
   }

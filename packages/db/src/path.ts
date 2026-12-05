@@ -22,13 +22,18 @@ export const DATABASE_ENV: Readonly<Record<NetworkId, { env: string; file: strin
 
 // Which index a call without an explicit network reads: a scope set by `withNetwork` (per request in
 // the app), else the process default (`setDefaultNetwork`, the indexer's `--network`), else Tiramisu,
-// which is what every reader meant before networks existed.
+// which is what every reader meant before networks existed. The app sets no default (null), so a read
+// outside any scope throws instead of silently reading Tiramisu on a Rabdi page (T07 L1).
 const scope = new AsyncLocalStorage<NetworkId>();
-let processDefault: NetworkId = "tiramisu";
+let processDefault: NetworkId | null = "tiramisu";
 
-export const setDefaultNetwork = (network: NetworkId) => { processDefault = network; };
+export const setDefaultNetwork = (network: NetworkId | null) => { processDefault = network; };
 export const withNetwork = <T>(network: NetworkId, fn: () => T): T => scope.run(network, fn);
-export const activeNetwork = (): NetworkId => scope.getStore() ?? processDefault;
+export function activeNetwork(): NetworkId {
+  const network = scope.getStore() ?? processDefault;
+  if (network === null) throw new Error("Index read outside a network scope: wrap it in withNetwork (the app's onIndex, onPageIndex or onRequestIndex).");
+  return network;
+}
 
 let root: string | null = null;
 
