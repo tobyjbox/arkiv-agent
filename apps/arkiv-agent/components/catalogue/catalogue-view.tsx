@@ -14,6 +14,8 @@ import { StatTiles } from "./stat-tiles";
 import { useLiveRows } from "./use-live-rows";
 import { NetAnchor, useNetHref, useNetwork } from "../shell/network-context";
 import { historyPercent } from "../../lib/history-copy";
+import { compareNames, labelSet, plainName, projectName } from "../../lib/project-name";
+import { ProjectNameText } from "../ui/project-name";
 
 export function CatalogueView({ initial }: { initial: CatalogueData }) {
   const net = useNetHref();
@@ -31,6 +33,14 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
   const rows = applyView(data.rows, view, ageOf);
   const base = applyView(data.rows, { ...view, project: [], ownership: [], content: [], freshness: null }, ageOf);
   const s = data.summary;
+  // How each project is named (design/10), keyed by its identity: the label or the wallet.
+  const names = useMemo(() => {
+    const labels = labelSet(data.rows.map((r) => r.project));
+    return new Map(data.rows.map((r) => [r.project.label, projectName(r.project, labels)]));
+  }, [data.rows]);
+  const nameOf = (key: string) => names.get(key) ?? projectName({ label: key, method: "creator", labelAttr: null, isPrefix: false, confidence: 0, conflictWallets: null });
+  // Most datasets first; ties A–Z by name, the ≈ ignored, wallets last.
+  const projectOptions = countBy(base, (r) => [r.project.label]).sort((a, b) => b[1] - a[1] || compareNames(nameOf(a[0]), nameOf(b[0])));
   // One polite region for the page (Pattern 6): list updates and the decode bar both speak through it.
   const [spoken, setSpoken] = useState("");
   useEffect(() => { if (announcement) setSpoken(announcement); }, [announcement]);
@@ -54,7 +64,8 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
           <input value={view.q} onChange={(e) => setView({ q: e.target.value })} placeholder="Search datasets, attributes, projects…"
             className="h-9 w-full rounded-sm border border-border-control bg-raised pl-9 pr-3 outline-none placeholder:text-text-tertiary focus:border-accent" />
         </label>
-        <FilterPopover label="Project" options={countBy(base, (r) => [r.project.label])} selected={view.project} onChange={(project) => setView({ project })} />
+        <FilterPopover label="Project" options={projectOptions} selected={view.project} onChange={(project) => setView({ project })}
+          render={(key) => <ProjectNameText n={nameOf(key)} tag="text" />} />
         <FilterPopover label="Ownership" options={countBy(base, (r) => [r.ownership])} selected={view.ownership} onChange={(ownership) => setView({ ownership })} />
         <FilterPopover label="Freshness" isSingle options={Object.entries(FRESHNESS)} selected={view.freshness ? [view.freshness] : []}
           onChange={([f]) => setView({ freshness: (f as View["freshness"]) ?? null })} />
@@ -71,7 +82,11 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
         <span>Active filters:</span>
         {!view.showLoadGen && <Chip onRemove={() => setView({ showLoadGen: true })}>Hide load generators</Chip>}
         {view.ownership.map((o) => <Chip key={o} onRemove={() => setView({ ownership: view.ownership.filter((x) => x !== o) })}>Ownership: {o}</Chip>)}
-        {view.project.map((p) => <Chip key={p} onRemove={() => setView({ project: view.project.filter((x) => x !== p) })}>Project: {p}</Chip>)}
+        {view.project.map((p) => (
+          <Chip key={p} label={`Project: ${plainName(nameOf(p), true)}`} onRemove={() => setView({ project: view.project.filter((x) => x !== p) })}>
+            Project: <ProjectNameText n={nameOf(p)} />
+          </Chip>
+        ))}
         {view.freshness && <Chip onRemove={() => setView({ freshness: null })}>{FRESHNESS[view.freshness]}</Chip>}
         {view.content.map((c) => <Chip key={c} onRemove={() => setView({ content: view.content.filter((x) => x !== c) })}>{c}</Chip>)}
         <span className="ml-auto">{formatCount(rows.length)} datasets</span>
@@ -95,7 +110,7 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => <DatasetRow key={r.id} row={r} ageSeconds={ageOf(r)} description={r.description ?? undefined} flash={flashes.get(r.id) ?? null} onPrefetch={() => router.prefetch(net(`/catalogue/${r.id}`))} />)}
+                {rows.map((r) => <DatasetRow key={r.id} row={r} name={nameOf(r.project.label)} ageSeconds={ageOf(r)} description={r.description ?? undefined} flash={flashes.get(r.id) ?? null} onPrefetch={() => router.prefetch(net(`/catalogue/${r.id}`))} />)}
               </tbody>
             </table>
           ) : (
@@ -107,11 +122,11 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
   );
 }
 
-function Chip({ children, onRemove }: { children: React.ReactNode; onRemove: () => void }) {
+function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemove: () => void; label?: string }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-border-default py-0.5 pl-2.5 pr-1 text-text-primary">
       {children}
-      <button type="button" onClick={onRemove} aria-label={`Remove filter ${String(children)}`} className="rounded-full p-0.5 hover:bg-raised"><X size={12} /></button>
+      <button type="button" onClick={onRemove} aria-label={`Remove filter ${label ?? String(children)}`} className="rounded-full p-0.5 hover:bg-raised"><X size={12} /></button>
     </span>
   );
 }

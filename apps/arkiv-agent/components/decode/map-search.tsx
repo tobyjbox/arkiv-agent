@@ -86,9 +86,14 @@ export function MapSearch({ nodes, onChoose }: Props) {
             <li key={m.id} id={optionId(i)} role="option" aria-selected={i === active}
               onMouseEnter={() => setActive(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => choose(i)}
               className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 py-1.5 min-[400px]:min-h-9 ${i === active ? "bg-raised" : ""}`}>
-              <span className="min-w-0 truncate text-text-primary"><Highlight m={m} /></span>
+              <span className="flex min-w-0 items-center gap-1 text-text-primary">
+                {title === "Projects" && m.isInferred && <span aria-hidden className="text-text-tertiary">≈</span>}
+                <span className="truncate"><Highlight m={m} /></span>
+                {title === "Projects" && m.isInferred && <><span className="sr-only">, inferred name</span><span aria-hidden className="caption shrink-0 rounded-sm border border-border-default px-1 text-text-tertiary">inferred</span></>}
+              </span>
               <span className="caption shrink-0 truncate text-text-tertiary">
-                {title === "Projects" ? `${formatCount(m.datasets)} dataset${m.datasets === 1 ? "" : "s"}` : m.project}
+                {title === "Projects" ? `${formatCount(m.datasets)} dataset${m.datasets === 1 ? "" : "s"}`
+                  : m.isInferred ? <><span aria-hidden>≈ </span>{m.project}<span className="sr-only">, inferred name</span></> : m.project}
               </span>
             </li>
           );

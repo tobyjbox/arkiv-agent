@@ -1,11 +1,11 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
-/** A multi-select (or single-select) filter with counts, in a popover. */
-export function FilterPopover({ label, options, selected, onChange, isSingle = false }: {
-  label: string; options: [string, number | string][]; selected: string[]; onChange: (next: string[]) => void; isSingle?: boolean;
+/** A multi-select (or single-select) filter with counts, in a popover. `render` shows a value as more than its text. */
+export function FilterPopover({ label, options, selected, onChange, isSingle = false, render }: {
+  label: string; options: [string, number | string][]; selected: string[]; onChange: (next: string[]) => void; isSingle?: boolean; render?: (value: string) => ReactNode;
 }) {
   const [isOpen, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function FilterPopover({ label, options, selected, onChange, isSingle = f
           {options.map(([value, count]) => (
             <label key={value} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-raised">
               <input type={isSingle ? "radio" : "checkbox"} checked={selected.includes(value)} onChange={() => toggle(value)} className="accent-[var(--color-accent)]" />
-              <span className="min-w-0 flex-1 truncate">{value}</span>
+              <span className="min-w-0 flex-1 truncate">{render ? render(value) : value}</span>
               <span className="caption text-text-tertiary">{count}</span>
             </label>
           ))}

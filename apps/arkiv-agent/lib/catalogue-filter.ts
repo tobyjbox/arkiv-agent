@@ -1,5 +1,6 @@
 import type { DatasetRow } from "./catalogue";
 import { BLOCK_SECONDS } from "./format";
+import { nameQuery, nameRank, projectName } from "./project-name";
 
 export const SORTS = { active: "Most active", records: "Most records", newest: "Newest", recent: "Recently written", name: "Name" } as const;
 export const FRESHNESS = { hour: "Written in last hour", day: "Last day", week: "Last week", quiet: "Quiet over a week" } as const;
@@ -38,10 +39,12 @@ export const writeAgeSeconds = (row: DatasetRow, chainHead: number, secondsSince
 
 const freshnessOf = (age: number): Freshness => (age < 3_600 ? "hour" : age < 86_400 ? "day" : age < 604_800 ? "week" : "quiet");
 
+/** Dataset, attribute, description or project: the project by label, wallet or inferred name (design/10 Search). */
 export function matchesQuery(row: DatasetRow, q: string): boolean {
-  const needle = q.trim().toLowerCase();
+  const needle = nameQuery(q);
   if (!needle) return true;
-  return [row.name, row.project.label, row.description ?? "", ...row.fields.map((f) => f.name)].some((s) => s.toLowerCase().includes(needle));
+  return nameRank(projectName(row.project), needle) !== null
+    || [row.name, row.description ?? "", ...row.fields.map((f) => f.name)].some((s) => s.toLowerCase().includes(needle));
 }
 
 export function applyView(rows: readonly DatasetRow[], v: View, ageOf: (r: DatasetRow) => number): DatasetRow[] {
