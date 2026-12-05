@@ -6,6 +6,12 @@ import { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId, parseNetwork } 
 export { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId };
 
 export const NETWORK_PARAM = "network";
+
+/**
+ * A CLI command as the user types it for `network`'s pages. The CLIs default to Rabdi whichever page
+ * is open, so a hint always names the network (T06 Q2), as the index-not-built panel does.
+ */
+export const cliCommand = (cmd: string, network: NetworkId) => `pnpm ${cmd} --network ${network}`;
 /** Set by the middleware from the URL (never trusted from the client): the raw `network` parameter, or empty. */
 export const NETWORK_HEADER = "x-arkiv-network";
 /** The request's path, for the unknown-network notice's "same page" buttons. */

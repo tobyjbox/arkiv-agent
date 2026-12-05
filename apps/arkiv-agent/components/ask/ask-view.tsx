@@ -4,7 +4,7 @@ import { AskSteps } from "./ask-steps";
 import { ArrowUp, ChevronDown, History, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { InterpretationCard, InterpretingCard } from "./interpretation-card";
-import { type AskPlan, type AskQuery, askApi, type Failure, type Interpreted, leafPaths, replaceAt, runApi } from "./plan";
+import { type AskPlan, type AskQuery, askApi, type Failure, type Interpreted, interpretedAnnouncement, leafPaths, replaceAt, runApi } from "./plan";
 import { Results, type RunState } from "./results";
 import { rabdiLimits } from "../../lib/ask-limits";
 import { carryOnSwitch, switchNetwork, useNetHref, useNetwork } from "../shell/network-context";
@@ -95,7 +95,7 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, isPen
     const { ok: _, ...result } = r;
     update(id, () => ({ result }));
     const unused = result.plan.ignored?.length ?? 0;
-    setAnnouncement(`Interpreted as ${leafPaths(result.plan.where).length || "no"} conditions.${unused ? ` ${unused} ${unused === 1 ? "word" : "words"} not used.` : ""}`);
+    setAnnouncement(interpretedAnnouncement(leafPaths(result.plan.where).length, unused));
     void run(id, result);
   }, [turns, scope, update, run]);
 

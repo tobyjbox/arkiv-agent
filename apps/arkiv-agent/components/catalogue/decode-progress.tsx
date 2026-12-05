@@ -4,7 +4,9 @@ import { Check, Info, Pause } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { announcement, formatPercent, type Phase, paceParts, paceText, phase as phaseOf, quarter, type Spoken, type Tracker, track } from "../../lib/decode-progress";
 import { formatCount } from "../../lib/format";
+import { cliCommand } from "../../lib/network";
 import { useLive, useSyncState } from "../live/live-provider";
+import { useNetwork } from "../shell/network-context";
 import { RollingNumber } from "../ui/rolling-number";
 
 /** Always on screen: decoding, or caught up at 100% until new records arrive. */
@@ -16,6 +18,7 @@ type Visibility = "shown" | "caught-up";
  * Speaks through the page's polite region (`onAnnounce`) at the spec's cadence.
  */
 export function DecodeProgress({ onAnnounce }: { onAnnounce: (text: string) => void }) {
+  const network = useNetwork().id;
   const live = useLive();
   const sync = useSyncState();
   const total = live.liveCount;
@@ -69,7 +72,7 @@ export function DecodeProgress({ onAnnounce }: { onAnnounce: (text: string) => v
     : phase === "stale" ? `Paused while the indexer isn't running · as of ${asOf}`
     : <><RollingNumber value={waiting} /> waiting{pace && ` · ${pace}`}</>;
   const tip = phase === "stalled" ? "The indexer is running but not decoding. Check the indexer logs."
-    : phase === "stale" ? "The indexer isn't running. Start pnpm index --watch to keep decoding."
+    : phase === "stale" ? `The indexer isn't running. Start ${cliCommand("index", network)} --watch to keep decoding.`
     : `${formatCount(waiting)} of ${formatCount(total)} live records are still being decoded, so their datasets are not listed yet. They appear as the indexer catches up. From ArkivAgent index, block ${formatCount(Number(live.indexedBlock))}.`;
   const valueText = isFirstRun ? `Starting to decode ${formatCount(total)} records`
     : `${formatCount(decoded)} of ${formatCount(total)} records decoded, ${percent}${eta ? `, ${eta.replace(" min ", " minutes ").replace(" h ", " hours ")}` : ""}`;

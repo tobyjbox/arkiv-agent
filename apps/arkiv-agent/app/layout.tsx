@@ -13,6 +13,7 @@ import { UnknownNetwork } from "../components/shell/unknown-network";
 import { AboutInfo } from "../components/ui/about-info";
 import { hasIndex, prismaFor, requestNetwork } from "../lib/db";
 import { historyStatus, historyView } from "../lib/history-status";
+import { pickerStatus } from "../lib/picker-status";
 import { titled } from "../lib/metadata";
 import { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId, PATH_HEADER } from "../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../lib/network-links";
@@ -31,10 +32,7 @@ export const dynamic = "force-dynamic";
 /** The picker's status line for a network, from that network's own index (design/08 §1, menu). */
 function statusLine(id: NetworkId): string {
   const history = historyStatus(id);
-  if (history.state === "not-built") return "Index not built";
-  const cursor = readCursor(readDb(id));
-  const live = cursor ? `Live · block ${cursor.indexedBlock.toLocaleString("en-US")}` : "Live";
-  return history.state === "loading" ? `History loading · ${Math.floor(history.percent ?? 0)}%` : live;
+  return pickerStatus(history, history.state === "not-built" ? null : readCursor(readDb(id)));
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
