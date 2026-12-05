@@ -96,3 +96,4 @@
 - 2026-12-05T10:20:48Z INBOX A17 accepted: T15 history badge throughput + ETA (coder, ready).
 - 2026-12-05T10:20:48Z DISPATCH T15 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/history-eta from main, .env symlinked.
 - 2026-12-05T10:20:48Z NUDGE T15 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
+- 2026-12-05T10:48:30Z HANDOFF T15@609ec55 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip committed on local main, own row only); handoff feat/history-eta:tasks/T15-history-eta.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
