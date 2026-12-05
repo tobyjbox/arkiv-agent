@@ -30,12 +30,15 @@
 - 2026-12-05T00:49:38Z M4, M5. Owner chose installed Chrome over a Chromium download: playwright.config.ts and scripts/screenshot.mjs launch channel "chrome" with its sandbox on (agent-kit webapp-testing rule). Fake Rabdi fixture deleted. Prod e2e on 3124 (Tiramisu): 37/38. Fixed: chip hit area was 42 px (pseudo-element insets start inside the 1 px border), now 44; ask/catalogue suites ignore Chrome's /favicon.ico 404; dataset title test expects the network in the title. Financials suites needed fee receipts: sampled 54 into the local index (`pnpm fees --network tiramisu --limit 60`, not committed). Remaining failure decode.e2e.ts:52 is pre-existing (owner: flag, don't fix). Screenshots refreshed, README caption 5 Dec 2026. 714 tests, typecheck, build green.
 - 2026-12-05T00:50:13Z notify intent: T05 review candidate 0ccef12 (board cb7e2bd) -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge (kind review); attempt 1, pending.
 - 2026-12-05T00:50:19Z notify result: attempt 1 queued (ak-nudge message F751CB0E-AADE-420B-9633-3CC7F75F5431, watcher live). Queued only; not delivered or acknowledged.
+- 2026-12-05T00:53:19Z F05-01: merged main (T11 light theme) in f9d5f79; conflicts resolved as the finding says (dataset page accent-fill button, layout theme cookie + data-theme, palette light:shadow-soft); picker popover light:shadow-soft. 725 tests, typecheck, build green; e2e 37/38 (decode.e2e.ts:52 pre-existing).
 
 ## Handoff
 
 **What changed (feat/rabdi-switcher, never pushed):** `?network` switcher (chip, palette commands) with Rabdi as default; every page and /api route reads the chosen network's own index (lib/db.ts onIndex/onPageIndex/onRequestIndex/prismaFor); per-network caches (catalogue build, describe in-flight, Ask examples); history states from T04 `historyStatus` (sync "History loading · N%", HistoryBanner, "so far" captions, "Not indexed yet" band, catalogue empty state); not-built and unknown-network panels; per-network explorer links, footer, titles, Insights/Financials copy; Rabdi Ask limits refused client and server side; SDK 1.0 Rabdi snippet; README Networks section, settings, demo.md; e2e network suite and E2E_NETWORK scoping; screenshots refreshed.
 
 **How to verify:** in the worktree, `npx -y pnpm@11.1.2 test` (714), `-r typecheck`, `--filter arkiv-agent build`, then `PORT=3124 npx -y pnpm@11.1.2 --filter arkiv-agent test:e2e` with Google Chrome installed (needs a Tiramisu index with fee receipts: `pnpm fees --network tiramisu`). Open /catalogue (Rabdi not built panel) and /catalogue?network=tiramisu; switch with the chip or ⌘K.
+
+**F05-01 (review round 2):** main (T11) merged in f9d5f79; picker popover and palette carry `light:shadow-soft`; theme-tokens check 10 green. 725 tests.
 
 **Deviations and limits, flagged:**
 - e2e: 37/38. decode.e2e.ts:52 fails on main too: it expects phase `decoding` with 3 waiting, but lib/decode-progress.ts (unchanged since 29 Oct) returns `nearly-done` under 50. Not fixed here, per owner.
