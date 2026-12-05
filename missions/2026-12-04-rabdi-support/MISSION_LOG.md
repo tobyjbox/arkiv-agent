@@ -231,3 +231,4 @@
 - 2026-12-05T20:08:56Z HANDOFF T38@ca9cd02 adjudicated: accepted; integrated 9c432d3; row -> merged 9c432d3. Gate on merged tree (clean temp worktree): vitest 835/835, typecheck, build green; no dependency changes; hygiene clean. A34 + A37 done. Flagged to owner: Rabdi idle at 4x CPU 26.9 -> about 17-18 fps (32-37 percent down, past the 20 percent line; draw calls 4,524 -> 6,169); normal speed about 60 fps. Unreadable labels: 0 on Tiramisu.
 - 2026-12-05T20:08:56Z HANDOFF T38@ca9cd02 dispatched: T40 draft -> ready (dep T38 merged).
 - 2026-12-05T20:09:30Z HANDOFF T40 dispatched: ready, first nudge failed, resent: queued (watcher live) (board aa8c5df).
+- 2026-12-05T20:09:33Z HANDOFF T39@b4a299f detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med (board flip 2c5bacc on local main, own row only); handoff feat/record-summary-splitter:tasks/T39-record-summary-splitter.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
