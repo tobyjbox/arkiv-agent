@@ -232,3 +232,5 @@
 - 2026-12-05T20:08:56Z HANDOFF T38@ca9cd02 dispatched: T40 draft -> ready (dep T38 merged).
 - 2026-12-05T20:09:30Z HANDOFF T40 dispatched: ready, first nudge failed, resent: queued (watcher live) (board aa8c5df).
 - 2026-12-05T20:09:33Z HANDOFF T39@b4a299f detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med (board flip 2c5bacc on local main, own row only); handoff feat/record-summary-splitter:tasks/T39-record-summary-splitter.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T20:11:57Z HANDOFF T39@b4a299f adjudicated: accepted; merged 2559501 (gate: unit 839 pass, typecheck, build green; hygiene clean). Deviations accepted: width keyed per area width (bottom-pane layout at 960 px or wider); separator value is summary width in px. Released T41 (deps T39 merged).
+- 2026-12-05T20:11:57Z HANDOFF T41 dispatched: ready for arkiv-agent_coder_claude-code_opus-5.5-med; worktree feat/collapse-all-domains.
