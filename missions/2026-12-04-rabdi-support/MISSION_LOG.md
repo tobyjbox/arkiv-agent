@@ -65,3 +65,7 @@
 - 2026-12-05T00:52:33Z NUDGE T13 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued
 - 2026-12-05T00:54:41Z HANDOFF T05@1f48bd3 detected: row review 5/5 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/rabdi-switcher:tasks/T05-app-switcher.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
 - 2026-12-05T00:55:34Z HANDOFF T05@1f48bd3 adjudicated: accepted; integrated a9b2291; row -> merged a9b2291. Gate on merged tree: vitest 725/725, typecheck, build green; hygiene clean. Known limits accepted as flagged in handoff (decode e2e is T13; Chrome channel; no favicon).
+- 2026-12-05T00:55:34Z HANDOFF T05@1f48bd3 dispatched: T07, T12 (draft -> ready, workers nudged); T06 waits on T12
+- 2026-12-05T00:55:34Z DISPATCH T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med; T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktree feat/theme-switch from main, .env symlinked; T07 read-only on main.
+- 2026-12-05T00:55:34Z NUDGE T12 arkiv-agent_coder2_claude-code_opus-5.5-med ->  {"status":"bad-arguments","error":"unknown option ready"}
+- 2026-12-05T00:55:34Z NUDGE T07 arkiv-agent_security-whitehat_claude-code_opus-5.5-low ->  {"status":"bad-arguments","error":"unknown option ready"}
