@@ -2,6 +2,7 @@
  * Search on the decode map (T16, A18): a case-insensitive substring match on project names and
  * dataset names. Pure, so the matching is unit-tested apart from the 3D view.
  */
+import { middle } from "./format";
 
 /** `inferred`: a project whose `label` is an inferred name (design/10), shown and ranked as one. */
 export type MapSearchNode = { id: string; kind: "project" | "dataset"; label: string; project: string; inferred?: boolean };
@@ -32,15 +33,17 @@ export const mapProjectKey = (id: string): string | undefined => /^(?:label|crea
  * Projects match on their name; datasets on their own name or their project's name, so "canton" finds
  * the Canton project and every dataset under it. Earlier matches first (a name that starts with the query
  * before one that only contains it), an exact name before a prefix, a real label before the same inferred
- * name (design/10 Search), then shorter names, then A to Z. Full project keys also match after visible
- * names. A leading ≈ in the query is ignored.
+ * name (design/10 Search), then shorter names, then A to Z. Full project keys and the picker’s short
+ * wallets also match after visible names. A leading ≈ in the query is ignored.
  */
 export function searchMap(nodes: readonly MapSearchNode[], query: string, limit = MAP_SEARCH_LIMIT): MapResults {
   const q = query.trim().replace(/^≈\s*/, "").toLowerCase();
   if (!q) return EMPTY;
-  const hubs = new Map(nodes.filter((n) => n.kind === "project").map((n) => [n.id, {
-    label: n.label, inferred: !!n.inferred, key: mapProjectKey(n.id)?.toLowerCase() ?? "",
-  }]));
+  const hubs = new Map(nodes.filter((n) => n.kind === "project").map((n) => {
+    const key = mapProjectKey(n.id)?.toLowerCase() ?? "";
+    const keys = n.id.startsWith("creator:") ? [key, middle(key)] : [key];
+    return [n.id, { label: n.label, inferred: !!n.inferred, keys }];
+  }));
   const counts = new Map<string, number>();
   for (const n of nodes) if (n.kind === "dataset") counts.set(n.project, (counts.get(n.project) ?? 0) + 1);
 
@@ -48,9 +51,8 @@ export function searchMap(nodes: readonly MapSearchNode[], query: string, limit 
     const hub = hubs.get(n.project);
     const own = n.label.toLowerCase().indexOf(q);
     const parent = n.kind === "dataset" ? (hub?.label ?? "").toLowerCase().indexOf(q) : -1;
-    const key = hub?.key.indexOf(q) ?? -1;
-    if (own < 0 && parent < 0 && key < 0) return null;
-    const position = own >= 0 ? own : parent >= 0 ? 1000 + parent : 2000 + key;
+    if (own < 0 && parent < 0 && !hub?.keys.some((key) => key.includes(q))) return null;
+    const position = own >= 0 ? own : parent >= 0 ? 1000 + parent : 2000;
     const isInferred = n.kind === "project" ? !!n.inferred : (hub?.inferred ?? false);
     return {
       // Position first; then exact over prefix, and a real label over an inferred name.

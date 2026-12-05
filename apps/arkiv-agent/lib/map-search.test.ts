@@ -60,6 +60,7 @@ describe("searchMap", () => {
     const result = searchMap(nodes, wallet);
     expect(result.projects[0]).toMatchObject({ id: `creator:${wallet}`, label: "Lookout", at: [0, 0], isInferred: true });
     expect(result.datasets[0]).toMatchObject({ id: "d:1", label: "Alerts", project: "Lookout", at: [0, 0] });
+    expect(searchMap(nodes, "0x532c…b047")).toEqual(result);
   });
 });
 
