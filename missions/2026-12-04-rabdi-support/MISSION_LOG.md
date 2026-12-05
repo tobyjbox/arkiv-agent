@@ -141,3 +141,4 @@
 - 2026-12-05T11:16:24Z HANDOFF T17@a1f36fb detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip on local main, own row only); handoff fix/footer-theme:tasks/T17-remove-footer-theme.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-05T11:16:58Z HANDOFF T17@a1f36fb adjudicated: accepted; integrated fa62963; row -> merged fa62963. Gate on merged tree: vitest 764/764, typecheck, build green; no dependency changes; hygiene clean. Option A per A21 (row kept below 400 px).
 - 2026-12-05T11:16:58Z HANDOFF T17@a1f36fb dispatched: none eligible (no dependents)
+- 2026-12-05T11:17:26Z INBOX A23 seen (target new): Project Name Inferred, backlog for planning; held behind A16.
