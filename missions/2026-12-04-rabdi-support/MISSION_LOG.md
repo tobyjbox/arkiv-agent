@@ -93,3 +93,4 @@
 - 2026-12-05T08:18:09Z HANDOFF T12@49ee083 dispatched: T06 (draft -> ready, worker nudged)
 - 2026-12-05T08:18:09Z DISPATCH T06 -> arkiv-agent_QA_claude-code_opus-5.5-low. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Read-only on main (port 3125); includes full e2e in the standard environment (from T13).
 - 2026-12-05T08:18:09Z NUDGE T06 -> arkiv-agent_QA_claude-code_opus-5.5-low queued (watcher live)
+- 2026-12-05T10:20:48Z INBOX A17 accepted: T15 history badge throughput + ETA (coder, ready).
