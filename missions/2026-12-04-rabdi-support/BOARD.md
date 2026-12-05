@@ -1,4 +1,4 @@
-**Mission progress:** 24 tasks — 20 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24) · 4 accepted (T06, T07, T10, T22) · updated 2026-12-05T13:40:43Z
+**Mission progress:** 25 tasks — 20 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24) · 4 accepted (T06, T07, T10, T22) · 1 ready (T25) · updated 2026-12-05T13:58:09Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -27,3 +27,4 @@
 | T22 | Spike: Mumbai DevConn cohort on Rabdi | qa | fast | accepted | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T11:12:09Z |
 | T23 | Per-network event cohorts; ETHGlobal Mumbai on Rabdi | coder | fast | merged 8f85bcb | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T22 | 2026-12-05T13:38:49Z |
 | T24 | Finance domain heuristics: quotes, swaps, settlement | coder2 | fast | merged 36fa650 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T13:40:43Z |
+| T25 | Finance domain label: "Finance" | coder2 | fast | ready | — | — | T24 | 2026-12-05T13:58:09Z |
