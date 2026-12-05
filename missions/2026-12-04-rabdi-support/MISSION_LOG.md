@@ -57,3 +57,4 @@
 - 2026-12-04T20:40:38Z HANDOFF T11@fb25cb6 adjudicated: accepted. Merged 67593fd; gate on merged tree: vitest 715/715, typecheck, build green; hygiene clean. Trivial fix by orchestrator: spec 09 accent.fill contrast 3.31 -> 2.69 (worker flag). Remaining spec checks and the underline class moved to T12 inputs. Note: worker's own-row board commits landed on local main, not its branch (own row only, unpushed).
 - 2026-12-04T20:40:38Z HANDOFF T11@fb25cb6 dispatched: none eligible (T12 waits on T05)
 - 2026-12-05T00:37:39Z CHASE T05: no commits since 20:39 (3/5); Coder2 session waiting on owner input since 20:42; surfaced to owner, no reassignment
+- 2026-12-05T00:50:36Z HANDOFF T05@0ccef12 detected: row review 5/5 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/rabdi-switcher:tasks/T05-app-switcher.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
