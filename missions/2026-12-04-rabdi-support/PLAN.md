@@ -66,3 +66,4 @@ Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi ke
 - 2026-12-05T10:54:33Z: A19 owner: remove the footer theme switcher (header button stays; phones use the command palette). T17 (Coder, fast). Item: inbox/A19-remove-footer-theme.md.
 - 2026-12-05T10:59:33Z: A20 owner: toggle on the Decode project picker to group projects by domain. T18 (Coder2, frontier, after T16). Item: inbox/A20-project-panel-group-by-domain.md.
 - 2026-12-05T11:09:30Z: A21 owner: T17 option A (footer theme row kept on phones only). A22 owner: spike T22 (QA) for a Mumbai DevConn hackathon cohort on Rabdi; event cohorts are empty on every network and the 'Tiramisu only' notice is wrong. Build row after the spike, with owner OK.
+- 2026-12-05T13:28:44Z: A24 owner: build the ETHGlobal Mumbai cohort on Rabdi (day 2026-11-05) with per-network event cohorts and the notice fix, per T22. T23 (Coder, fast). Item: inbox/A24-rabdi-mumbai-cohort-build.md.

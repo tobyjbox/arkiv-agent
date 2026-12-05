@@ -1,4 +1,4 @@
-**Mission progress:** 22 tasks — 17 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17) · 4 accepted (T06, T07, T10, T22) · 1 ready (T21) · updated 2026-12-05T11:16:58Z
+**Mission progress:** 23 tasks — 18 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21) · 4 accepted (T06, T07, T10, T22) · 1 ready (T23) · updated 2026-12-05T13:28:44Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -25,3 +25,4 @@
 | T20 | Switcher focus and 375 px menu (QA Q3, Q4) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:13:13Z |
 | T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder2 | fast | merged d07096a | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T13:28:16Z |
 | T22 | Spike: Mumbai DevConn cohort on Rabdi | qa | fast | accepted | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T11:12:09Z |
+| T23 | Per-network event cohorts; ETHGlobal Mumbai on Rabdi | coder | fast | ready | — | — | T22 | 2026-12-05T13:28:44Z |
