@@ -79,3 +79,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-05 · **Network:** Rabdi · **Area:** node · **Kind:** Friction · **Found in:** 2026-12-04-rabdi-support T21 (QA T06 Q7)
 - **What happened:** one Ask query over a 1,050-record dataset, 100-row pages at the head, `ORDER BY $key ASC`: page 1 (no offset) answered in 0.46 s, page 2 (`offset: 0x64`) in 9.65 s, both timed inside the server around the single `arkiv_query` call. T06 saw the same (0.4 s, then 9.7 s). Since cursors break with every new block (F07), offset is the only way to page on Rabdi, so every "Load more" pays this.
 - **What would help:** a cheap offset (or keyset `$key > last` paging that is documented as fast), or a cursor that survives new blocks.
+
+### F15 — No convention for naming the app that writes a record
+- **Date:** 2026-12-05 · **Network:** both · **Area:** SDK, docs · **Kind:** Suggestion · **Found in:** 2026-12-04-rabdi-support T29
+- **What happened:** 655 of 796 Rabdi projects (82%) and 62 of 168 on Tiramisu carry no `project`/`app`-like attribute, so tools can only group them by creator wallet. The app's name survives only as a dataset-name prefix (`lookout.v0.alert`, Rabdi's `arkiv.schema` values), and one app often writes from many wallets (one prefix spans 61 wallets), so wallet grouping splits it. Inferring names from prefixes works for about 77% of unnamed Rabdi projects, but is a guess and loses the owner's own spelling (AXIS, Any%, AutoNex).
+- **What would help:** a documented convention for an app identifier on every entity (an `app` attribute, or a namespace rule for `arkiv.schema` such as `<app>.<kind>.v<n>`), set by the SDK from one client option, plus a display name the app registers once.

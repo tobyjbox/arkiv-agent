@@ -186,3 +186,5 @@
 - 2026-12-05T15:49:12Z INBOX A30 adjudicated (amend): owner chose T28 speed-ups 1, 2, 3. T31 added (Coder2, fast, dep T28 accepted) -> ready; worktree perf/universe-speedups.
 - 2026-12-05T15:49:12Z HANDOFF T31 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board e64d47d).
 - 2026-12-05T15:53:20Z HANDOFF T29@19c82f2 detected: row review 5/5 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip 524fc22 on local main, own row only); handoff spike/name-inference:tasks/T29-project-name-inference-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T15:53:20Z HANDOFF T29@19c82f2 adjudicated: accepted (spike); task file and Arkiv feedback F15 taken onto main; prototype under packages/catalogue/spike/ not merged (by design). Rabdi: 655 unnamed, 467 displayable (>=0.5), 0 wrong in T22 ground truth and 40-sample; no merging by name. Proposed build rows B1-B4; owner approval pending with T30.
+- 2026-12-05T15:53:20Z HANDOFF T29@19c82f2 dispatched: none eligible (build rows wait for owner approval)
