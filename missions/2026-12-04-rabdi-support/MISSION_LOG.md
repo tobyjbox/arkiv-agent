@@ -88,3 +88,4 @@
 - 2026-12-05T08:16:17Z INBOX A15 accepted: no axe-core now or later (owner). T12 check 11 automated scan skipped; token contrast tests remain; T12 task amended; standing rule in AGENTS.md. Coder2 nudged.
 - 2026-12-05T08:16:17Z INBOX A16 seen (target new): dependency security review as the next mission; held until this mission closes, then scaffold and stop at the PLAN gate.
 - 2026-12-05T08:16:17Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med queued (watcher live) (A15: no axe, skip check 11)
+- 2026-12-05T08:17:29Z HANDOFF T12@49ee083 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/theme-switch:tasks/T12-theme-switch.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med; canonical task copy stale
