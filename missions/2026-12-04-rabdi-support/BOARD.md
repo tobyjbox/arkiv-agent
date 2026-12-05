@@ -18,7 +18,7 @@
 | T13 | Fix pre-existing decode e2e failure | coder | fast | merged | 2/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T00:58:50Z |
 | T14 | Network scope hardening (T07 L1, I1) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T01:05:10Z |
 | T15 | History badge: throughput and ETA | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:49:07Z |
-| T16 | Decode map search: find a cluster and zoom | coder2 | frontier | ready | — | — | — | 2026-12-05T10:49:56Z |
+| T16 | Decode map search: find a cluster and zoom | coder2 | frontier | merged | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-05T11:04:23Z |
 | T17 | Remove footer theme switcher | coder | fast | blocked | 1/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T10:56:55Z |
 | T18 | Project picker: group by domain | coder2 | frontier | draft | — | — | T16 | 2026-12-05T10:59:33Z |
 | T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | claimed | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:02:17Z |

@@ -1,7 +1,7 @@
 "use client";
 
 import type { GraphLink, GraphNode } from "@arkiv-agent/decode";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { IntroHud, type IntroStep } from "./intro-hud";
 import type { CloudRecord } from "./records-cloud";
 import { ARCHETYPE_COLOR, BROKEN_COLOR, escapeHtml, flagColor, LINK_KINDS, MEMBER_COLOR } from "./palette";
@@ -10,7 +10,9 @@ import { NetAnchor, useNetHref } from "../shell/network-context";
 export type ColorBy = "purpose" | "privacy";
 type Node = GraphNode & { x?: number; y?: number; z?: number };
 type Link = Omit<GraphLink, "source" | "target"> & { source: string | Node; target: string | Node };
-type Props = { nodes: GraphNode[]; links: GraphLink[]; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void };
+/** What the page can ask of the map: fly to a node and select it, as a click would (map search, T16). */
+export type MapApi = { focus: (id: string) => void };
+type Props = { nodes: GraphNode[]; links: GraphLink[]; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null>; onApiReady?: () => void };
 
 const LINK_COLOR = Object.fromEntries(LINK_KINDS.map((k) => [k.kind, k.color])) as Record<string, string>;
 const endId = (end: string | Node) => (typeof end === "string" ? end : end.id);
@@ -27,7 +29,7 @@ const CLOUD_HOLD_S = 12;
 type Cloud = { id: string; label: string; shown: number; live: number; status: "loading" | "shown" | "empty" | "failed" };
 
 /** The 3D map: projects are glowing hubs, their datasets orbit them, and light runs along the links between records. */
-export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
+export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiReady }: Props) {
   const net = useNetHref();
   const box = useRef<HTMLDivElement>(null);
   // biome-ignore lint/suspicious/noExplicitAny: 3d-force-graph's instance type is a chained builder
@@ -41,7 +43,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
   const [stage, setStage] = useState(0);
   // What the map shows in full: which nodes and links (shape), and the nodes' facts (detail).
   const drawn = useRef({ shape: "", detail: "" });
-  const state = useRef({ colorBy, selected, onSelect, isDecoded: false, hasIntroRun: false, frame: (_force?: boolean) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
+  const state = useRef({ colorBy, selected, onSelect, isDecoded: false, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
   Object.assign(state.current, { colorBy, selected, onSelect });
   const intro: IntroStep[] = [
     { label: "Placing projects", count: nodes.filter((n) => n.kind === "project").length, unit: "projects" },
@@ -185,6 +187,29 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
         g.cameraPosition({ x: 0, y: 260, z: 1500 });
         state.current.frame = frame;
         g.onEngineStop(() => frame());
+        // Close in on a project's hub, from the side the camera is already on.
+        state.current.flyTo = (hub: Node) => {
+          (g.controls() as { autoRotate: boolean }).autoRotate = false;
+          const ratio = 1 + 240 / Math.max(1, Math.hypot(hub.x ?? 0, hub.y ?? 0, hub.z ?? 0));
+          g.cameraPosition({ x: (hub.x ?? 0) * ratio, y: (hub.y ?? 0) * ratio, z: (hub.z ?? 0) * ratio }, { x: hub.x ?? 0, y: hub.y ?? 0, z: hub.z ?? 0 }, 1100);
+        };
+        // A node chosen in the map search may have only just been put back on the map (it was hidden by
+        // the key, or an unlabelled wallet): wait for it to be placed, a few seconds at most.
+        let pending = 0;
+        if (api) api.current = {
+          focus: (id: string) => {
+            const token = ++pending;
+            const tryFocus = (tries: number) => {
+              if (token !== pending || isGone) return;
+              const n = (g.graphData().nodes as Node[]).find((x) => x.id === id);
+              if (!n || n.x === undefined) { if (tries < 60) setTimeout(() => tryFocus(tries + 1), 100); return; }
+              state.current.focus = n.kind === "dataset" ? n.id : null;
+              if (n.kind === "dataset") state.current.showRecords(n); else { cloudRef.current?.dismiss(); state.current.flyTo(n); }
+              state.current.onSelect(n);
+            };
+            tryFocus(0);
+          },
+        };
 
         const resize = () => { g.width(el.clientWidth).height(el.clientHeight); bloom.resolution.set(el.clientWidth, el.clientHeight); };
         resize();
@@ -195,12 +220,14 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
         if (process.env.NODE_ENV !== "production") (window as unknown as { __decodeScreen?: (id: string) => unknown }).__decodeScreen = (id) => { const n = (g.graphData().nodes as Node[]).find((x) => x.id === id); const box = el.getBoundingClientRect(); const at = n ? g.graph2ScreenCoords(n.x ?? 0, n.y ?? 0, n.z ?? 0) : null; return at ? { x: Math.round(at.x + box.left), y: Math.round(at.y + box.top) } : null; };
         if (process.env.NODE_ENV !== "production") (window as unknown as { __decodeShowRecords?: (id: string) => void }).__decodeShowRecords = (id) => { const n = (g.graphData().nodes as Node[]).find((x) => x.id === id); if (n) { state.current.focus = n.id; state.current.showRecords(n); state.current.onSelect(n); } };
         setReady(true);
+        onApiReady?.();
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "The 3D view could not load"));
     return () => {
       isGone = true;
       cloudRef.current?.dismiss();
       observer?.disconnect();
+      if (api) api.current = null;
       graph.current?._destructor?.();
       graph.current = null;
     };
@@ -268,9 +295,7 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect }: Props) {
     if (state.current.focus) return;
     const hub = (g.graphData().nodes as Node[]).find((n) => n.id === selected);
     if (hub?.x === undefined) return;
-    (g.controls() as { autoRotate: boolean }).autoRotate = false;
-    const ratio = 1 + 240 / Math.max(1, Math.hypot(hub.x, hub.y ?? 0, hub.z ?? 0));
-    g.cameraPosition({ x: hub.x * ratio, y: (hub.y ?? 0) * ratio, z: (hub.z ?? 0) * ratio }, hub, 1100);
+    state.current.flyTo(hub);
   }, [isReady, selected, colorBy]);
 
   if (error) return <div className="flex h-full items-center justify-center p-6 text-center text-text-secondary">The 3D view needs WebGL, which this browser didn&apos;t provide ({error}). The lists below hold the same findings.</div>;

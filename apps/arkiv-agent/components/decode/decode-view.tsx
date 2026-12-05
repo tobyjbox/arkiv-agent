@@ -6,8 +6,9 @@ import { type CSSProperties, type PointerEvent, useEffect, useMemo, useRef, useS
 import { formatCount } from "../../lib/format";
 import { useSyncState } from "../live/live-provider";
 import { HistoryBanner } from "../shell/history-banner";
-import { type ColorBy, Graph3D } from "./graph-3d";
+import { type ColorBy, Graph3D, type MapApi } from "./graph-3d";
 import { MapGuide } from "./map-guide";
+import { MapSearch } from "./map-search";
 import { ARCHETYPE_COLOR, BROKEN_COLOR, flagColor, LINK_KINDS } from "./palette";
 import { PatternsSection } from "./patterns-section";
 import { PrivacySection } from "./privacy-section";
@@ -74,6 +75,21 @@ export function DecodeView({ decode }: { decode: Decode }) {
     return { nodes, links };
   }, [base, decode, kinds, off, colorBy]);
 
+  // Map search: a chosen node that the key or the wallet switch hides is put back first, then flown to.
+  const mapApi = useRef<MapApi | null>(null);
+  // Chosen before the 3D view has loaded: flown to as soon as it has.
+  const queued = useRef<string | null>(null);
+  const findOnMap = (id: string) => {
+    const node = decode.nodes.find((n) => n.id === id);
+    const hub = node && decode.nodes.find((n) => n.kind === "project" && n.id === node.project);
+    if (!node || !hub) return;
+    if (!base.some((n) => n.id === hub.id)) setShowWallets(true);
+    const key = colorBy === "purpose" ? hub.archetype : flagKey(hub.flags);
+    if (off.has(key)) toggle(key);
+    if (mapApi.current) mapApi.current.focus(id); else queued.current = id;
+  };
+  const onApiReady = () => { if (queued.current) mapApi.current?.focus(queued.current); queued.current = null; };
+
   const project = selected ? decode.projects.find((p) => p.id === selected) ?? null : null;
   const select = (node: GraphNode | null) => { setSelectedProject(node ? node.project : null); setDatasetId(node?.kind === "dataset" ? node.id : null); };
   const usedArchetypes = useMemo(() => [...new Set(base.filter((n) => n.kind === "project").map((n) => n.archetype))].sort((a, b) => (a === "unclear" ? 1 : b === "unclear" ? -1 : a.localeCompare(b))), [base]);
@@ -106,8 +122,10 @@ export function DecodeView({ decode }: { decode: Decode }) {
 
       {/* The same elements in both views, so the map keeps its state when switching. */}
       <section ref={mapSection} aria-label="Map" style={{ "--pane-side": `${paneSize.side * 100}%`, "--pane-below": `${paneSize.below * 100}%` } as CSSProperties} className={isFull ? `fixed inset-0 z-40 m-0 grid gap-3 bg-canvas p-3 ${!isPaneOpen ? "grid-rows-1" : isPaneBelow ? "grid-rows-[minmax(0,1fr)_var(--pane-below)]" : "grid-rows-[minmax(0,1fr)_42%] lg:grid-cols-[minmax(0,1fr)_var(--pane-side)] lg:grid-rows-1"}` : "grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px]"}>
-        <div className={`relative ${isFull ? "h-full min-h-0" : "h-[620px]"} overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)] light:shadow-none`}>
-          <Graph3D nodes={graph.nodes} links={graph.links} colorBy={colorBy} selected={selected} onSelect={select} />
+        <div className={`flex min-h-0 min-w-0 flex-col gap-2 ${isFull ? "h-full" : "h-[620px]"}`}>
+        <MapSearch nodes={decode.nodes} onChoose={findOnMap} />
+        <div className={`relative min-h-0 flex-1 overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)] light:shadow-none`}>
+          <Graph3D nodes={graph.nodes} links={graph.links} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} />
           <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
             <div className="pointer-events-auto flex flex-wrap gap-1.5">
               {LINK_KINDS.map((k) => (
@@ -177,6 +195,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
             </ul>
             <span className="rounded-md bg-canvas/70 px-2 py-1 text-text-tertiary">{formatCount(graph.nodes.filter((n) => n.kind === "project").length)} projects · {formatCount(graph.nodes.filter((n) => n.kind === "dataset").length)} datasets · drag to turn, scroll to zoom, click a node</span>
           </div>
+        </div>
         </div>
         {/* Hidden, not removed, so a table that is open keeps its rows and scroll place. */}
         <div className={isFull && !isPaneOpen ? "hidden" : "relative min-h-0 min-w-0"}>

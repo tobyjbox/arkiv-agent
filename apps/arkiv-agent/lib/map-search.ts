@@ -1,0 +1,70 @@
+/**
+ * Search on the decode map (T16, A18): a case-insensitive substring match on project names and
+ * dataset names. Pure, so the matching is unit-tested apart from the 3D view.
+ */
+
+export type MapSearchNode = { id: string; kind: "project" | "dataset"; label: string; project: string };
+
+export type MapMatch = {
+  id: string;
+  label: string;
+  /** Where the query sits in `label`, for highlighting: [start, end). */
+  at: [number, number];
+  /** For a dataset: its project's name. For a project: how many datasets it has. */
+  project: string;
+  datasets: number;
+};
+
+export type MapResults = { projects: MapMatch[]; datasets: MapMatch[]; total: { projects: number; datasets: number } };
+
+/** Most results shown per group; the counts still say how many matched. */
+export const MAP_SEARCH_LIMIT = 6;
+
+const EMPTY: MapResults = { projects: [], datasets: [], total: { projects: 0, datasets: 0 } };
+
+/**
+ * Projects match on their name; datasets on their own name or their project's name, so "canton" finds
+ * the Canton project and every dataset under it. Earlier matches first (a name that starts with the query
+ * before one that only contains it), then shorter names, then A to Z.
+ */
+export function searchMap(nodes: readonly MapSearchNode[], query: string, limit = MAP_SEARCH_LIMIT): MapResults {
+  const q = query.trim().toLowerCase();
+  if (!q) return EMPTY;
+  const hubs = new Map(nodes.filter((n) => n.kind === "project").map((n) => [n.id, n.label]));
+  const counts = new Map<string, number>();
+  for (const n of nodes) if (n.kind === "dataset") counts.set(n.project, (counts.get(n.project) ?? 0) + 1);
+
+  const hit = (n: MapSearchNode) => {
+    const own = n.label.toLowerCase().indexOf(q);
+    const parent = n.kind === "dataset" ? (hubs.get(n.project) ?? "").toLowerCase().indexOf(q) : -1;
+    if (own < 0 && parent < 0) return null;
+    return {
+      rank: own >= 0 ? own : 1000 + parent,
+      match: {
+        id: n.id, label: n.label, at: (own >= 0 ? [own, own + q.length] : [0, 0]) as [number, number],
+        project: n.kind === "dataset" ? (hubs.get(n.project) ?? n.project) : n.label,
+        datasets: n.kind === "project" ? (counts.get(n.id) ?? 0) : 0,
+      },
+    };
+  };
+  const group = (kind: MapSearchNode["kind"]) => nodes
+    .filter((n) => n.kind === kind)
+    .map(hit)
+    .filter((h) => h !== null)
+    .sort((a, b) => a.rank - b.rank || a.match.label.length - b.match.label.length || a.match.label.localeCompare(b.match.label));
+  const projects = group("project");
+  const datasets = group("dataset");
+  return {
+    projects: projects.slice(0, limit).map((h) => h.match),
+    datasets: datasets.slice(0, limit).map((h) => h.match),
+    total: { projects: projects.length, datasets: datasets.length },
+  };
+}
+
+/** What the polite live region says about a result list. */
+export function describeResults(r: MapResults): string {
+  const { projects, datasets } = r.total;
+  if (!projects && !datasets) return "No match.";
+  const part = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  return `${part(projects, "project")}, ${part(datasets, "dataset")}.`;
+}
