@@ -226,3 +226,4 @@
 - 2026-12-05T20:01:37Z INBOX A36 adjudicated (amend): click project name labels on the Decode map like planets. T40 (Coder2, fast) -> draft, dep T38 (same map code).
 - 2026-12-05T20:02:21Z INBOX A37 adjudicated (amend): no hex suffix next to inferred names on the universe map. Folded into T38 (claimed by Coder2) as a task-file amendment; Coder2 nudged.
 - 2026-12-05T20:03:37Z INBOX A38 adjudicated (amend): collapse all / expand all in the Decode picker By domain. T41 (Coder, fast) -> draft, dep T39.
+- 2026-12-05T20:04:51Z INBOX A39 adjudicated (amend): universe map depth by write recency. T42 (Coder2, fast) -> draft, dep T40.

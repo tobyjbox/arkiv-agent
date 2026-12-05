@@ -1,4 +1,4 @@
-**Mission progress:** 41 tasks — 30 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36, T35, T34, T37) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 2 ready (T38, T39) · 2 draft (T40, T41) · updated 2026-12-05T20:03:37Z
+**Mission progress:** 42 tasks — 30 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31, T33, T36, T35, T34, T37) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 2 ready (T38, T39) · 3 draft (T40, T41, T42) · updated 2026-12-05T20:04:51Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -44,3 +44,4 @@
 | T39 | Resizable splitter: records table / record summary | coder | fast | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-05T20:01:30Z |
 | T40 | Click a project's name on the Decode map | coder2 | fast | draft | — | — | T38 | 2026-12-05T20:01:37Z |
 | T41 | Decode picker: collapse all / expand all by domain | coder | fast | draft | — | — | T39 | 2026-12-05T20:03:37Z |
+| T42 | Universe map depth by write recency | coder2 | fast | draft | — | — | T40 | 2026-12-05T20:04:51Z |
