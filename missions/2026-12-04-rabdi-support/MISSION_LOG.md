@@ -196,3 +196,4 @@
 - 2026-12-05T16:00:36Z HANDOFF T33 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board 7d95780).
 - 2026-12-05T19:06:07Z INBOX A32 adjudicated (amend): owner UX feedback on Decode By domain headers. T36 added (Coder2, fast) -> ready; T34 now also depends on T36 (same file). Worktree fix/domain-header-style.
 - 2026-12-05T19:06:07Z HANDOFF T36 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board 07e5080).
+- 2026-12-05T19:06:18Z HANDOFF T31@ce2e422 detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med (board 50519e6 on worker branch); handoff perf/universe-speedups:tasks/T31-universe-speedups.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
