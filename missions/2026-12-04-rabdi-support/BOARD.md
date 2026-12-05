@@ -1,4 +1,4 @@
-**Mission progress:** 36 tasks — 25 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 2 ready (T33, T36) · 2 draft (T34, T35) · updated 2026-12-05T19:07:06Z
+**Mission progress:** 36 tasks — 25 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18, T20, T17, T21, T23, T24, T25, T27, T26, T32, T31) · 7 accepted (T06, T07, T10, T22, T28, T29, T30) · 1 in-progress (T33) · 1 ready (T36) · 2 draft (T34, T35) · updated 2026-12-05T19:07:06Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
