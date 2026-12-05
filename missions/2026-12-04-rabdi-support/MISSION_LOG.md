@@ -159,3 +159,6 @@
 - 2026-12-05T13:58:15Z INBOX A26 adjudicated (amend): owner: finance label is "Finance" (supersedes keep-label). T25 added (Coder2, fast, dep T24 merged) -> ready; worktree fix/finance-label.
 - 2026-12-05T13:58:15Z HANDOFF T25 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board 47e836d).
 - 2026-12-05T14:01:24Z HANDOFF T25@39589fa detected: row review 2/2 by arkiv-agent_coder2_claude-code_opus-5.5-med (board d5061ed on worker branch); handoff fix/finance-label:tasks/T25-finance-label.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T14:03:20Z HANDOFF T25@39589fa adjudicated: accepted; integrated 75b0461; row -> merged 75b0461. Gate on merged tree (clean worktree on main): vitest 776/776, typecheck, build green; no dependency changes; hygiene clean. Add/add conflict on the task file (branch cut before A26 reached main): took worker's copy.
+- 2026-12-05T14:03:20Z HANDOFF T25@39589fa dispatched: none eligible (no dependents)
+- 2026-12-05T14:03:20Z NOTE: the main checkout had been switched to local branch codex/rabdi-indexer-telemetry (unpushed) at about 13:4xZ, so this orchestrator's commits from a373e71 to 418f0de landed there and 'push origin main' pushed nothing new. Replayed onto main (cherry-pick plus T25 re-merge). The codex branch still carries those commits; left for the owner.
