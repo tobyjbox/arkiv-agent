@@ -29,6 +29,7 @@
 - 2026-12-05T13:35Z 8963444: `EventCohort.network`; members are a label, a creator wallet or a named wallet group (optional catalogue `search`); the indexer keeps each network's own cohorts; Insights notice per network; design/08 pattern and check 15. ETHGlobal Mumbai on Rabdi, 7 winners, 16 wallets from dataset prefixes in the Rabdi index (GraphPay by its `graphpay` label). Live check (worktree copies, aggregates recomputed): Rabdi lists "ETHGlobal Mumbai (7)", D7 2/7, no notice; Tiramisu weekly cohorts unchanged, notice points to Rabdi, "View on Rabdi" lands on #retention. M1-M3. Gate: unit 772, typecheck, build green; e2e running.
 - 2026-12-05T13:37Z gate: unit 772, typecheck, build green; e2e 50/53 (the same 3 env failures as main here: financials calculator, price chart x2). M4. Handoff written.
 - 2026-12-05T13:37Z notify intent: T23 + candidate 147ee998c77e32115e1ff047550f5e9ce0a08696 + review. Recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread verified), route ak-nudge.sh send --kind review, board 6d7c70f. Attempt state: pending.
+- 2026-12-05T13:37Z notify result: queued (watcher live), ak-nudge message F1E92181-9FB7-4AAA-9A12-CADF95A0BD8F. Not delivered or acknowledged; pickup also via board scan.
 
 ## Handoff
 **Candidate:** feat/rabdi-cohorts (implementation 8963444; this handoff commit on top). Worktree ~/dev/worktrees/arkiv-agent-rabdi-cohorts. Not pushed.
