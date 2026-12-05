@@ -61,3 +61,4 @@ Approval: owner in chat, 2026-12-04T16:35:24Z ("Approve, release T01"). Rabdi ke
 - 2026-12-04T20:32:01Z: A13 owner: put the light theme build in the plan and fan it out to the coders. T11 split: T11 (Coder, now) tokens, persistence and palettes; T12 (Coder2, after T05 and T11) theme control and the 16 checks. T06 QA now also depends on T12.
 - 2026-12-05T00:52:26Z: A14 owner: T13 added (Coder) to fix the decode e2e failure that predates the mission, so prod e2e can go green.
 - 2026-12-05T08:16:02Z: A15 owner: no axe-core (or @axe-core/playwright), now or in the future. T12 skips design/09 check 11's automated per-page scan; token contrast unit tests remain the contrast cover. Item: inbox/A15-no-axe-core.md.
+- 2026-12-05T10:20:48Z: A17 owner: top-bar history badge shows throughput and projected completion while history loads. T15 (Coder, fast). Item: inbox/A17-history-throughput-eta.md.
