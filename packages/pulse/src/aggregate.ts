@@ -20,11 +20,23 @@ export type Cohort = {
   /** Day 0 for event cohorts; first day of the start week for "started in week" cohorts. */
   startDay: number;
   source: string;
-  projects: { project: string; firstDay: number; day0: number; marks: Marks }[];
+  /** `search`: the catalogue query that finds the project's datasets, when its name doesn't. */
+  projects: { project: string; search?: string; firstDay: number; day0: number; marks: Marks }[];
   retention: Record<WindowKey, { wrote: number; reached: number }>;
 };
-/** A hackathon or event cohort: named projects and the event day (from a public, cited source). */
-export type EventCohort = { id: string; label: string; day: string; source: string; projects: string[] };
+/**
+ * One project in an event cohort: a catalogue project label, a lowercase creator wallet (a
+ * creator-grouped project: most Rabdi projects have no label), or one project's wallets under a name
+ * (`search`: the catalogue query that finds its datasets, when the name doesn't).
+ */
+export type CohortMember = string | { name: string; wallets: string[]; search?: string };
+/** A hackathon or event cohort on one network: its projects and the event day (from a public, cited source). */
+export type EventCohort = { id: string; label: string; day: string; source: string; network: string; projects: CohortMember[] };
+
+/** The cohorts recorded for one network: each network shows only its own. */
+export const cohortsOn = (all: readonly EventCohort[], network: string) => all.filter((e) => e.network === network);
+
+const isWallet = (s: string) => /^0x[0-9a-f]{40}$/i.test(s);
 
 export type PulseInput = {
   rows: ActivityRow[];
@@ -145,10 +157,21 @@ export function aggregatePulse(input: PulseInput): PulseData {
     };
   });
 
-  // Event cohorts: day 0 is the event; projects that never wrote count as not writing.
+  // Event cohorts: day 0 is the event; projects that never wrote count as not writing. A member
+  // named by wallet(s) is scored on those wallets' own writes, labelled or not.
+  const walletsOf = (m: CohortMember) => typeof m !== "string" ? m.wallets.map((w) => w.toLowerCase()) : isWallet(m) ? [m.toLowerCase()] : null;
+  const memberWallets = new Set((input.events ?? []).flatMap((e) => e.projects.flatMap((m) => walletsOf(m) ?? [])));
+  const walletDays = new Map<string, Set<number>>();
+  for (const r of rows) if (memberWallets.has(r.wallet)) (walletDays.get(r.wallet) ?? walletDays.set(r.wallet, new Set()).get(r.wallet)!).add(r.day);
+  const member = (m: CohortMember) => {
+    const project = typeof m === "string" ? m : m.name;
+    const wallets = walletsOf(m);
+    const days: ReadonlySet<number> = wallets ? new Set(wallets.flatMap((w) => [...(walletDays.get(w) ?? [])])) : activeDays.get(project) ?? new Set();
+    return { project, ...(typeof m !== "string" && m.search ? { search: m.search } : {}), days };
+  };
   const events: Cohort[] = (input.events ?? []).map((e) => {
     const day0 = dayNumber(e.day);
-    const projects = e.projects.map((p) => ({ project: p, firstDay: firstOf.get(p) ?? -1, day0, marks: marksFor(activeDays.get(p) ?? new Set(), day0, today) }));
+    const projects = e.projects.map(member).map(({ days, ...m }) => ({ ...m, firstDay: days.size ? Math.min(...days) : -1, day0, marks: marksFor(days, day0, today) }));
     return { id: e.id, label: e.label, startDay: day0, source: e.source, projects, retention: retention(projects, today) };
   });
 

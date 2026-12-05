@@ -1,9 +1,13 @@
-import { dailyCreates, dailyUpdates, readAggregate, readCursor } from "@arkiv-agent/db";
+import { activeNetwork, dailyCreates, dailyUpdates, readAggregate, readCursor } from "@arkiv-agent/db";
 import { datasetsByProject, loadGeneratorOwners, projectsByWallet } from "@arkiv-agent/projects";
-import { type ActivityRow, aggregatePulse, type EventCohort, type Period, PERIODS, type PulseData } from "./aggregate.ts";
+import { type ActivityRow, aggregatePulse, cohortsOn, type EventCohort, type Period, PERIODS, type PulseData } from "./aggregate.ts";
 import eventCohorts from "./event-cohorts.json" with { type: "json" };
 
 const DAY_MS = 86_400_000;
+const EVENT_COHORTS = eventCohorts as EventCohort[];
+
+/** Networks with at least one event cohort, in the order first recorded. */
+export const cohortNetworks = (): string[] => [...new Set(EVENT_COHORTS.map((e) => e.network))];
 const BLOCK_MS = 2_000;
 
 type Rows = { rows: ActivityRow[]; blockZeroMs: number; indexedBlock: number; syncedAt: string | null };
@@ -38,12 +42,13 @@ export function pulseAggregates(): [string, Pulse][] {
   const loadWallets = loadGeneratorOwners();
   const projectOf = projectsByWallet();
   const byProject = datasetsByProject();
+  const events = cohortsOn(EVENT_COHORTS, activeNetwork());
   return PERIODS.flatMap((period) => [false, true].map((includeLoad): [string, Pulse] => {
     const data = aggregatePulse({
       rows: r.rows, projectOf, loadWallets, includeLoad, period,
       today: Math.floor((r.blockZeroMs + r.indexedBlock * BLOCK_MS) / DAY_MS),
       firstDay: Math.floor(r.blockZeroMs / DAY_MS),
-      events: eventCohorts as EventCohort[],
+      events,
     });
     return [pulseKey(period, includeLoad), { ...data, syncedAt: r.syncedAt, loadWallets: loadWallets.size, datasetsByProject: byProject }];
   }));
