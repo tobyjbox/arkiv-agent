@@ -149,3 +149,4 @@
 - 2026-12-05T13:28:59Z HANDOFF T23 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-extra queued (board c85d870).
 - 2026-12-05T13:34:08Z INBOX A25 adjudicated (amend): owner: canton-venues is finance; quotes, swaps, settlement count as finance. T24 added (Coder2, fast) -> ready; worktree fix/finance-domain.
 - 2026-12-05T13:34:09Z HANDOFF T24 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board b872669).
+- 2026-12-05T13:37:50Z HANDOFF T23@147ee99 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip on local main, own row only); handoff feat/rabdi-cohorts:tasks/T23-rabdi-event-cohorts.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
