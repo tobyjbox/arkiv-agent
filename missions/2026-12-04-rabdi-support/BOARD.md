@@ -1,4 +1,4 @@
-**Mission progress:** 12 tasks — 7 merged (T01, T02, T03, T04, T08, T09, T11) · 1 accepted (T10) · 1 in progress (T05) · 3 draft (T06, T07, T12) · updated 2026-12-04T20:40:38Z
+**Mission progress:** 13 tasks — 7 merged (T01, T02, T03, T04, T08, T09, T11) · 1 accepted (T10) · 1 in progress (T05) · 1 ready (T13) · 3 draft (T06, T07, T12) · updated 2026-12-05T00:52:26Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -15,3 +15,4 @@
 | T10 | Light theme design spec (switchable, dark default) | ux_designer | fast | accepted | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-04T17:22:31Z |
 | T11 | Light theme build 1: tokens, persistence, palettes | coder | frontier | merged | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-extra | T10 | 2026-12-04T20:40:29Z |
 | T12 | Light theme build 2: theme control, 16 checks | coder2 | frontier | draft | — | — | T05, T11 | 2026-12-04T20:32:19Z |
+| T13 | Fix pre-existing decode e2e failure | coder | fast | ready | 0/3 | — | — | 2026-12-05T00:52:26Z |
