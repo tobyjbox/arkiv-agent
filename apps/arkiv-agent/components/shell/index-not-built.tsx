@@ -1,24 +1,29 @@
-import type { IndexStatus } from "@arkiv-agent/db";
-import { Diamond } from "lucide-react";
+import { NETWORKS, type NetworkId } from "../../lib/network";
 
-/** Shown in place of every page until `pnpm index` has created the index (T21 M2). */
-export function IndexNotBuilt({ status }: { status: Exclude<IndexStatus, "ready"> }) {
+/** How long a first index takes, per network: only what has been measured (design/08 §2). */
+const FIRST_RUN: Record<NetworkId, string> = {
+  rabdi: "The first Rabdi run walks every block through the public endpoint and takes several hours.",
+  tiramisu: "The first Tiramisu run replays Arkiv from block 1.",
+};
+
+/**
+ * In the content area while the chosen network's index isn't built (T21 M2, design/08 §2): the top
+ * bar and picker stay, so the user can switch to a network that is built.
+ */
+export function IndexNotBuilt({ network, isIncomplete }: { network: NetworkId; isIncomplete: boolean }) {
+  const name = NETWORKS[network].name;
   return (
     <main id="main" className="mx-auto max-w-[720px] space-y-4 px-4 py-16 sm:px-6">
-      <div className="flex items-center gap-2 font-semibold text-text-primary">
-        <Diamond size={18} className="text-accent" aria-hidden /> ArkivAgent
-      </div>
-      <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">The index isn&apos;t built yet</h1>
+      <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">The {name} index isn&apos;t built yet</h1>
       <p className="text-text-secondary">
-        {status === "missing"
-          ? "ArkivAgent reads Arkiv through a local index, and there isn't one yet."
-          : "The index file is there, but the first pnpm index hasn't finished setting it up."}{" "}
+        {isIncomplete
+          ? `The ${name} index file is there, but the first pnpm index hasn't finished setting it up.`
+          : `ArkivAgent reads ${name} through a local index, and there isn't one yet.`}{" "}
         Run the indexer in another terminal, then reload this page:
       </p>
-      <pre className="rounded-md border border-border-subtle bg-canvas p-4 mono-sm text-text-primary"><code>pnpm index --watch</code></pre>
+      <pre className="rounded-md border border-border-subtle bg-canvas p-4 mono-sm text-text-primary"><code>pnpm index --network {network} --watch</code></pre>
       <p className="caption text-text-tertiary">
-        The first run replays Arkiv from block 1 (about 4 minutes). Pages work as soon as it has started; the catalogue fills in
-        as records are decoded.
+        {FIRST_RUN[network]} Pages work as soon as it has started; the catalogue fills in as records are decoded.
       </p>
     </main>
   );

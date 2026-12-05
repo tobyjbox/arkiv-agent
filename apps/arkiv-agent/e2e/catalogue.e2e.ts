@@ -1,10 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
-import { open, SERVER_RENDER } from "./open";
+import { open, SERVER_RENDER, at, E2E_NETWORK } from "./open";
 
 /** Fails the test on any console error (hydration mismatches surface here). */
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // Real Chrome asks for /favicon.ico, which the app does not serve: not an app error.
+  page.on("console", (m) => m.type() === "error" && !m.location().url.endsWith("/favicon.ico") && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   return errors;
 }
@@ -31,13 +32,13 @@ test("catalogue list renders live data, filters through the URL, and syncs", asy
 
 test("dataset detail shows schema, activity, records and a runnable snippet", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/catalogue");
+  await page.goto(at("/catalogue"));
   // Open the first row's link directly: live updates can reorder rows between finding and clicking one.
   const href = await page.locator("#main tbody tr").first().locator("a").first().getAttribute("href");
   await open(page, href!);
-  await expect(page).toHaveURL(/\/catalogue\/[0-9a-f]{12}$/);
+  await expect(page).toHaveURL(/\/catalogue\/[0-9a-f]{12}(\?|$)/);
   const datasetName = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
-  await expect(page).toHaveTitle(`${datasetName} · ArkivAgent`);
+  await expect(page).toHaveTitle(`${datasetName} · ${E2E_NETWORK === "rabdi" ? "Rabdi" : "Tiramisu"} · ArkivAgent`);
   for (const name of ["Schema", "Activity", "Recent records", "Read this dataset"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
@@ -58,14 +59,14 @@ test("on a 375 px screen the nav stays on one line and the sync indicator keeps 
 });
 
 test("unknown dataset shows the not-found panel", async ({ page }) => {
-  await page.goto("/catalogue/000000000000");
+  await page.goto(at("/catalogue/000000000000"));
   await expect(page.getByText("This dataset isn't in the catalogue")).toBeVisible();
 });
 
 test("change feed hands out a cursor and accepts it back", async ({ request }) => {
-  const first = await (await request.get("/api/changes")).json();
+  const first = await (await request.get(at("/api/changes"))).json();
   expect(first).toMatchObject({ reset: true });
-  const next = await (await request.get(`/api/changes?since=${first.cursor}`)).json();
+  const next = await (await request.get(at(`/api/changes?since=${first.cursor}`))).json();
   expect(next.reset).toBe(false);
   expect(Number(next.indexedBlock)).toBeGreaterThan(0);
 });
@@ -98,7 +99,7 @@ test("the dataset list scrolls in its own pane: the page stays bounded and the h
   await page.keyboard.press("End");
   await expect.poll(() => pane.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await rows.last().getByRole("link").click();
-  await expect(page).toHaveURL(/\/catalogue\/[0-9a-f]+$/, SERVER_RENDER);
+  await expect(page).toHaveURL(/\/catalogue\/[0-9a-f]+(\?|$)/, SERVER_RENDER);
 });
 
 test("on a 375 px screen the list pane scrolls sideways inside itself, never the page (A04)", async ({ page }) => {

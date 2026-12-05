@@ -3,8 +3,9 @@
 import type { RecordDetail } from "@arkiv-agent/db";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatCount } from "../../lib/format";
+import { NETWORKS } from "../../lib/network";
+import { useNetHref, useNetwork } from "../shell/network-context";
 
-const EXPLORER = "https://tiramisu.explorer.arkiv.network";
 const glmOf = (wei: string) => (Number(wei) / 1e18).toPrecision(4);
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -15,13 +16,18 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     </div>
   );
 }
-const Tx = ({ hash }: { hash: string }) => <a href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer" className="text-accent hover:underline">{hash}</a>;
+/** The current network's block explorer (design/08 §2 links table). */
+function Tx({ hash }: { hash: string }) {
+  const { id, name } = useNetwork();
+  return <a href={`${NETWORKS[id].explorerUrl}/tx/${hash}`} target="_blank" rel="noreferrer" aria-label={`${hash} in the block explorer (${name})`} className="text-accent hover:underline">{hash}</a>;
+}
 
 /**
  * A window with everything the index holds about one record: the record, its attributes with types,
  * the transaction that created it, and later changes. Text from the chain is rendered as text.
  */
 export function RecordDialog({ recordKey, onClose }: { recordKey: string; onClose: () => void }) {
+  const net = useNetHref();
   const dialog = useRef<HTMLDialogElement>(null);
   const [data, setData] = useState<RecordDetail | null>(null);
   const [hasFailed, setFailed] = useState(false);
@@ -29,7 +35,7 @@ export function RecordDialog({ recordKey, onClose }: { recordKey: string; onClos
   useEffect(() => {
     dialog.current?.showModal();
     const stop = new AbortController();
-    fetch(`/api/records/${recordKey}`, { cache: "no-store", signal: stop.signal })
+    fetch(net(`/api/records/${recordKey}`), { cache: "no-store", signal: stop.signal })
       .then((r) => (r.ok ? (r.json() as Promise<RecordDetail>) : Promise.reject(new Error(String(r.status)))))
       .then(setData)
       .catch(() => { if (!stop.signal.aborted) setFailed(true); });

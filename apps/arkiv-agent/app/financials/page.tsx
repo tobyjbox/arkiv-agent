@@ -1,5 +1,5 @@
 import { estimatedSpend, feeSummary, glmPriceOrClose, SPEND_DAYS, type SpendDays } from "@arkiv-agent/cost";
-import Link from "next/link";
+import { NetLink } from "../../components/shell/network-context";
 import { Calculator } from "../../components/cost/calculator";
 import { PriceChart } from "../../components/cost/price-chart";
 import { FeeScatter } from "../../components/cost/fee-scatter";
@@ -8,8 +8,11 @@ import { RefreshForPrice } from "../../components/cost/refresh-for-price";
 import { glm, usd } from "../../lib/glm";
 import { formatCount } from "../../lib/format";
 import { parseRange } from "../../lib/price-range";
-import { isIndexReady } from "../../lib/db";
+import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
+import { NETWORKS } from "../../lib/network";
+import { HistoryBanner } from "../../components/shell/history-banner";
 import { ResultsPending } from "../../components/ui/results-pending";
+import { titled } from "../../lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +21,7 @@ const PRICE_NOTE = {
   failed: "No GLM price source answered, so amounts are shown in GLM only.",
   off: "USD amounts are off (GLM_PRICE=off), so amounts are shown in GLM only.",
 };
-export const metadata = { title: "Financials · ArkivAgent" };
+export const generateMetadata = () => titled("Financials");
 
 const int = (v: string | undefined, min: number, max: number, fallback: number) => {
   const n = Number(v);
@@ -34,8 +37,8 @@ const PERIODS: Record<SpendDays, { param: string; short: string; title: string }
   0: { param: "all", short: "All time", title: "all time" },
 };
 
-export default async function CostPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!isIndexReady()) return null;
+async function renderCostPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  if (!(await isIndexReady())) return null;
   const q = await searchParams;
   const includeLoad = q.load === "1";
   const fees = feeSummary();
@@ -52,6 +55,10 @@ export default async function CostPage({ searchParams }: { searchParams: Promise
   };
   const { price, status: priceStatus } = glmPriceOrClose();
   const $ = (x: number) => (price ? usd(x * price.usd) : null);
+  const network = await pageNetwork();
+  const name = NETWORKS[network].name;
+  // Tiramisu keeps its published finding; another network shows it only if its own sample supports it.
+  const hasLifetimeFinding = !!model && (network === "tiramisu" || (model.lifetime.n >= 20 && model.lifetime.r2 < 0.05));
   const unit = (["hours", "days", "months"] as const).find((u) => u === q.unit) ?? "days";
   const initial = { writes: int(q.writes, 1, 1_000_000, 1_000), payload: int(q.payload, 1, 100_000, 200), lifetime: int(q.lifetime, 1, 100_000, 7), unit };
 
@@ -59,14 +66,15 @@ export default async function CostPage({ searchParams }: { searchParams: Promise
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 pb-16 pt-8 sm:px-6">
       <header className="space-y-1">
         <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">Financials</h1>
-        <p className="text-text-secondary">What writing to Arkiv costs, in GLM, from fees observed on Tiramisu. Every estimate shows its range.</p>
-        <p className="caption text-text-tertiary">{price ? `USD amounts use the mainnet GLM price, $${price.usd.toPrecision(4)} (${price.source}, ${price.at.slice(11, 16)} UTC); Tiramisu testnet GLM itself has no value.` : PRICE_NOTE[priceStatus as Exclude<typeof priceStatus, "ok">]}</p>
+        <p className="text-text-secondary">What writing to Arkiv costs, in GLM, from fees observed on {name}. Every estimate shows its range.</p>
+        <p className="caption text-text-tertiary">{price ? `USD amounts use the mainnet GLM price, $${price.usd.toPrecision(4)} (${price.source}, ${price.at.slice(11, 16)} UTC); ${name} testnet GLM itself has no value.` : PRICE_NOTE[priceStatus as Exclude<typeof priceStatus, "ok">]}</p>
         {priceStatus === "loading" && <RefreshForPrice />}
       </header>
+      <HistoryBanner />
 
       {priceStatus === "off" ? <p className="caption text-text-tertiary">The GLM price chart is off (GLM_PRICE=off).</p> : <PriceChart spot={price} initialDays={parseRange(q.range)} />}
 
-      {model ? <Calculator model={model} fittedAt={fittedAt} initial={initial} price={price} />
+      {model ? <Calculator model={model} fittedAt={fittedAt} initial={initial} price={price} hasLifetimeFinding={hasLifetimeFinding} />
         : <p className="rounded-md border border-border-subtle bg-surface p-5 text-text-secondary">Not enough observed fees to estimate yet (have {receipts} receipts; need about 30). Run <code className="font-mono">pnpm fees</code>.</p>}
 
       <section aria-labelledby="spend" className="space-y-3">
@@ -75,11 +83,11 @@ export default async function CostPage({ searchParams }: { searchParams: Promise
           <div className="flex flex-wrap items-center gap-4">
             <nav aria-label="Spend period" className="flex rounded-md border border-border-default p-0.5">
               {SPEND_DAYS.map((d) => (
-                <Link key={d} href={spendHref(d, includeLoad)} scroll={false} replace aria-current={d === days ? "true" : undefined}
-                  className={`rounded-sm px-3 py-1 caption ${d === days ? "bg-raised text-text-primary" : "text-text-secondary hover:text-text-primary"}`}>{PERIODS[d].short}</Link>
+                <NetLink key={d} href={spendHref(d, includeLoad)} scroll={false} replace aria-current={d === days ? "true" : undefined}
+                  className={`rounded-sm px-3 py-1 caption ${d === days ? "bg-raised text-text-primary" : "text-text-secondary hover:text-text-primary"}`}>{PERIODS[d].short}</NetLink>
               ))}
             </nav>
-            <Link href={spendHref(days, !includeLoad)} scroll={false} replace className="caption text-text-secondary hover:text-text-primary">{includeLoad ? "Exclude load generators" : "Include load generators"}</Link>
+            <NetLink href={spendHref(days, !includeLoad)} scroll={false} replace className="caption text-text-secondary hover:text-text-primary">{includeLoad ? "Exclude load generators" : "Include load generators"}</NetLink>
           </div>
         </div>
         {spend ? (
@@ -98,10 +106,15 @@ export default async function CostPage({ searchParams }: { searchParams: Promise
       {model && (
         <section aria-labelledby="model" className="space-y-3">
           <h2 id="model" className="text-[20px] font-semibold">The fee model</h2>
-          <p className="rounded-md px-4 py-2 tint-info">Finding: on today's Tiramisu a record's lifetime doesn't change its fee. Across {model.lifetime.n} sampled creates with lifetimes of {Math.round(model.lifetime.spanDays[0])} to {Math.round(model.lifetime.spanDays[1])} days, lifetime explains {Math.round(model.lifetime.r2 * 100)}% of what's left after calldata. Arkiv plans storage rent, which would change this.</p>
+          {hasLifetimeFinding && <p className="rounded-md px-4 py-2 tint-info">Finding: on today&apos;s {name} a record's lifetime doesn't change its fee. Across {model.lifetime.n} sampled creates with lifetimes of {Math.round(model.lifetime.spanDays[0])} to {Math.round(model.lifetime.spanDays[1])} days, lifetime explains {Math.round(model.lifetime.r2 * 100)}% of what's left after calldata. Arkiv plans storage rent, which would change this.</p>}
           <FeeScatter fees={{ ...fees, model }} />
         </section>
       )}
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function CostPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  return onPageIndex(() => renderCostPage(props));
 }

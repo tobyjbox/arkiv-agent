@@ -37,8 +37,10 @@ shows the level above that: **projects and datasets**.
 - **Feels live.** A local indexer follows the chain head and the UI updates within seconds, without a
   refresh. A sync indicator always says how fresh the data is ("Synced 3 s ago · block 1,188,342"), and
   says so when the index stops moving.
+- **Two networks.** Arkiv's public testnets, Rabdi (the default) and Tiramisu, each with its own index.
+  A picker in the top bar switches between them; see [Networks](#networks).
 - **Read-only.** ArkivAgent holds no wallet and writes nothing to Arkiv. It runs on your machine against
-  Arkiv's public Tiramisu testnet.
+  Arkiv's public testnets.
 
 | Feature | Status |
 |---|---|
@@ -48,9 +50,31 @@ shows the level above that: **projects and datasets**.
 | Arkiv-Decode | MVP (`/decode`; no design doc or e2e test yet) |
 | Financials | Built (stretch; needs `pnpm fees`; differences from `design/06-cost.md` under [Known gaps](#known-gaps)) |
 
+## Networks
+
+ArkivAgent reads Rabdi and Tiramisu, one at a time, and never mixes them on a page.
+
+- **Picking one.** The chip at the top left names the network and opens the picker; the command
+  palette (⌘K) has "Switch to …" too. A switch reloads the page, so nothing from the other network
+  stays on screen. Ask keeps your question but doesn't run it again until you say so; a dataset page
+  goes to the other network's catalogue when that network hasn't got the dataset.
+- **URLs.** No `network` parameter means Rabdi; Tiramisu pages carry `?network=tiramisu`, so a shared
+  link always opens the network it was copied from. Your last choice is remembered only for `/`.
+- **Indexes.** Each network has its own index, built with `pnpm index --network rabdi --watch` (or
+  `--network tiramisu`, or `both`). A network without one shows how to build it, with the picker still there.
+  Rabdi's first run walks every block (about an hour with an access key, longer on the public
+  endpoint); until it ends, the sync indicator says "History loading · N%" and the history pages say which blocks are in.
+- **What differs on Rabdi.** Rabdi's query language has no `NOT` (so no "is not"), only filters on
+  indexed attributes return anything, and a page holds at most 100 rows. Ask refuses such conditions
+  with the reason instead of returning nothing. Dataset snippets are SDK 1.0 code on Rabdi
+  (`rabdi({ accessKey })`) and SDK 0.8.1 on Tiramisu, each labelled. Hackathon cohorts are tracked on
+  Tiramisu only, and the Data Explorer links appear only on Tiramisu (it has no Rabdi view yet).
+- **Keys.** Each network has its own settings (below), and one network's key is never sent to the
+  other. Rabdi's access key travels in the RPC URL path, so ArkivAgent never shows RPC URLs in errors.
+
 ## Screens
 
-The four screens in the top bar, plus the page for a single dataset. Captured on 29 Oct 2026 from a
+The four screens in the top bar, plus the page for a single dataset. Captured on 5 Dec 2026 from a
 local index of the Tiramisu testnet, at 1280 px in dark mode.
 
 ### Data catalogue (`/catalogue`)
@@ -153,7 +177,10 @@ All optional. ArkivAgent runs with the `.env.example` defaults.
 | Variable | What it does |
 |---|---|
 | `ANTHROPIC_API_KEY` | Switches on Claude. Ask Arkiv reads questions with Claude (still checked against the catalogue) instead of the built-in rules, and each dataset page gets a short AI summary, cached per schema. `pnpm describe --limit 20` writes summaries ahead of time. Without the key, every feature works; dataset pages say "No AI summary yet". |
-| `ARKIV_API_KEY` | Arkiv Hub access key (hub.arkiv.network/api-keys). Raises the public RPC limits, so the first decode is much faster. |
+| `ARKIV_RPC_URL` | Tiramisu RPC endpoint (default in `.env.example`). |
+| `ARKIV_API_KEY` | Tiramisu: Arkiv Hub access key (hub.arkiv.network/api-keys). Raises the public RPC limits, so the first decode is much faster. |
+| `ARKIV_RABDI_RPC_URL` | Rabdi RPC endpoint; leave empty for the default public one. |
+| `ARKIV_RABDI_ACCESS_KEY` | Rabdi: access key (hub.arkiv.network/access-keys), sent as the last segment of the RPC URL path and never logged. Without it Rabdi uses the public, heavily rate-limited endpoint. |
 | `ARKIV_RPS` | Indexer decode rate in requests per second (default 8, or 25 with `ARKIV_API_KEY`). |
 | `GLM_PRICE` | `off` stops the GLM/USD price lookups (see [Outbound calls](#outbound-calls)); the Financials page then shows GLM only. |
 | `ARKIV_FEE_RPS` | `pnpm fees` rate in requests per second (default 3, to leave the indexer its budget). |
@@ -197,6 +224,8 @@ Arkiv's query language has limits that Ask states rather than hides:
 - Values are exact and case-sensitive.
 - Creation time can't be filtered.
 - There is no sort ("latest" is reported as not applied) and no count.
+- On Rabdi there is no `NOT` at all, and a filter on an attribute stored unindexed matches nothing, so Ask
+  marks those conditions and won't run them: remove the condition, or ask on Tiramisu.
 - There is no `EXISTS` or `!=` on Tiramisu yet. "Has x" is written as `x STARTSWITH ''` (text) or `x >= 0`
   (numbers), and "is not" as `NOT x = …`. Datasets told apart only by other attribute types would be
   browse-only, with the reason on their page.

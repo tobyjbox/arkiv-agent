@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatCount, middle } from "../../lib/format";
 import { RecordDialog } from "./record-dialog";
+import { NetAnchor, useNetHref } from "../shell/network-context";
 
 type Row = { key: string; createdAtBlock: number; attributes: { name: string; value: string }[] };
 type Loaded = { total: number; records: Row[] };
@@ -18,6 +19,7 @@ const FULL_MS = 900;
  * Values are rendered as text by React, so nothing a record holds can run as markup.
  */
 export function DatasetRecords({ id, live }: { id: string; live: number }) {
+  const net = useNetHref();
   const [data, setData] = useState<Loaded | null>(null);
   const [hasFailed, setFailed] = useState(false);
   // The record whose full detail is open in a window.
@@ -31,7 +33,7 @@ export function DatasetRecords({ id, live }: { id: string; live: number }) {
       const records: Row[] = [];
       let total = 0;
       do {
-        const r = await fetch(`/api/datasets/${encodeURIComponent(id)}?records=live&offset=${records.length}&limit=${PAGE}`, { cache: "no-store", signal: stop.signal });
+        const r = await fetch(net(`/api/datasets/${encodeURIComponent(id)}?records=live&offset=${records.length}&limit=${PAGE}`), { cache: "no-store", signal: stop.signal });
         if (!r.ok) throw new Error(String(r.status));
         const page = (await r.json()) as Loaded;
         total = page.total;
@@ -77,7 +79,7 @@ export function DatasetRecords({ id, live }: { id: string; live: number }) {
     return [...seen].sort((a, b) => b[1] - a[1]).map(([name]) => name);
   }, [data]);
 
-  if (hasFailed) return <p className="text-text-secondary">Its records could not be read. <a href={`/catalogue/${id}`} className="text-accent hover:underline">Open the dataset</a></p>;
+  if (hasFailed) return <p className="text-text-secondary">Its records could not be read. <NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open the dataset</NetAnchor></p>;
   if (!data || isCounting) {
     const share = Math.min(1, shown);
     return (
@@ -109,14 +111,14 @@ export function DatasetRecords({ id, live }: { id: string; live: number }) {
       </div>
     );
   }
-  if (data.records.length === 0) return <p className="text-text-secondary">No live records right now. <a href={`/catalogue/${id}`} className="text-accent hover:underline">Open the dataset</a></p>;
+  if (data.records.length === 0) return <p className="text-text-secondary">No live records right now. <NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open the dataset</NetAnchor></p>;
 
   const isCut = data.records.length < data.total;
   return (
     <>
       <p className="caption text-text-secondary">
         {isCut ? `The newest ${formatCount(data.records.length)} of ${formatCount(data.total)} live records` : `${formatCount(data.total)} live record${data.total === 1 ? "" : "s"}, newest first`}
-        {" · "}click a row for its transaction{" · "}<a href={`/catalogue/${id}`} className="text-accent hover:underline">Open dataset</a>
+        {" · "}click a row for its transaction{" · "}<NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open dataset</NetAnchor>
       </p>
       {open && <RecordDialog key={open} recordKey={open} onClose={() => setOpen(null)} />}
       <div className="min-h-0 flex-1 overflow-auto rounded-sm border border-border-subtle" tabIndex={0} role="region" aria-label="Live records">

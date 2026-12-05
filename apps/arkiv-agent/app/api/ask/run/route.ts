@@ -1,7 +1,10 @@
-import { AskPlanSchema, compile, runAsk } from "@arkiv-agent/ask";
+import { AskPlanSchema, compile, runAsk, runAskRabdi } from "@arkiv-agent/ask";
+import { datasetPredicates } from "@arkiv-agent/catalogue";
 import { z } from "zod";
-import { arkiv, askContext, explorerUrl } from "../../../../lib/ask";
-import { indexNotReady } from "../../../../lib/db";
+import { arkiv, arkivRabdi, askContext, brief, explorerUrl } from "../../../../lib/ask";
+import { rabdiLimits } from "../../../../lib/ask-limits";
+import { apiNetwork } from "../../../../lib/network";
+import { indexNotReady, onRequestIndex } from "../../../../lib/db";
 import { refuseCrossSite } from "../../../../lib/guard";
 import { json } from "../../../../lib/json";
 
@@ -17,18 +20,31 @@ const Body = z.object({
  * Runs a plan live on Arkiv, one page. Takes a plan, never a query string: it is validated and
  * compiled here with the SDK builders, so an edited chip can't smuggle in anything else.
  */
-export async function POST(request: Request) {
-  const refused = refuseCrossSite(request) ?? indexNotReady();
+async function handlePOST(request: Request) {
+  const refused = refuseCrossSite(request) ?? indexNotReady(request);
   if (refused) return refused;
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Expected { plan, cursor?, block? }." }, { status: 400 });
+  const net = apiNetwork(request);
+  if ("error" in net) return net.error;
   const { plan, cursor, block } = body.data;
   const { datasets } = askContext();
   const d = plan.datasetId ? datasets.find((x) => x.id === plan.datasetId) : null;
   if (d === undefined) return Response.json({ error: "That dataset is no longer in the catalogue." }, { status: 404 });
   const c = compile(plan, d);
   if (!c.ok) return Response.json({ ok: false, kind: "invalid", message: c.error });
-  const page = await runAsk(arkiv, c.value.expression, { limit: plan.limit, cursor: cursor ?? null, block: block ?? null });
-  const compiled = { query: c.value.query, typescript: c.value.typescript, explorerUrl: explorerUrl(c.value.query) };
+  const compiled = { query: c.value.query, typescript: c.value.typescript, explorerUrl: explorerUrl(net.id, c.value.query) };
+  if (net.id === "rabdi") {
+    // Refused here too, so no NOT or unindexed filter reaches Rabdi's node whatever the client sent (design/08 check 16).
+    const limit = rabdiLimits(plan, d ? brief(d).columns : null)[0]
+      ?? (d && datasetPredicates(d).some((p) => /(^|[^\w$])not\(/.test(p.code)) ? { message: "Rabdi can't read this dataset with one query: it is picked out by attributes its records lack, and Rabdi's query language has no NOT. Ask on Tiramisu." } : undefined);
+    if (limit) return json(request, { ok: false, ...compiled, kind: "refused", message: limit.message });
+  }
+  const page = net.id === "rabdi"
+    ? await runAskRabdi(arkivRabdi, c.value.query, { limit: plan.limit, cursor: cursor ?? null })
+    : await runAsk(arkiv, c.value.expression, { limit: plan.limit, cursor: cursor ?? null, block: block ?? null });
   return json(request, page.ok ? { ok: true, ...compiled, ...page.value } : { ok: false, ...compiled, ...page.error });
 }
+
+/** Scoped to the network the request names (T04 index per network). */
+export const POST = onRequestIndex(handlePOST);

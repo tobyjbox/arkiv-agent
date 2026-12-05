@@ -12,7 +12,7 @@ export type Interpreted = {
   typescript: string;
   note: string | null;
   dataset: DatasetBrief | null;
-  explorerUrl: string;
+  explorerUrl: string | null;
 };
 
 export type Failure = { kind: "not-understood" | "invalid" | "refused" | "timeout" | "rate-limited" | "rpc"; message: string };
@@ -78,8 +78,9 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 
 export type InterpretResponse = ({ ok: true } & Interpreted) | ({ ok: false; examples: string[] } & Failure);
 export type RunResponse =
-  | { ok: true; query: string; typescript: string; explorerUrl: string; rows: AskRow[]; block: string; cursor: string | null; ms: number }
-  | ({ ok: false; query?: string; typescript?: string; explorerUrl?: string } & Failure);
+  | { ok: true; query: string; typescript: string; explorerUrl: string | null; rows: AskRow[]; block: string; cursor: string | null; ms: number }
+  | ({ ok: false; query?: string; typescript?: string; explorerUrl?: string | null } & Failure);
 
-export const askApi = (body: { question: string; scope: string | null; previous: AskPlan | null }) => post<InterpretResponse>("/api/ask", body);
-export const runApi = (body: { plan: AskPlan; cursor?: string | null; block?: string | null }) => post<RunResponse>("/api/ask/run", body);
+/** `net` scopes the URL to the page's network (useNetHref). */
+export const askApi = (net: (href: string) => string, body: { question: string; scope: string | null; previous: AskPlan | null }) => post<InterpretResponse>(net("/api/ask"), body);
+export const runApi = (net: (href: string) => string, body: { plan: AskPlan; cursor?: string | null; block?: string | null }) => post<RunResponse>(net("/api/ask/run"), body);

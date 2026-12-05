@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatCount } from "../../lib/format";
+import { useNetwork } from "../shell/network-context";
 
 export type DayPoint = { day: string; writes: number; wallets: number; projects: number; newProjects: number };
 const SERIES = { writes: "Writes", wallets: "Active wallets", projects: "Active projects", newProjects: "New projects" } as const;
@@ -10,6 +11,9 @@ type Series = keyof typeof SERIES;
 /** Daily activity, one series at a time (design/05). Today is partial, so its point is drawn open. */
 export function ActivityChart({ days, missingDays, firstDay }: { days: DayPoint[]; missingDays: number; firstDay: string }) {
   const [series, setSeries] = useState<Series>("writes");
+  const { name, history } = useNetwork();
+  // While the first backfill runs, the band is history not walked yet, not time before tracking began (design/08 §2).
+  const band = history.state === "loading" ? "Not indexed yet" : `Before ${name} (${firstDay})`;
   const total = days.length + missingDays;
   const values = days.map((d) => d[series]);
   const max = Math.max(1, ...values);
@@ -33,7 +37,7 @@ export function ActivityChart({ days, missingDays, firstDay }: { days: DayPoint[
           {last >= 0 && <circle cx={x(last)} cy={y(values[last]!)} r="3.5" fill="var(--color-canvas)" stroke="var(--color-series-1)" strokeWidth="1.5"><title>{`${days[last]!.day} so far today: ${formatCount(values[last]!)}`}</title></circle>}
           {values.map((v, i) => i === last ? null : <circle key={i} cx={x(i)} cy={y(v)} r="6" fill="transparent"><title>{`${days[i]!.day}: ${formatCount(v)}`}</title></circle>)}
           {/* The hatched band is named below its left edge, clear of the max label and the line, and never clipped. */}
-          {(missingDays > 0 || days.length > 0) && <text x="0" y={H + 14} className="fill-[var(--color-text-tertiary)] text-[10px]">{missingDays > 0 ? `Before Tiramisu (${firstDay})` : days[0]!.day}</text>}
+          {(missingDays > 0 || days.length > 0) && <text x="0" y={H + 14} className="fill-[var(--color-text-tertiary)] text-[10px]">{missingDays > 0 ? band : days[0]!.day}</text>}
           {days.length > 0 && <text x={W} y={H + 14} textAnchor="end" className="fill-[var(--color-text-tertiary)] text-[10px]">{days[last]!.day} (so far)</text>}
           <text x="4" y={y(max) + 12} className="fill-[var(--color-text-tertiary)] text-[10px]">{formatCount(max)}</text>
         </svg>

@@ -12,13 +12,16 @@ import { DecodeProgress } from "./decode-progress";
 import { FilterPopover } from "./filter-popover";
 import { StatTiles } from "./stat-tiles";
 import { useLiveRows } from "./use-live-rows";
+import { NetAnchor, useNetHref, useNetwork } from "../shell/network-context";
+import { historyPercent } from "../../lib/history-copy";
 
 export function CatalogueView({ initial }: { initial: CatalogueData }) {
+  const net = useNetHref();
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
   const view = useMemo(() => viewFromParams(new URLSearchParams(params.toString())), [params]);
-  const setView = (patch: Partial<View>) => router.replace(`${path}?${viewToParams({ ...view, ...patch })}`, { scroll: false });
+  const setView = (patch: Partial<View>) => router.replace(net(`${path}?${viewToParams({ ...view, ...patch })}`), { scroll: false });
 
   const live = useLive();
   const sinceSync = useSecondsSince(live.syncedAt) ?? 0;
@@ -92,11 +95,11 @@ export function CatalogueView({ initial }: { initial: CatalogueData }) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => <DatasetRow key={r.id} row={r} ageSeconds={ageOf(r)} description={r.description ?? undefined} flash={flashes.get(r.id) ?? null} onPrefetch={() => router.prefetch(`/catalogue/${r.id}`)} />)}
+                {rows.map((r) => <DatasetRow key={r.id} row={r} ageSeconds={ageOf(r)} description={r.description ?? undefined} flash={flashes.get(r.id) ?? null} onPrefetch={() => router.prefetch(net(`/catalogue/${r.id}`))} />)}
               </tbody>
             </table>
           ) : (
-            <NoResults view={view} onClear={() => router.replace(path, { scroll: false })} isEmpty={data.rows.length === 0} />
+            <NoResults view={view} onClear={() => router.replace(net(path), { scroll: false })} isEmpty={data.rows.length === 0} />
           )}
         </div>
       </div>
@@ -114,14 +117,24 @@ function Chip({ children, onRemove }: { children: React.ReactNode; onRemove: () 
 }
 
 function NoResults({ view, onClear, isEmpty }: { view: View; onClear: () => void; isEmpty: boolean }) {
-  if (isEmpty) return <div className="p-10 text-center text-text-secondary">No datasets decoded yet. The indexer is still reading Arkiv; this list fills in as it goes.</div>;
+  if (isEmpty) return <EmptyCatalogue />;
   return (
     <div className="space-y-3 p-10 text-center">
       <p className="text-text-primary">No datasets match{view.q ? ` '${view.q}'` : " these filters"}.</p>
       <div className="flex items-center justify-center gap-4">
         <button type="button" onClick={onClear} className="text-accent hover:underline">Clear filters</button>
-        {view.q && <a href={`/ask?q=${encodeURIComponent(view.q)}`} className="text-ai hover:underline">Ask Arkiv instead</a>}
+        {view.q && <NetAnchor href={`/ask?q=${encodeURIComponent(view.q)}`} className="text-ai hover:underline">Ask Arkiv instead</NetAnchor>}
       </div>
+    </div>
+  );
+}
+
+/** Never "nothing on Arkiv" while history loads: say how much is loaded (design/08 §2). */
+function EmptyCatalogue() {
+  const { history } = useNetwork();
+  return (
+    <div className="p-10 text-center text-text-secondary">
+      {history.state === "loading" ? `No datasets found yet · history ${historyPercent(history)}% loaded` : "No datasets decoded yet. The indexer is still reading Arkiv; this list fills in as it goes."}
     </div>
   );
 }

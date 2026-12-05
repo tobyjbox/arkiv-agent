@@ -1,8 +1,9 @@
-import { datasetSnippet, getDataset, recentRecords } from "@arkiv-agent/catalogue";
+import { datasetPredicates, datasetSnippet, getDataset, rabdiSnippet, recentRecords } from "@arkiv-agent/catalogue";
 import { AlertTriangle, ExternalLink, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { NetLink } from "../../../components/shell/network-context";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { onNetwork } from "../../../lib/network";
 import { ActivityChart } from "../../../components/dataset/activity-chart";
 import { cache, Suspense } from "react";
 import { AiSummary, AiSummarySkeleton } from "../../../components/dataset/ai-summary";
@@ -10,8 +11,10 @@ import { DatasetLive } from "../../../components/dataset/dataset-live";
 import { SchemaTable } from "../../../components/dataset/schema-table";
 import { SdkSnippet } from "../../../components/dataset/sdk-snippet";
 import { CopyButton } from "../../../components/ui/copy-button";
-import { isIndexReady } from "../../../lib/db";
+import { isIndexReady, pageNetwork, onPageIndex } from "../../../lib/db";
 import { BLOCK_SECONDS, formatCount, middle, percent } from "../../../lib/format";
+import { titled } from "../../../lib/metadata";
+import { dataExplorerQuery } from "../../../lib/network-links";
 
 export const dynamic = "force-dynamic";
 
@@ -19,19 +22,27 @@ export const dynamic = "force-dynamic";
 const datasetFor = cache(getDataset);
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  if (!isIndexReady()) return {};
-  const detail = datasetFor((await params).id);
-  return { title: `${detail ? detail.dataset.name : "Dataset not found"} · ArkivAgent` };
+  if (!(await isIndexReady())) return {};
+  const { id } = await params;
+  const detail = await onPageIndex(() => datasetFor(id));
+  return titled(detail ? detail.dataset.name : "Dataset not found");
 }
 
-export default async function DatasetPage({ params }: { params: Promise<{ id: string }> }) {
-  if (!isIndexReady()) return null;
+async function renderDatasetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
+  if (!(await isIndexReady())) return null;
   const { id } = await params;
   const detail = datasetFor(id);
+  // Arrived by a network switch and this network hasn't got it: its catalogue, saying so (design/08 §1).
+  if (!detail && (await searchParams).switched === "1") redirect(onNetwork("/catalogue?missing=1", await pageNetwork()));
   if (!detail) notFound();
   const { dataset: d, chainHead, activity } = detail;
   const live = { dataset: d, chainHead, records: recentRecords(id) };
-  const snippet = datasetSnippet(d);
+  const network = await pageNetwork();
+  // Rabdi reads through SDK 1.0, so its snippet is 1.0 code, never Tiramisu's 0.8.1 (design/08 §2).
+  const snippet = network === "rabdi" && !d.unqueryable
+    ? rabdiSnippet(datasetPredicates(d), d.schema.filter((f) => f.indexed === false).map((f) => f.name))
+    : datasetSnippet(d);
+  const explorer = dataExplorerQuery(network, snippet.query);
   const isActive = (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
   const project = d.project.method === "label" ? d.project.label : middle(d.project.label);
 
@@ -39,7 +50,7 @@ export default async function DatasetPage({ params }: { params: Promise<{ id: st
     <div className="mx-auto max-w-[1280px] space-y-10 px-4 pb-10 pt-8 sm:px-6">
       <header className="space-y-3">
         <nav aria-label="Breadcrumb" className="caption text-text-tertiary">
-          <Link href="/catalogue" className="hover:text-text-primary">← Catalogue</Link> / {project} / {d.name}
+          <NetLink href="/catalogue" className="hover:text-text-primary">← Catalogue</NetLink> / {project} / {d.name}
         </nav>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">{d.name}</h1>
@@ -47,13 +58,13 @@ export default async function DatasetPage({ params }: { params: Promise<{ id: st
             {d.liveCount === 0 ? "All expired" : isActive ? "● Active" : "Quiet"}
           </span>
           {!d.unqueryable && <div className="ml-auto flex gap-2">
-            <Link href={`/ask?scope=${d.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-ai/40 px-4 text-text-primary hover:bg-raised">
+            <NetLink href={`/ask?scope=${d.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-ai/40 px-4 text-text-primary hover:bg-raised">
               <Sparkles size={16} className="text-ai" aria-hidden /> Ask about this dataset
-            </Link>
+            </NetLink>
             <a href="#read" className="inline-flex h-9 items-center rounded-md bg-accent-fill hover:bg-accent-fill-hover px-4 font-medium text-on-accent">Copy SDK snippet</a>
-            <a href={`https://data.arkiv.network/?q=${encodeURIComponent(snippet.query)}`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-default px-4 text-text-primary hover:bg-raised">
+            {explorer && <a href={explorer} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-default px-4 text-text-primary hover:bg-raised">
               <ExternalLink size={16} className="text-info" aria-hidden /> Open Data Explorer<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            </a>}
           </div>}
         </div>
         <p className="flex flex-wrap items-center gap-2 text-text-secondary">
@@ -88,7 +99,12 @@ export default async function DatasetPage({ params }: { params: Promise<{ id: st
         <DatasetLive initial={live} part="records" />
       </section>
 
-      <SdkSnippet typescript={snippet.typescript} query={snippet.query} />
+      <SdkSnippet typescript={snippet.typescript} query={snippet.query} caption={network === "rabdi" ? "SDK 1.0 · Rabdi" : "SDK 0.8.1 · Tiramisu"} />
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function DatasetPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ switched?: string }> }) {
+  return onPageIndex(() => renderDatasetPage(props));
 }

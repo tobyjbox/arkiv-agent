@@ -6,11 +6,13 @@ import { ago, BLOCK_SECONDS, duration, formatCount, middle } from "../../lib/for
 import { useLive } from "../live/live-provider";
 import { StatTiles } from "../catalogue/stat-tiles";
 import { CopyButton } from "../ui/copy-button";
+import { useNetHref } from "../shell/network-context";
 
 type Live = { dataset: Dataset; chainHead: number; records: RecordView[] };
 
 /** Stats and recent records that follow the change feed; new records slide in (Pattern 4). */
 export function DatasetLive({ initial, part }: { initial: Live; part: "stats" | "records" }) {
+  const net = useNetHref();
   const { version } = useLive();
   const [data, setData] = useState(initial);
   const seen = useRef(new Set(initial.records.map((r) => r.key)));
@@ -18,7 +20,7 @@ export function DatasetLive({ initial, part }: { initial: Live; part: "stats" | 
 
   useEffect(() => {
     if (version === 0) return;
-    void fetch(`/api/datasets/${initial.dataset.id}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((next: Live | null) => {
+    void fetch(net(`/api/datasets/${initial.dataset.id}`), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((next: Live | null) => {
       if (!next) return;
       const added = next.records.filter((r) => !seen.current.has(r.key)).map((r) => r.key);
       added.forEach((k) => seen.current.add(k));

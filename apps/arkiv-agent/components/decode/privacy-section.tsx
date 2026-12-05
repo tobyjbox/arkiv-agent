@@ -2,6 +2,7 @@
 
 import type { Decode } from "@arkiv-agent/decode";
 import { formatCount, middle } from "../../lib/format";
+import { NetAnchor } from "../shell/network-context";
 
 /** Datasets whose attribute names suggest personal data, most categories and most records first. */
 export function PrivacySection({ decode, onSelect }: { decode: Decode; onSelect: (id: string) => void }) {
@@ -20,7 +21,7 @@ export function PrivacySection({ decode, onSelect }: { decode: Decode; onSelect:
             <tbody>
               {rows.map(({ p, d }) => (
                 <tr key={d.id} className="border-b border-border-subtle align-top last:border-0">
-                  <td className="max-w-[26ch] truncate px-4 py-2"><a href={`/catalogue/${d.id}`} className="mono-sm hover:underline">{d.name}</a></td>
+                  <td className="max-w-[26ch] truncate px-4 py-2"><NetAnchor href={`/catalogue/${d.id}`} className="mono-sm hover:underline">{d.name}</NetAnchor></td>
                   <td className="max-w-[22ch] truncate px-3 py-2"><button type="button" onClick={() => onSelect(p.id)} className="mono-sm text-text-secondary hover:text-text-primary hover:underline">{p.isLabel ? p.label : middle(p.label)}</button></td>
                   <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(d.live)}</td>
                   <td className="px-3 py-2 caption">

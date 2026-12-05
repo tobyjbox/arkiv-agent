@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { InterpretationCard, InterpretingCard } from "./interpretation-card";
 import { type AskPlan, type AskQuery, askApi, type Failure, type Interpreted, leafPaths, replaceAt, runApi } from "./plan";
 import { Results, type RunState } from "./results";
+import { rabdiLimits } from "../../lib/ask-limits";
+import { carryOnSwitch, switchNetwork, useNetHref, useNetwork } from "../shell/network-context";
 
 type Turn = {
   id: number;
@@ -26,11 +28,13 @@ function remember(q: string) {
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify([q, ...readHistory().filter((x) => x !== q)].slice(0, HISTORY_SIZE))); } catch { /* private mode: history is optional */ }
 }
 
-export function AskView({ examples, scopes, initialScope, initialQuestion, engine }: {
+export function AskView({ examples, scopes, initialScope, initialQuestion, isPending, engine }: {
   examples: string[];
   scopes: { id: string; label: string }[];
   initialScope: string | null;
   initialQuestion: string | null;
+  /** Arrived by a network switch: show the question, don't re-run it (live reads cost rate-limited calls). */
+  isPending: boolean;
   engine: "rules" | "claude";
 }) {
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -39,11 +43,20 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, engin
   const nextId = useRef(1);
   const update = useCallback((id: number, patch: (t: Turn) => Partial<Turn>) => setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, ...patch(t) } : t))), []);
   const latest = turns[turns.length - 1];
+  const net = useNetHref();
+  const { id: network, name, networks } = useNetwork();
+  const other = networks.find((n) => n.id !== network)!;
+  const limitsOf = useCallback((r: Interpreted) => (network === "rabdi" ? rabdiLimits(r.plan, r.dataset?.columns ?? null) : []), [network]);
+  /** Switch with this question kept and not run: the user chooses to ask again there. */
+  const askOn = useCallback((q: string) => switchNetwork(other.id, other.name, `/ask?q=${encodeURIComponent(q)}&pending=1`), [other]);
+  useEffect(() => carryOnSwitch(() => (latest ? { q: latest.question, pending: "1" } : null)), [latest]);
   const isBusy = latest !== undefined && (latest.result === null && latest.failure === null || latest.run?.status === "querying");
 
   const run = useCallback(async (id: number, result: Interpreted, more?: { cursor: string; block: string }) => {
+    // A condition this network can't run is never sent (design/08 §2): the card shows why instead.
+    if (!more && limitsOf(result).length) { update(id, () => ({ run: null })); return; }
     update(id, (t) => ({ run: more ? { ...t.run!, isLoadingMore: true } : EMPTY_RUN }));
-    const r = await runApi({ plan: result.plan, ...(more && { cursor: more.cursor, block: more.block }) });
+    const r = await runApi(net, { plan: result.plan, ...(more && { cursor: more.cursor, block: more.block }) });
     if (!r.ok) {
       update(id, (t) => ({ run: { ...(t.run ?? EMPTY_RUN), status: "failed", failure: { kind: r.kind, message: r.message }, isLoadingMore: false } }));
       setAnnouncement(r.kind === "timeout" ? r.message : "The query failed.");
@@ -57,7 +70,7 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, engin
       };
     });
     if (!more) setAnnouncement(`${r.rows.length}${r.cursor ? " or more" : ""} results.`);
-  }, [update]);
+  }, [update, limitsOf, net]);
 
   /** A new question starts fresh; a follow-up (the box under the results) narrows the last answer. */
   const ask = useCallback(async (question: string, isFollowUp = false, inScope = scope) => {
@@ -67,11 +80,11 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, engin
     const id = nextId.current++;
     const previous = [...turns].reverse().find((t) => t.result)?.result?.plan ?? null;
     setTurns((ts) => [...ts, { id, question: q, result: null, failure: null, run: null }]);
-    let r = await askApi({ question: q, scope: inScope, previous: isFollowUp ? previous : null });
+    let r = await askApi(net, { question: q, scope: inScope, previous: isFollowUp ? previous : null });
     // Typed into the top box, a follow-up such as "only for insurer hdfc-ergo" names no dataset and makes
     // no sense alone. Before giving up, read it as a follow-up to the answer on screen.
     if (!r.ok && r.kind === "not-understood" && !isFollowUp && previous) {
-      const asFollowUp = await askApi({ question: q, scope: inScope, previous });
+      const asFollowUp = await askApi(net, { question: q, scope: inScope, previous });
       if (asFollowUp.ok) r = asFollowUp;
     }
     if (!r.ok) {
@@ -97,8 +110,8 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, engin
 
   const started = useRef(false);
   useEffect(() => {
-    if (initialQuestion && !started.current) { started.current = true; void ask(initialQuestion); }
-  }, [initialQuestion, ask]);
+    if (initialQuestion && !isPending && !started.current) { started.current = true; void ask(initialQuestion); }
+  }, [initialQuestion, isPending, ask]);
 
   return (
     <div className="space-y-8">
@@ -126,6 +139,12 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, engin
           ArkivAgent turns your question into an Arkiv query using the catalogue's schema, then runs it live. You'll always see the query.
         </p>
       )}
+      {turns.length === 0 && isPending && initialQuestion && (
+        <div className="mx-auto flex max-w-[760px] flex-wrap items-center gap-3 rounded-md p-4 tint-info">
+          <p className="min-w-0 flex-1 text-text-secondary">You asked on {other.name}: <span className="text-text-primary">“{initialQuestion}”</span>. Those results were cleared.</p>
+          <button type="button" onClick={() => void ask(initialQuestion)} className="h-9 rounded-md bg-accent px-4 font-medium text-on-accent">Ask again on {name}</button>
+        </div>
+      )}
       {turns.length === 0 && <div className="mx-auto max-w-[760px]"><AskSteps engine={engine === "claude" ? "claude" : "rules"} at={1} /></div>}
 
       {/* One question on screen at a time: the latest, with its answer. Earlier ones stay in memory so a
@@ -139,7 +158,7 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, engin
             <p className="caption text-text-tertiary">You asked: <span className="text-text-secondary">“{t.question}”</span></p>
             {!t.result && !t.failure && <InterpretingCard />}
             {t.failure && <NotUnderstood failure={t.failure} onAsk={ask} />}
-            {t.result && <InterpretationCard result={t.result} onEdit={(p, n) => edit(t, p, n)} isBusy={isBusy} />}
+            {t.result && <InterpretationCard result={t.result} onEdit={(p, n) => edit(t, p, n)} isBusy={isBusy} limits={limitsOf(t.result)} onAskOther={() => askOn(t.question)} otherName={other.name} />}
             {t.result && t.run && (
               <Results result={t.result} run={t.run}
                 onLoadMore={() => t.run?.cursor && t.run.block && void run(t.id, t.result!, { cursor: t.run.cursor, block: t.run.block })}

@@ -9,6 +9,7 @@ export default defineConfig({
   testDir: "e2e",
   testMatch: /.*\.e2e\.ts/,
   timeout: 30_000,
-  use: { baseURL: `http://localhost:${port}`, colorScheme: "dark", reducedMotion: "reduce" },
+  // Real Chrome with its sandbox on, not the bundled Chromium (agent-kit webapp-testing rule).
+  use: { baseURL: `http://localhost:${port}`, colorScheme: "dark", reducedMotion: "reduce", channel: "chrome", launchOptions: { chromiumSandbox: true } },
   webServer: { command: "pnpm start", url: `http://127.0.0.1:${port}/catalogue`, env: { PORT: String(port) }, reuseExistingServer: process.env.E2E_REUSE_SERVER === "1", timeout: 60_000 },
 });

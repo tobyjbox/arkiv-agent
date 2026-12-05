@@ -1,4 +1,4 @@
-import { readDescriptionRows, writeDescription } from "@arkiv-agent/db";
+import { activeNetwork, readDescriptionRows, writeDescription } from "@arkiv-agent/db";
 import { type Description, type DescribeClient, describeDataset, hasApiKey, SAMPLE_COUNT, schemaHash } from "./describe.ts";
 import { getDataset, recentRecords } from "./detail.ts";
 
@@ -59,7 +59,9 @@ export function getOrCreateDescription(id: string, client?: DescribeClient, { al
   if (!allowNew) return Promise.resolve(cached ? { status: "ready", description: cached } : { status: "skipped" });
   if (backoff.isWaiting(id, hash)) return Promise.resolve(cached ? { status: "ready", description: cached } : { status: "failed" });
 
-  const pending = inFlight.get(id) ?? (async (): Promise<DescriptionState> => {
+  // Dataset ids are hashes of the grouping key, so the same id can exist on both networks.
+  const flightKey = `${activeNetwork()}:${id}`;
+  const pending = inFlight.get(flightKey) ?? (async (): Promise<DescriptionState> => {
     try {
       const description = await describeDataset(detail.dataset, recentRecords(id, SAMPLE_COUNT), client);
       if (!description) {
@@ -74,9 +76,9 @@ export function getOrCreateDescription(id: string, client?: DescribeClient, { al
       backoff.failed(id, hash);
       return { status: "failed" };
     } finally {
-      inFlight.delete(id);
+      inFlight.delete(flightKey);
     }
   })();
-  inFlight.set(id, pending);
+  inFlight.set(flightKey, pending);
   return pending;
 }

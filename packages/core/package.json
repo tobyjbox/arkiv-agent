@@ -2,7 +2,7 @@
   "name": "@arkiv-agent/core",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": { ".": "./src/index.ts", "./network": "./src/network.ts" },
   "scripts": {
     "build": "tsc -p .",
     "typecheck": "tsc -p ."

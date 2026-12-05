@@ -8,36 +8,48 @@ import { estimatedSpend } from "@arkiv-agent/cost";
 import { formatCount } from "../../lib/format";
 import { AboutInfo } from "../../components/ui/about-info";
 import { glm } from "../../lib/glm";
-import { isIndexReady } from "../../lib/db";
+import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
+import { historyStatus } from "../../lib/history-status";
+import { NETWORKS } from "../../lib/network";
+import { blockExplorer, dataExplorerActivity } from "../../lib/network-links";
+import { HistoryBanner } from "../../components/shell/history-banner";
+import { NotOnNetwork } from "../../components/shell/not-on-network";
 import { ResultsPending } from "../../components/ui/results-pending";
+import { titled } from "../../lib/metadata";
+import { NetAnchor } from "../../components/shell/network-context";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Insights · ArkivAgent" };
+export const generateMetadata = () => titled("Insights");
 
-const delta = (now: number, before: number | undefined, period: number) => {
-  if (before === undefined) return "first period on Tiramisu";
+const delta = (now: number, before: number | undefined, period: number, network: string) => {
+  if (before === undefined) return `first period on ${network}`;
   if (before === 0) return now ? `new vs previous ${period} d` : `same as previous ${period} d`;
   const pct = Math.round(((now - before) / before) * 100);
   return `${pct > 0 ? "+" : ""}${pct}% vs previous ${period} d`;
 };
 
-export default async function PulsePage({ searchParams }: { searchParams: Promise<{ period?: string; load?: string }> }) {
-  if (!isIndexReady()) return null;
+async function renderPulsePage({ searchParams }: { searchParams: Promise<{ period?: string; load?: string }> }) {
+  if (!(await isIndexReady())) return null;
   const params = await searchParams;
   const period = (PERIODS as readonly number[]).includes(Number(params.period)) ? (Number(params.period) as Period) : 30;
   const includeLoad = params.load === "1";
+  const network = await pageNetwork();
+  const name = NETWORKS[network].name;
+  const isLoading = historyStatus(network).state === "loading";
+  const dataExplorer = dataExplorerActivity(network);
   const p = getPulse({ period, includeLoad });
   if (!p) return <ResultsPending title="Insights" />;
   const spend = estimatedSpend(period, includeLoad);
   const days = p.days.map((d) => ({ ...d, day: dayLabel(d.day) }));
   const opensIn = (c: (typeof p.cohorts)[number]) =>
     Object.fromEntries((Object.keys(WINDOWS) as (keyof typeof WINDOWS)[]).map((k) => [k, c.retention[k].reached ? null : Math.max(1, Math.min(...c.projects.map((x) => x.day0 + WINDOWS[k][1] + 1 - p.today)))])) as CohortView["opensIn"];
-  const cohorts: CohortView[] = [...p.events, ...p.cohorts].map((c) => ({ id: c.id, label: c.label, source: c.source, projects: c.projects, retention: c.retention, opensIn: opensIn(c) }));
+  const events = network === "tiramisu" ? p.events : [];
+  const cohorts: CohortView[] = [...events, ...p.cohorts].map((c) => ({ id: c.id, label: c.label, source: c.source, projects: c.projects, retention: c.retention, opensIn: opensIn(c) }));
   const tiles = [
     { label: "Active wallets", value: p.totals.wallets, before: p.previous?.wallets, series: p.days.map((d) => d.wallets), tooltip: "Wallets that created or updated a record in the period." },
     { label: "Active projects", value: p.totals.projects, before: p.previous?.projects, series: p.days.map((d) => d.projects), tooltip: "Projects with a project label (app, project…) that wrote in the period. Wallets without a label count under Active wallets only." },
     { label: "Writes", value: p.totals.writes, before: p.previous?.writes, series: p.days.map((d) => d.writes), tooltip: "Creates plus updates, from the ArkivAgent index." },
-    { label: "New projects", value: p.totals.newProjects, before: p.previous?.newProjects, series: p.days.map((d) => d.newProjects), tooltip: "Labelled projects whose first write on Tiramisu fell in the period." },
+    { label: "New projects", value: p.totals.newProjects, before: p.previous?.newProjects, series: p.days.map((d) => d.newProjects), tooltip: `Labelled projects whose first write on ${name} fell in the period.` },
   ];
 
   return (
@@ -49,14 +61,19 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
           <p className="text-text-secondary">Who is building on Arkiv, and who keeps building.</p>
           <p className="caption text-text-tertiary">
             Raw activity:{" "}
-            <a href="https://data.arkiv.network/activity?chain=tiramisu" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-text-primary hover:underline">Arkiv data explorer</a>
-            {" · "}
-            <a href="https://tiramisu.explorer.arkiv.network/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-text-primary hover:underline">Tiramisu block explorer</a>{" "}
+            {dataExplorer && (
+              <>
+                <a href={dataExplorer} target="_blank" rel="noreferrer" aria-label={`Arkiv data explorer (${name})`} className="underline-offset-2 hover:text-text-primary hover:underline">Arkiv data explorer</a>
+                {" · "}
+              </>
+            )}
+            <a href={blockExplorer(network)} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-text-primary hover:underline">{name} block explorer</a>{" "}
             <AboutInfo />
           </p>
         </div>
         <PulseControls period={period} includeLoad={includeLoad} loadWallets={p.loadWallets} />
       </header>
+      <HistoryBanner />
 
       <p className="caption text-text-tertiary">No weekly summary yet.{process.env.ANTHROPIC_API_KEY ? "" : " (A weekly AI summary needs ANTHROPIC_API_KEY.)"}</p>
 
@@ -65,21 +82,23 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
           <div key={t.label} className="rounded-md bg-surface p-5" title={t.tooltip}>
             <div className="label text-text-tertiary">{t.label}</div>
             <div className="stat mt-1">{formatCount(t.value)}</div>
-            <div className={`caption mt-1 ${t.before !== undefined && t.value > t.before ? "text-live" : "text-text-secondary"}`}>{delta(t.value, t.before, period)}</div>
+            <div className={`caption mt-1 ${t.before !== undefined && t.value > t.before ? "text-live" : "text-text-secondary"}`}>{delta(t.value, t.before, period, name)}{isLoading ? " · so far" : ""}</div>
             <Sparkline points={t.series} height={28} className="mt-2 text-accent" />
           </div>
         ))}
-        <a href="/financials" className="rounded-md bg-surface p-5 hover:bg-raised" title="Estimated from the fee model and each write's payload size; see Cost for the model and its error.">
+        <NetAnchor href="/financials" className="rounded-md bg-surface p-5 hover:bg-raised" title="Estimated from the fee model and each write's payload size; see Cost for the model and its error.">
           <div className="label text-text-tertiary">GLM spent (est.)</div>
           <div className="stat mt-1">{spend ? glm(spend.glm) : "—"}</div>
           <div className="caption mt-1 text-text-secondary">{spend ? `range ${glm(spend.low)} to ${glm(spend.high)}` : "needs sampled fees (pnpm fees)"}</div>
-        </a>
+        </NetAnchor>
       </section>
       {includeLoad && <p className="rounded-md px-4 py-2 caption tint-warn">Load generators included: {p.loadWallets} wallets that write thousands of records an hour dominate these totals.</p>}
 
       <section aria-labelledby="retention" className="space-y-3">
         <h2 id="retention" className="text-[20px] font-semibold">Retention</h2>
-        <Retention cohorts={cohorts} hasEvents={p.events.length > 0} />
+        {network !== "tiramisu" && <NotOnNetwork title={`Hackathon cohorts aren't tracked on ${name}.`} line="ArkivAgent has cohort data for Tiramisu only." to="tiramisu" toName={NETWORKS.tiramisu.name} anchor="retention" />}
+        {/* Off Tiramisu the notice above answers "where are the hackathon cohorts", not the event-list hint. */}
+        <Retention cohorts={cohorts} hasEvents={events.length > 0 || network !== "tiramisu"} />
       </section>
 
       <section aria-labelledby="activity" className="space-y-3">
@@ -105,7 +124,7 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
               {p.projects.map((a) => (
                 <tr key={a.project} className="border-b border-border-subtle last:border-0">
                   <td className="max-w-[28ch] truncate px-4 py-2">
-                    {a.isLabel ? <a href={`/catalogue?q=${encodeURIComponent(a.project)}`} className="font-mono text-[13px] hover:underline">{a.project}</a>
+                    {a.isLabel ? <NetAnchor href={`/catalogue?q=${encodeURIComponent(a.project)}`} className="font-mono text-[13px] hover:underline">{a.project}</NetAnchor>
                       : <span className="font-mono text-[13px] text-text-secondary" title="A wallet without a project label">{`${a.project.slice(0, 8)}…${a.project.slice(-4)}`}</span>}
                   </td>
                   <td className="px-3 py-2 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(a.writes)}</td>
@@ -119,7 +138,12 @@ export default async function PulsePage({ searchParams }: { searchParams: Promis
           </table>
         </div>
       </section>
-      <p className="caption text-text-tertiary">From the ArkivAgent index of Tiramisu since {dayLabel(p.firstDay)}, days in UTC. Projects are named by their records' project label; a wallet's records count for the label it uses most.</p>
+      <p className="caption text-text-tertiary">From the ArkivAgent index of {name} since {dayLabel(p.firstDay)}, days in UTC. Projects are named by their records' project label; a wallet's records count for the label it uses most.</p>
     </div>
   );
+}
+
+/** Every index read in the page runs on the network its URL names (T04 index per network). */
+export default async function PulsePage(props: { searchParams: Promise<{ period?: string; load?: string }> }) {
+  return onPageIndex(() => renderPulsePage(props));
 }

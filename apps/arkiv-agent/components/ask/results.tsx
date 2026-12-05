@@ -60,9 +60,11 @@ export function Results({ result, run, onLoadMore, onRetry, onRemove }: {
             </button>
           ))}
         </div>
-        <a href={result.explorerUrl} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1.5 px-2 py-2 caption text-info hover:underline">
-          Open in Data Explorer <ExternalLink size={13} aria-hidden /><span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        {result.explorerUrl && (
+          <a href={result.explorerUrl} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1.5 px-2 py-2 caption text-info hover:underline">
+            Open in Data Explorer <ExternalLink size={13} aria-hidden /><span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
       </div>
 
       {tab === "query" && <Code text={result.query} label="Copy query" />}

@@ -139,7 +139,7 @@ export function aggregatePulse(input: PulseInput): PulseData {
       id: `week-${dayLabel(week)}`,
       label: `Started ${dayLabel(week)} to ${dayLabel(Math.min(week + 6, today))}`,
       startDay: week,
-      source: "ArkivAgent index: labelled projects grouped by the week of their first write on Tiramisu",
+      source: "ArkivAgent index: labelled projects grouped by the week of their first write on this network",
       projects,
       retention: retention(projects, today),
     };

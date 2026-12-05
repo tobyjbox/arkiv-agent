@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useNetHref } from "../shell/network-context";
 
 /** Period and load-generator filter, both in the URL. The filter stays in plain sight (design/05). */
 export function PulseControls({ period, includeLoad, loadWallets }: { period: number; includeLoad: boolean; loadWallets: number }) {
+  const net = useNetHref();
   const router = useRouter();
-  const href = (p: number, load: boolean) => `/insights?period=${p}${load ? "&load=1" : ""}`;
+  const href = (p: number, load: boolean) => net(`/insights?period=${p}${load ? "&load=1" : ""}`);
   return (
     <div className="flex flex-wrap items-center gap-4">
       <div role="group" aria-label="Period" className="flex rounded-md border border-border-default p-0.5">

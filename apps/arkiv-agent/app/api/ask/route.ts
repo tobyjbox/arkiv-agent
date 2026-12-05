@@ -1,7 +1,8 @@
 import { AskPlanSchema, hasAskKey, interpretQuestion } from "@arkiv-agent/ask";
 import { z } from "zod";
 import { askContext, askExamples, brief, explorerUrl } from "../../../lib/ask";
-import { indexNotReady } from "../../../lib/db";
+import { indexNotReady, onRequestIndex } from "../../../lib/db";
+import { apiNetwork } from "../../../lib/network";
 import { createRateLimit, refuseCrossSite } from "../../../lib/guard";
 import { json } from "../../../lib/json";
 
@@ -17,15 +18,20 @@ const Body = z.object({
 const takeClaudeCall = createRateLimit(20);
 
 /** Question → interpretation (no chain read yet), so the screen can show it before results arrive. */
-export async function POST(request: Request) {
-  const refused = refuseCrossSite(request) ?? indexNotReady();
+async function handlePOST(request: Request) {
+  const refused = refuseCrossSite(request) ?? indexNotReady(request);
   if (refused) return refused;
   if (hasAskKey() && !takeClaudeCall()) return Response.json({ error: "Too many questions this minute. Try again shortly." }, { status: 429 });
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Expected { question, scope?, previous? }." }, { status: 400 });
+  const net = apiNetwork(request);
+  if ("error" in net) return net.error;
   const ctx = askContext(body.data.scope ?? null, body.data.previous ?? null);
   const r = await interpretQuestion(body.data.question, ctx);
   if (!r.ok) return Response.json({ ...r, examples: askExamples(ctx).slice(0, 2) });
   const d = ctx.datasets.find((x) => x.id === r.plan.datasetId);
-  return json(request, { ...r, dataset: d ? brief(d) : null, explorerUrl: explorerUrl(r.query) });
+  return json(request, { ...r, dataset: d ? brief(d) : null, explorerUrl: explorerUrl(net.id, r.query) });
 }
+
+/** Scoped to the network the request names (T04 index per network). */
+export const POST = onRequestIndex(handlePOST);

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CopyButton } from "../ui/copy-button";
 
 /** "Read this dataset": TypeScript and the raw query string, each copyable. */
-export function SdkSnippet({ typescript, query }: { typescript: string; query: string }) {
+export function SdkSnippet({ typescript, query, caption }: { typescript: string; query: string; caption?: string }) {
   const [tab, setTab] = useState<"ts" | "query">("ts");
   const text = tab === "ts" ? typescript : query;
   return (
@@ -20,7 +20,8 @@ export function SdkSnippet({ typescript, query }: { typescript: string; query: s
               </button>
             ))}
           </div>
-          <CopyButton value={text} label="Copy code" className="ml-auto" />
+          {caption && <span className="ml-auto caption text-text-tertiary">{caption}</span>}
+          <CopyButton value={text} label="Copy code" className={caption ? "ml-2" : "ml-auto"} />
         </div>
         <pre className="overflow-x-auto p-4 mono-sm text-text-primary"><code>{text}</code></pre>
       </div>
