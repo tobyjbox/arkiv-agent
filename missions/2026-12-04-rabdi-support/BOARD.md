@@ -1,4 +1,4 @@
-**Mission progress:** 22 tasks — 15 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18) · 3 accepted (T06, T07, T10) · 2 in progress (T17, T20) · 2 ready (T21, T22) · updated 2026-12-05T11:11:03Z
+**Mission progress:** 22 tasks — 15 merged (T01, T02, T03, T04, T05, T08, T09, T11, T12, T13, T14, T15, T16, T19, T18) · 4 accepted (T06, T07, T10, T22) · 2 in progress (T17, T20) · 1 ready (T21) · updated 2026-12-05T11:12:09Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-04T16:35:24Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -24,4 +24,4 @@
 | T19 | CLI network flags and hints (QA Q1, Q2, Q5, Q6) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:08:52Z |
 | T20 | Switcher focus and 375 px menu (QA Q3, Q4) | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-extra | — | 2026-12-05T11:11:46Z |
 | T21 | Rabdi Ask paging, 429, unreachable (QA Q7-Q9) | coder2 | fast | ready | — | — | — | 2026-12-05T11:11:03Z |
-| T22 | Spike: Mumbai DevConn cohort on Rabdi | qa | fast | ready | — | — | — | 2026-12-05T11:09:30Z |
+| T22 | Spike: Mumbai DevConn cohort on Rabdi | qa | fast | accepted | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-05T11:12:09Z |
