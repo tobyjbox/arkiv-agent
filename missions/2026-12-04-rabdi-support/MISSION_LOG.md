@@ -124,3 +124,6 @@
 - 2026-12-05T11:08:52Z HANDOFF T19@fd3ecf2 dispatched: none eligible (no dependents)
 - 2026-12-05T11:09:30Z INBOX A21 accepted: T17 option A; T17 blocked -> in-progress.
 - 2026-12-05T11:09:30Z INBOX A22 accepted: T22 spike (QA) Mumbai DevConn cohort on Rabdi.
+- 2026-12-05T11:09:30Z NUDGE T17 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
+- 2026-12-05T11:09:30Z NUDGE T22 -> arkiv-agent_QA_claude-code_opus-5.5-low queued (watcher live)
+- 2026-12-05T11:09:30Z DISPATCH T22 -> arkiv-agent_QA_claude-code_opus-5.5-low. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Read-only.
