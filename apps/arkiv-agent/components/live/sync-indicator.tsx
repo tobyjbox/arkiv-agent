@@ -42,11 +42,10 @@ export function SyncIndicator() {
         </span>
       ) : isLoading ? (
         // Above "behind" in priority (design/08 §2): static warn dot, real cursor percentage. Pace (A17) only
-        // once measured, and only where it fits: time left from lg, throughput from xl, the rest in the tooltip.
+        // once measured, and only where the top bar has room (xl); the finish time stays in the tooltip.
         <span className="text-warn">
           <span aria-hidden className="sm:hidden">{historyText.short}</span>
-          <span aria-hidden className="hidden sm:inline lg:hidden">{historyText.long}</span>
-          <span aria-hidden className="hidden lg:inline xl:hidden">{historyText.eta}</span>
+          <span aria-hidden className="hidden sm:inline xl:hidden">{historyText.long}</span>
           <span aria-hidden className="hidden xl:inline">{historyText.pace}</span>
           <span className="sr-only">{historyText.full}</span>
         </span>

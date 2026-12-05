@@ -18,7 +18,7 @@ export const historyPercent = (h: HistoryView) => Math.floor(h.percent ?? 0);
 
 /**
  * Sync indicator text while history loads: "History loading · 54%", short "History 54%" at 375 px. With a
- * measured pace (A17), `eta` and `pace` add the time left and the throughput for wider screens, and
+ * measured pace (A17), `pace` adds the throughput and time left where the top bar has room, and
  * `full` says everything, finish time included, for the tooltip and the accessible name.
  */
 export function historySyncText(h: HistoryView, pace: HistoryPace = NO_PACE) {
@@ -26,7 +26,7 @@ export function historySyncText(h: HistoryView, pace: HistoryPace = NO_PACE) {
   const join = (...parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
   return {
     long, short: `History ${historyPercent(h)}%`,
-    eta: join(long, pace.eta), pace: join(long, pace.throughput, pace.eta),
+    pace: join(long, pace.throughput, pace.eta),
     full: join(long, pace.throughput, pace.eta, pace.finish && `finishes around ${pace.finish}`),
   };
 }
