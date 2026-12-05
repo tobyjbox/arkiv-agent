@@ -31,5 +31,6 @@
   C. Add a phone palette trigger (search icon) to row 1 below md, so the palette's theme commands are reachable. Same row 1 space problem as the theme button; likely needs B-style placement.
   D. Accept that phones below 400 px can't change the theme (dark default; 400 px and wider unchanged).
   Recommendation: A (keeps a findable route on phones, removes the duplicate wherever the header button shows). Next action: Orchestrator.
+- 2026-12-05T10:57Z notify intent: T17 + blocker evidence 9e7c40e02e517b05f1b7297cbeeeacef1f3e4dc5 + blocked. Recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread verified), route ak-nudge.sh send --kind blocked, board b269f8b. Attempt state: pending.
 
 ## Handoff
