@@ -34,4 +34,6 @@
 - 2026-12-05T10:57Z notify intent: T17 + blocker evidence 9e7c40e02e517b05f1b7297cbeeeacef1f3e4dc5 + blocked. Recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread verified), route ak-nudge.sh send --kind blocked, board b269f8b. Attempt state: pending.
 - 2026-12-05T10:57Z notify result: queued (watcher live), ak-nudge message 8254CFA9-A8DB-4485-A017-A75D1FD11CAE. Not delivered or acknowledged; pickup also via board scan.
 
+- 2026-12-05T11:12Z resumed per A21 (option A). 9495b53: ThemeFooter restored from the T17 base, hidden from 400 px; e2e check 7 uses footer + ⌘K at 375; a new 400 px test asserts no footer row; check 8 has no footer step; design/09 cites A19, A21. Remaining: gate (unit, typecheck, build, e2e; worktree has no data/ yet), progress 2/3, handoff. Parked for a context respawn, not done.
+
 ## Handoff
