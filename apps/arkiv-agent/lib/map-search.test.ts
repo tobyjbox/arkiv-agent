@@ -51,6 +51,16 @@ describe("searchMap", () => {
   it("finds nothing for a string on no node", () => {
     expect(searchMap(NODES, "zzz").total).toEqual({ projects: 0, datasets: 0 });
   });
+
+  it("finds full project keys and still displays the readable map text", () => {
+    const uuid = "7a001269-ebe0-4a8f-9916-47fe190671b5";
+    const wallet = "0x532c4f00000000000000000000000000000b047";
+    const nodes = [P(`label:${uuid}`, "7a00…71b5"), { ...P(`creator:${wallet}`, "Lookout"), inferred: true }, D("d:1", "Alerts", `creator:${wallet}`)];
+    expect(searchMap(nodes, uuid.toUpperCase()).projects[0]).toMatchObject({ id: `label:${uuid}`, label: "7a00…71b5", at: [0, 0] });
+    const result = searchMap(nodes, wallet);
+    expect(result.projects[0]).toMatchObject({ id: `creator:${wallet}`, label: "Lookout", at: [0, 0], isInferred: true });
+    expect(result.datasets[0]).toMatchObject({ id: "d:1", label: "Alerts", project: "Lookout", at: [0, 0] });
+  });
 });
 
 describe("describeResults", () => {

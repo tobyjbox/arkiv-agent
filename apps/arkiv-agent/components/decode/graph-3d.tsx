@@ -1,7 +1,9 @@
 "use client";
 
+import { isReadableLabel } from "@arkiv-agent/catalogue/infer-name";
 import type { GraphLink, GraphNode } from "@arkiv-agent/decode";
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { mapProjectKey } from "../../lib/map-search";
 import { IntroHud, type IntroStep } from "./intro-hud";
 import type { CloudRecord } from "./records-cloud";
 import { ARCHETYPE_COLOR, BROKEN_COLOR, escapeHtml, flagColor, LINK_KINDS, MEMBER_COLOR } from "./palette";
@@ -75,7 +77,10 @@ export function Graph3D({ nodes, links, colorBy, selected, onSelect, api, onApiR
             // The centre ball is the project as a whole, not a dataset of its own: say so, with what it adds up.
             const datasets = node.kind === "project" ? ((graph.current?.graphData().nodes ?? []) as Node[]).filter((d) => d.kind === "dataset" && d.project === node.id).length : 0;
             const what = node.kind === "project" ? `the whole project · ${datasets} dataset${datasets === 1 ? "" : "s"} · ${node.live.toLocaleString("en")} live records in all` : `dataset · ${node.live.toLocaleString("en")} live records`;
-            return `<div style="font:12px/16px var(--font-sans);background:#1b2232;border:1px solid #2a3447;border-radius:6px;padding:4px 8px;color:#e8ecf4">${escapeHtml(plain(node))}<span style="color:#8590a6"> · ${what}</span></div>`;
+            const project = node.kind === "project" ? ` data-project-id="${escapeHtml(node.id)}"` : "";
+            const key = node.kind === "project" ? (mapProjectKey(node.id) ?? node.id) : null;
+            const raw = key && !isReadableLabel(key) ? `<div style="color:#8590a6;overflow-wrap:anywhere">Key ${escapeHtml(key)}</div>` : "";
+            return `<div${project} style="font:12px/16px var(--font-sans);background:#1b2232;border:1px solid #2a3447;border-radius:6px;padding:4px 8px;color:#e8ecf4">${escapeHtml(plain(node))}<span style="color:#8590a6"> · ${what}</span>${raw}</div>`;
           })
           .linkColor((l: object) => { const link = l as Link; return link.kind === "member" ? MEMBER_COLOR : link.kind === "ref" && link.broken * 2 > link.count ? BROKEN_COLOR : (LINK_COLOR[link.kind] ?? MEMBER_COLOR); })
           .linkOpacity(0.42)

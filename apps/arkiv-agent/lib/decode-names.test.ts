@@ -27,7 +27,7 @@ describe("Decode project names (T34, design/10)", () => {
   });
 
   it("marks inferred hubs on the map, with no wallet suffix even on a clash (A37), and leaves the rest as they were", () => {
-    const out = namedNodes([node("creator:0x532c4f00b047", "project", "0x532c4f…"), node("creator:0xea30aa00bb2c", "project", "0xea30aa…"), node("label:kinetic", "project", "kinetic"), node("lookout.v0.alert", "dataset", "lookout.v0.alert", "creator:0x532c4f00b047")], names);
+    const out = namedNodes([node("creator:0x532c4f00b047", "project", "0x532c4f…"), node("creator:0xea30aa00bb2c", "project", "0xea30aa…"), node("label:kinetic", "project", "kinetic"), node("lookout.v0.alert", "dataset", "lookout.v0.alert", "creator:0x532c4f00b047")], projects);
     expect(out.map((n) => [n.label, n.inferred ?? false])).toEqual([["Lookout", true], ["Kinetic", true], ["kinetic", false], ["lookout.v0.alert", false]]);
   });
 
@@ -35,6 +35,43 @@ describe("Decode project names (T34, design/10)", () => {
     expect(decodeText(names, "creator:0x532c4f00b047", "x")).toBe("≈ Lookout");
     expect(decodeText(names, "label:kinetic", "x")).toBe("kinetic");
     expect(decodeText(names, "nope", "fallback")).toBe("fallback");
+  });
+});
+
+describe("universe map label fallbacks (A40)", () => {
+  const uuid = "7a001269-ebe0-4a8f-9916-47fe190671b5";
+  const wallet = "0x532c4f00000000000000000000000000000b047";
+  const weak = guess("Lookout", "lookout", 0, 0.4);
+  const strong = guess("Lookout", "lookout", 0, 0.5);
+  const cases = [
+    { label: "kinetic-v2", isLabel: true, inferred: strong, text: "kinetic-v2", marked: false },
+    { label: uuid, isLabel: true, inferred: strong, text: "Lookout", marked: true },
+    { label: uuid, isLabel: true, inferred: weak, text: "Lookout", marked: true },
+    { label: wallet, isLabel: false, inferred: weak, text: "Lookout", marked: true },
+    { label: uuid, isLabel: true, text: "7a00…71b5", marked: false },
+    { label: wallet, isLabel: false, text: "0x53…b047", marked: false },
+    { label: "abcdeffedcba", isLabel: true, text: "abcd…dcba", marked: false },
+    { label: "0x123456", isLabel: true, text: "0x1…3456", marked: false },
+    { label: uuid, isLabel: true, inferred: guess(wallet, "raw-id"), text: "7a00…71b5", marked: false },
+  ];
+
+  it.each(cases)("uses $text for $label, with inferred marker $marked", ({ label, isLabel, inferred, text, marked }) => {
+    const id = `${isLabel ? "label" : "creator"}:${label}`;
+    const [hub] = namedNodes([node(id, "project", label)], [{ id, label, isLabel, ...(inferred && { inferred }) }]);
+    expect(hub).toMatchObject({ id, project: id, label: text });
+    expect(!!hub?.inferred).toBe(marked);
+  });
+
+  it("only shows weak guesses on the map", () => {
+    const id = `label:${uuid}`;
+    const project = { id, label: uuid, isLabel: true, inferred: weak };
+    expect(decodeNames([project]).get(id)).toMatchObject({ kind: "label", text: uuid });
+    expect(namedNodes([node(id, "project", uuid)], [project])[0]).toMatchObject({ label: "Lookout", inferred: true });
+  });
+
+  it("shortens project keys when attribution metadata is unavailable", () => {
+    const nodes = [node(`label:${uuid}`, "project", uuid), node(`creator:${wallet}`, "project", "0x532c4f…"), node("legacy", "project", uuid)];
+    expect(namedNodes(nodes, []).map((hub) => hub.label)).toEqual(["7a00…71b5", "0x53…b047", "7a00…71b5"]);
   });
 });
 

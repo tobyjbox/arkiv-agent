@@ -55,9 +55,9 @@ export function DecodeView({ decode }: { decode: Decode }) {
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [isFull]);
   const s = decode.summary;
-  // How each project is named (design/10): labels, inferred names (marked) and wallets, one rule for every part.
+  // A40 allows weak names on the map while the picker, pane and patterns retain the catalogue names.
   const names = useMemo(() => decodeNames(decode.projects), [decode]);
-  const nodes = useMemo(() => namedNodes(decode.nodes, names), [decode, names]);
+  const nodes = useMemo(() => namedNodes(decode.nodes, decode.projects), [decode]);
   const sync = useSyncState();
   // "behind": the indexer is running and working through blocks it missed, so the map is still moving.
   const isLive = sync !== "stale" && sync !== "offline";
