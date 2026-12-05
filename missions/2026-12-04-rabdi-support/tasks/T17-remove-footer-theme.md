@@ -22,6 +22,9 @@
 - [ ] Any Arkiv friction, gap or suggestion found is appended to `arkiv/arkiv-feedback.md` (A07; format in that file)
 - [ ] do not write session IDs (local_*), emails or home paths into task files or commits; use <session>
 
+## Amendments
+- 2026-12-05T11:09:30Z A21 (owner): option A. Keep the footer theme row on phones only (below 400 px); remove it at 400 px and up, where the header theme button shows. Update e2e checks 7 and 8 and design/09 to match.
+
 ## Progress log
 
 ## Handoff
