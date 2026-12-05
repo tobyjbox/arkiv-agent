@@ -209,3 +209,5 @@
 - 2026-12-05T19:14:53Z HANDOFF T34 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board 0bf3d33).
 - 2026-12-05T19:15:16Z INBOX A33 adjudicated (amend): owner: build 'Previously shown as'. T37 added (Coder, fast) -> draft, deps T34, T35.
 - 2026-12-05T19:20:35Z HANDOFF T35@48e6ccc detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med (board flip 02ba047 on local main, own row only); handoff feat/name-inferred-pulse:tasks/T35-name-inferred-pulse.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T19:21:19Z HANDOFF T35@48e6ccc adjudicated: accepted; integrated 2e27b1e; row -> merged 2e27b1e. Gate on merged tree (clean temp worktree): vitest 814/814, typecheck, build green; no dependency changes; hygiene clean. Deviation accepted: names come from T32's catalogue result per wallet (one source), stored as an optional field in the JSON aggregates, no migration; Financials rows not browser-checked (no fee model locally).
+- 2026-12-05T19:21:19Z HANDOFF T35@48e6ccc dispatched: T37 waits on T34.
