@@ -10,7 +10,7 @@ const glmOf = (wei: string) => (Number(wei) / 1e18).toPrecision(4);
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[130px_minmax(0,1fr)] gap-3 border-t border-border-subtle py-1.5 first:border-t-0">
+    <div className="grid grid-cols-[minmax(96px,130px)_minmax(0,1fr)] gap-3 border-t border-border-subtle py-1.5 first:border-t-0">
       <dt className="caption text-text-tertiary">{label}</dt>
       <dd className="mono-sm break-all">{children}</dd>
     </div>
@@ -23,17 +23,19 @@ function Tx({ hash }: { hash: string }) {
 }
 
 /**
- * A window with everything the index holds about one record: the record, its attributes with types,
- * the transaction that created it, and later changes. Text from the chain is rendered as text.
+ * Everything the index holds about one record, in a panel beside the records table (A28): the record,
+ * its attributes with types, the transaction that created it, and later changes. Text from the chain
+ * is rendered as text. The panel takes the height it is given and scrolls inside it.
  */
-export function RecordDialog({ recordKey, onClose }: { recordKey: string; onClose: () => void }) {
+export function RecordSummary({ recordKey, onClose, className = "" }: { recordKey: string; onClose: () => void; className?: string }) {
   const net = useNetHref();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [data, setData] = useState<RecordDetail | null>(null);
   const [hasFailed, setFailed] = useState(false);
 
   useEffect(() => {
-    dialog.current?.showModal();
+    // Focus follows the summary, so a screen reader hears which record opened.
+    heading.current?.focus();
     const stop = new AbortController();
     fetch(net(`/api/records/${recordKey}`), { cache: "no-store", signal: stop.signal })
       .then((r) => (r.ok ? (r.json() as Promise<RecordDetail>) : Promise.reject(new Error(String(r.status)))))
@@ -43,16 +45,14 @@ export function RecordDialog({ recordKey, onClose }: { recordKey: string; onClos
   }, [recordKey]);
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Esc closes a modal dialog natively; the click is for the backdrop only.
-    <dialog ref={dialog} onClose={onClose} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-labelledby="record-title"
-      className="m-auto max-h-[86vh] w-[min(760px,calc(100vw-32px))] overflow-y-auto rounded-md border border-border-default bg-surface p-0 text-text-primary shadow-[0_24px_80px_rgba(0,0,0,0.7)] light:shadow-soft backdrop:bg-black/70 backdrop:backdrop-blur-sm">
-      <div className="space-y-5 p-6">
+    <section aria-labelledby="record-title" className={`overflow-y-auto rounded-sm border border-border-subtle bg-raised/40 text-text-primary ${className}`}>
+      <div className="space-y-5 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="record-title" className="text-[16px] font-semibold">Record</h2>
+            <h2 id="record-title" ref={heading} tabIndex={-1} className="text-[15px] font-semibold outline-none">Record summary</h2>
             <p className="mono-sm break-all text-text-secondary">{recordKey}</p>
           </div>
-          <button type="button" onClick={() => dialog.current?.close()} className="caption shrink-0 rounded-full border border-border-default px-3 py-1 text-text-secondary hover:text-text-primary">Close</button>
+          <button type="button" onClick={onClose} aria-label="Close the record summary" className="caption shrink-0 rounded-full border border-border-default px-3 py-1 text-text-secondary hover:text-text-primary">Close</button>
         </div>
         {hasFailed ? <p className="text-text-secondary">This record could not be read from the index.</p> : !data ? <p className="text-text-secondary" aria-busy="true">Reading the record…</p> : (
           <>
@@ -103,6 +103,6 @@ export function RecordDialog({ recordKey, onClose }: { recordKey: string; onClos
           </>
         )}
       </div>
-    </dialog>
+    </section>
   );
 }

@@ -46,7 +46,8 @@ export function DecodeView({ decode }: { decode: Decode }) {
   const [isFull, setFull] = useState(false);
   useEffect(() => {
     if (!isFull) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    // An Escape something inside already handled (the record summary closing) is not for full screen.
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) setFull(false); };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };

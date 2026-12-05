@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { formatCount, middle } from "../../lib/format";
-import { RecordDialog } from "./record-dialog";
+import { RecordSummary } from "./record-summary";
 import { NetAnchor, useNetHref } from "../shell/network-context";
 
 type Row = { key: string; createdAtBlock: number; attributes: { name: string; value: string }[] };
@@ -22,8 +22,20 @@ export function DatasetRecords({ id, live }: { id: string; live: number }) {
   const net = useNetHref();
   const [data, setData] = useState<Loaded | null>(null);
   const [hasFailed, setFailed] = useState(false);
-  // The record whose full detail is open in a window.
+  // The record whose summary is open in the panel beside the table (A28), and the row to hand focus
+  // back to once it closes.
   const [open, setOpen] = useState<string | null>(null);
+  const table = useRef<HTMLDivElement>(null);
+  const returnTo = useRef<string | null>(null);
+  const close = () => { returnTo.current = open; setOpen(null); };
+  useEffect(() => {
+    if (open !== null || returnTo.current === null) return;
+    const key = returnTo.current;
+    returnTo.current = null;
+    table.current?.querySelector<HTMLButtonElement>(`tr[data-key="${CSS.escape(key)}"] button`)?.focus();
+  }, [open]);
+  // Esc closes the summary from anywhere in the records and is marked handled, so full screen stays.
+  const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape" && open !== null) { e.preventDefault(); e.stopPropagation(); close(); } };
 
   // Read a page at a time, so a large dataset shows how far the read has got.
   const [progress, setProgress] = useState({ read: 0, of: Math.min(live, MAX) });
@@ -118,34 +130,40 @@ export function DatasetRecords({ id, live }: { id: string; live: number }) {
     <>
       <p className="caption text-text-secondary">
         {isCut ? `The newest ${formatCount(data.records.length)} of ${formatCount(data.total)} live records` : `${formatCount(data.total)} live record${data.total === 1 ? "" : "s"}, newest first`}
-        {" · "}click a row for its transaction{" · "}<NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open dataset</NetAnchor>
+        {" · "}click a row for its summary{" · "}<NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open dataset</NetAnchor>
       </p>
-      {open && <RecordDialog key={open} recordKey={open} onClose={() => setOpen(null)} />}
-      <div className="min-h-0 flex-1 overflow-auto rounded-sm border border-border-subtle" tabIndex={0} role="region" aria-label="Live records">
-        <table className="w-max min-w-full border-collapse text-left">
-          <thead className="sticky top-0 z-10 bg-raised">
-            <tr>
-              <th scope="col" title="Position by age among the live records: the newest has the highest number" className="label whitespace-nowrap px-2.5 py-2 font-medium text-text-tertiary">#</th>
-              <th scope="col" className="label whitespace-nowrap px-2.5 py-2 font-medium text-text-tertiary">Record</th>
-              {columns.map((c) => <th key={c} scope="col" className="label whitespace-nowrap px-2.5 py-2 font-medium text-text-tertiary">{c}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {data.records.map((r, i) => {
-              const values = new Map(r.attributes.map((a) => [a.name, a.value]));
-              return (
-                <tr key={r.key} onClick={() => setOpen(r.key)} className="cursor-pointer border-t border-border-subtle hover:bg-raised/60">
-                  <td className="caption px-2.5 py-1.5 tabular-nums text-text-tertiary">{formatCount(data.total - i)}</td>
-                  <td className="mono-sm whitespace-nowrap px-2.5 py-1.5" title={r.key}><button type="button" onClick={(e) => { e.stopPropagation(); setOpen(r.key); }} className="text-accent hover:underline" aria-label={`Open record ${r.key}`}>{middle(r.key)}</button></td>
-                  {columns.map((c) => {
-                    const v = values.get(c);
-                    return <td key={c} className="mono-sm max-w-[220px] truncate px-2.5 py-1.5" title={v}>{v ?? <span className="text-text-tertiary">·</span>}</td>;
-                  })}
+      {/* The summary sits right of the table, inside the pane and never taller than it. Where the pane
+          is narrow (pane at side, a phone) the summary takes the pane's width instead, until closed. */}
+      <div className="@container flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
+        <div className="flex min-h-0 flex-1 gap-3">
+          <div ref={table} className={`min-h-0 min-w-0 flex-1 overflow-auto rounded-sm border border-border-subtle ${open ? "hidden @xl:block" : ""}`} tabIndex={0} role="region" aria-label="Live records">
+            <table className="w-max min-w-full border-collapse text-left">
+              <thead className="sticky top-0 z-10 bg-raised">
+                <tr>
+                  <th scope="col" title="Position by age among the live records: the newest has the highest number" className="label whitespace-nowrap px-2.5 py-2 font-medium text-text-tertiary">#</th>
+                  <th scope="col" className="label whitespace-nowrap px-2.5 py-2 font-medium text-text-tertiary">Record</th>
+                  {columns.map((c) => <th key={c} scope="col" className="label whitespace-nowrap px-2.5 py-2 font-medium text-text-tertiary">{c}</th>)}
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {data.records.map((r, i) => {
+                  const values = new Map(r.attributes.map((a) => [a.name, a.value]));
+                  return (
+                    <tr key={r.key} data-key={r.key} onClick={() => setOpen(r.key)} className={`cursor-pointer border-t border-border-subtle ${open === r.key ? "bg-accent/15 shadow-[inset_3px_0_0_var(--color-accent)]" : "hover:bg-raised/60"}`}>
+                      <td className="caption px-2.5 py-1.5 tabular-nums text-text-tertiary">{formatCount(data.total - i)}</td>
+                      <td className="mono-sm whitespace-nowrap px-2.5 py-1.5" title={r.key}><button type="button" onClick={(e) => { e.stopPropagation(); setOpen(r.key); }} className="text-accent hover:underline" aria-label={`Open record ${r.key}`} aria-current={open === r.key ? "true" : undefined}>{middle(r.key)}</button></td>
+                      {columns.map((c) => {
+                        const v = values.get(c);
+                        return <td key={c} className="mono-sm max-w-[220px] truncate px-2.5 py-1.5" title={v}>{v ?? <span className="text-text-tertiary">·</span>}</td>;
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {open && <RecordSummary key={open} recordKey={open} onClose={close} className="min-h-0 w-full @xl:w-[min(440px,48%)] @xl:shrink-0" />}
+        </div>
       </div>
     </>
   );
