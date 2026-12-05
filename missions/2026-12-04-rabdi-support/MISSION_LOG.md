@@ -114,3 +114,4 @@
 - 2026-12-05T11:02:04Z NUDGE T21 -> arkiv-agent_coder_claude-code_opus-5.5-extra queued (watcher live)
 - 2026-12-05T11:02:04Z HANDOFF T06@f367c50 dispatched: T19, T20, T21 (new rows, ready, worker nudged)
 - 2026-12-05T11:02:04Z DISPATCH T19, T20, T21 -> arkiv-agent_coder_claude-code_opus-5.5-extra. Preflight: grant=standing (~/.claude/CLAUDE.md); recipient via ak-orch.sh thread arkiv-agent; route ak-nudge.sh; notify=nudge; mode=event; recovery=scan-on-turn + akrh. Worktrees fix/cli-network, fix/switcher-a11y, fix/rabdi-ask-errors from main, .env symlinked.
+- 2026-12-05T11:03:46Z HANDOFF T16@c4b21c9 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med (branch copy); handoff feat/map-search:tasks/T16-decode-map-search.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
