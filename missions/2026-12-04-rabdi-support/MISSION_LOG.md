@@ -223,3 +223,4 @@
 - 2026-12-05T19:50:54Z HANDOFF T38 dispatched: ready, nudge to arkiv-agent_coder2_claude-code_opus-5.5-med queued (board e63e5f0).
 - 2026-12-05T20:01:17Z INBOX A35 adjudicated (amend): resizable splitter between Decode records table and record summary. T39 (Coder, fast) -> ready; worktree feat/record-summary-splitter.
 - 2026-12-05T20:01:17Z HANDOFF T39 dispatched: ready, nudge to arkiv-agent_coder_claude-code_opus-5.5-med queued (board de038d6).
+- 2026-12-05T20:01:37Z INBOX A36 adjudicated (amend): click project name labels on the Decode map like planets. T40 (Coder2, fast) -> draft, dep T38 (same map code).
