@@ -29,7 +29,7 @@ export function FilterPopover({ label, options, selected, onChange, isSingle = f
         {label}{selected.length ? ` · ${selected.length}` : ""} <ChevronDown size={14} aria-hidden />
       </button>
       {isOpen && (
-        <div role="group" aria-label={label} className="absolute left-0 z-20 mt-1 max-h-72 w-64 overflow-auto rounded-md border border-border-default bg-overlay p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+        <div role="group" aria-label={label} className="absolute left-0 z-20 mt-1 max-h-72 w-64 overflow-auto rounded-md border border-border-default bg-overlay p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft">
           {options.length === 0 && <div className="px-2 py-1.5 text-text-tertiary">Nothing to filter</div>}
           {options.map(([value, count]) => (
             <label key={value} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-raised">

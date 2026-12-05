@@ -78,7 +78,7 @@ export function Calculator({ model, fittedAt, initial, price, hasLifetimeFinding
         <div>
           <p className="caption text-text-tertiary">What drives it</p>
           <div className="mt-1 flex h-3 overflow-hidden rounded-sm" aria-hidden>
-            <span style={{ width: pct(e.breakdown.base), background: "var(--color-accent)" }} /><span style={{ width: pct(e.breakdown.encoding), background: "var(--color-info)" }} /><span style={{ width: pct(e.breakdown.payload), background: "var(--color-ai)" }} />
+            <span style={{ width: pct(e.breakdown.base), background: "var(--color-series-1)" }} /><span style={{ width: pct(e.breakdown.encoding), background: "var(--color-series-3)" }} /><span style={{ width: pct(e.breakdown.payload), background: "var(--color-series-2)" }} />
           </div>
           <p className="mt-1 caption text-text-secondary">Base transaction {pct(e.breakdown.base)} · encoding and attributes {pct(e.breakdown.encoding)} · payload {pct(e.breakdown.payload)}</p>
         </div>

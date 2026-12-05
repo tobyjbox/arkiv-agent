@@ -68,7 +68,7 @@ export function NetworkPicker() {
           role="menu"
           aria-label="Network"
           onKeyDown={onMenuKey}
-          className="absolute left-0 top-full z-40 mt-2 w-[min(320px,calc(100vw-32px))] rounded-lg border border-border-default bg-overlay p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+          className="absolute left-0 top-full z-40 mt-2 w-[min(320px,calc(100vw-32px))] rounded-lg border border-border-default bg-overlay p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft"
         >
           <p className="px-2.5 pb-1 pt-1.5 caption text-text-tertiary" aria-hidden>Network</p>
           {networks.map((n, i) => (

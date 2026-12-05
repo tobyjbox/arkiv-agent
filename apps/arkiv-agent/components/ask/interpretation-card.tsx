@@ -92,10 +92,10 @@ function Chip({ leaf, negated, path, onEdit, isBusy, isWarn }: { leaf: Leaf; neg
 /** "has guild" / "no parent_key": nothing to edit but whether the condition stays. */
 function PresenceEditor({ leaf, negated, onClose, onApply }: { leaf: Leaf; negated: boolean; onClose: () => void; onApply: (next: AskQuery | null) => void }) {
   return (
-    <div role="dialog" aria-label={`Edit ${leaf.attr}`} className="absolute left-0 top-full z-20 mt-1.5 w-[260px] space-y-2 rounded-md border border-border-default bg-overlay p-3 shadow-[0_12px_32px_rgb(0_0_0/0.45)] fade-in">
+    <div role="dialog" aria-label={`Edit ${leaf.attr}`} className="absolute left-0 top-full z-20 mt-1.5 w-[260px] space-y-2 rounded-md border border-border-default bg-overlay p-3 shadow-[0_12px_32px_rgb(0_0_0/0.45)] light:shadow-soft fade-in">
       <p className="caption text-text-secondary">Records {negated ? "without" : "with"} any value for <span className="font-mono text-text-primary">{leaf.attr}</span>.</p>
       <div className="flex gap-2">
-        <button type="button" onClick={() => onApply(null)} className="h-8 rounded-sm bg-accent px-3 font-medium text-on-accent">Remove condition</button>
+        <button type="button" onClick={() => onApply(null)} className="h-8 rounded-sm bg-accent-fill hover:bg-accent-fill-hover px-3 font-medium text-on-accent">Remove condition</button>
         <button type="button" onClick={onClose} className="h-8 rounded-sm px-2 text-text-secondary hover:text-text-primary">Cancel</button>
       </div>
     </div>
@@ -121,7 +121,7 @@ function ChipEditor({ leaf, negated, onClose, onApply }: { leaf: Exclude<Leaf, {
     onApply(next);
   };
   return (
-    <div ref={panel} role="dialog" aria-label={`Edit ${leaf.attr}`} className="absolute left-0 top-full z-20 mt-1.5 w-[300px] space-y-3 rounded-md border border-border-default bg-overlay p-3 shadow-[0_12px_32px_rgb(0_0_0/0.45)] fade-in">
+    <div ref={panel} role="dialog" aria-label={`Edit ${leaf.attr}`} className="absolute left-0 top-full z-20 mt-1.5 w-[300px] space-y-3 rounded-md border border-border-default bg-overlay p-3 shadow-[0_12px_32px_rgb(0_0_0/0.45)] light:shadow-soft fade-in">
       <div className="flex items-center justify-between">
         <span className="mono-sm text-text-primary">{negated ? "NOT " : ""}{leaf.attr} <span className="caption text-text-tertiary">{type}</span></span>
         <button type="button" onClick={onClose} aria-label="Close" className="text-text-tertiary hover:text-text-primary"><X size={14} /></button>
@@ -144,7 +144,7 @@ function ChipEditor({ leaf, negated, onClose, onApply }: { leaf: Exclude<Leaf, {
         </div>
         <p id="chip-problem" className={`caption ${problem ? "text-danger" : "text-text-tertiary"}`}>{problem ?? "Values are exact: same case, the attribute's own unit."}</p>
         <div className="flex items-center gap-2 pt-1">
-          <button type="submit" disabled={problem !== null} className="h-8 rounded-sm bg-accent px-3 font-medium text-on-accent disabled:opacity-50">Run again</button>
+          <button type="submit" disabled={problem !== null} className="h-8 rounded-sm bg-accent-fill hover:bg-accent-fill-hover px-3 font-medium text-on-accent disabled:opacity-50">Run again</button>
           <button type="button" onClick={() => onApply(null)} className="h-8 rounded-sm px-2 text-text-secondary hover:text-text-primary">Remove condition</button>
         </div>
       </form>

@@ -235,7 +235,7 @@ function QuestionBox({ onAsk, onExample, isBusy, examples, variant }: {
   return (
     <div className={isFirst ? "mx-auto max-w-[760px] space-y-3" : "space-y-2"}>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}
-        className={`relative flex items-start gap-3 rounded-lg border bg-raised px-4 transition-[border-color,box-shadow] duration-200 ${isFirst ? "py-4" : "py-2.5"} ${isFocused ? "border-focus shadow-[0_0_0_1px_var(--color-focus),0_0_48px_color-mix(in_srgb,var(--color-ai)_12%,transparent)]" : "border-border-control shadow-[0_0_48px_color-mix(in_srgb,var(--color-ai)_8%,transparent)]"}`}>
+        className={`relative flex items-start gap-3 rounded-lg border bg-raised px-4 transition-[border-color,box-shadow] duration-200 ${isFirst ? "py-4" : "py-2.5"} ${isFocused ? "border-focus shadow-[0_0_0_1px_var(--color-focus),0_0_48px_color-mix(in_srgb,var(--color-ai)_12%,transparent)]" : "border-border-control shadow-[0_0_48px_var(--glow-ai)]"}`}>
         <Sparkles size={18} className="mt-0.5 shrink-0 text-ai" aria-hidden />
         <label htmlFor={isFirst ? "ask-input" : "ask-follow-up"} className="sr-only">{isFirst ? "Ask a question about data on Arkiv" : "Ask a follow-up"}</label>
         <textarea id={isFirst ? "ask-input" : "ask-follow-up"} ref={box} rows={1} value={text} placeholder={placeholder}
@@ -247,7 +247,7 @@ function QuestionBox({ onAsk, onExample, isBusy, examples, variant }: {
             <button type="button" aria-label="Recent questions" aria-expanded={history !== null} onClick={() => setHistory((h) => (h ? null : readHistory()))}
               className="inline-flex size-7 items-center justify-center rounded-sm text-text-tertiary hover:bg-overlay hover:text-text-primary"><History size={16} /></button>
             {history && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-[320px] rounded-md border border-border-default bg-overlay p-1 shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
+              <div className="absolute right-0 top-full z-20 mt-2 w-[320px] rounded-md border border-border-default bg-overlay p-1 shadow-[0_12px_32px_rgb(0_0_0/0.45)] light:shadow-soft">
                 <p className="px-2 py-1.5 label text-text-tertiary">Recent (this browser only)</p>
                 {history.length === 0 && <p className="px-2 pb-2 caption text-text-secondary">No questions yet.</p>}
                 {history.map((h) => <button key={h} type="button" onClick={() => { setHistory(null); submit(h); }} className="block w-full truncate rounded-sm px-2 py-1.5 text-left text-text-secondary hover:bg-raised hover:text-text-primary">{h}</button>)}
@@ -256,7 +256,7 @@ function QuestionBox({ onAsk, onExample, isBusy, examples, variant }: {
           </span>
         )}
         <button type="submit" disabled={!text.trim() || isBusy} aria-label="Ask"
-          className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm bg-accent text-on-accent disabled:bg-overlay disabled:text-text-disabled"><ArrowUp size={16} /></button>
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent disabled:bg-overlay disabled:text-text-disabled"><ArrowUp size={16} /></button>
       </form>
       {isFirst && examples.length > 0 && (
         <div className="space-y-1.5">

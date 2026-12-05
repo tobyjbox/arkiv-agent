@@ -1,7 +1,7 @@
 import { databasePath, indexStatus, readCursor, readDb, readFeed } from "@arkiv-agent/db";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { LiveProvider } from "../components/live/live-provider";
 import { IndexNotBuilt } from "../components/shell/index-not-built";
@@ -14,6 +14,7 @@ import { historyStatus, historyView } from "../lib/history-status";
 import { titled } from "../lib/metadata";
 import { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId, PATH_HEADER } from "../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../lib/network-links";
+import { parseTheme, THEME_COOKIE } from "../lib/theme";
 import "./globals.css";
 
 // Self-hosted from npm (no build-time fetch from Google): variable Inter and JetBrains Mono, Latin.
@@ -47,8 +48,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     : <Shell><IndexNotBuilt network={id} isIncomplete={indexStatus(databasePath(id)) === "incomplete"} /></Shell>;
   const dataExplorer = dataExplorerActivity(id);
   const name = NETWORKS[id].name;
+  // Theme from the cookie, server-rendered so the first paint is right (design/09).
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" data-theme={theme} className={`${inter.variable} ${mono.variable}`}>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-overlay focus:px-3 focus:py-2">
           Skip to content

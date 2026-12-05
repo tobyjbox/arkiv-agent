@@ -27,7 +27,7 @@ export function AboutInfo({ placement = "below" }: { placement?: "above" | "belo
       </button>
       {isOpen && (
         <span id={id} role="dialog" aria-label="What ArkivAgent adds"
-          className={`absolute left-1/2 z-30 w-[min(340px,calc(100vw-32px))] -translate-x-1/2 rounded-md border border-border-default bg-overlay p-4 text-left text-[13px] leading-5 text-text-secondary shadow-[0_8px_24px_rgba(0,0,0,0.45)] ${placement === "above" ? "bottom-full mb-2" : "top-full mt-2"}`}>
+          className={`absolute left-1/2 z-30 w-[min(340px,calc(100vw-32px))] -translate-x-1/2 rounded-md border border-border-default bg-overlay p-4 text-left text-[13px] leading-5 text-text-secondary shadow-[0_8px_24px_rgba(0,0,0,0.45)] light:shadow-soft ${placement === "above" ? "bottom-full mb-2" : "top-full mt-2"}`}>
           <span className="block font-medium text-text-primary">What ArkivAgent adds</span>
           <span className="mt-1 block">The data explorer shows raw entities and activity; the block explorer shows transactions and blocks. ArkivAgent reads the same chain and makes sense of it:</span>
           <span className="mt-2 block space-y-1">

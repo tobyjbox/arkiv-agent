@@ -47,7 +47,7 @@ export function Retention({ cohorts, hasEvents }: { cohorts: CohortView[]; hasEv
               const h = r.reached ? Math.max(2, share * 110) : 110;
               return (
                 <g key={k}>
-                  {r.reached ? <rect x={x} y={125 - h} width="60" height={h} rx="3" fill="var(--color-accent)" />
+                  {r.reached ? <rect x={x} y={125 - h} width="60" height={h} rx="3" fill="var(--color-series-1)" />
                     : <rect x={x} y={15} width="60" height="110" rx="3" fill="url(#hatch)" stroke="var(--color-border-default)" />}
                   <text x={x + 30} y={r.reached ? 118 - h : 70} textAnchor="middle" className="fill-[var(--color-text-primary)] text-[11px]" style={{ fontVariantNumeric: "tabular-nums" }}>
                     {r.reached ? `${Math.round(share * 100)}%` : c.opensIn[k] !== null ? `in ${c.opensIn[k]} d` : "—"}

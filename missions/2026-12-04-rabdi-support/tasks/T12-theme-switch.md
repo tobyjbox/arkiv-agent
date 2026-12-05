@@ -9,6 +9,7 @@
 - `design/09-light-theme.md` § Switch and the 16 acceptance checks
 - A12 owner decision: theme control on the right of the top bar (between ⌘K and sync), not beside the network picker
 - T11 handoff: the set-theme helper, cookie and which spec checks remain
+- From T11 (merged): call `setTheme` from `lib/theme.ts`; checks left for you: 6, 7, 8, 9 (control), 11 (axe per page; no axe dependency yet, add one or use Playwright axe), 16 (pixel diff against main), and the throttled first-frame screenshot in check 2. Top-bar current-link underline should become `#E5673F` in light (09 section 4; one class, left out of T11 to stay off T05). `app/layout.tsx` now reads the `theme` cookie (two lines) and may overlap T05.
 
 ## Milestones
 - [ ] Control: icon button with a 3-item menu (Dark default, Light, Match system) on the right of the top bar; keyboard and screen-reader behaviour per spec

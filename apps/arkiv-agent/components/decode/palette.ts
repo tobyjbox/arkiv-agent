@@ -11,6 +11,8 @@ export const LINK_KINDS: { kind: Exclude<GraphLink["kind"], "member">; label: st
   { kind: "shape", label: "Same record shape", color: "#a99bff", hint: "Two projects store records with the same attributes" },
   { kind: "builder", label: "Shared wallet", color: "#6cb6ff", hint: "The same wallet writes for both projects" },
 ];
+/** Map-guide marks, matching what the 3D scene draws (the scene stays dark in both themes). */
+export const GUIDE_COLOR = { project: "#3ddcc5", dataset: "#8590a6", particle: "#b6fff3", purpose: "#ff7a7a", flags: "#f5b544" } as const;
 export const BROKEN_COLOR = "#ff7a7a";
 export const MEMBER_COLOR = "#3a4a6b";
 
