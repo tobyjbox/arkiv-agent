@@ -46,4 +46,3 @@
   main's live indexes are being rebuilt by other work (Rabdi 25,596 entities, 30 MB, against 467,388 at 15:32; Tiramisu shows 67 projects in the 7-day window against 168). The spike's snapshots went with its worktree, so the T29 numbers can't be re-run on the same data. The rules are the T29 rules unchanged (the 8 tests cover each T29 case), so the counts should return to T29's within a few percent once the rebuild finishes; re-run with the same one-off script (loadCatalogue per network, count `project.inferred`) at review or before T33.
 - **Override map:** spellings only, by token (AXIS, Any%, AutoNex, AskOnly, BlackBox, Bid3, GPU Pool, Lookout-Arkiv!, Stryde, Mergit, GraphPay). T23's member wallet lists live in packages/pulse (catalogue doesn't depend on pulse), so they are not copied: Stryde's wallets stay refused, as in T29.
 - **Deviations:** none from the brief. No new dependencies. No Arkiv friction beyond F15 (T29).
-\n
