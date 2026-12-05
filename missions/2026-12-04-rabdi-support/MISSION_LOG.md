@@ -136,3 +136,5 @@
 - 2026-12-05T11:12:09Z HANDOFF T22@58335ae adjudicated: accepted; integrated b61692d; row -> accepted. Event is ETHGlobal Mumbai (hub label, Rabdi, Nov 2026); 7 winners high-confidence matched; proposal: EventCohort gets network, projects may be wallets; notice only when a network has no cohorts. Build row waits on owner confirming label and day (2026-11-05 estimate).
 - 2026-12-05T11:12:09Z HANDOFF T22@58335ae dispatched: none (build row pending owner confirmation)
 - 2026-12-05T11:12:36Z HANDOFF T20@52faf3a detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-extra (board flip on local main, own row only); handoff fix/switcher-a11y:tasks/T20-switcher-a11y.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-05T11:13:13Z HANDOFF T20@52faf3a adjudicated: accepted; trivial fix by orchestrator: handoff text moved from the Inputs line to ## Handoff (same template issue as T19). Integrated ceae0b1; row -> merged ceae0b1. Gate on merged tree: vitest 764/764, typecheck, build green; no dependency changes; hygiene clean.
+- 2026-12-05T11:13:13Z HANDOFF T20@52faf3a dispatched: none eligible (no dependents)
