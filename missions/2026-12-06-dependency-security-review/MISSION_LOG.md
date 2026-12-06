@@ -26,3 +26,4 @@
 - 2026-12-06T12:38:06Z HANDOFF T07@7c0a1e3 detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med (board flip 5a291a9 on its branch); handoff feat/map-selection-explainer:tasks/T07-map-selection-explainer.md.
 - 2026-12-06T12:38:59Z HANDOFF T07@7c0a1e3 adjudicated: accepted; merged a04917a (gate: unit 877 pass, typecheck, build green; hygiene clean). e2e 66/68 per handoff: price-chart.e2e:30 and decode.e2e:52 fail on base too (not T07 code); noted as follow-up. Released T11 (Coder2).
 - 2026-12-06T12:39:06Z DISPATCH T11 -> arkiv-agent_coder2_claude-code_opus-5.5-med; worktree feat/map-depth. NUDGE queued.
+- 2026-12-06T12:43:55Z HANDOFF T09@9257a73 detected: row review by arkiv-agent_QA_claude-code_opus-5.5-low (board be25a4c); handoff spike/rabdi-replay:tasks/T09-rabdi-replay-spike.md.
