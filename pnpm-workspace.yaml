@@ -12,3 +12,5 @@ allowBuilds:
 # next pins postcss 8.4.31, which has known advisories (security review T22 L1). Same major, patched.
 overrides:
   postcss: ^8.5.23
+  # Prisma 7.x pins effect 3.20.0 (GHSA-7589-6fvf-x4pw, ReDoS). Same major, patched (T03, A16 gate).
+  effect: ^3.22.1
