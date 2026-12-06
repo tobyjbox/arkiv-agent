@@ -4,7 +4,7 @@
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
 | T01 | Dependency inventory (docs/security/deps-inventory.md) | coder | fast | merged e6d0041 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-06T12:22:51Z |
-| T02 | Dependency security review: advisories reachability, supply-chain posture | security_whitehat | alt-frontier | in-progress | 0/3 | security-whitehat_claude-code_opus-5.5-low | T01 | 2026-12-06T12:23:10Z |
+| T02 | Dependency security review: advisories reachability, supply-chain posture | security_whitehat | alt-frontier | review | 3/3 | security-whitehat_claude-code_opus-5.5-low | T01 | 2026-12-06T12:24:51Z |
 | T03 | Apply approved upgrades; audit clean or accepted in writing | coder | frontier | draft | — | — | T02, owner gate | 2026-12-06T12:11:25Z |
 | T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder2 | fast | draft | — | — | T02, owner gate | 2026-12-06T12:11:25Z |
 | T05 | QA regression after upgrades and policy | qa | fast | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
