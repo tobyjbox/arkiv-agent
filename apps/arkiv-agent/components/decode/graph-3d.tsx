@@ -7,7 +7,7 @@ import { mapProjectKey } from "../../lib/map-search";
 import { IntroHud, type IntroStep } from "./intro-hud";
 import { createRecencyDepthForce } from "./recency-depth";
 import type { CloudRecord } from "./records-cloud";
-import { ARCHETYPE_COLOR, BROKEN_COLOR, escapeHtml, flagColor, LINK_KINDS, MEMBER_COLOR } from "./palette";
+import { ARCHETYPE_COLOR, BROKEN_COLOR, escapeHtml, flagColor, LINK_KINDS, MEMBER_COLOR, PARTICLES_ALL_MAX, PARTICLES_MAX } from "./palette";
 import { NetAnchor, useNetHref } from "../shell/network-context";
 
 export type ColorBy = "purpose" | "privacy";
@@ -27,8 +27,6 @@ export const hubRadius = (live: number) => 3 + Math.log2(1 + live) * 0.85;
 export const datasetRadius = (live: number) => 1.1 + Math.log2(1 + live) * 0.32;
 /** Time between the start-up steps: long enough to watch each part arrive. */
 const STEP_MS = 1150;
-/** Record links up to this many all carry moving light; on a larger map only the selected project's do. */
-const PARTICLES_ALL_MAX = 200;
 const UNDECODED = "#5b6884";
 /** Cards shown for a clicked dataset, and how long they stay before dissolving. */
 const CLOUD_RECORDS = 10;
@@ -159,7 +157,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
             const ends = [link.source, link.target].map((e) => (typeof e === "string" ? null : e.project));
             if (!ends.includes(s.selected)) return 0;
           }
-          return Math.min(5, 1 + Math.round(Math.log10(1 + link.count)));
+          return Math.min(PARTICLES_MAX, 1 + Math.round(Math.log10(1 + link.count)));
         }
         state.current.particles = particles;
 

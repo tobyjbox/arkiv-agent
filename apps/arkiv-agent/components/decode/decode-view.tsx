@@ -15,6 +15,7 @@ import { ARCHETYPE_COLOR, BROKEN_COLOR, flagColor, LINK_KINDS } from "./palette"
 import { PatternsSection } from "./patterns-section";
 import { PrivacySection } from "./privacy-section";
 import { ARCHETYPE_LABEL, ProjectPanel } from "./project-panel";
+import { SelectionExplainer } from "./selection-explainer";
 
 /** The key's name for a privacy colour: no flags, one kind, or several. */
 const flagKey = (flags: number) => `flag:${Math.min(flags, 2)}`;
@@ -90,6 +91,9 @@ export function DecodeView({ decode }: { decode: Decode }) {
     return { nodes, links };
   }, [base, decode, kinds, off, colorBy]);
 
+  // The selected hub as the map draws it, and the record links on the map now, for the explainer (A41).
+  const selectedHub = selected ? graph.nodes.find((n) => n.id === selected && n.kind === "project") : undefined;
+  const refLinks = graph.links.filter((l) => l.kind === "ref").length;
   // Map search: a chosen node that the key or the wallet switch hides is put back first, then flown to.
   const mapApi = useRef<MapApi | null>(null);
   // Chosen before the 3D view has loaded: flown to as soon as it has.
@@ -190,10 +194,13 @@ export function DecodeView({ decode }: { decode: Decode }) {
             </div>
           </div>
           {selected && (
-            <button type="button" onClick={() => setSelected(null)}
-              className="absolute left-3 top-14 flex items-center gap-1.5 rounded-full border border-border-default bg-overlay px-3 py-1.5 font-medium text-text-primary shadow-[0_4px_16px_rgba(0,0,0,0.5)] light:shadow-soft hover:bg-raised">
-              <ArrowLeft size={14} aria-hidden /> Back to the full map
-            </button>
+            <div className="absolute left-3 top-14 flex flex-col items-start gap-1.5">
+              <button type="button" onClick={() => setSelected(null)}
+                className="flex items-center gap-1.5 rounded-full border border-border-default bg-overlay px-3 py-1.5 font-medium text-text-primary shadow-[0_4px_16px_rgba(0,0,0,0.5)] light:shadow-soft hover:bg-raised">
+                <ArrowLeft size={14} aria-hidden /> Back to the full map
+              </button>
+              {selectedHub && <SelectionExplainer hub={selectedHub} refLinks={refLinks} />}
+            </div>
           )}
           <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2 caption text-text-secondary">
             <ul aria-label="Show or hide by colour" className="pointer-events-auto flex max-w-[62%] flex-wrap gap-x-1 gap-y-0.5 rounded-md bg-canvas/70 px-1.5 py-1.5 backdrop-blur-sm">

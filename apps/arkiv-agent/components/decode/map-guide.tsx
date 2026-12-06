@@ -2,19 +2,20 @@
 
 import { Info } from "lucide-react";
 import { useRef } from "react";
-import { BROKEN_COLOR, GUIDE_COLOR, LINK_KINDS } from "./palette";
+import { BROKEN_COLOR, GUIDE_COLOR, LINK_KINDS, MEMBER_COLOR, PARTICLES_ALL_MAX, PARTICLES_MAX } from "./palette";
 
 const color = (kind: string) => LINK_KINDS.find((k) => k.kind === kind)?.color ?? GUIDE_COLOR.dataset;
-const Line = ({ c }: { c: string }) => <span className="swatch mr-2 inline-block h-0.5 w-5 rounded align-middle" style={{ background: c }} aria-hidden />;
-const Dot = ({ c, size = 10 }: { c: string; size?: number }) => <span className="swatch mr-2 inline-block rounded-full align-middle" style={{ background: c, width: size, height: size }} aria-hidden />;
+export const Line = ({ c }: { c: string }) => <span className="swatch mr-2 inline-block h-0.5 w-5 rounded align-middle" style={{ background: c }} aria-hidden />;
+export const Dot = ({ c, size = 10 }: { c: string; size?: number }) => <span className="swatch mr-2 inline-block rounded-full align-middle" style={{ background: c, width: size, height: size }} aria-hidden />;
 
 type Item = { mark?: React.ReactNode; what: string; means: string; why: string };
 const GROUPS: { title: string; items: Item[] }[] = [
   { title: "What you see on the map", items: [
-    { mark: <Dot c={GUIDE_COLOR.project} size={14} />, what: "Large, darker balls with a ring", means: "One project each. The ball stands for the project itself, not for records, so it is a darker shade than the datasets around it. A project is every record that carries the same project label, or one wallet when there is no label. Bigger means more live records. Only the larger projects show their name; hover any ball for the rest.", why: "You see who is building on Arkiv, and how big each one is, without running a query." },
-    { mark: <Dot c={GUIDE_COLOR.dataset} size={7} />, what: "Small bright dots around a ball", means: "The project's datasets, where the records are. A dataset is a group of records with the same attribute names and types, like a table. A thin grey line ties each one to its project.", why: "Arkiv has no tables. This shows the tables builders made anyway." },
+    { mark: <Dot c={GUIDE_COLOR.project} size={14} />, what: "Large, darker balls with a ring", means: "One project each. The ball stands for the project itself, not for records, so it is a darker shade than the datasets around it. A project is every record that carries the same project label, or one wallet when there is no label. Bigger means more live records. Only the larger projects show their name; hover any ball for the rest. A name starting with ≈ is inferred: guessed from the project's data, because it set no readable label.", why: "You see who is building on Arkiv, and how big each one is, without running a query." },
+    { mark: <Dot c={GUIDE_COLOR.dataset} size={7} />, what: "Small bright dots around a ball", means: "The project's datasets, where the records are. A dataset is a group of records with the same attribute names and types, like a table. A thin line ties each one to its project.", why: "Arkiv has no tables. This shows the tables builders made anyway." },
+    { mark: <Line c={MEMBER_COLOR} />, what: "Thin grey-blue lines", means: "Membership: from a project to each of its datasets, meaning \"this dataset belongs to this project\". They never move.", why: "You can tell which datasets make up a project." },
     { mark: <Line c={color("ref")} />, what: "Teal curved lines", means: "Record links. Records in one dataset hold the key of records in another, the way an order points at a customer. A thicker line means more links.", why: "Arkiv has no joins and no tool that shows these links. This is each project's data model, drawn for you." },
-    { mark: <Dot c={GUIDE_COLOR.particle} size={5} />, what: "Lights moving along a teal line", means: "The direction of the link: they travel from the records that point to the records pointed at. More lights means more links. They are not live traffic; nothing is being sent as you watch.", why: "You can tell which dataset depends on which." },
+    { mark: <Dot c={GUIDE_COLOR.particle} size={5} />, what: "Lights moving along a teal line", means: `The direction of the link: they travel from the records that point to the records pointed at. More lights means more links, up to ${PARTICLES_MAX} on one line. On a large map (${PARTICLES_ALL_MAX} record links or more) only the selected project's links carry lights, to keep the map smooth. They are not live traffic; nothing is being sent as you watch.`, why: "You can tell which dataset depends on which." },
     { mark: <Line c={BROKEN_COLOR} />, what: "Red lines and red lights", means: "More than half of those links are broken: a live record points at one that has expired, was deleted, or never existed.", why: "Arkiv does not check links. This finds data that will fail when an app follows it." },
     { mark: <Line c={color("shape")} />, what: "Purple lines", means: "Two projects store records with exactly the same attributes.", why: "It reveals copies, forks, shared templates, and shapes worth turning into a standard." },
     { mark: <Line c={color("builder")} />, what: "Blue lines", means: "The same wallet writes for both projects.", why: "It shows which projects come from the same builder." },
@@ -45,6 +46,9 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
 ];
 
+/** The Guide dialog's id, so the selected-view explainer can open it (A41). */
+export const GUIDE_ID = "decode-map-guide";
+
 /** The (i) on the map: every mark, colour and control, what it means and why it is useful, in plain words. */
 export function MapGuide({ hasWriteDepth }: { hasWriteDepth: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -55,7 +59,7 @@ export function MapGuide({ hasWriteDepth }: { hasWriteDepth: boolean }) {
         <Info size={13} aria-hidden /> Guide
       </button>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Esc closes a modal dialog natively; the click is for the backdrop only. */}
-      <dialog ref={dialog} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-labelledby="guide-title"
+      <dialog id={GUIDE_ID} ref={dialog} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} aria-labelledby="guide-title"
         className="m-auto max-h-[86vh] w-[min(820px,calc(100vw-32px))] overflow-y-auto rounded-md border border-border-default bg-surface p-0 text-left text-text-primary shadow-[0_24px_80px_rgba(0,0,0,0.7)] light:shadow-soft backdrop:bg-black/70 backdrop:backdrop-blur-sm">
         <div className="space-y-6 p-6">
           <div className="flex items-start justify-between gap-3">
