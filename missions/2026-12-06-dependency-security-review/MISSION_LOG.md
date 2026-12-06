@@ -46,3 +46,4 @@
 - 2026-12-06T17:01:50Z HANDOFF T11@906d533 adjudicated: accepted on owner decision; merged d2eac51 (gate: unit 880 pass, typecheck, build green; hygiene clean). Frame-rate milestone unmet, accepted by owner. T13 added (Coder) for line batching.
 - 2026-12-06T17:02:06Z DISPATCH T13 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree perf/batch-member-lines. NUDGE queued.
 - 2026-12-06T17:05:49Z HANDOFF detected: T08 review (coder2) candidate 8d95768; recommends ship behind CATALOGUE_INCREMENTAL. Owner gate per A42.
+- 2026-12-06T17:06:36Z GATE T08: staged merge of 8d95768 green (889 unit, typecheck 0, build, deps:audit clean, hygiene clean). Awaiting owner: merge flag-off / turn CATALOGUE_INCREMENTAL on.
