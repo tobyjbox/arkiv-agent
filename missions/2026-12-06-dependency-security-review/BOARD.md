@@ -15,6 +15,6 @@
 | T10 | Change-feed polling profile (A42) | coder | fast | accepted | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:33:42Z |
 | T11 | Decode universe: more depth, not a flat plane (A43) | coder2 | fast | merged d2eac51 | 4/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | T07 | 2026-12-06T17:00:54Z |
 | T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | merged 129217e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:51:18Z |
-| T13 | Decode map: batch membership lines into one draw (A43 follow-up) | coder | frontier | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T11 | 2026-12-06T17:02:20Z |
+| T13 | Decode map: batch membership lines into one draw (A43 follow-up) | coder | frontier | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T11 | 2026-12-06T17:25:47Z |
 | T14 | Catalogue full build: readBack index by project base; incremental on by default (A45) | coder2 | frontier | merged 6226c15 | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T08 | 2026-12-06T17:15:20Z |
 | T15 | Live change feed: announce late decodes and catch-up spans (A45) | coder | frontier | draft | — | — | T13 | 2026-12-06T17:09:21Z |
