@@ -1,29 +1,10 @@
-import { promisify } from "node:util";
-import { gzip } from "node:zlib";
-
-/** Under this, gzip saves nothing worth the header. */
-const MIN_BYTES = 1_024;
-const compress = promisify(gzip);
-
-function acceptsGzip(header: string | null): boolean {
-  const entries = (header ?? "").split(",").map((entry) => entry.split(";").map((part) => part.trim().toLowerCase()));
-  const gzip = entries.filter(([coding]) => coding === "gzip");
-  return gzip.length > 0 && gzip.every(([, weight, extra]) => {
-    if (extra !== undefined) return false;
-    if (weight === undefined) return true;
-    const quality = /^q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.exec(weight);
-    return quality !== null && Number(quality[1]) > 0;
-  });
-}
-
 /**
- * Next compresses pages itself. Compress large API responses asynchronously when the client accepts gzip.
+ * JSON for API route handlers. Next 15.5.29 strips `Content-Encoding` (and `Content-Length`,
+ * `Transfer-Encoding`) from route-handler responses (send-response.js FORBIDDEN_HEADERS), so a body
+ * gzipped here would reach the browser as undecodable bytes. Compression is left to `next start`,
+ * which gzips responses for clients that accept it (T03).
  */
-export async function json(request: Request, data: unknown, init: { status?: number; headers?: Record<string, string> } = {}): Promise<Response> {
-  const body = JSON.stringify(data);
+export async function json(_request: Request, data: unknown, init: { status?: number; headers?: Record<string, string> } = {}): Promise<Response> {
   const headers: Record<string, string> = { "Content-Type": "application/json", Vary: "Accept-Encoding", ...init.headers };
-  if (body.length < MIN_BYTES || !acceptsGzip(request.headers.get("accept-encoding"))) {
-    return new Response(body, { status: init.status ?? 200, headers });
-  }
-  return new Response(await compress(body), { status: init.status ?? 200, headers: { ...headers, "Content-Encoding": "gzip" } });
+  return new Response(JSON.stringify(data), { status: init.status ?? 200, headers });
 }
