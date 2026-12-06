@@ -13,3 +13,4 @@
 - 2026-12-06T12:17:25Z Coder asked what to work on (nudge had no watcher); replied by session message: T01 now, then T10 and T12 (released when T01 merges).
 - 2026-12-06T12:17:35Z QA asked what to work on; replied by session message: claim T09 as on the board.
 - 2026-12-06T12:17:48Z Coder2 asked what to work on; replied by session message: claim T07; queue T11 then T08; stale T40 branch feat/clickable-map-labels kept pending owner OK to delete.
+- 2026-12-06T12:18:12Z UX designer and Security asked for work; replied by session message: UX has no row (By-domain header feedback shipped as Rabdi T36); Security waits for T02 after T01 merges.
