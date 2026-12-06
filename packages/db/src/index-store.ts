@@ -1,3 +1,4 @@
+import { caughtUpKey, FEED_WINDOW_BLOCKS, parseSummary } from "./feed.ts";
 import type { Sqlite } from "./sqlite.ts";
 
 const I64_MAX = 2n ** 63n - 1n;
@@ -34,12 +35,39 @@ export function createIndexStore(db: Sqlite) {
       SELECT expiresAt, 'expired', key, owner FROM "Entity" WHERE status = 'live' AND expiresAt <= @to AND expiresAt > @floor ORDER BY expiresAt`),
     expire: db.prepare(`UPDATE "Entity" SET status = 'expired' WHERE status = 'live' AND expiresAt <= @to`),
     prune: db.prepare(`DELETE FROM "Change" WHERE block <= @floor`),
+    cursor: db.prepare(`SELECT indexedBlock FROM "SyncState" WHERE id = 1`).safeIntegers(),
+    expiring: db.prepare(`SELECT COUNT(*) AS n FROM "Entity" WHERE status = 'live' AND expiresAt <= @upTo`),
+    caughtUp: db.prepare(`SELECT seq, entityKey FROM "Change" WHERE kind = 'caught-up' AND entityKey LIKE @tail`),
+    dropRow: db.prepare(`DELETE FROM "Change" WHERE seq = ?`),
     readState: db.prepare(`SELECT chainId, genesisHash, indexedBlock, chainHead, syncedAtMs, historyCompleteAtMs FROM "SyncState" WHERE id = 1`).safeIntegers(),
     markComplete: db.prepare(`UPDATE "SyncState" SET historyCompleteAtMs = @at WHERE id = 1 AND historyCompleteAtMs IS NULL`),
     writeState: db.prepare(`INSERT INTO "SyncState" (id, chainId, genesisHash, indexedBlock, chainHead, syncedAtMs)
       VALUES (1, @chainId, @genesisHash, @indexedBlock, @chainHead, @syncedAtMs)
       ON CONFLICT(id) DO UPDATE SET indexedBlock = excluded.indexedBlock, chainHead = excluded.chainHead, syncedAtMs = excluded.syncedAtMs`),
   };
+
+  /**
+   * The part of this span older than the feed window gets no rows of its own (they would be pruned in this
+   * same transaction): one `caught-up` row stands for it, extended span by span while a catch-up runs, at
+   * the head being caught up to (floor + window), so it stays in the feed for the window's length.
+   */
+  function noteCatchUp(events: readonly EntityWrite[], to: bigint, feedFloor: bigint) {
+    if (feedFloor === 0n) return;
+    const from = ((s.cursor.get() as { indexedBlock: bigint } | undefined)?.indexedBlock ?? 0n) + 1n;
+    const hiddenTo = to < feedFloor ? to : feedFloor;
+    if (from > hiddenTo) return;
+    let changes = events.filter((e) => e.block <= feedFloor).length + Number((s.expiring.get({ upTo: hiddenTo }) as { n: number }).n);
+    let start = from;
+    // Extend the catch-up this span continues, so a long one is a single row.
+    const prior = s.caughtUp.get({ tail: `%..${from - 1n}:%` }) as { seq: number; entityKey: string } | undefined;
+    const before = prior && parseSummary("caught-up", prior.entityKey);
+    if (prior && before?.fromBlock) {
+      s.dropRow.run(prior.seq);
+      start = BigInt(before.fromBlock);
+      changes += before.count;
+    }
+    s.change.run({ block: feedFloor + FEED_WINDOW_BLOCKS, kind: "caught-up", key: caughtUpKey(start, hiddenTo, changes), owner: "" });
+  }
 
   /** Applies one span's events, expires what lapsed by `to`, and advances the cursor, atomically. */
   const applySpan = db.transaction((events: readonly EntityWrite[], to: bigint, feedFloor: bigint, state: SyncRow) => {
@@ -52,6 +80,8 @@ export function createIndexStore(db: Sqlite) {
       else s.remove.run(row);
       if (e.block > feedFloor) s.change.run({ ...row, kind: e.kind });
     }
+    // After this span's writes (its creates can expire within it), before they expire.
+    noteCatchUp(events, to, feedFloor);
     s.expiredFeed.run({ to, floor: feedFloor });
     s.expire.run({ to });
     s.prune.run({ floor: feedFloor });

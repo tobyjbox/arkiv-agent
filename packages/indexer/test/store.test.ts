@@ -57,7 +57,24 @@ describe("applySpan", () => {
   it("writes feed rows only above the floor, and prunes below it", () => {
     const { db } = tempDb();
     createIndexStore(db).applySpan(lifecycle, 100n, 40n, state);
-    expect(snapshot(db).changes.map((c) => [c.kind, c.block])).toEqual([["created", 45n], ["deleted", 60n], ["expired", 50n]]);
+    // Blocks 1-40 are older than the window: one caught-up row stands for their 5 changes (T15).
+    expect(snapshot(db).changes.map((c) => [c.kind, c.block, c.entityKey])).toEqual([
+      ["created", 45n, k(3)], ["deleted", 60n, k(3)], ["caught-up", 1840n, "1..40:5"], ["expired", 50n, k(2)],
+    ]);
+  });
+
+  it("a long catch-up is one caught-up row, extended span by span, counting expiries too (T15)", () => {
+    const { db } = tempDb();
+    const store = createIndexStore(db);
+    const created = (n: number, block: bigint, expiresAt = 9_000n) => ({ kind: "created" as const, block, logIndex: n, tx: T(n), op: 0, key: k(n), owner: O1, expiresAt, flags: 0 });
+    // Catching up to 2,800: the window floor is 1,000. Spans of 500 blocks.
+    store.applySpan([created(1, 10n, 300n), created(2, 20n)], 500n, 1_000n, state);
+    expect(snapshot(db).changes.map((c) => [c.kind, c.block, c.entityKey])).toEqual([["caught-up", 2_800n, "1..500:3"]]);
+    store.applySpan([created(3, 600n), created(4, 1_200n)], 1_500n, 1_000n, state);
+    expect(snapshot(db).changes.map((c) => [c.kind, c.block, c.entityKey])).toEqual([["created", 1_200n, k(4)], ["caught-up", 2_800n, "1..1000:4"]]);
+    // Caught up: the next span is inside the window and adds no summary.
+    store.applySpan([created(5, 1_600n)], 1_700n, 1_001n, state);
+    expect(snapshot(db).changes.filter((c) => c.kind === "caught-up")).toHaveLength(1);
   });
 
   it("indexes a recorded Tiramisu window: every create becomes an entity", () => {

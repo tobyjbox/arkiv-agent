@@ -8,8 +8,35 @@ export const FEED_MAX_CHANGES = 2_000;
 /** "Index N blocks behind" shows above this lag (30 s of 2 s blocks). */
 export const LAG_WARN_BLOCKS = 15n;
 
-/** `decoded`: an entity's attributes arrived (they are decoded after its block is indexed). */
-export type ChangeKind = "created" | "patched" | "extended" | "transferred" | "deleted" | "expired" | "decoded";
+/**
+ * `decoded`: an entity's attributes arrived (they are decoded after its block is indexed), at its last
+ * write's block. `decoded-late`: the same for a record last written before the feed window, at the block
+ * it was decoded (a backlog or re-decode). `decoded-late-batch`: one row standing for many late decodes in
+ * one decoder batch. `caught-up`: one row standing for a catch-up span older than the feed window, whose
+ * changes are not listed one by one (T15).
+ */
+export type ChangeKind = "created" | "patched" | "extended" | "transferred" | "deleted" | "expired" | "decoded" | "decoded-late" | "decoded-late-batch" | "caught-up";
+
+/** Late decodes in one decoder batch above this are announced as one `decoded-late-batch` row. */
+export const LATE_DECODE_ROWS_MAX = 50;
+
+// Summary rows carry their numbers in `entityKey` (the table has no other free column):
+// `caught-up` is `<from>..<to>:<changes>`, `decoded-late-batch` is `<records>:<first key>`.
+export const caughtUpKey = (from: bigint, to: bigint, changes: number) => `${from}..${to}:${changes}`;
+export const lateBatchKey = (records: number, firstKey: string) => `${records}:${firstKey}`;
+
+/** A summary row's numbers, from its `entityKey`; null for a row about one record. */
+export function parseSummary(kind: string, entityKey: string): { count: number; fromBlock?: string; toBlock?: string } | null {
+  if (kind === "caught-up") {
+    const m = /^(\d+)\.\.(\d+):(\d+)$/.exec(entityKey);
+    return m ? { fromBlock: m[1]!, toBlock: m[2]!, count: Number(m[3]) } : null;
+  }
+  if (kind === "decoded-late-batch") {
+    const m = /^(\d+):/.exec(entityKey);
+    return m ? { count: Number(m[1]) } : null;
+  }
+  return null;
+}
 
 export type FeedResponse = {
   /** Opaque: pass it back as `since`. The sequence number of the last change returned. */
@@ -24,7 +51,9 @@ export type FeedResponse = {
   undecodedLive: number;
   /** True when `since` is missing, older than the feed window, or too much changed: refetch page data. */
   reset: boolean;
-  changes: { seq: number; block: string; kind: ChangeKind; entityKey: string; owner: string }[];
+  /** Summary rows (`caught-up`, `decoded-late-batch`) have an empty key and owner, and carry `count`
+   * (changes or records it stands for) and, for a catch-up, the block span. */
+  changes: { seq: number; block: string; kind: ChangeKind; entityKey: string; owner: string; count?: number; fromBlock?: string; toBlock?: string }[];
 };
 
 /** The decoder's history window (7 days of 2 s blocks), over which load generators are counted. */
@@ -77,6 +106,10 @@ export async function readFeed(prisma: Prisma, since: number | null): Promise<Fe
   if (rows.length > FEED_MAX_CHANGES) return reset;
   return {
     ...base, cursor: String(rows.at(-1)?.seq ?? since), reset: false,
-    changes: rows.map((r) => ({ seq: r.seq, block: r.block.toString(), kind: r.kind as ChangeKind, entityKey: r.entityKey, owner: r.owner })),
+    changes: rows.map((r) => {
+      const change = { seq: r.seq, block: r.block.toString(), kind: r.kind as ChangeKind, entityKey: r.entityKey, owner: r.owner };
+      const summary = parseSummary(r.kind, r.entityKey);
+      return summary ? { ...change, entityKey: "", owner: "", ...summary } : change;
+    }),
   };
 }

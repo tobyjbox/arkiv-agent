@@ -1,4 +1,4 @@
-import { busyOwners, createDecodeStore, type PatchRef, type PendingDecode, type Sqlite } from "@arkiv-agent/db";
+import { busyOwners, createDecodeStore, LATE_DECODE_ROWS_MAX, type PatchRef, type PendingDecode, type Sqlite } from "@arkiv-agent/db";
 import type { Hex } from "viem";
 import type { AttrFormat } from "./abi.ts";
 import { applyWire, emptyState, type EntityState, payloadPreview, schemaSig } from "./attributes.ts";
@@ -40,10 +40,10 @@ export function createEnricher(
 ) {
   const store = createDecodeStore(db, REDECODE_AFTER_BLOCKS);
   const readRpc = metrics?.rpc ?? (<T>(read: () => Promise<T>) => read());
-  const write = (key: Hex, state: EntityState, decodedBlock: bigint, feedFloor: bigint) => store.write(key, {
+  const write = (key: Hex, state: EntityState, decodedBlock: bigint, feedFloor: bigint, isLateQuiet: boolean) => store.write(key, {
     attrs: state.attrs, contentType: state.contentType, schemaSig: schemaSig(state.attrs),
     payloadBytes: state.payload?.length ?? null, payloadPreview: state.payload ? payloadPreview(state.payload) : null,
-  }, decodedBlock, feedFloor);
+  }, decodedBlock, feedFloor, isLateQuiet);
 
   let busyCache: { at: number; json: string } | null = null;
   const busy = (sinceBlock: bigint) => {
@@ -69,6 +69,12 @@ export function createEnricher(
 
     signal?.throwIfAborted();
     let written = 0, failed = 0;
+    // Records last written before the feed window are announced as late decodes; a backlog (the first
+    // build, a long stop) would flood the feed, so past LATE_DECODE_ROWS_MAX a batch gets one summary row.
+    const lastWrite = (e: Pending) => refs.get(e.key)!.at(-1)?.block ?? e.createdAtBlock;
+    const isLateQuiet = batch.filter((e) => store.isLate(lastWrite(e), feedFloor)).length > LATE_DECODE_ROWS_MAX;
+    let lateWritten = 0;
+    let firstLate: Hex | null = null;
     for (const e of batch) {
       const create = ops.get(e.createdTx)?.[e.createdOp];
       if (create?.kind !== "create") {
@@ -78,7 +84,7 @@ export function createEnricher(
         continue;
       }
       const ps = refs.get(e.key)!;
-      const decodedBlock = ps.at(-1)?.block ?? e.createdAtBlock;
+      const decodedBlock = lastWrite(e);
       // Heavily patched: read the current state once (falls back to the create's attributes).
       let state = isHeavy(e.key) && current ? await readRpc(() => current(e.key)) : null;
       signal?.throwIfAborted();
@@ -92,10 +98,12 @@ export function createEnricher(
           }
         }
       }
-      write(e.key, state, decodedBlock, feedFloor);
+      write(e.key, state, decodedBlock, feedFloor, isLateQuiet);
+      if (store.isLate(decodedBlock, feedFloor)) { lateWritten++; firstLate ??= e.key; }
       written++;
       metrics?.written();
     }
+    if (isLateQuiet && firstLate) store.announceLateBatch(lateWritten, firstLate, feedFloor);
     return { written, failed, txs: txs.size };
   }
 

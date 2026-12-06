@@ -1,4 +1,4 @@
-import { BUSY_OWNER_CREATES, createIndexStore, createPrisma, liveCounts, readFeed, type SyncRow } from "@arkiv-agent/db";
+import { BUSY_OWNER_CREATES, caughtUpKey, createIndexStore, createPrisma, lateBatchKey, liveCounts, parseSummary, readFeed, type SyncRow } from "@arkiv-agent/db";
 import type { Hex } from "viem";
 import { describe, expect, it } from "vitest";
 import { tempDb } from "./helpers.ts";
@@ -50,6 +50,26 @@ describe("readFeed", () => {
     const prisma = createPrisma(`file:${path}`);
     expect((await readFeed(prisma, null)).undecodedLive).toBe(1);
     expect(liveCounts([], 100, db).undecoded).toBe(1);
+    await prisma.$disconnect();
+  });
+
+  it("gives summary rows their numbers, with no key or owner (T15)", async () => {
+    const { db, path } = tempDb();
+    createIndexStore(db).applySpan([{ kind: "created", block: 10n, logIndex: 0, tx: key(9), op: 0, key: key(1), owner: OWNER, expiresAt: 9_000n, flags: 0 }], 100n, 0n, state);
+    const prisma = createPrisma(`file:${path}`);
+    const { cursor } = await readFeed(prisma, null);
+    const add = db.prepare(`INSERT INTO "Change" (block, kind, entityKey, owner) VALUES (?, ?, ?, ?)`);
+    add.run(100, "caught-up", caughtUpKey(5n, 40n, 1_234), "");
+    add.run(100, "decoded-late-batch", lateBatchKey(75, key(1)), "");
+    add.run(100, "decoded-late", key(1), OWNER);
+    const feed = await readFeed(prisma, Number(cursor));
+    expect(feed.changes.map(({ seq: _, ...c }) => c)).toEqual([
+      { block: "100", kind: "caught-up", entityKey: "", owner: "", fromBlock: "5", toBlock: "40", count: 1_234 },
+      { block: "100", kind: "decoded-late-batch", entityKey: "", owner: "", count: 75 },
+      { block: "100", kind: "decoded-late", entityKey: key(1), owner: OWNER },
+    ]);
+    expect(parseSummary("caught-up", "not a span")).toBeNull();
+    expect(parseSummary("created", caughtUpKey(1n, 2n, 3))).toBeNull();
     await prisma.$disconnect();
   });
 });
