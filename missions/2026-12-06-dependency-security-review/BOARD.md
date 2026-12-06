@@ -1,4 +1,4 @@
-**Mission progress:** 11 tasks · 3 ready (T01, T07, T09) · 8 draft (T02, T03, T04, T05, T06, T08, T10, T11) · updated 2026-12-06T12:14:54Z
+**Mission progress:** 12 tasks · 3 ready (T01, T07, T09) · 9 draft (T02, T03, T04, T05, T06, T08, T10, T11, T12) · updated 2026-12-06T12:15:50Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -14,3 +14,4 @@
 | T09 | Rabdi history replay spike: bulk reads, paired replay (A42) | qa | fast | ready | — | — | — | 2026-12-06T12:14:18Z |
 | T10 | Change-feed polling profile (A42) | coder | fast | draft | — | — | T01 | 2026-12-06T12:14:18Z |
 | T11 | Decode universe: more depth, not a flat plane (A43) | coder2 | fast | draft | — | — | T07 | 2026-12-06T12:14:54Z |
+| T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | draft | — | — | T01 | 2026-12-06T12:15:50Z |

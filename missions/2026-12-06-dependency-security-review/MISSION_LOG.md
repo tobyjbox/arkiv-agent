@@ -9,3 +9,4 @@
 - 2026-12-06T12:14:18Z INBOX A42 accepted (performance follow-ups). T08, T10 draft (worker queues); T09 ready for arkiv-agent_QA_claude-code_opus-5.5-low.
 - 2026-12-06T12:14:25Z DISPATCH T09 -> arkiv-agent_QA_claude-code_opus-5.5-low; worktree spike/rabdi-replay. NUDGE no-watcher.
 - 2026-12-06T12:14:54Z INBOX A43 accepted (map depth). T11 draft for arkiv-agent_coder2_claude-code_opus-5.5-med after T07; T08 depends T07, T11.
+- 2026-12-06T12:15:50Z INBOX A44 accepted (colour key Hide all). T12 draft for arkiv-agent_coder_claude-code_opus-5.5-med after T01.
