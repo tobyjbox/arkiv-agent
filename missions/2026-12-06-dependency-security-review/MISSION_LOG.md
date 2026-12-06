@@ -62,3 +62,4 @@
 - 2026-12-06T17:28:28Z DEPLOY :3140 rebuilt from main 9f3b4d9 (adds T13) in a second deploy worktree (deploy-b); smoke-checked on :3171 (pages 200 both networks, map batch draws 1,475 member lines), then switched. Previous build kept in the first deploy worktree.
 - 2026-12-06T17:45:16Z HANDOFF detected: T15 review (coder) candidate cf636c0 (tip de2504c).
 - 2026-12-06T17:46:03Z HANDOFF T15@de2504c adjudicated: accepted; merged 6f79289 (gate: unit 901, typecheck, build, deps:audit, hygiene green). Takes effect after an indexer restart (owner OK pending).
+- 2026-12-06T21:31:22Z OWNER OK: indexers restarted on 786a973 (T15 feed rows live); :3140 rebuilt from main in the first deploy worktree, smoke-checked on :3171 (pages 200, sync tooltip shows 'Last update'), switched. Note: the app-managed :3140 server had been stopped by the app at 18:16Z; restarted.
