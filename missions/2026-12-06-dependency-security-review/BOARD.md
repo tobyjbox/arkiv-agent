@@ -1,4 +1,4 @@
-**Mission progress:** 12 tasks · 1 merged (T01) · 1 accepted (T02) · 5 ready (T03, T07, T09, T10, T12) · 5 draft (T04, T05, T06, T08, T11) · updated 2026-12-06T12:27:25Z
+**Mission progress:** 12 tasks · 1 merged (T01) · 2 accepted (T02, T10) · 5 ready (T03, T07, T09, T10, T12) · 5 draft (T04, T05, T06, T08, T11) · updated 2026-12-06T12:33:42Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -12,6 +12,6 @@
 | T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | ready | — | — | — | 2026-12-06T12:13:27Z |
 | T08 | Catalogue incremental refresh: profile, prototype behind a flag (A42) | coder2 | frontier | draft | — | — | T07, T11 | 2026-12-06T12:14:54Z |
 | T09 | Rabdi history replay spike: bulk reads, paired replay (A42) | qa | fast | in-progress | 0/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-06T12:30:52Z |
-| T10 | Change-feed polling profile (A42) | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:33:22Z |
+| T10 | Change-feed polling profile (A42) | coder | fast | accepted | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:33:42Z |
 | T11 | Decode universe: more depth, not a flat plane (A43) | coder2 | fast | draft | — | — | T07 | 2026-12-06T12:14:54Z |
 | T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | ready | — | — | T01 | 2026-12-06T12:22:51Z |
