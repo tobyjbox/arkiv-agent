@@ -223,6 +223,14 @@ Output of `pnpm audit` on this lockfile: 8 advisories in 4 packages. The paths c
 
 Audit metadata: 409 total dependencies (247 prod, 125 dev, 113 optional, as pnpm counts them).
 
+**After T03 (2026-12-06):** `pnpm audit` reports no known vulnerabilities. The changes:
+- `next` 15.5.29 (specifier `^15.5.29`);
+- `viem` 2.58.10 (specifier `^2.58.10`), which brings `ws` 8.23.1 and `ox` 0.14.67;
+- `cross-spawn` 7.1.2: a lockfile-only refresh inside foreground-child's `^7.0.6`;
+- `effect` 3.22.6 through a new `overrides: effect: ^3.22.1`.
+
+No other package moved. Nothing remains to accept in writing.
+
 ## 5. Policy and hygiene, as found
 
 - `pnpm-workspace.yaml`:

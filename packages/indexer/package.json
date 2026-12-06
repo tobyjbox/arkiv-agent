@@ -20,7 +20,7 @@
     "@arkiv-agent/decode": "workspace:*",
     "@arkiv-agent/pulse": "workspace:*",
     "@arkiv-network/sdk": "~0.8.1",
-    "viem": "^2.57.13"
+    "viem": "^2.58.10"
   },
   "devDependencies": {
     "tsx": "^4.23.15"
