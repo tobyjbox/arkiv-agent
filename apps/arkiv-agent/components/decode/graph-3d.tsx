@@ -19,6 +19,13 @@ type Props = { nodes: GraphNode[]; links: GraphLink[]; indexedBlock: number; col
 
 const LINK_COLOR = Object.fromEntries(LINK_KINDS.map((k) => [k.kind, k.color])) as Record<string, string>;
 const endId = (end: string | Node) => (typeof end === "string" ? end : end.id);
+/** With a project selected, only the lines that touch it show. */
+const isLinkShown = (link: Link, selected: string | null) => {
+  if (!selected) return true;
+  const ends = [link.source, link.target].map((e) => (typeof e === "string" ? null : e.project));
+  return ends.includes(selected) || endId(link.source) === selected;
+};
+const LINK_OPACITY = 0.42;
 /** A node's name where only text can go (design/10 row 17): an inferred project as `≈ Lookout (inferred)`. */
 const plain = (n: Node, isShort = false) => (n.inferred ? `≈ ${n.label}${isShort ? "" : " (inferred)"}` : n.label);
 /** Hubs with at least this many live records carry their name in the scene. */
@@ -85,9 +92,11 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
             return `<div${project} style="font:12px/16px var(--font-sans);background:#1b2232;border:1px solid #2a3447;border-radius:6px;padding:4px 8px;color:#e8ecf4">${escapeHtml(plain(node))}<span style="color:#8590a6"> · ${what}</span>${raw}</div>`;
           })
           .linkColor((l: object) => { const link = l as Link; return link.kind === "member" ? MEMBER_COLOR : link.kind === "ref" && link.broken * 2 > link.count ? BROKEN_COLOR : (LINK_COLOR[link.kind] ?? MEMBER_COLOR); })
-          .linkOpacity(0.42)
+          .linkOpacity(LINK_OPACITY)
           .linkWidth((l: object) => { const link = l as Link; return link.kind === "member" ? 0 : Math.min(1.8, 0.35 + Math.log10(1 + link.count) * 0.4); })
           .linkCurvature((l: object) => ((l as Link).kind === "member" ? 0 : 0.22))
+          // Project-to-dataset lines are drawn together in one batch (below), not as a line object each.
+          .linkVisibility((l: object) => (l as Link).kind !== "member")
           .linkDirectionalParticles(particles)
           .linkDirectionalParticleWidth(1.5)
           .linkDirectionalParticleSpeed(0.005)
@@ -201,14 +210,28 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
 
         const world = g.scene() as import("three").Scene;
         const batches = scene.createNodeBatches(world);
-        disposeBatches = batches.dispose;
+        // Every project-to-dataset line in one draw (T13): on Rabdi that is over a thousand fewer draws a frame.
+        const memberLines = scene.createSegmentBatch(world, MEMBER_COLOR, LINK_OPACITY);
+        let memberLinks: Link[] = [];
+        let linksSeen: unknown = null;
+        // How many are drawn, on the map element, so a browser test can see lines hide (written only on change).
+        let membersDrawn = -1;
+        disposeBatches = () => { batches.dispose(); memberLines.dispose(); };
         world.add(scene.starfield());
         g.onEngineTick(() => { batchesDirty = true; });
         let groups: (import("three").Object3D | undefined)[] = [];
         world.onBeforeRender = (_r, _s, camera) => {
+          const links = g.graphData().links as Link[];
+          if (links !== linksSeen) {
+            linksSeen = links;
+            memberLinks = links.filter((l) => l.kind === "member");
+            batchesDirty = true;
+          }
           if (batchesDirty) {
             groups = (g.graphData().nodes as { __threeObj?: import("three").Object3D }[]).map((n) => n.__threeObj);
             batches.update(groups);
+            const drawnNow = memberLines.update(memberLinks, (l) => isLinkShown(l as Link, state.current.selected));
+            if (drawnNow !== membersDrawn) { membersDrawn = drawnNow; el.dataset.memberLines = String(drawnNow); }
             batchesDirty = false;
           }
           scene.tiltRings(groups, camera);
@@ -352,12 +375,8 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
     state.current.restyle();
     // On a large map the moving light follows the selection.
     if (state.current.refLinks >= PARTICLES_ALL_MAX) g.linkDirectionalParticles(state.current.particles);
-    g.linkVisibility((l: object) => {
-      const link = l as Link;
-      if (!selected) return true;
-      const ends = [link.source, link.target].map((e) => (typeof e === "string" ? null : e.project));
-      return ends.includes(selected) || endId(link.source) === selected;
-    });
+    // Member lines stay in their batch, which follows the same rule (restyle above marks it for redraw).
+    g.linkVisibility((l: object) => (l as Link).kind !== "member" && isLinkShown(l as Link, selected));
     // Back from a project: pull out to the whole map again.
     if (!selected) {
       cloudRef.current?.dismiss();

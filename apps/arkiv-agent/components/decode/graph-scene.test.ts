@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { applyLook, createNodeBatches, type NodeLook, nodeObject, tiltRings } from "./graph-scene";
+import { applyLook, createNodeBatches, createSegmentBatch, type NodeLook, nodeObject, type SegmentLink, tiltRings, writeSegments } from "./graph-scene";
 
 // The scene draws glows and names on canvases; Node has none, so a bare stand-in that does nothing.
 beforeAll(() => {
@@ -136,5 +136,59 @@ describe("decode map label hits (T40)", () => {
     scene.remove(planet);
     applyLook(project, hub({ isDimmed: true }));
     expect(pick(0.5, 0.5)).toEqual([]);
+  });
+});
+
+describe("decode map membership lines in one batch (T13)", () => {
+  const at = (x: number, y?: number, z?: number) => ({ x, y, z });
+  const all = () => true;
+
+  it("writes both ends of each placed link, six floats a line, and skips ends the layout hasn't placed", () => {
+    const links: SegmentLink[] = [
+      { source: at(1, 2, 3), target: at(4, 5, 6) },
+      { source: "p1", target: at(0, 0, 0) },
+      { source: at(7), target: { x: undefined } },
+      { source: at(-1, -2), target: at(9, 8, 7) },
+    ];
+    const out = new Float32Array(links.length * 6);
+    expect(writeSegments(links, all, out)).toBe(2);
+    expect([...out.slice(0, 12)]).toEqual([1, 2, 3, 4, 5, 6, -1, -2, 0, 9, 8, 7]);
+  });
+
+  it("leaves out the links the rule hides", () => {
+    const shown = { source: at(1, 1, 1), target: at(2, 2, 2) };
+    const hidden = { source: at(3, 3, 3), target: at(4, 4, 4) };
+    const out = new Float32Array(12);
+    expect(writeSegments([hidden, shown], (l) => l === shown, out)).toBe(1);
+    expect([...out.slice(0, 6)]).toEqual([1, 1, 1, 2, 2, 2]);
+  });
+
+  it("is one LineSegments in the force graph's line look, drawing only the shown lines and following moves", () => {
+    const scene = new THREE.Scene();
+    const batch = createSegmentBatch(scene, "#3a4a6b", 0.42);
+    const material = batch.lines.material as THREE.LineBasicMaterial;
+    expect(scene.children).toContain(batch.lines);
+    expect(batch.lines).toBeInstanceOf(THREE.LineSegments);
+    expect(material.color.equals(new THREE.Color("#3a4a6b"))).toBe(true);
+    expect([material.opacity, material.transparent, material.depthWrite, material.fog]).toEqual([0.42, true, false, true]);
+    expect(batch.lines.renderOrder).toBe(10);
+
+    const a = at(0, 0, 0);
+    const links: SegmentLink[] = [{ source: a, target: at(1, 1, 1) }, { source: at(2, 2, 2), target: at(3, 3, 3) }];
+    expect(batch.update(links, all)).toBe(2);
+    expect(batch.lines.geometry.drawRange.count).toBe(4);
+    // The layout moves a node: the next update draws it where it now is.
+    a.x = 10;
+    batch.update(links, all);
+    expect(batch.lines.geometry.getAttribute("position").getX(0)).toBe(10);
+    // A selection hides one line; more links than before grow the buffer.
+    expect(batch.update(links, (l) => l === links[1])).toBe(1);
+    expect(batch.lines.geometry.drawRange.count).toBe(2);
+    const more = [...links, { source: at(5, 5, 5), target: at(6, 6, 6) }];
+    expect(batch.update(more, all)).toBe(3);
+    expect(batch.lines.geometry.getAttribute("position").count).toBeGreaterThanOrEqual(6);
+
+    batch.dispose();
+    expect(scene.children).not.toContain(batch.lines);
   });
 });
