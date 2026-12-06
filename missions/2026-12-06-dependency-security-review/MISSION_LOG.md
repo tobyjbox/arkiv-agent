@@ -51,3 +51,4 @@
 - 2026-12-06T17:09:21Z HANDOFF T08@8d95768 adjudicated: accepted; merged 5b1e00e (gate: unit 889, typecheck, build, deps:audit, hygiene green; tree identical to gated merge). CATALOGUE_INCREMENTAL=1 set for the :3140 launch config.
 - 2026-12-06T17:09:21Z A45 accepted: T14 (Coder2) ready, T15 (Coder, after T13) draft.
 - 2026-12-06T17:09:31Z DISPATCH T14 -> arkiv-agent_coder2_claude-code_opus-5.5-med; worktree perf/catalogue-full-build. NUDGE sent.
+- 2026-12-06T17:14:28Z HANDOFF detected: T14 review (coder2) candidate 8b62e30.
