@@ -14,3 +14,4 @@
 - 2026-12-06T12:17:35Z QA asked what to work on; replied by session message: claim T09 as on the board.
 - 2026-12-06T12:17:48Z Coder2 asked what to work on; replied by session message: claim T07; queue T11 then T08; stale T40 branch feat/clickable-map-labels kept pending owner OK to delete.
 - 2026-12-06T12:18:12Z UX designer and Security asked for work; replied by session message: UX has no row (By-domain header feedback shipped as Rabdi T36); Security waits for T02 after T01 merges.
+- 2026-12-06T12:22:39Z HANDOFF T01@a505829 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-med (board flip 0b871e9 on main, own row only); handoff docs/deps-inventory:tasks/T01-deps-inventory.md; branch head 3901b6f.
