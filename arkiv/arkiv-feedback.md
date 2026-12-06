@@ -89,3 +89,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-05 · **Network:** Rabdi · **Area:** SDK, docs · **Kind:** Suggestion · **Found in:** 2026-12-04-rabdi-support T38
 - **What happened:** 30 of 141 real `project`-style labels on Rabdi are UUIDs (for example `7a001269-…`), every one written by the same app, whose dataset names read "Battle Arena". The label looks like a match or session id put in the project slot, so the one app shows as 30 unreadable projects. Tiramisu has none (0 of 106).
 - **What would help:** extends F15: say in the docs that the project or app attribute is a stable, human-readable app name, and put per-session ids in a separate attribute (for example `session`), ideally with an SDK option that sets the app name once.
+
+### F17 — `@arkiv-network/sdk` declares no licence in `package.json`
+- **Date:** 2026-12-06 · **Network:** both · **Area:** SDK · **Kind:** Friction · **Found in:** 2026-12-06-dependency-security-review T01
+- **What happened:** `@arkiv-network/sdk` 0.8.1 and 1.0.1 ship `LICENSE.md` (MIT, "Copyright (c) 2025 Arkiv Network"), but their `package.json` has no `license` field. `pnpm licenses list` groups both under an unknown licence, the npm page shows none, and licence-policy tools flag the package for manual review, even though it is MIT.
+- **What would help:** add `"license": "MIT"` to the SDK's `package.json` (and to any other published Arkiv packages), so licence scanners and the npm page read it.
