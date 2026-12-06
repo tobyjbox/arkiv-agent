@@ -10,3 +10,4 @@
 - 2026-12-06T12:14:25Z DISPATCH T09 -> arkiv-agent_QA_claude-code_opus-5.5-low; worktree spike/rabdi-replay. NUDGE no-watcher.
 - 2026-12-06T12:14:54Z INBOX A43 accepted (map depth). T11 draft for arkiv-agent_coder2_claude-code_opus-5.5-med after T07; T08 depends T07, T11.
 - 2026-12-06T12:15:50Z INBOX A44 accepted (colour key Hide all). T12 draft for arkiv-agent_coder_claude-code_opus-5.5-med after T01.
+- 2026-12-06T12:17:25Z Coder asked what to work on (nudge had no watcher); replied by session message: T01 now, then T10 and T12 (released when T01 merges).
