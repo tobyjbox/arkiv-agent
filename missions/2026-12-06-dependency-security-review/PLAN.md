@@ -53,3 +53,4 @@ QA (T05) and Security (T06) cover all merged changes. The Orchestrator adjudicat
 Approval: owner in chat, 2026-12-06T12:11:25Z ("Approve, release T01").
 
 ## Amendments
+- 2026-12-06T12:13:27Z: A41 owner: explainer link for the selected-project view on the Decode map. Out of scope for this mission but filed here as the active one. T07 (Coder2, fast, ready). Item: inbox/A41-map-selection-explainer.md.

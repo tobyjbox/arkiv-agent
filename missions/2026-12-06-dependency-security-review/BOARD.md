@@ -1,4 +1,4 @@
-**Mission progress:** 6 tasks · 1 ready (T01) · 5 draft (T02, T03, T04, T05, T06) · updated 2026-12-06T12:11:25Z
+**Mission progress:** 7 tasks · 2 ready (T01, T07) · 5 draft (T02, T03, T04, T05, T06) · updated 2026-12-06T12:13:27Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -9,3 +9,4 @@
 | T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder2 | fast | draft | — | — | T02, owner gate | 2026-12-06T12:11:25Z |
 | T05 | QA regression after upgrades and policy | qa | fast | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
 | T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
+| T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | ready | — | — | — | 2026-12-06T12:13:27Z |
