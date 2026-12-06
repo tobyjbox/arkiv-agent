@@ -4,7 +4,6 @@ packages:
 
 allowBuilds:
   esbuild: true
-  sharp: true
   better-sqlite3: true
   prisma: true
   "@prisma/engines": true
@@ -14,3 +13,26 @@ overrides:
   postcss: ^8.5.23
   # Prisma 7.x pins effect 3.20.0 (GHSA-7589-6fvf-x4pw, ReDoS). Same major, patched (T03, A16 gate).
   effect: ^3.22.1
+
+# Supply-chain policy (T04, A16 gate). See AGENTS.md "Dependencies".
+# Wait 3 days before installing a newly published version (pnpm 11's default is 1 day).
+# For an urgent security fix, add the package (or name@version) to minimumReleaseAgeExclude
+# in the same commit as the bump, and remove it once the version is older than 3 days.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  # T03 security bump (ws GHSA-37g9), published 2026-12-04. Remove after 2026-12-07.
+  - "viem@2.58.10"
+# Fail the install when a dependency adds a build script not listed in allowBuilds
+# (pnpm 11 default, set here so it can't drift).
+strictDepBuilds: true
+# Refuse a version published with weaker trust (e.g. no provenance) than an earlier one.
+trustPolicy: no-downgrade
+# Exact versions only, each with a reason; owner decision pending on both (T04 Handoff).
+trustPolicyExclude:
+  # Types-only (via @types/node), published 2024 by a maintainer before the 7.x line moved to trusted publishing.
+  - "undici-types@6.21.0"
+  # Prisma CLI (dev only, build and migrate). 7.10.x is published by prismabot without provenance;
+  # 7.9.1 and the @prisma/* 7.10.1 packages have GitHub Actions provenance.
+  - "prisma@7.10.1"
+# Refuse git or tarball URLs in transitive dependencies (pnpm 11 default, set explicitly).
+blockExoticSubdeps: true

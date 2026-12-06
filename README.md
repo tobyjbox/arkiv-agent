@@ -209,6 +209,7 @@ All optional. ArkivAgent runs with the `.env.example` defaults.
 | `pnpm build`, `pnpm start` | Production build and server. |
 | `pnpm test` | Unit tests and the Ask Arkiv question sets (no network, no keys). |
 | `pnpm test:e2e` | Browser smoke tests. Run `pnpm build` first, and leave the port free: Playwright starts its own server and refuses to test one it didn't start (`E2E_REUSE_SERVER=1` overrides). The first time, run `pnpm --filter arkiv-agent exec playwright install chromium`. |
+| `pnpm deps:audit` | Install from the lockfile exactly (`--frozen-lockfile`), then `pnpm audit --prod`. Part of the gate for any dependency change. |
 | `pnpm describe --limit 20` | Pre-generate AI summaries (needs `ANTHROPIC_API_KEY`). |
 
 ## How Ask Arkiv reads a question
@@ -288,6 +289,16 @@ range (90 days of daily closes cover the 30 and 90 day views); after that only t
 refreshed, at most every 10 minutes. Candles are kept in `glm-prices.db` next to the index, so the chart
 still has its history after a restart or while the providers are down. `GLM_PRICE=off` turns off both
 the price and the history lookups.
+
+### Dependencies
+
+Installs follow a supply-chain policy set in `pnpm-workspace.yaml`:
+- new versions wait 3 days before pnpm installs them;
+- only listed packages may run install scripts, and an unlisted one fails the install;
+- trust downgrades and git or tarball sub-dependencies are refused;
+- Prisma and the Arkiv SDK are pinned to exact versions.
+
+The rules for changing dependencies are in [AGENTS.md](AGENTS.md#dependencies). `pnpm deps:audit` checks the lockfile and the production dependencies.
 
 ## Project layout
 
