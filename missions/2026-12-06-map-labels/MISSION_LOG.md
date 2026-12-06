@@ -5,3 +5,4 @@
 - 2026-12-06T21:51:37Z DISPATCH T01 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree feat/map-labels-by-rank. Preflight: grant=standing (own row through review, own task branch only).
 - 2026-12-06T21:54:32Z A48 accepted: T02 (Coder2) ready.
 - 2026-12-06T21:54:32Z DISPATCH T02 -> arkiv-agent_coder2_claude-code_opus-5.5-med; worktree feat/load-generator-toggle.
+- 2026-12-06T21:57:54Z NOTE: uncommitted edits in the main checkout (graph-3d.tsx, graph-scene.ts, new graph-link-visuals.ts) are the owner's own work; left untouched. Orchestrator commits only mission files until they land; T01 touches graph-3d.tsx, so expect a merge against them.
