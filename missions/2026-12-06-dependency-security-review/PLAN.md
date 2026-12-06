@@ -50,6 +50,6 @@ QA (T05) and Security (T06) cover all merged changes. The Orchestrator adjudicat
 - `pnpm test`, `typecheck`, `build` and e2e are green. QA and Security rows are closed with no open findings.
 - Merged to main and pushed under the standing OK, with publish hygiene (no session IDs, home paths or emails).
 
-Approval: pending (owner in chat).
+Approval: owner in chat, 2026-12-06T12:11:25Z ("Approve, release T01").
 
 ## Amendments
