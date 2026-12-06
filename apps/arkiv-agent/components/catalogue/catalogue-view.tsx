@@ -27,6 +27,9 @@ export function CatalogueView({ initial }: { initial: CataloguePageData }) {
   const href = (params: string) => net(params ? `${path}?${params}` : path);
   const setView = (patch: Partial<View>) => router.replace(href(viewToParams({ ...view, ...patch })), { scroll: false });
   const [search, setSearch] = useState(view.q);
+  // Flips at once; the URL (and the page it renders) follows a moment later, then this follows the URL.
+  const [hidesLoadGen, setHidesLoadGen] = useState(!view.showLoadGen);
+  useEffect(() => setHidesLoadGen(!view.showLoadGen), [view.showLoadGen]);
   useEffect(() => setSearch(view.q), [view.q]);
   const goTo = (page: number) => {
     const next = new URLSearchParams(viewToParams(view));
@@ -73,6 +76,12 @@ export function CatalogueView({ initial }: { initial: CataloguePageData }) {
         <FilterPopover label="Freshness" isSingle options={Object.entries(FRESHNESS)} selected={view.freshness ? [view.freshness] : []}
           onChange={([f]) => setView({ freshness: (f as View["freshness"]) ?? null })} />
         <FilterPopover label="Content type" options={options.content} selected={view.content} onChange={(content) => setView({ content })} />
+        {/* Always here, so hiding load generators can be undone and redone (T02, A48); checked by default. Same control as Insights'. */}
+        <label className={`flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-3 ${hidesLoadGen ? "border-accent text-text-primary" : "border-border-control text-text-secondary"} hover:text-text-primary`}
+          title="Wallets with over 5,000 creates in the last 7 days (Arkiv's load generators). Their datasets are left out unless you show them.">
+          <input type="checkbox" checked={hidesLoadGen} onChange={(e) => { setHidesLoadGen(e.target.checked); setView({ showLoadGen: !e.target.checked }); }} className="size-4 accent-[var(--color-accent)]" />
+          Hide load generators{data.loadGenerators ? ` · ${formatCount(data.loadGenerators)}` : ""}
+        </label>
         <label className="flex h-8 items-center gap-2 rounded-sm border border-border-control px-3 text-text-secondary">
           <span>Sort</span>
           <select value={view.sort} onChange={(e) => setView({ sort: e.target.value as Sort })} className="bg-transparent text-text-primary outline-none">
@@ -82,8 +91,7 @@ export function CatalogueView({ initial }: { initial: CataloguePageData }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 caption text-text-secondary">
-        <span>Active filters:</span>
-        {!view.showLoadGen && <Chip onRemove={() => setView({ showLoadGen: true })}>Hide load generators</Chip>}
+        {(view.ownership.length + view.project.length + view.domain.length + view.content.length > 0 || view.freshness) && <span>Active filters:</span>}
         {view.ownership.map((o) => <Chip key={o} onRemove={() => setView({ ownership: view.ownership.filter((x) => x !== o) })}>Ownership: {o}</Chip>)}
         {view.project.map((p) => (
           <Chip key={p} label={`Project: ${plainName(nameOf(p), true)}`} onRemove={() => setView({ project: view.project.filter((x) => x !== p) })}>

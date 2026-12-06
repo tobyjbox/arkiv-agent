@@ -21,7 +21,7 @@ test("catalogue list renders live data, filters through the URL, and syncs", asy
   await expect(rows.first()).toBeVisible();
   // Any age: the index may be a static copy with no watcher running ("Synced 3 min ago").
   await expect(page.getByText(/Synced .+ ago/).filter({ visible: true })).toBeVisible();
-  await expect(main.getByText("Hide load generators")).toBeVisible();
+  await expect(main.getByRole("checkbox", { name: /^Hide load generators/ })).toBeChecked();
 
   const firstName = (await rows.first().locator("td").first().locator(".font-mono").first().textContent())!.trim();
   await main.getByPlaceholder("Search datasets, attributes, projects…").fill(firstName);
@@ -51,6 +51,28 @@ test("catalogue renders a bounded page and searches datasets beyond it", async (
   await expect(page).toHaveURL(/(?:\?|&)q=/, SERVER_RENDER);
   await expect(page).not.toHaveURL(/(?:\?|&)page=2(?:&|$)/);
   await expect(rows.locator(`a[href="${laterHref}"]`).first()).toBeVisible(SERVER_RENDER);
+});
+
+test("Hide load generators turns off and back on, through the URL (T02, A48)", async ({ page }) => {
+  await open(page, "/catalogue");
+  const main = page.locator("#main");
+  const hide = main.getByRole("checkbox", { name: /^Hide load generators/ });
+  const count = main.getByText(/^[\d,]+ datasets$/);
+  const datasets = async () => Number((await count.textContent())!.replace(/\D/g, ""));
+  await expect(hide).toBeChecked();
+  const hidden = await datasets();
+  const label = (await hide.locator("xpath=..").textContent())!;
+  const generators = Number(label.match(/· ([\d,]+)/)?.[1]?.replace(/,/g, "") ?? 0);
+
+  await hide.uncheck();
+  await expect(page).toHaveURL(/(?:\?|&)lg=1(?:&|$)/, SERVER_RENDER);
+  await expect(hide).not.toBeChecked();
+  await expect.poll(datasets, SERVER_RENDER).toBe(hidden + generators);
+
+  await hide.check();
+  await expect(page).not.toHaveURL(/(?:\?|&)lg=1(?:&|$)/, SERVER_RENDER);
+  await expect(hide).toBeChecked();
+  await expect.poll(datasets, SERVER_RENDER).toBe(hidden);
 });
 
 test("the command palette fetches compact search rows and opens a dataset", async ({ page }) => {
