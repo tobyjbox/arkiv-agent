@@ -47,3 +47,6 @@
 - 2026-12-06T17:02:06Z DISPATCH T13 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree perf/batch-member-lines. NUDGE queued.
 - 2026-12-06T17:05:49Z HANDOFF detected: T08 review (coder2) candidate 8d95768; recommends ship behind CATALOGUE_INCREMENTAL. Owner gate per A42.
 - 2026-12-06T17:06:36Z GATE T08: staged merge of 8d95768 green (889 unit, typecheck 0, build, deps:audit clean, hygiene clean). Awaiting owner: merge flag-off / turn CATALOGUE_INCREMENTAL on.
+- 2026-12-06T17:09:21Z GATE T08: owner chose "Merge, turn it on".
+- 2026-12-06T17:09:21Z HANDOFF T08@8d95768 adjudicated: accepted; merged 5b1e00e (gate: unit 889, typecheck, build, deps:audit, hygiene green; tree identical to gated merge). CATALOGUE_INCREMENTAL=1 set for the :3140 launch config.
+- 2026-12-06T17:09:21Z A45 accepted: T14 (Coder2) ready, T15 (Coder, after T13) draft.
