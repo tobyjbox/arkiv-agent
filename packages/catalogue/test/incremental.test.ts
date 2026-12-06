@@ -55,7 +55,7 @@ describe("catalogue incremental refresh equals a full build (T08)", () => {
   const keys: Record<string, string> = {};
 
   beforeAll(() => {
-    process.env.CATALOGUE_INCREMENTAL = "1";
+    delete process.env.CATALOGUE_INCREMENTAL; // on by default (T14)
     process.env.DATABASE_URL_RABDI = `file:${path}`;
     db = openSqlite(path);
     for (const dir of readdirSync(MIGRATIONS).filter((d) => !d.endsWith(".toml")).sort()) db.exec(readFileSync(join(MIGRATIONS, dir, "migration.sql"), "utf8"));
@@ -79,6 +79,17 @@ describe("catalogue incremental refresh equals a full build (T08)", () => {
   });
 
   it("with nothing changed", () => expectSame());
+
+  it("is off with CATALOGUE_INCREMENTAL=0: every build is full", () => {
+    process.env.CATALOGUE_INCREMENTAL = "0";
+    try {
+      const off = catalogueBuilder();
+      rabdi(() => off.full());
+      expect(off.refresh()).toBeNull();
+    } finally {
+      delete process.env.CATALOGUE_INCREMENTAL;
+    }
+  });
 
   it("after a transfer", () => {
     db.prepare(`UPDATE "Entity" SET owner = '0xc', updatedAtBlock = ? WHERE key = ?`).run(head - 10, keys.alpha0);

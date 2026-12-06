@@ -74,7 +74,7 @@ const MAX_SHAPE_TERMS = 6;
 const hasAttr = (m: Member, r: AttrRef) => m.attrs.get(r.name)?.type === r.type;
 
 /** The records a dataset's base query matches: its label (exact or prefix), else its wallet. */
-function inBase(p: Pick<Attribution, "method" | "label" | "labelAttr" | "isPrefix">): (m: Member) => boolean {
+function inBase(p: Base): (m: Member) => boolean {
   if (p.method === "creator" || !p.labelAttr) {
     const owner = p.label.toLowerCase();
     return (m) => m.owner.toLowerCase() === owner;
@@ -87,14 +87,63 @@ function inBase(p: Pick<Attribution, "method" | "label" | "labelAttr" | "isPrefi
   };
 }
 
+type Base = Pick<Attribution, "method" | "label" | "labelAttr" | "isPrefix">;
+
+/**
+ * Live records by what base queries match them on (T14, A45), so a dataset's read-back looks only at the
+ * records its base can match instead of every live record (about 4.9 s on Rabdi before). Returns, per base,
+ * a superset of its matches in `live` order (`readBack` still applies `inBase`, and its ties follow that order).
+ */
+function liveBases(live: readonly Member[]): (p: Base) => readonly Member[] {
+  const byOwner = new Map<string, Member[]>();
+  for (const m of live) {
+    const owner = m.owner.toLowerCase();
+    (byOwner.get(owner) ?? byOwner.set(owner, []).get(owner)!).push(m);
+  }
+  // Per label attribute, built on first use: its string values to the records that carry them.
+  const byAttr = new Map<string, Map<string, Member[]>>();
+  const valuesOf = (attr: string) => {
+    let values = byAttr.get(attr);
+    if (!values) {
+      values = new Map();
+      for (const m of live) {
+        const a = m.attrs.get(attr);
+        if (a?.type === "str") (values.get(a.value) ?? values.set(a.value, []).get(a.value)!).push(m);
+      }
+      byAttr.set(attr, values);
+    }
+    return values;
+  };
+  let position: Map<Member, number> | null = null;
+  const cache = new Map<string, readonly Member[]>();
+  return (p) => {
+    const id = `${p.method}\0${p.labelAttr ?? ""}\0${p.isPrefix}\0${p.label}`;
+    let records = cache.get(id);
+    if (records) return records;
+    if (p.method === "creator" || !p.labelAttr) records = byOwner.get(p.label.toLowerCase()) ?? [];
+    else if (!p.isPrefix) records = valuesOf(p.labelAttr).get(p.label) ?? [];
+    else {
+      const prefix = p.label.replace(/\*$/, "");
+      const buckets = [...valuesOf(p.labelAttr)].filter(([value]) => value.startsWith(prefix)).map(([, ms]) => ms);
+      if (buckets.length > 1) {
+        position ??= new Map(live.map((m, i) => [m, i]));
+        records = buckets.flat().sort((a, b) => position!.get(a)! - position!.get(b)!);
+      } else records = buckets[0] ?? [];
+    }
+    cache.set(id, records);
+    return records;
+  };
+}
+
 /**
  * How one query reads a shape-named dataset back. Its base query (label or wallet) also matches other
  * records, so attributes it has, or lacks, are added until no other live record in the index is left,
  * picking the one that rules out most each time. Returns the reason instead when that can't be done,
  * because the records differ only in attributes with no presence check (PRESENCE_TYPES).
+ * `live`: the live records, or at least all those its base matches (`liveBases`), in index order.
  */
 export function readBack(
-  d: { project: Pick<Attribution, "method" | "label" | "labelAttr" | "isPrefix">; schema: readonly SchemaField[] },
+  d: { project: Base; schema: readonly SchemaField[] },
   own: readonly Member[],
   live: readonly Member[],
 ): { shape: Shape } | { unqueryable: string } {
@@ -161,13 +210,14 @@ export function buildDatasets(members: readonly Member[], ctx: BuildContext, reu
   const membersById = new Map<string, Member[]>();
   const readBacks: ReadBackCache = new Map();
   const live = members.filter((m) => m.status === "live");
+  const baseOf = liveBases(live);
   const datasets: Dataset[] = built.map(({ g, ms, s }) => {
     const id = datasetId(g.key);
     membersById.set(id, ms);
     const groupsForLabel = g.project.method === "label" ? (conflicts.get(g.project.label) ?? 1) : 1;
     const { writerSet: _, ...stats } = s;
     const isClean = reuse?.readBacks.has(g.key) && !reuse.changed.some(inBase(g.project));
-    const read = g.discriminator ? null : isClean ? reuse!.readBacks.get(g.key)! : readBack({ project: g.project, schema: s.schema }, ms, live);
+    const read = g.discriminator ? null : isClean ? reuse!.readBacks.get(g.key)! : readBack({ project: g.project, schema: s.schema }, ms, baseOf(g.project));
     if (read) readBacks.set(g.key, read);
     return {
       id, name: datasetName(g.discriminator, s.schema.map((f) => f.name)), nameSource: g.discriminator ? "discriminator" : "schema",
