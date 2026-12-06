@@ -11,6 +11,8 @@ export type CatalogueSearchRow = Pick<DatasetRow, "id" | "name"> & {
 };
 export type CataloguePageData = CatalogueData & {
   page: number; pages: number; total: number; hasDatasets: boolean;
+  /** Load-generator datasets matching the other filters: what "Hide load generators" hides or shows (T02, A48). */
+  loadGenerators: number;
   names: [string, ProjectName][];
   options: { project: [string, number][]; domain: [string, number][]; ownership: [string, number][]; content: [string, number][] };
 };
@@ -51,6 +53,7 @@ export function cataloguePage(data: CatalogueData, params: URLSearchParams, now 
   const sync = data.summary.syncedAt ? Date.parse(data.summary.syncedAt) : now;
   const ageOf = (row: CatalogueData["rows"][number]) => writeAgeSeconds(row, data.summary.chainHead, Math.max(0, (now - sync) / 1000));
   const matched = applyView(data.rows, view, ageOf);
+  const loadGenerators = applyView(data.rows, { ...view, showLoadGen: true }, ageOf).filter((row) => row.isLoadGenerator).length;
   const base = applyView(data.rows, { ...view, project: [], domain: [], ownership: [], content: [], freshness: null }, ageOf);
   const requested = Number(params.get("page") ?? "1");
   const pages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
@@ -62,7 +65,7 @@ export function cataloguePage(data: CatalogueData, params: URLSearchParams, now 
   const project = countBy(base, (row) => [row.project.label]).sort((a, b) => b[1] - a[1] || compareNames(nameOf(a[0]), nameOf(b[0])));
   const visibleNames = new Set([...project.map(([id]) => id), ...rows.map((row) => row.project.label), ...view.project]);
   return {
-    summary: data.summary, rows, page, pages, total: matched.length, hasDatasets: data.rows.length > 0,
+    summary: data.summary, rows, page, pages, total: matched.length, hasDatasets: data.rows.length > 0, loadGenerators,
     names: [...visibleNames].map((id) => [id, nameOf(id)]),
     options: { project, domain: countBy(base, (row) => [row.domain]), ownership: countBy(base, (row) => [row.ownership]), content: countBy(base, (row) => row.contentTypes) },
   };

@@ -29,3 +29,29 @@ it("round-trips valid domains and combines them with project filters", () => {
   expect(viewFromParams(new URLSearchParams(viewToParams(view)))).toEqual(view);
   expect(applyView([a, b, c], view, () => 0).map((entry) => entry.id)).toEqual(["a"]);
 });
+
+describe("Hide load generators toggle (T02, A48)", async () => {
+  const { cataloguePage } = await import("./catalogue");
+  const dataset = (id: string, isLoadGenerator: boolean, project = "p") => ({
+    ...row(false), id, name: id, isLoadGenerator, domain: "unclear", ownership: "single", contentTypes: [], lastWriteBlock: 100, writes24h: 0, liveCount: 1,
+    project: { ...row(false).project, label: project },
+  }) as unknown as DatasetRow;
+  const data = { summary: { syncedAt: null, chainHead: 100 }, rows: [dataset("a", false), dataset("gen1", true), dataset("gen2", true, "q")] } as never;
+
+  it("hides by default, shows with lg=1, and round-trips both ways through the URL", () => {
+    const hidden = viewFromParams(new URLSearchParams(""));
+    expect(hidden.showLoadGen).toBe(false);
+    const shown = { ...hidden, showLoadGen: true };
+    expect(viewToParams(shown)).toBe("lg=1");
+    expect(viewFromParams(new URLSearchParams(viewToParams(shown)))).toEqual(shown);
+    expect(viewToParams(hidden)).toBe("");
+  });
+
+  it("counts the load generators the toggle hides or shows, under the other filters", () => {
+    const hidden = cataloguePage(data, new URLSearchParams(""));
+    expect([hidden.total, hidden.loadGenerators]).toEqual([1, 2]);
+    const shown = cataloguePage(data, new URLSearchParams("lg=1"));
+    expect([shown.total, shown.loadGenerators]).toEqual([3, 2]);
+    expect(cataloguePage(data, new URLSearchParams("lg=1&project=q")).loadGenerators).toBe(1);
+  });
+});
