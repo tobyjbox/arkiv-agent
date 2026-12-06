@@ -16,3 +16,4 @@ export * from "./read.ts";
 export * from "./sqlite.ts";
 export * from "./status.ts";
 export * from "./sync-state.ts";
+export * from "./catalogue-changes.ts";

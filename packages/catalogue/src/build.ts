@@ -138,8 +138,16 @@ export function readBack(
   };
 }
 
-/** Groups records into datasets and flags labels that unrelated wallets share. */
-export function buildDatasets(members: readonly Member[], ctx: BuildContext) {
+/** A dataset's read-back result (shape or why it can't be read back), by group key: reused by the incremental refresh. */
+export type ReadBackCache = Map<string, ReturnType<typeof readBack>>;
+
+/**
+ * Groups records into datasets and flags labels that unrelated wallets share.
+ * `reuse` (T08, incremental refresh): read-backs from the last build, and every record that changed since
+ * (its old and new versions). A dataset reuses its read-back only when no changed record falls in its
+ * project's base, the only records `readBack` looks at, so the result is the same as computing it again.
+ */
+export function buildDatasets(members: readonly Member[], ctx: BuildContext, reuse?: { readBacks: ReadBackCache; changed: readonly Member[] }) {
   const groups = new Map<string, { g: ReturnType<typeof groupKey>; members: Member[] }>();
   for (const m of members) {
     const g = groupKey(m.attrs, m.owner);
@@ -151,13 +159,16 @@ export function buildDatasets(members: readonly Member[], ctx: BuildContext) {
   const conflicts = new Map([...byLabel].map(([label, list]) => [label, labelGroups(list.map((b) => b.s.writerSet))]));
 
   const membersById = new Map<string, Member[]>();
+  const readBacks: ReadBackCache = new Map();
   const live = members.filter((m) => m.status === "live");
   const datasets: Dataset[] = built.map(({ g, ms, s }) => {
     const id = datasetId(g.key);
     membersById.set(id, ms);
     const groupsForLabel = g.project.method === "label" ? (conflicts.get(g.project.label) ?? 1) : 1;
     const { writerSet: _, ...stats } = s;
-    const read = g.discriminator ? null : readBack({ project: g.project, schema: s.schema }, ms, live);
+    const isClean = reuse?.readBacks.has(g.key) && !reuse.changed.some(inBase(g.project));
+    const read = g.discriminator ? null : isClean ? reuse!.readBacks.get(g.key)! : readBack({ project: g.project, schema: s.schema }, ms, live);
+    if (read) readBacks.set(g.key, read);
     return {
       id, name: datasetName(g.discriminator, s.schema.map((f) => f.name)), nameSource: g.discriminator ? "discriminator" : "schema",
       discriminator: g.discriminator,
@@ -168,5 +179,5 @@ export function buildDatasets(members: readonly Member[], ctx: BuildContext) {
     };
   });
   datasets.sort((a, b) => b.writes24h - a.writes24h || b.liveCount - a.liveCount || a.name.localeCompare(b.name));
-  return { datasets, membersById };
+  return { datasets, membersById, readBacks };
 }
