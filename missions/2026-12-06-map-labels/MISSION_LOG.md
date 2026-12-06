@@ -9,3 +9,4 @@
 - 2026-12-06T22:02:17Z HANDOFF detected: T02 review (coder2) candidate 01bbaf7.
 - 2026-12-06T22:03:13Z HANDOFF T02@01bbaf7 adjudicated: accepted; merged f6cda67 (gate: unit 907, typecheck, build, deps:audit, hygiene green).
 - 2026-12-06T22:04:24Z HANDOFF detected: T01 review (coder) candidate 3b99d2d (tip 4f595b0).
+- 2026-12-06T22:17:13Z HANDOFF T01@4f595b0 adjudicated: accepted; merged 33d77aa on top of the owner's eea2e36 (map selection keeps the layout settled). Conflict in graph-3d.tsx restyle resolved (owner's style/position flags + T01 named-hub count). Gate: unit 914, typecheck, build, deps:audit, hygiene green.
