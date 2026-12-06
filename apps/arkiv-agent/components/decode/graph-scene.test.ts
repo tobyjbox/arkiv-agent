@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createLinkParticles, placeLink, syncLinkTube } from "./graph-link-visuals";
 import { applyLook, createNodeBatches, createSegmentBatch, type NodeLook, nodeObject, type SegmentLink, tiltRings, writeSegments } from "./graph-scene";
 
 // The scene draws glows and names on canvases; Node has none, so a bare stand-in that does nothing.
@@ -25,18 +26,20 @@ describe("decode map nodes (T31)", () => {
 
   it("a new look changes the node in place: dimmed hides halo, ring and name, and selecting again brings them back", () => {
     const node = nodeObject(hub());
-    const { core } = parts(node);
+    const { core, label } = parts(node);
     const shown = (core.material as THREE.MeshBasicMaterial).color.clone();
     applyLook(node, hub({ isDimmed: true }));
     expect(parts(node).core).toBe(core);
     expect((core.material as THREE.MeshBasicMaterial).color.r).toBeLessThan(shown.r);
     expect(parts(node).halo).toBeNull();
     expect(parts(node).ring!.visible).toBe(false);
-    expect(parts(node).label).toBeNull();
+    expect(parts(node).label).toBe(label);
+    expect(label!.visible).toBe(false);
     applyLook(node, hub());
     expect(parts(node).halo).not.toBeNull();
     expect(parts(node).ring!.visible).toBe(true);
-    expect(parts(node).label).not.toBeNull();
+    expect(parts(node).label).toBe(label);
+    expect(label!.visible).toBe(true);
   });
 
   it("20 selects leave the same number of objects, and a dropped name's texture is disposed", () => {
@@ -46,7 +49,9 @@ describe("decode map nodes (T31)", () => {
     const dispose = vi.spyOn(label.material.map!, "dispose");
     for (let i = 0; i < 20; i++) applyLook(node, hub({ isDimmed: i % 2 === 0, color: i % 4 < 2 ? "#33ccaa" : "#aa66ff" }));
     expect(node.children.length).toBe(children);
-    expect(dispose).toHaveBeenCalled();
+    expect(dispose).not.toHaveBeenCalled();
+    applyLook(node, hub({ label: null }));
+    expect(dispose).toHaveBeenCalledOnce();
   });
 
   it("a quiet dataset is a bare ball until it has a reason to glow", () => {
@@ -83,6 +88,10 @@ describe("decode map nodes (T31)", () => {
     cores!.getMatrixAt(1, transform);
     expect(new THREE.Vector3().setFromMatrixPosition(transform).toArray()).toEqual([10, 20, 30]);
     applyLook(b, hub({ isHub: false, isDimmed: true, color: "#ffffff", label: null }));
+    const version = cores!.instanceMatrix.version;
+    batches.update([a, b], false);
+    expect(cores!.instanceMatrix.version).toBe(version);
+    expect(datasetHalos!.count).toBe(0);
     batches.update([b]);
     expect([cores!.count, hubHalos!.count, datasetHalos!.count]).toEqual([1, 0, 0]);
     const color = new THREE.Color();
@@ -90,6 +99,58 @@ describe("decode map nodes (T31)", () => {
     expect(color.r).toBeCloseTo(0.09);
     batches.dispose();
     expect(scene.children).toEqual([a, b]);
+  });
+});
+
+describe("Decode link focus", () => {
+  it("retains a visible link's raycast and excludes the same link when hidden", () => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry());
+    const ray = new THREE.Raycaster(new THREE.Vector3(0, 0, 5), new THREE.Vector3(0, 0, -1));
+    const home = new THREE.Group();
+    const hidden = new THREE.Group();
+    placeLink(mesh, true, home, hidden);
+    expect(ray.intersectObject(home, true).length).toBeGreaterThan(0);
+    placeLink(mesh, false, home, hidden);
+    expect(ray.intersectObject(home, true)).toEqual([]);
+    expect(hidden.children).toEqual([mesh]);
+    placeLink(mesh, true, home, hidden);
+    expect(home.children).toEqual([mesh]);
+    expect(ray.intersectObject(home, true).length).toBeGreaterThan(0);
+  });
+
+  it("reuses an unchanged tube and refreshes its geometry when a hidden end moved", () => {
+    const lineTo = (x: number) => new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(x, 0, 0));
+    const tube = new THREE.TubeGeometry(lineTo(2), 30, 0.25, 6);
+    const retired = vi.spyOn(tube, "dispose");
+    const mesh = new THREE.Mesh(tube);
+    syncLinkTube(mesh, lineTo(2), 0.5);
+    expect(mesh.geometry).toBe(tube);
+    const moved = lineTo(3);
+    syncLinkTube(mesh, moved, 0.5);
+    expect(mesh.geometry.parameters.path).toBe(moved);
+    expect(retired).toHaveBeenCalledOnce();
+  });
+
+  it("reuses one particle batch across selections and follows only visible tubes", () => {
+    const scene = new THREE.Scene();
+    const link = {};
+    const curve = new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(10, 0, 0));
+    const object = new THREE.Mesh(new THREE.TubeGeometry(curve));
+    const particles = createLinkParticles(scene, 1, new WeakMap([[link, object]]));
+    particles.set([{ link, count: 2, mostlyBroken: false }]);
+    particles.update();
+    const batch = scene.children[0] as THREE.InstancedMesh;
+    expect(batch.count).toBe(2);
+    object.visible = false;
+    particles.update();
+    expect(batch.count).toBe(0);
+    object.visible = true;
+    particles.set([{ link, count: 1, mostlyBroken: true }]);
+    particles.update();
+    expect(scene.children).toEqual([batch]);
+    expect(batch.count).toBe(1);
+    particles.dispose();
+    expect(scene.children).toEqual([]);
   });
 });
 

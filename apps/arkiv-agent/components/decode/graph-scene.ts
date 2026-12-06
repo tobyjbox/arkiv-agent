@@ -105,7 +105,7 @@ export function nodeObject(look: NodeLook): THREE.Object3D {
 
 /**
  * Gives a node built by `nodeObject` a new look without rebuilding it: colours swap to shared
- * materials, parts show or hide, and only a changed name draws a new label (the old one is disposed).
+ * materials and parts show or hide. Dimming retains the same label and its hit geometry for reuse.
  */
 export function applyLook(group: THREE.Object3D, look: NodeLook): void {
   const parts = partsOf(group);
@@ -125,7 +125,7 @@ export function applyLook(group: THREE.Object3D, look: NodeLook): void {
     parts.ring.material = ringMaterial(look.color);
     parts.ring.scale.setScalar(look.radius);
   }
-  const text = isLit && look.label ? (look.label.length > 22 ? `${look.label.slice(0, 21)}…` : look.label) : null;
+  const text = look.label ? (look.label.length > 22 ? `${look.label.slice(0, 21)}…` : look.label) : null;
   if (text !== parts.labelText) {
     if (parts.label) {
       group.remove(parts.label);
@@ -133,13 +133,16 @@ export function applyLook(group: THREE.Object3D, look: NodeLook): void {
       parts.label.material.dispose();
       parts.label = null;
     }
-    if (text) {
-      parts.label = labelSprite(text, "#9aa6bc");
-      group.add(parts.label);
-    }
     parts.labelText = text;
   }
-  parts.label?.position.set(0, look.radius * 2 + 6, 0);
+  if (isLit && text && !parts.label) {
+    parts.label = labelSprite(text, "#9aa6bc");
+    group.add(parts.label);
+  }
+  if (parts.label) {
+    parts.label.visible = isLit;
+    parts.label.position.set(0, look.radius * 2 + 6, 0);
+  }
 }
 
 function billboardMaterial(opacity: number) {
@@ -181,7 +184,10 @@ export function createNodeBatches(scene: THREE.Scene) {
   }
 
   return {
-    update(groups: readonly (THREE.Object3D | undefined)[]) {
+    update(groups: readonly (THREE.Object3D | undefined)[], positionsChanged = true) {
+      // The layout retains the same core instance slots on a style-only update. Halos are still
+      // packed because the visible set changes with selection.
+      const updateCorePositions = positionsChanged || !cores;
       cores = reserve(cores, sphere, coreMaterial, groups.length);
       hubHalos = reserve(hubHalos, haloPlane, hubMaterial, groups.length);
       datasetHalos = reserve(datasetHalos, haloPlane, datasetMaterial, groups.length);
@@ -190,7 +196,7 @@ export function createNodeBatches(scene: THREE.Scene) {
         const parts = group && partsOf(group);
         if (!parts) continue;
         const i = cores.count++;
-        cores.setMatrixAt(i, parts.core.matrixWorld);
+        if (updateCorePositions) cores.setMatrixAt(i, parts.core.matrixWorld);
         cores.setColorAt(i, parts.core.material.color);
         const halo = parts.halo;
         if (!halo) continue;
@@ -202,7 +208,7 @@ export function createNodeBatches(scene: THREE.Scene) {
         batch.setColorAt(j, color.set(halo.color));
       }
       for (const batch of [cores, hubHalos, datasetHalos]) {
-        batch.instanceMatrix.needsUpdate = true;
+        if (batch !== cores || updateCorePositions) batch.instanceMatrix.needsUpdate = true;
         if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
       }
     },

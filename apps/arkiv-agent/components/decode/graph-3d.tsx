@@ -4,6 +4,7 @@ import { isReadableLabel } from "@arkiv-agent/catalogue/infer-name";
 import type { GraphLink, GraphNode } from "@arkiv-agent/decode";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { mapProjectKey } from "../../lib/map-search";
+import { createLinkParticles, placeLink, syncLinkTube } from "./graph-link-visuals";
 import { IntroHud, type IntroStep } from "./intro-hud";
 import { createRecencyDepthForce } from "./recency-depth";
 import type { CloudRecord } from "./records-cloud";
@@ -12,7 +13,11 @@ import { NetAnchor, useNetHref } from "../shell/network-context";
 
 export type ColorBy = "purpose" | "privacy";
 type Node = GraphNode & { x?: number; y?: number; z?: number };
-type Link = Omit<GraphLink, "source" | "target"> & { source: string | Node; target: string | Node };
+type Link = Omit<GraphLink, "source" | "target"> & {
+  source: string | Node; target: string | Node;
+  // three-forcegraph sets the current curve before linkPositionUpdate, even if we skip the tube.
+  __curve?: import("three").Curve<import("three").Vector3>;
+};
 /** What the page can ask of the map: fly to a node and select it, as a click would (map search, T16). */
 export type MapApi = { focus: (id: string) => void };
 type Props = { nodes: GraphNode[]; links: GraphLink[]; indexedBlock: number; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null>; onApiReady?: () => void };
@@ -22,10 +27,12 @@ const endId = (end: string | Node) => (typeof end === "string" ? end : end.id);
 /** With a project selected, only the lines that touch it show. */
 const isLinkShown = (link: Link, selected: string | null) => {
   if (!selected) return true;
-  const ends = [link.source, link.target].map((e) => (typeof e === "string" ? null : e.project));
-  return ends.includes(selected) || endId(link.source) === selected;
+  return endId(link.source) === selected ||
+    (typeof link.source !== "string" && link.source.project === selected) ||
+    (typeof link.target !== "string" && link.target.project === selected);
 };
 const LINK_OPACITY = 0.42;
+const linkWidth = (link: Link) => link.kind === "member" ? 0 : Math.min(1.8, 0.35 + Math.log10(1 + link.count) * 0.4);
 /** A node's name where only text can go (design/10 row 17): an inferred project as `≈ Lookout (inferred)`. */
 const plain = (n: Node, isShort = false) => (n.inferred ? `≈ ${n.label}${isShort ? "" : " (inferred)"}` : n.label);
 /** Hubs with at least this many live records carry their name in the scene. */
@@ -57,7 +64,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
   const drawn = useRef({ shape: "", detail: "" });
   const visible = useRef({ byId: new Map<string, Node>(), hubNames: new Map<string, string>(), datasetCounts: new Map<string, number>() });
   const recencyDepth = useRef<ReturnType<typeof createRecencyDepthForce> | null>(null);
-  const state = useRef({ colorBy, selected, onSelect, isDecoded: false, refLinks: 0, restyle: () => {}, particles: (_l: object): number => 0, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
+  const state = useRef({ colorBy, selected, onSelect, isDecoded: false, refLinks: 0, restyle: (_isStyleOnly?: boolean) => {}, updateFocus: () => {}, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
   Object.assign(state.current, { colorBy, selected, onSelect });
   const intro: IntroStep[] = [
     { label: "Placing projects", count: nodes.filter((n) => n.kind === "project").length, unit: "projects" },
@@ -71,12 +78,18 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
     let isGone = false;
     let observer: ResizeObserver | null = null;
     let disposeBatches: (() => void) | undefined;
+    let removeClickGuard: (() => void) | undefined;
     const el = box.current;
     if (!el) return;
     void Promise.all([import("3d-force-graph"), import("three"), import("three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("./graph-scene")])
       .then(([{ default: ForceGraph3D }, THREE, { UnrealBloomPass }, scene]) => {
         if (isGone) return;
         const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const linkObjects = new WeakMap<Link, import("three").Object3D>();
+        const linkParents = new WeakMap<Link, import("three").Object3D>();
+        const hiddenLinks = new THREE.Group();
+        let settledGraph: object | undefined;
+        let restoreCooldown: number | undefined;
         const g = new ForceGraph3D(el, { controlType: "orbit" })
           .backgroundColor("#000000")
           .showNavInfo(false)
@@ -93,16 +106,23 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
           })
           .linkColor((l: object) => { const link = l as Link; return link.kind === "member" ? MEMBER_COLOR : link.kind === "ref" && link.broken * 2 > link.count ? BROKEN_COLOR : (LINK_COLOR[link.kind] ?? MEMBER_COLOR); })
           .linkOpacity(LINK_OPACITY)
-          .linkWidth((l: object) => { const link = l as Link; return link.kind === "member" ? 0 : Math.min(1.8, 0.35 + Math.log10(1 + link.count) * 0.4); })
+          .linkWidth((l: object) => linkWidth(l as Link))
           .linkCurvature((l: object) => ((l as Link).kind === "member" ? 0 : 0.22))
           // Project-to-dataset lines are drawn together in one batch (below), not as a line object each.
           .linkVisibility((l: object) => (l as Link).kind !== "member")
-          .linkDirectionalParticles(particles)
-          .linkDirectionalParticleWidth(1.5)
-          .linkDirectionalParticleSpeed(0.005)
-          .linkDirectionalParticleColor((l: object) => ((l as Link).broken * 2 > (l as Link).count ? "#ffb3b3" : "#b6fff3"))
+          .linkPositionUpdate((object, _positions, l) => {
+            const link = l as Link;
+            if (linkObjects.get(link) !== object && object.parent) {
+              linkObjects.set(link, object);
+              linkParents.set(link, object.parent);
+              placeLink(object, isLinkShown(link, state.current.selected), object.parent, hiddenLinks);
+            }
+            // Keep the latest curve but skip the expensive tube geometry while it is hidden.
+            return !object.visible;
+          })
           .warmupTicks(80)
           .cooldownTime(9000)
+          .onNodeDrag(() => { settledGraph = undefined; })
           .onNodeClick((n: object) => {
             const node = n as Node;
             // A dataset: stay on it and show its records; the selection effect then leaves the camera alone.
@@ -136,6 +156,32 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
           })
           .onBackgroundClick(() => { cloudRef.current?.dismiss(); state.current.focus = null; state.current.onSelect(null); });
 
+        // DragControls resets the layout countdown on pointer-up even after a still click. The
+        // graph's click callback runs a frame later, so guard the release before DragControls sees it.
+        let press: PointerEvent | undefined;
+        const rememberPress = (event: PointerEvent) => {
+          if (event.isPrimary && event.button === 0) press = event;
+        };
+        const protectSettledLayout = (event: PointerEvent) => {
+          if (press?.pointerId !== event.pointerId) return;
+          const { clientX, clientY } = press;
+          press = undefined;
+          if (settledGraph !== g.graphData() || restoreCooldown !== undefined ||
+              Math.hypot(event.clientX - clientX, event.clientY - clientY) > 1) return;
+          restoreCooldown = g.cooldownTicks();
+          g.cooldownTicks(0);
+          requestAnimationFrame(() => {
+            if (!isGone && restoreCooldown !== undefined) g.cooldownTicks(restoreCooldown);
+            restoreCooldown = undefined;
+          });
+        };
+        el.addEventListener("pointerdown", rememberPress, true);
+        el.addEventListener("pointerup", protectSettledLayout, true);
+        removeClickGuard = () => {
+          el.removeEventListener("pointerdown", rememberPress, true);
+          el.removeEventListener("pointerup", protectSettledLayout, true);
+        };
+
         // Every node's look comes from its facts and the map's state; `restyle` applies it in place.
         const lookOf = (node: Node) => {
           const s = state.current;
@@ -149,26 +195,14 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
             label: isHub && (node.live >= LABEL_MIN_LIVE || node.id === s.selected) ? plain(node, true) : null,
           };
         };
-        let batchesDirty = true;
+        let positionsDirty = true;
+        let styleDirty = true;
         // Selection, colour mode and new facts change nodes in place, never rebuilding them (T31 option 2).
-        state.current.restyle = () => {
+        state.current.restyle = (isStyleOnly = false) => {
           for (const n of g.graphData().nodes as (Node & { __threeObj?: object })[]) if (n.__threeObj) scene.applyLook(n.__threeObj as never, lookOf(n));
-          batchesDirty = true;
+          styleDirty = true;
+          positionsDirty ||= !isStyleOnly;
         };
-        // Light along record links. On a large map only the selected project's links carry it, so a
-        // thousand moving particles don't each cost a mesh and an update a frame (T31 option 3).
-        function particles(l: object) {
-          const link = l as Link;
-          if (link.kind !== "ref" || isStill) return 0;
-          const s = state.current;
-          if (s.refLinks >= PARTICLES_ALL_MAX) {
-            if (!s.selected) return 0;
-            const ends = [link.source, link.target].map((e) => (typeof e === "string" ? null : e.project));
-            if (!ends.includes(s.selected)) return 0;
-          }
-          return Math.min(PARTICLES_MAX, 1 + Math.round(Math.log10(1 + link.count)));
-        }
-        state.current.particles = particles;
 
         // Where a click on a line leads: its target, or its source when you are already at the target.
         const farEnd = (link: Link): Node => {
@@ -212,28 +246,58 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
         const batches = scene.createNodeBatches(world);
         // Every project-to-dataset line in one draw (T13): on Rabdi that is over a thousand fewer draws a frame.
         const memberLines = scene.createSegmentBatch(world, MEMBER_COLOR, LINK_OPACITY);
+        const particles = createLinkParticles(world, LINK_OPACITY * 3, linkObjects);
         let memberLinks: Link[] = [];
+        let otherLinks: Link[] = [];
         let linksSeen: unknown = null;
+        let selectedSeen: string | null | undefined;
+        state.current.updateFocus = () => {
+          if (g.graphData().links !== linksSeen) return;
+          const selected = state.current.selected;
+          if (selectedSeen === selected) return;
+          selectedSeen = selected;
+          for (const link of otherLinks) {
+            const object = linkObjects.get(link);
+            const home = linkParents.get(link);
+            if (!object || !home) continue;
+            const shown = isLinkShown(link, selected);
+            if (shown && !object.visible) syncLinkTube(object, link.__curve, linkWidth(link));
+            placeLink(object, shown, home, hiddenLinks);
+          }
+          const showLight = !isStill && (selected !== null || state.current.refLinks < PARTICLES_ALL_MAX);
+          particles.set(showLight ? otherLinks.filter((link) => link.kind === "ref" && isLinkShown(link, selected)).map((link) => ({
+            link, count: Math.min(PARTICLES_MAX, 1 + Math.round(Math.log10(1 + link.count))), mostlyBroken: link.broken * 2 > link.count,
+          })) : []);
+        };
         // How many are drawn, on the map element, so a browser test can see lines hide (written only on change).
         let membersDrawn = -1;
-        disposeBatches = () => { batches.dispose(); memberLines.dispose(); };
+        disposeBatches = () => { batches.dispose(); memberLines.dispose(); particles.dispose(); hiddenLinks.clear(); };
         world.add(scene.starfield());
-        g.onEngineTick(() => { batchesDirty = true; });
+        g.onEngineTick(() => { settledGraph = undefined; positionsDirty = true; });
         let groups: (import("three").Object3D | undefined)[] = [];
         world.onBeforeRender = (_r, _s, camera) => {
           const links = g.graphData().links as Link[];
           if (links !== linksSeen) {
+            const next = new Set(links);
+            for (const link of otherLinks) {
+              const object = linkObjects.get(link);
+              if (object?.parent === hiddenLinks && !next.has(link)) hiddenLinks.remove(object);
+            }
             linksSeen = links;
             memberLinks = links.filter((l) => l.kind === "member");
-            batchesDirty = true;
+            otherLinks = links.filter((l) => l.kind !== "member");
+            selectedSeen = undefined;
+            state.current.updateFocus();
+            positionsDirty = true;
           }
-          if (batchesDirty) {
-            groups = (g.graphData().nodes as { __threeObj?: import("three").Object3D }[]).map((n) => n.__threeObj);
-            batches.update(groups);
+          if (positionsDirty || styleDirty) {
+            if (positionsDirty) groups = (g.graphData().nodes as { __threeObj?: import("three").Object3D }[]).map((n) => n.__threeObj);
+            batches.update(groups, positionsDirty);
             const drawnNow = memberLines.update(memberLinks, (l) => isLinkShown(l as Link, state.current.selected));
             if (drawnNow !== membersDrawn) { membersDrawn = drawnNow; el.dataset.memberLines = String(drawnNow); }
-            batchesDirty = false;
+            positionsDirty = styleDirty = false;
           }
+          particles.update();
           scene.tiltRings(groups, camera);
         };
         g.scene().fog = new THREE.FogExp2(0x000000, 0.00028);
@@ -261,7 +325,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
         };
         g.cameraPosition({ x: 0, y: 260, z: 1500 });
         state.current.frame = frame;
-        g.onEngineStop(() => { batchesDirty = true; frame(); });
+        g.onEngineStop(() => { settledGraph = g.graphData(); positionsDirty = true; frame(); });
         // Close in on a project's hub, from the side the camera is already on.
         state.current.flyTo = (hub: Node) => {
           (g.controls() as { autoRotate: boolean }).autoRotate = false;
@@ -302,6 +366,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
       isGone = true;
       cloudRef.current?.dismiss();
       observer?.disconnect();
+      removeClickGuard?.();
       if (api) api.current = null;
       disposeBatches?.();
       graph.current?._destructor?.();
@@ -372,11 +437,8 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
   useEffect(() => {
     const g = graph.current;
     if (!isReady || !g) return;
-    state.current.restyle();
-    // On a large map the moving light follows the selection.
-    if (state.current.refLinks >= PARTICLES_ALL_MAX) g.linkDirectionalParticles(state.current.particles);
-    // Member lines stay in their batch, which follows the same rule (restyle above marks it for redraw).
-    g.linkVisibility((l: object) => (l as Link).kind !== "member" && isLinkShown(l as Link, selected));
+    state.current.restyle(true);
+    state.current.updateFocus();
     // Back from a project: pull out to the whole map again.
     if (!selected) {
       cloudRef.current?.dismiss();

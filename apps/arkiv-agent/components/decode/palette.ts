@@ -14,6 +14,7 @@ export const LINK_KINDS: { kind: Exclude<GraphLink["kind"], "member">; label: st
 /** Map-guide marks, matching what the 3D scene draws (the scene stays dark in both themes). */
 export const GUIDE_COLOR = { project: "#3ddcc5", dataset: "#8590a6", particle: "#b6fff3", purpose: "#ff7a7a", flags: "#f5b544" } as const;
 export const BROKEN_COLOR = "#ff7a7a";
+export const BROKEN_PARTICLE_COLOR = "#ffb3b3";
 export const MEMBER_COLOR = "#3a4a6b";
 /** Record links up to this many all carry moving light; on a larger map only the selected project's do (T31). */
 export const PARTICLES_ALL_MAX = 200;
