@@ -24,6 +24,8 @@
 - 2026-12-06T12:24Z claimed (coder_claude-code_opus-5.5-med). Harness `scripts/bench/feed-poll.ts` (runs `readFeed` on a copied Rabdi index; a child process runs the decoder write transaction at 50/s). Raw results: `docs/perf/feed-poll-2026-12-06.jsonl`.
 - 2026-12-06T12:40Z first run done (Rabdi copy, 185k live, today's backlog ~11.9k). One client, median read: 4.2 ms (queue 0), 4.7 (1k), 16 (10k), 45 (50k), so it scales with the backlog count. Paced 20 clients (every 5 s) plus writer: p50/p95 13/18, 13/20, 24/39, 47/75 ms; CPU 4 to 16 %. The writer is unaffected (p95 1.9 to 3.8 ms, against 2.1 alone). Outliers of 2 to 7.6 s, seemingly when the 60 s busy-owner cache (a 7-day groupBy) refreshes under load; not yet confirmed. Next: confirm the busy-owner refresh cost, write the recommendation doc, hand off. Parked for respawn.
 - 2026-12-06T12:50Z busy-owner lookup measured: ~160 ms warm, 165 ms under 19 clients, 1.9 s cold disk; it does not explain the outliers. Recommendation written in docs/perf/feed-polling.md.
+- 2026-12-06T12:33Z review 3/3: candidate 727acf8, board d0fa28f.
+- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board d0fa28f). Result: pending.
 
 ## Handoff
 
