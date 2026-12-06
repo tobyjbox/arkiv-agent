@@ -77,6 +77,7 @@ function rebuild(s: State): Loaded {
 
 const memberOf = (r: EntityRow, attrs: Map<string, Attr>): Member => ({
   key: r.key, owner: r.owner, status: r.status, createdAtBlock: Number(r.createdAtBlock), updatedAtBlock: Number(r.updatedAtBlock),
+  ...(r.creator === null ? {} : { creator: r.creator }),
   expiresAt: r.expiresAt >= I64_MAX ? null : Number(r.expiresAt), contentType: r.contentType,
   payloadBytes: r.payloadBytes === null ? null : Number(r.payloadBytes), attrs,
 });

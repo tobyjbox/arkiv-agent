@@ -4,7 +4,8 @@ import { inferLinks, type Target } from "./links.ts";
 import { conventions, type PatternDataset, sharedBuilders, sharedShapes } from "./patterns.ts";
 import { isSealed, privacyFlags } from "./privacy.ts";
 import { classifyPurpose } from "./purpose.ts";
-import type { Decode, DecodeProject, GraphLink, GraphNode } from "./types.ts";
+import type { Decode, DecodeProject, DecodeWriterGroup, GraphLink, GraphNode } from "./types.ts";
+import { groupWriters } from "./writers.ts";
 
 const BLOCKS_PER_DAY = 43_200;
 export const projectId = (d: Pick<Dataset, "project">) => `${d.project.method}:${d.project.label}`;
@@ -25,7 +26,7 @@ function traitsOf(datasets: readonly Dataset[], refs: number, broken: number): s
 }
 
 /** `datasets` and `membersById` come from the catalogue; `resolve` looks a record key up in the index. */
-export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number }): Decode {
+export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number }): Decode & { writerGroups: DecodeWriterGroup[] } {
   const datasets = input.datasets.filter((d) => !d.isLoadGenerator);
   const byId = new Map(datasets.map((d) => [d.id, d]));
   const members = new Map([...input.membersById].filter(([id]) => byId.has(id)));
@@ -63,6 +64,12 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
   }));
   const shapes = sharedShapes(patternInput);
   const builders = sharedBuilders(patternInput);
+  const writerGroups = groupWriters(datasets.map((d) => ({
+    id: d.id,
+    project: projectId(d),
+    schema: d.discriminator?.name === "arkiv.schema" ? d.discriminator.value : null,
+    creators: new Set((members.get(d.id) ?? []).map((m) => m.creator ?? m.owner)),
+  })));
 
   const archetypeOf = new Map(projects.map((p) => [p.id, p.purpose.archetype]));
   const nodes: GraphNode[] = [
@@ -100,6 +107,6 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
       crossWallet: sum((e) => e.crossWallet), implicit: sum((e) => (e.isImplicit ? e.count : 0)),
       flaggedDatasets: projects.reduce((n, p) => n + p.datasets.filter((d) => d.flags.length).length, 0), sharedShapes: shapes.length, multiProjectWallets: builders.wallets,
     },
-    projects, refEdges, conventions: conventions(patternInput), sharedShapes: shapes.slice(0, 30), sharedBuilders: builders.pairs.slice(0, 60), nodes, links,
+    projects, refEdges, conventions: conventions(patternInput), sharedShapes: shapes.slice(0, 30), sharedBuilders: builders.pairs.slice(0, 60), writerGroups, nodes, links,
   };
 }

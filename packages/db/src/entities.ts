@@ -3,7 +3,7 @@ import type { Sqlite } from "./sqlite.ts";
 
 /** An entity row as the catalogue reads it; block numbers and sizes as SQLite's 64-bit integers. */
 export type EntityRow = {
-  key: string; owner: string; status: "live" | "expired" | "deleted";
+  key: string; owner: string; creator: string | null; status: "live" | "expired" | "deleted";
   createdAtBlock: bigint; updatedAtBlock: bigint; expiresAt: bigint; contentType: string | null; payloadBytes: bigint | null;
 };
 
@@ -12,7 +12,7 @@ export const catalogueScope = (sinceBlock: number) => `e.decodedBlock > 0 AND (e
 
 /** Entities in the catalogue's scope. */
 export function catalogueEntities(sinceBlock: number, db: Sqlite = readDb()): EntityRow[] {
-  return db.prepare(`SELECT key, owner, status, createdAtBlock, updatedAtBlock, expiresAt, contentType, payloadBytes FROM "Entity" e WHERE ${catalogueScope(sinceBlock)}`)
+  return db.prepare(`SELECT key, owner, NULLIF(creator, owner) AS creator, status, createdAtBlock, updatedAtBlock, expiresAt, contentType, payloadBytes FROM "Entity" e WHERE ${catalogueScope(sinceBlock)}`)
     .safeIntegers().all() as EntityRow[];
 }
 

@@ -5,6 +5,7 @@ import { inferLinks, type Target } from "../src/links.ts";
 import { conventions, sharedBuilders, sharedShapes } from "../src/patterns.ts";
 import { isSealed, privacyFlags } from "../src/privacy.ts";
 import { archetypeLabel, classifyPurpose } from "../src/purpose.ts";
+import { groupWriters } from "../src/writers.ts";
 
 const key = (n: number) => `0x${n.toString(16).padStart(64, "0")}`;
 const member = (n: number, owner: string, attrs: Record<string, [Member["attrs"] extends ReadonlyMap<string, infer A> ? A extends { type: infer T } ? T : never : never, string]>, status: Member["status"] = "live"): Member => ({
@@ -93,6 +94,18 @@ describe("patterns", () => {
   it("pairs projects that share a wallet", () => {
     expect(sharedBuilders(datasets)).toEqual({ pairs: [{ a: "label:a", b: "label:b", wallets: 1 }], wallets: 1 });
   });
+
+  it("groups creator wallets and schema prefixes, counting each label and dataset once", () => {
+    const groups = groupWriters([
+      { id: "d1", project: "label:a", schema: "battle-arena.panel", creators: ["0xAb", "0xab"] },
+      { id: "d2", project: "label:a", schema: "Battle-Arena.scorecard", creators: ["0xab"] },
+      { id: "d3", project: "label:b", schema: "battle-arena.scorecard", creators: ["0xab", "0xcd"] },
+      { id: "d4", project: "label:b", schema: "other.scorecard", creators: ["0xab"] },
+      { id: "d5", project: "label:c", schema: "scorecard", creators: ["0xab"] },
+    ]);
+    expect(groups[0]).toEqual({ writer: "0xab", namespace: "battle-arena", projects: [{ id: "label:a", datasets: ["d1", "d2"] }, { id: "label:b", datasets: ["d3"] }] });
+    expect(groups.slice(1).map((group) => [group.writer, group.namespace])).toEqual([["0xab", null], ["0xcd", "battle-arena"], ["0xab", "other"]]);
+  });
 });
 
 describe("assembleDecode", () => {
@@ -115,6 +128,18 @@ describe("assembleDecode", () => {
   it("draws projects, datasets and the link for the graph", () => {
     expect(d.nodes.map((n) => n.id).sort()).toEqual(["buyers", "label:crm", "label:shop", "orders"]);
     expect(d.links).toContainEqual({ source: "orders", target: "buyers", kind: "ref", count: 1, broken: 0 });
+  });
+  it("groups transferred records under the creator and uses only declared schemas as namespaces", () => {
+    const d = assembleDecode({
+      datasets: [{ ...dataset("orders", "shop", ["buyer"]), discriminator: { name: "arkiv.schema", value: "shop.orders" } },
+        { ...dataset("buyers", "crm", ["email"]), discriminator: { name: "kind", value: "crm.buyers" } }],
+      membersById: new Map([["orders", [{ ...member(1, "0xnew", {}), creator: "0xoriginal" }]], ["buyers", [member(2, "0xother", {})]]]),
+      indexedBlock: 5, resolve: () => null,
+    });
+    expect(d.writerGroups).toEqual([
+      { writer: "0xother", namespace: null, projects: [{ id: "label:crm", datasets: ["buyers"] }] },
+      { writer: "0xoriginal", namespace: "shop", projects: [{ id: "label:shop", datasets: ["orders"] }] },
+    ]);
   });
   it("carries each dataset's latest recorded write and the latest across its project", () => {
     const result = assembleDecode({

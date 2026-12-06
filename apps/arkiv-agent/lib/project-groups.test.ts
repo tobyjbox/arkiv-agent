@@ -34,6 +34,7 @@ describe("groupByDomain", () => {
 describe("readPickerMode", () => {
   it("reads domain, and falls back to the list for anything else or a storage error", () => {
     expect(readPickerMode(() => "domain")).toBe("domain");
+    expect(readPickerMode(() => "writer")).toBe("writer");
     expect(readPickerMode(() => "list")).toBe("list");
     expect(readPickerMode(() => "<script>")).toBe("list");
     expect(readPickerMode(() => null)).toBe("list");

@@ -59,6 +59,12 @@ export type Convention = { name: string; projects: number; types: { type: string
 export type SharedShape = { fields: string[]; projects: string[]; datasets: string[] };
 export type SharedBuilder = { a: string; b: string; wallets: number };
 
+export type DecodeWriterGroup = {
+  writer: string;
+  namespace: string | null;
+  projects: { id: string; datasets: string[] }[];
+};
+
 export type GraphNode = {
   id: string; kind: "project" | "dataset"; label: string; project: string; live: number; archetype: ArchetypeId; flags: number;
   /** A project label inferred from its data, drawn and searched with the inference marker. */

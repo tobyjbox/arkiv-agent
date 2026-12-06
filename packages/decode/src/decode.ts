@@ -2,12 +2,13 @@ import { loadCatalogue } from "@arkiv-agent/catalogue";
 import { entityStatuses, readAggregate } from "@arkiv-agent/db";
 import { assembleDecode } from "./assemble.ts";
 import { candidateRefs, type Target } from "./links.ts";
-import type { Decode } from "./types.ts";
+import type { Decode, DecodeWriterGroup } from "./types.ts";
 
 const KEY = "decode:v1";
+const WRITER_GROUPS_KEY = "decode:writers:v1";
 
 /** The decode of the current catalogue, as a `[key, value]` pair for the indexer to store. Reads the catalogue and looks up link targets outside it. */
-export function decodeAggregates(): [string, Decode][] {
+export function decodeAggregates(): [string, Decode | DecodeWriterGroup[]][] {
   const { datasets, membersById, summary } = loadCatalogue();
   const known = new Map<string, Target>();
   for (const [datasetId, members] of membersById) {
@@ -17,8 +18,12 @@ export function decodeAggregates(): [string, Decode][] {
   const outside = new Set<string>();
   for (const members of membersById.values()) for (const m of members) for (const r of candidateRefs(m)) if (!known.has(r.value)) outside.add(r.value);
   for (const row of entityStatuses([...outside])) known.set(row.key.toLowerCase(), { datasetId: null, owner: row.owner, isLive: row.status === "live" });
-  return [[KEY, assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock })]];
+  const { writerGroups, ...decode } = assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock });
+  return [[KEY, decode], [WRITER_GROUPS_KEY, writerGroups]];
 }
 
 /** The decode as the indexer last stored it; null until it has. */
 export const getDecode = (): Decode | null => readAggregate<Decode>(KEY)?.value ?? null;
+
+/** Fetched when a reader opens a writer view, so the initial map payload stays small. */
+export const getDecodeWriterGroups = (): DecodeWriterGroup[] | null => readAggregate<DecodeWriterGroup[]>(WRITER_GROUPS_KEY)?.value ?? null;

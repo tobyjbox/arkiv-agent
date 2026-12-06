@@ -6,6 +6,8 @@ import type { AttrRef, Attribution, AttrType, Dataset, SchemaField, Shape } from
 /** One decoded record from the index. `expiresAt` null: it never expires. */
 export type Member = {
   key: string; owner: string; status: "live" | "expired" | "deleted";
+  /** Original creator when it differs from the current owner. */
+  creator?: string;
   createdAtBlock: number; updatedAtBlock: number; expiresAt: number | null;
   contentType: string | null; payloadBytes: number | null; attrs: ReadonlyMap<string, Attr>;
 };

@@ -51,6 +51,7 @@ describe("catalogue incremental refresh equals a full build (T08)", () => {
     const refreshed = builder.refresh();
     expect(refreshed).not.toBeNull();
     expect(view(refreshed!)).toEqual(view(catalogueBuilder().full()));
+    return refreshed!;
   });
   const keys: Record<string, string> = {};
 
@@ -93,7 +94,9 @@ describe("catalogue incremental refresh equals a full build (T08)", () => {
 
   it("after a transfer", () => {
     db.prepare(`UPDATE "Entity" SET owner = '0xc', updatedAtBlock = ? WHERE key = ?`).run(head - 10, keys.alpha0);
-    expectSame();
+    const refreshed = expectSame();
+    const transferred = [...refreshed.membersById.values()].flat().find((member) => member.key === keys.alpha0);
+    expect(transferred).toMatchObject({ creator: "0xa", owner: "0xc" });
   });
 
   it("after an expiration and a deletion", () => {

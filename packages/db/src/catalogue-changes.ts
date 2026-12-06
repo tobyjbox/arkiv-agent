@@ -10,7 +10,7 @@ export type StampedEntityRow = EntityRow & { stamp: string };
 
 /** `catalogueEntities` with a stamp per row. Attributes are written only by a decode, and each decode moves `decodedBlock`. */
 export function catalogueEntitiesStamped(sinceBlock: number, db: Sqlite = readDb()): StampedEntityRow[] {
-  return db.prepare(`SELECT key, owner, status, createdAtBlock, updatedAtBlock, expiresAt, contentType, payloadBytes,
+  return db.prepare(`SELECT key, owner, NULLIF(creator, owner) AS creator, status, createdAtBlock, updatedAtBlock, expiresAt, contentType, payloadBytes,
       owner || '|' || status || '|' || updatedAtBlock || '|' || expiresAt || '|' || IFNULL(contentType, '') || '|' || IFNULL(payloadBytes, '') || '|' || decodedBlock || '|' || IFNULL(schemaSig, '') AS stamp
     FROM "Entity" e WHERE ${catalogueScope(sinceBlock)}`).safeIntegers().all() as StampedEntityRow[];
 }

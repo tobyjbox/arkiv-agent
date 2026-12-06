@@ -35,12 +35,15 @@ export function groupByDomain<P extends GroupableProject>(projects: readonly P[]
   return [...groups.values()].sort((x, y) => y.live - x.live || y.projects.length - x.projects.length || x.archetype.localeCompare(y.archetype));
 }
 
-export type PickerMode = "list" | "domain";
+export type PickerMode = "list" | "domain" | "writer";
 export const PICKER_MODE_KEY = "arkiv-agent:decode-picker";
 
 /** The viewer's last choice; the plain list when nothing (or something unknown) is stored. */
 export function readPickerMode(get: () => string | null): PickerMode {
-  try { return get() === "domain" ? "domain" : "list"; } catch { return "list"; }
+  try {
+    const mode = get();
+    return mode === "domain" || mode === "writer" ? mode : "list";
+  } catch { return "list"; }
 }
 
 /** Domains the viewer folded in By domain (T41, A38): kept for the browser session, not across sessions. */

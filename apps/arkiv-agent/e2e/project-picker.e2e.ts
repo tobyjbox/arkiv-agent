@@ -1,9 +1,44 @@
 import { expect, type Page, test } from "@playwright/test";
-import { open } from "./open";
+import { at, open, SERVER_RENDER } from "./open";
 
 // The decode project picker's List / By domain toggle (T18, A20).
 const picker = (page: Page) => page.getByRole("region", { name: "Map" }).locator("aside");
-const toggle = (page: Page, name: "List" | "By domain") => picker(page).getByRole("group", { name: "Show projects as" }).getByRole("button", { name });
+const toggle = (page: Page, name: "List" | "By domain" | "By writer") => picker(page).getByRole("group", { name: "Show projects as" }).getByRole("button", { name, exact: true });
+
+test("By writer expands projects in the picker and labels and datasets in Shared Shapes", async ({ page }) => {
+  await open(page, "/decode");
+  const choices = picker(page).getByRole("group", { name: "Show projects as" });
+  await expect(choices.getByRole("button")).toHaveText(["List", "By domain", "By writer"]);
+  const request = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/decode/writers");
+  await toggle(page, "By writer").click();
+  expect((await request).ok()).toBe(true);
+  const writer = picker(page).getByRole("button", { name: /\d[\d,]* projects?$/ }).first();
+  await expect(writer).toHaveAttribute("aria-expanded", "false", SERVER_RENDER);
+  await writer.focus();
+  await writer.press("Enter");
+  await expect(writer).toHaveAttribute("aria-expanded", "true");
+  await expect(writer.locator("..").locator("ul li").first().getByRole("button")).toBeVisible();
+  await page.reload();
+  await expect(toggle(page, "By writer")).toHaveAttribute("aria-pressed", "true");
+
+  const shapes = page.getByRole("region", { name: "Record shapes found under more than one project" });
+  const modes = shapes.getByRole("group", { name: "Group shared shapes" });
+  await expect(modes.getByRole("button", { name: "By shape" })).toHaveAttribute("aria-pressed", "true");
+  await modes.getByRole("button", { name: "By writer" }).click();
+  const firstGroup = shapes.getByRole("button", { name: /\d[\d,]* project labels?$/ }).first();
+  await expect(firstGroup).toBeVisible(SERVER_RENDER);
+  const countText = (await firstGroup.getByText(/^[\d,]+ project labels?$/).textContent())!;
+  const count = Number(countText.split(" ")[0]!.replaceAll(",", ""));
+  await firstGroup.click();
+  const list = firstGroup.locator("..").locator(":scope > ul");
+  await expect(list.locator(":scope > li")).toHaveCount(count);
+  const dataset = list.getByRole("link").first();
+  const href = (await dataset.getAttribute("href"))!;
+  expect(new URL(href, page.url()).pathname).toMatch(/^\/catalogue\/[0-9a-f]+$/);
+  expect(href).toBe(at(href));
+  await firstGroup.click();
+  await expect(list).toBeHidden();
+});
 
 test("By domain groups the projects, Show all opens a group, a click selects, and the choice is remembered", async ({ page }) => {
   await open(page, "/decode");
@@ -19,7 +54,7 @@ test("By domain groups the projects, Show all opens a group, a click selects, an
   const count = Number(await first.locator("h3 [aria-label$=project], h3 [aria-label$=projects]").innerText());
   const rows = first.getByRole("listitem");
   expect(await rows.count()).toBe(Math.min(count, 4));
-  const lives = (await rows.locator(".caption").allInnerTexts()).map((t) => Number(t.replace(/\D/g, "")));
+  const lives = (await rows.locator("button > .caption").allInnerTexts()).map((t) => Number(t.replace(/\D/g, "")));
   expect([...lives].sort((a, b) => b - a)).toEqual(lives);
 
   const showAll = domains.getByRole("button", { name: /^Show all \d+/ }).first();
@@ -36,10 +71,13 @@ test("By domain groups the projects, Show all opens a group, a click selects, an
   await page.reload();
   await expect(toggle(page, "By domain")).toHaveAttribute("aria-pressed", "true");
 
-  const name = (await page.getByTestId("picker-domains").getByRole("listitem").first().locator(".mono-sm").innerText()).trim();
-  await page.getByTestId("picker-domains").getByRole("listitem").first().getByRole("button").click();
+  const firstProject = domains.getByRole("listitem").first().getByRole("button");
+  const nameBox = firstProject.locator(":scope > span:nth-child(2)");
+  const inferred = nameBox.locator("span.truncate");
+  const name = (await (await inferred.count() ? inferred : nameBox).innerText()).trim();
+  await firstProject.click();
   await expect(page.getByRole("button", { name: "Back to the full map" })).toBeVisible();
-  await expect(picker(page).locator("h2")).toHaveText(name);
+  await expect(picker(page).locator("h2")).toContainText(name);
 });
 
 // Folding domains (T41, A38): each heading is a disclosure, and one control folds or opens them all.
@@ -104,10 +142,11 @@ async function measure(page: Page) {
     const h3 = first!.querySelector("h3")!;
     const count = h3.querySelector("[aria-label]")!;
     const beforeSecond = first!.lastElementChild!.getBoundingClientRect().bottom;
+    const projectName = withShowAll.querySelector("li button > span:nth-child(2)")!;
     return {
       headerDots: root.querySelectorAll("h3 .rounded-full").length,
       headerTextX: textLeft(h3.firstElementChild!), dotX: dot.left,
-      showAllX: textLeft(withShowAll.querySelector(":scope > button")!), nameX: textLeft(withShowAll.querySelector("li button .mono-sm")!),
+      showAllX: textLeft(withShowAll.querySelector(":scope > button")!), nameX: textLeft(projectName.firstElementChild?.firstElementChild ?? projectName),
       headerToRow: firstRow.getBoundingClientRect().top - h3.getBoundingClientRect().bottom,
       firstRule: getComputedStyle(first!).borderTopWidth, secondRule: getComputedStyle(second!).borderTopWidth,
       aboveHeader: second!.querySelector("h3")!.getBoundingClientRect().top - beforeSecond,
@@ -142,10 +181,11 @@ for (const theme of ["dark", "light"] as const) {
 
 test.describe("375 px", () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  test("44 px targets and no overflow in both views", async ({ page }) => {
+  test("44 px targets and no overflow across picker views", async ({ page }) => {
     await open(page, "/decode");
-    for (const mode of ["List", "By domain"] as const) {
+    for (const mode of ["List", "By domain", "By writer"] as const) {
       await toggle(page, mode).click();
+      if (mode === "By writer") await expect(picker(page).getByRole("button", { name: /\d[\d,]* projects?$/ }).first()).toBeVisible(SERVER_RENDER);
       const heights = await picker(page).getByRole("button").evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
       expect(Math.min(...heights), mode).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), mode).toBeLessThanOrEqual(375);

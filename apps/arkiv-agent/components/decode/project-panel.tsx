@@ -10,6 +10,7 @@ import { formatCount, middle } from "../../lib/format";
 import { type ProjectName, plainName } from "../../lib/project-name";
 import { COLLAPSED_KEY, GROUP_PREVIEW, groupByDomain, isAllCollapsed, PICKER_MODE_KEY, type PickerMode, readCollapsed, readPickerMode, toggleCollapsed } from "../../lib/project-groups";
 import { DatasetRecords } from "./dataset-records";
+import { WriterGroups } from "./writer-groups";
 import { ARCHETYPE_COLOR } from "./palette";
 import { NetAnchor } from "../shell/network-context";
 import { CopyButton } from "../ui/copy-button";
@@ -47,14 +48,15 @@ function PickRow({ p, n, onSelect, showDomain }: { p: DecodeProject; n: ProjectN
   );
 }
 
-/** List / By domain (A20): the same segmented style as "Colour by" on the map. */
+const MODE_LABELS: Record<PickerMode, string> = { list: "List", domain: "By domain", writer: "By writer" };
+
 function ModeToggle({ mode, onChange }: { mode: PickerMode; onChange: (m: PickerMode) => void }) {
   return (
     <div role="group" aria-label="Show projects as" className="flex shrink-0 overflow-hidden rounded-full border border-border-default bg-overlay caption">
-      {(["list", "domain"] as const).map((m) => (
+      {(["list", "domain", "writer"] as const).map((m) => (
         <button key={m} type="button" aria-pressed={mode === m} onClick={() => onChange(m)}
           className={`min-h-11 px-3 py-1 min-[400px]:min-h-0 ${mode === m ? "bg-accent-fill text-on-accent" : "text-text-secondary hover:text-text-primary"}`}>
-          {m === "list" ? "List" : "By domain"}
+          {MODE_LABELS[m]}
         </button>
       ))}
     </div>
@@ -72,6 +74,8 @@ function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; o
   };
   // Within a domain, names (labels and inferred) by size, then wallets (design/10 Sorting).
   const groups = useMemo(() => groupByDomain(decoded, (p) => names.get(p.id)?.kind === "wallet"), [decoded, names]);
+  const decodedById = useMemo(() => new Map(decoded.map((p) => [p.id, p])), [decoded]);
+  const writerScope = useMemo(() => ({ projectIds: new Set(decodedById.keys()) }), [decodedById]);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   // Folded domains (T41, A38): every domain open on the server and the first paint, then this session's.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -89,12 +93,18 @@ function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; o
         <ModeToggle mode={mode} onChange={choose} />
       </div>
       <p className="mt-1 text-text-secondary">
-        {mode === "list" ? "Click a node, or start with one of the largest projects whose purpose could be read from its data." : "Projects whose purpose could be read from their data, by domain, the biggest domain first."}
+        {mode === "list" ? "Click a node, or start with one of the largest projects whose purpose could be read from its data."
+          : mode === "domain" ? "Projects whose purpose could be read from their data, by domain, the biggest domain first."
+          : "Projects grouped by creator wallet and schema namespace."}
       </p>
       {mode === "list" ? (
         <ul className="mt-3 space-y-1">
           {decoded.slice(0, 14).map((p) => <PickRow key={p.id} p={p} n={names.get(p.id)} onSelect={onSelect} showDomain />)}
         </ul>
+      ) : mode === "writer" ? (
+        <WriterGroups indexedBlock={decode.indexedBlock} scope={writerScope} noun="project" renderProject={({ id }) => (
+          <PickRow key={id} p={decodedById.get(id)!} n={names.get(id)} onSelect={onSelect} showDomain />
+        )} />
       ) : (
         <div className="mt-3" data-testid="picker-domains">
           {/* One control that flips: its label says what a click does. */}
