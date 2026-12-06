@@ -20,3 +20,4 @@ Dataset (moon) labels; label collision layout; hover tooltips.
 Approval: owner in chat, 2026-12-06T21:51:37Z ("Yes, add a task").
 
 ## Amendments
+- 2026-12-06T21:54:32Z: A48 owner: Catalogue "Hide load generators" can't be turned back on once removed; make it a toggle. T02 (Coder2, fast). Item: inbox/A48-load-generator-toggle.md.
