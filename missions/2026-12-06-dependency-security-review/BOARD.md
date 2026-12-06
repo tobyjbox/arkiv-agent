@@ -6,7 +6,7 @@
 | T01 | Dependency inventory (docs/security/deps-inventory.md) | coder | fast | merged e6d0041 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-06T12:22:51Z |
 | T02 | Dependency security review: advisories reachability, supply-chain posture | security_whitehat | alt-frontier | accepted | 3/3 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T01 | 2026-12-06T12:25:15Z |
 | T03 | Apply approved upgrades; audit clean or accepted in writing | coder | frontier | merged a8e951b | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T02 | 2026-12-06T12:47:06Z |
-| T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder | fast | ready | — | — | T03 | 2026-12-06T12:48:05Z |
+| T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder | fast | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T03 | 2026-12-06T12:50:50Z |
 | T05 | QA regression after upgrades and policy | qa | fast | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
 | T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
 | T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | merged a04917a | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-06T12:38:06Z |
