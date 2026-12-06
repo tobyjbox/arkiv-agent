@@ -26,7 +26,7 @@
 - 2026-12-06T12:15Z claimed (coder_claude-code_opus-5.5-med). The worktree has no node_modules; read-only pnpm commands were run in the main checkout, whose lockfile and manifests are byte-identical to a8e21c6.
 - 2026-12-06T12:22Z inventory written, a505829. Arkiv feedback F17 added (the SDK package.json has no licence field).
 - 2026-12-06T12:22Z review 3/3: candidate a505829, board 0b871e9.
-- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board 0b871e9). Result: pending.
+- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board 0b871e9). Result: queued, watcher live, message E718923B; pickup via the board.
 
 ## Handoff
 
