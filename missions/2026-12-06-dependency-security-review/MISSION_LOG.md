@@ -60,3 +60,4 @@
 - 2026-12-06T17:26:47Z HANDOFF T13@0fb2644 adjudicated: accepted; merged ddb7b5c (gate: unit 893, typecheck, build, deps:audit, hygiene green). 4x CPU idle 59.8 fps, ~1,400 fewer draws/frame. T15 released.
 - 2026-12-06T17:26:47Z DISPATCH T15 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree feat/change-feed-complete.
 - 2026-12-06T17:28:28Z DEPLOY :3140 rebuilt from main 9f3b4d9 (adds T13) in a second deploy worktree (deploy-b); smoke-checked on :3171 (pages 200 both networks, map batch draws 1,475 member lines), then switched. Previous build kept in the first deploy worktree.
+- 2026-12-06T17:45:16Z HANDOFF detected: T15 review (coder) candidate cf636c0 (tip de2504c).
