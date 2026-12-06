@@ -14,4 +14,4 @@
 | T09 | Rabdi history replay spike: bulk reads, paired replay (A42) | qa | fast | accepted | 4/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-06T12:43:55Z |
 | T10 | Change-feed polling profile (A42) | coder | fast | accepted | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:33:42Z |
 | T11 | Decode universe: more depth, not a flat plane (A43) | coder2 | fast | ready | — | — | T07 | 2026-12-06T12:38:59Z |
-| T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:50:06Z |
+| T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | merged | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:51:18Z |

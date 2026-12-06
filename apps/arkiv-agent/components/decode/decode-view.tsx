@@ -16,6 +16,7 @@ import { PatternsSection } from "./patterns-section";
 import { PrivacySection } from "./privacy-section";
 import { ARCHETYPE_LABEL, ProjectPanel } from "./project-panel";
 import { SelectionExplainer } from "./selection-explainer";
+import { hideColours, keyState, showColours } from "../../lib/colour-key";
 
 /** The key's name for a privacy colour: no flags, one kind, or several. */
 const flagKey = (flags: number) => `flag:${Math.min(flags, 2)}`;
@@ -120,6 +121,9 @@ export function DecodeView({ decode }: { decode: Decode }) {
   }, [project, names]);
   const select = (node: GraphNode | null) => { setSelectedProject(node ? node.project : null); setDatasetId(node?.kind === "dataset" ? node.id : null); };
   const usedArchetypes = useMemo(() => [...new Set(base.filter((n) => n.kind === "project").map((n) => n.archetype))].sort((a, b) => (a === "unclear" ? 1 : b === "unclear" ? -1 : a.localeCompare(b))), [base]);
+  // The key's project colours for the current Colour by, and whether any are shown or hidden (A44).
+  const colourKeys: string[] = colorBy === "purpose" ? usedArchetypes : [0, 1, 2].map((n) => flagKey(n));
+  const keys = keyState(off, colourKeys);
 
   const tiles = [
     { label: "Record links", value: s.refs, note: `${formatCount(s.implicit)} stored as text, not as a key`, tip: "Attributes whose value is another record's key. Arkiv has a key type for this, and no tool that shows it." },
@@ -218,7 +222,12 @@ export function DecodeView({ decode }: { decode: Decode }) {
                   </li>
                 );
               })}
-              {off.size > 0 && <li><button type="button" onClick={() => setOff(new Set())} className="rounded-full px-1.5 py-0.5 text-accent hover:underline">Show all</button></li>}
+              {/* Hide all / Show all (A44): the fewest controls that read clearly. Hide all while any colour shows,
+                  Show all while any is hidden; both act on project colours, not the broken-links line. */}
+              {keys.isAnyShown && <li><button type="button" onClick={() => setOff((prev) => hideColours(prev, colourKeys))} title="Hide every colour; Mostly broken links keeps its own setting. Then click one colour to show only that."
+                className="rounded-full px-1.5 py-0.5 text-accent hover:underline">Hide all</button></li>}
+              {keys.isAnyHidden && <li><button type="button" onClick={() => setOff((prev) => showColours(prev, colourKeys))} title="Show every colour; Mostly broken links keeps its own setting."
+                className="rounded-full px-1.5 py-0.5 text-accent hover:underline">Show all</button></li>}
             </ul>
             <span className="rounded-md bg-canvas/70 px-2 py-1 text-text-tertiary">{formatCount(graph.nodes.filter((n) => n.kind === "project").length)} projects · {formatCount(graph.nodes.filter((n) => n.kind === "dataset").length)} datasets · drag to turn, scroll to zoom, click a node</span>
           </div>
