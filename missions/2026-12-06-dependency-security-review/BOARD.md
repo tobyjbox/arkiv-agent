@@ -8,7 +8,7 @@
 | T03 | Apply approved upgrades; audit clean or accepted in writing | coder | frontier | merged a8e951b | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T02 | 2026-12-06T12:47:06Z |
 | T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder | fast | merged d98605d | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T03 | 2026-12-06T12:57:38Z |
 | T05 | QA regression after upgrades and policy | qa | fast | ready | — | — | T03, T04 | 2026-12-06T12:58:27Z |
-| T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | ready | — | — | T03, T04 | 2026-12-06T12:58:27Z |
+| T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | in-progress | 0/2 | security-whitehat_claude-code_opus-5.5-low | T03, T04 | 2026-12-06T12:58:46Z |
 | T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | merged a04917a | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-06T12:38:06Z |
 | T08 | Catalogue incremental refresh: profile, prototype behind a flag (A42) | coder2 | frontier | ready | — | — | T07 | 2026-12-06T12:54:41Z |
 | T09 | Rabdi history replay spike: bulk reads, paired replay (A42) | qa | fast | accepted | 4/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-06T12:43:55Z |
