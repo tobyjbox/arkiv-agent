@@ -24,6 +24,10 @@ import "./globals.css";
 const inter = localFont({ src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
 const mono = localFont({ src: "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", variable: "--font-jetbrains", weight: "100 800", display: "swap" });
 
+const buildVersion = process.env.ARKIV_AGENT_BUILD_VERSION ?? "dev";
+const buildCommit = process.env.ARKIV_AGENT_BUILD_COMMIT;
+const buildModified = process.env.ARKIV_AGENT_BUILD_MODIFIED === "1";
+
 export async function generateMetadata(): Promise<Metadata> {
   return { ...(await titled(null)), description: "Projects and datasets on Arkiv, live." };
 }
@@ -73,6 +77,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <AboutInfo placement="above" />
             {" · "}
             <a href="https://github.com/tobyjbox/arkiv-agent" className="underline-offset-2 hover:underline">Source</a>
+            {" · "}
+            {buildCommit ? (
+              <a href={`https://github.com/tobyjbox/arkiv-agent/commit/${buildCommit}`} aria-label={`Build ${buildVersion}, commit ${buildCommit.slice(0, 7)} on GitHub`} className="underline-offset-2 hover:underline">{buildVersion}</a>
+            ) : <span>{buildVersion}</span>}
+            {buildModified && " (local changes)"}
             <span className="mt-2 block">
               © 2026 Digital 7 Ltd ·{" "}
               <a href="https://github.com/tobyjbox/arkiv-agent/blob/main/LICENSE" className="underline-offset-2 hover:underline">MIT License</a>

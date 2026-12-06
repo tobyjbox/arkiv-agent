@@ -176,6 +176,10 @@ One-off runs also write a final snapshot. The terminal continues reporting if fi
 
 For a production build: `pnpm build`, then `pnpm start`.
 
+The footer shows the production build number and links it to the GitHub commit captured at build time.
+The build counter lives in `~/.arkiv-agent-builds` across local checkouts. Set `ARKIV_AGENT_BUILD_DIR`
+to use a separate or shared persistent counter, or `GITHUB_SHA` to supply the revision for a source archive.
+
 ### Running the indexers long term
 
 On a machine that serves the app all day, each network gets its own indexer process, in watch mode,

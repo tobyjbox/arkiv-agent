@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { buildRevision, nextBuildVersion } from "../../scripts/build-version";
 
 const config: NextConfig = {
   transpilePackages: ["@arkiv-agent/core", "@arkiv-agent/db", "@arkiv-agent/catalogue", "@arkiv-agent/ask", "@arkiv-agent/projects", "@arkiv-agent/pulse", "@arkiv-agent/cost", "@arkiv-agent/decode"],
@@ -13,4 +15,20 @@ const config: NextConfig = {
   ],
 };
 
-export default config;
+type BuildStamp = ReturnType<typeof buildRevision> & { version: string };
+
+export default function nextConfig(phase: string): NextConfig {
+  if (phase !== PHASE_PRODUCTION_BUILD) return config;
+  // Next loads the config again in compiler workers. They inherit the parent's build stamp.
+  const inherited = process.env.ARKIV_AGENT_BUILD_STAMP;
+  const stamp: BuildStamp = inherited ? JSON.parse(inherited) : { ...buildRevision(__dirname), version: nextBuildVersion() };
+  process.env.ARKIV_AGENT_BUILD_STAMP = JSON.stringify(stamp);
+  return {
+    ...config,
+    env: {
+      ARKIV_AGENT_BUILD_VERSION: stamp.version,
+      ARKIV_AGENT_BUILD_COMMIT: stamp.commit,
+      ARKIV_AGENT_BUILD_MODIFIED: stamp.modified ? "1" : "0",
+    },
+  };
+}
