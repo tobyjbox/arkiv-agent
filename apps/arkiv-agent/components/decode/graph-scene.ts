@@ -1,4 +1,4 @@
-// Three.js objects for the Arkiv-Decode map: glowing nodes, name labels and a starfield.
+// Three.js objects for the Arkiv-Decode map: glowing nodes, name labels, batched membership lines and a starfield.
 // Batch the cores and halos while keeping the original per-node hit targets.
 import * as THREE from "three";
 
@@ -211,6 +211,60 @@ export function createNodeBatches(scene: THREE.Scene) {
         if (mesh) { scene.remove(mesh); mesh.dispose(); }
       }
       for (const material of [coreMaterial, hubMaterial, datasetMaterial]) material.dispose();
+    },
+  };
+}
+
+type Placed = { x?: number | undefined; y?: number | undefined; z?: number | undefined };
+/** A link as the force graph holds it: ends are ids until the layout swaps in the node objects. */
+export type SegmentLink = { source: string | Placed; target: string | Placed };
+
+/** Writes the two ends of each shown link into `out`, six floats a line, and returns how many lines
+ * it wrote. Links whose ends the layout hasn't placed yet are skipped, as the force graph skips them. */
+export function writeSegments(links: readonly SegmentLink[], isShown: (link: SegmentLink) => boolean, out: Float32Array): number {
+  let n = 0;
+  for (const link of links) {
+    const { source: a, target: b } = link;
+    if (typeof a === "string" || typeof b === "string" || a.x === undefined || b.x === undefined || !isShown(link)) continue;
+    const i = n++ * 6;
+    out[i] = a.x; out[i + 1] = a.y ?? 0; out[i + 2] = a.z ?? 0;
+    out[i + 3] = b.x; out[i + 4] = b.y ?? 0; out[i + 5] = b.z ?? 0;
+  }
+  return n;
+}
+
+/** All the project-to-dataset lines in one draw (T13), in place of one three.js line each. The look
+ * matches the force graph's own thin lines: a basic line material, the same colour and opacity, no depth
+ * write, fog on, and drawn after the nodes. These lines take no hover or click, so they never hit. */
+export function createSegmentBatch(scene: THREE.Scene, color: string, opacity: number) {
+  const material = new THREE.LineBasicMaterial({ color: new THREE.Color(color), transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+  const geometry = new THREE.BufferGeometry();
+  const lines = new THREE.LineSegments(geometry, material);
+  // It spans the whole map and moves with the layout.
+  lines.frustumCulled = false;
+  lines.renderOrder = 10;
+  lines.raycast = noHit;
+  scene.add(lines);
+  let positions = new Float32Array(0);
+  let attribute: THREE.BufferAttribute | undefined;
+  return {
+    lines,
+    /** Redraw from the links' current node positions; returns how many lines are drawn. */
+    update(links: readonly SegmentLink[], isShown: (link: SegmentLink) => boolean): number {
+      if (!attribute || positions.length < links.length * 6) {
+        positions = new Float32Array(Math.max(6, links.length * 6));
+        attribute = new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage);
+        geometry.setAttribute("position", attribute);
+      }
+      const count = writeSegments(links, isShown, positions);
+      geometry.setDrawRange(0, count * 2);
+      attribute.needsUpdate = true;
+      return count;
+    },
+    dispose() {
+      scene.remove(lines);
+      geometry.dispose();
+      material.dispose();
     },
   };
 }

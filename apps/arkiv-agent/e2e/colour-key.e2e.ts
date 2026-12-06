@@ -6,7 +6,7 @@ const key = (page: Page) => page.getByRole("list", { name: "Show or hide by colo
 // The switches carry aria-pressed; Hide all and Show all are plain buttons.
 const colours = (page: Page) => key(page).locator("button[aria-pressed]:not(:has-text(\"Mostly broken links\"))");
 const broken = (page: Page) => key(page).getByRole("button", { name: "Mostly broken links" });
-const projectCount = async (page: Page) => Number((await page.getByText(/ projects · .* datasets · drag to turn/).innerText()).split(" ")[0]!.replace(/\D/g, ""));
+const projectCount = async (page: Page) => Number((await page.getByText(/ projects · .* datasets · drag to turn/).filter({ visible: true }).first().innerText()).split(" ")[0]!.replace(/\D/g, ""));
 
 async function pressedStates(page: Page) {
   return colours(page).evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-pressed")));
