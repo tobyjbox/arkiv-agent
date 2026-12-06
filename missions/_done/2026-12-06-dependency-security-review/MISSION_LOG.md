@@ -67,3 +67,6 @@
 - 2026-12-06T21:33:46Z DISPATCH T16 -> arkiv-agent_coder2_claude-code_opus-5.5-med; worktree perf/api-compression.
 - 2026-12-06T21:41:43Z HANDOFF detected: T16 review (coder2) candidate 05834b3.
 - 2026-12-06T21:42:31Z HANDOFF T16@05834b3 adjudicated: accepted; merged 62c5f09 (gate: unit 905, typecheck, build, deps:audit, hygiene green).
+- 2026-12-06T21:44:07Z DEPLOY :3140 rebuilt from main (T16) in deploy-b; smoke-checked on :3171; /api/catalogue Rabdi gzip 167 KB (was 1.7 MB plain); command palette search works in the browser.
+- 2026-12-06T21:44:07Z MISSION CLOSED: 11 merged and 5 accepted; code at ea7cd83. Done criteria: inventory current; audit clean (no known vulnerabilities); policy in pnpm-workspace.yaml and AGENTS.md; unit 905, typecheck and build green; e2e at baseline (2 pre-existing failures: price-chart.e2e:30 environment, decode.e2e:52 locator); QA (T05) and Security (T06) closed with no open findings; main pushed with hygiene. Indexers restarted on the upgraded packages and T15; :3140 serves the final build.
+- 2026-12-06T21:44:07Z FOLLOW-UPS RETAINED: remove minimumReleaseAgeExclude viem@2.58.10 after 2026-12-07; fix decode.e2e:52 locator and price-chart env failure; prisma@7.10.1 trustPolicyExclude recorded as accepted on Security's advice; Anthropic API key spend cap (owner action).
