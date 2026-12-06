@@ -8,3 +8,4 @@
 - 2026-12-06T21:57:54Z NOTE: uncommitted edits in the main checkout (graph-3d.tsx, graph-scene.ts, new graph-link-visuals.ts) are the owner's own work; left untouched. Orchestrator commits only mission files until they land; T01 touches graph-3d.tsx, so expect a merge against them.
 - 2026-12-06T22:02:17Z HANDOFF detected: T02 review (coder2) candidate 01bbaf7.
 - 2026-12-06T22:03:13Z HANDOFF T02@01bbaf7 adjudicated: accepted; merged f6cda67 (gate: unit 907, typecheck, build, deps:audit, hygiene green).
+- 2026-12-06T22:04:24Z HANDOFF detected: T01 review (coder) candidate 3b99d2d (tip 4f595b0).
