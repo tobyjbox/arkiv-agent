@@ -21,3 +21,4 @@
 - 2026-12-06T12:25:15Z HANDOFF T02@1c0042f adjudicated: accepted (2abc5ad). None of the 8 advisories reachable today; M1 (no release-age gate) is the main risk. Options in the task Handoff section C. F18 logged. GATE: owner decision on T03 upgrades and T04 policy; T03, T04 held at draft.
 - 2026-12-06T12:27:25Z GATE passed: owner chose all T02 recommendations. T03 ready (Coder). T04 depends on T03 (age gate after the refresh); scope amended in both task files, plus the Prisma CLI runtime milestone (owner question on cross-spawn).
 - 2026-12-06T12:27:25Z DISPATCH T03 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree fix/dep-upgrades. NUDGE queued. Coder queue: T10, T12 also ready; T03 first preferred (it unblocks T04).
+- 2026-12-06T12:33:33Z HANDOFF T10@727acf8 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-med (board flip d0fa28f on main); handoff perf/feed-polling:tasks/T10-feed-polling-profile.md; head 55c7b53.
