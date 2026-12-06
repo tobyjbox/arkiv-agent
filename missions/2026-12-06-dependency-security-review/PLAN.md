@@ -54,3 +54,4 @@ Approval: owner in chat, 2026-12-06T12:11:25Z ("Approve, release T01").
 
 ## Amendments
 - 2026-12-06T12:13:27Z: A41 owner: explainer link for the selected-project view on the Decode map. Out of scope for this mission but filed here as the active one. T07 (Coder2, fast, ready). Item: inbox/A41-map-selection-explainer.md.
+- 2026-12-06T12:14:18Z: A42 owner: start the performance follow-ups in parallel. T08 Catalogue incremental refresh (Coder2, frontier, after T07), T09 Rabdi history replay spike (QA, fast, ready), T10 change-feed polling profile (Coder, fast, after T01). Measure first; any build beyond that comes back to the owner. Item: inbox/A42-performance-followups.md.

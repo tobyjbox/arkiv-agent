@@ -1,4 +1,4 @@
-**Mission progress:** 7 tasks · 2 ready (T01, T07) · 5 draft (T02, T03, T04, T05, T06) · updated 2026-12-06T12:13:27Z
+**Mission progress:** 10 tasks · 3 ready (T01, T07, T09) · 7 draft (T02, T03, T04, T05, T06, T08, T10) · updated 2026-12-06T12:14:18Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -10,3 +10,6 @@
 | T05 | QA regression after upgrades and policy | qa | fast | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
 | T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
 | T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | ready | — | — | — | 2026-12-06T12:13:27Z |
+| T08 | Catalogue incremental refresh: profile, prototype behind a flag (A42) | coder2 | frontier | draft | — | — | T07 | 2026-12-06T12:14:18Z |
+| T09 | Rabdi history replay spike: bulk reads, paired replay (A42) | qa | fast | ready | — | — | — | 2026-12-06T12:14:18Z |
+| T10 | Change-feed polling profile (A42) | coder | fast | draft | — | — | T01 | 2026-12-06T12:14:18Z |
