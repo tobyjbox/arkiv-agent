@@ -63,3 +63,5 @@
 - 2026-12-06T17:45:16Z HANDOFF detected: T15 review (coder) candidate cf636c0 (tip de2504c).
 - 2026-12-06T17:46:03Z HANDOFF T15@de2504c adjudicated: accepted; merged 6f79289 (gate: unit 901, typecheck, build, deps:audit, hygiene green). Takes effect after an indexer restart (owner OK pending).
 - 2026-12-06T21:31:22Z OWNER OK: indexers restarted on 786a973 (T15 feed rows live); :3140 rebuilt from main in the first deploy worktree, smoke-checked on :3171 (pages 200, sync tooltip shows 'Last update'), switched. Note: the app-managed :3140 server had been stopped by the app at 18:16Z; restarted.
+- 2026-12-06T21:33:46Z A46 accepted: T16 (Coder2) ready.
+- 2026-12-06T21:33:46Z DISPATCH T16 -> arkiv-agent_coder2_claude-code_opus-5.5-med; worktree perf/api-compression.
