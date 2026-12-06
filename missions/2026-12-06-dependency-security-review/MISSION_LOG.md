@@ -2,3 +2,5 @@
 
 - 2026-12-06T12:11:25Z OPEN from inbox A16 (missions/_inbox/20261205T081602Z-dependency-security-review.md); research: pnpm audit on c875af4, 8 advisories (same set as 2026-12-05). PLAN scaffolded at c7dfb3f.
 - 2026-12-06T12:11:25Z PLAN approved by owner in chat ("Approve, release T01"). T01 draft -> ready.
+- 2026-12-06T12:11:44Z DISPATCH T01 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree docs/deps-inventory. Preflight: grant=standing (own row through review, own task branch only).
+- 2026-12-06T12:11:44Z NUDGE T01 -> arkiv-agent_coder_claude-code_opus-5.5-med no-watcher (Coder session not listening; owner asked to wake it).
