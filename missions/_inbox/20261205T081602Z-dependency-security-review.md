@@ -4,9 +4,9 @@ from: Toby (in chat, filed by Orchestrator)
 created: 2026-12-05T08:16:02Z
 target: new
 kind: new-mission
-status: seen
+status: done
 alias: A16
-updated: 2026-12-05T08:16:02Z
+updated: 2026-12-06T12:08:13Z
 ---
 
 # new-mission · dependency security review
@@ -19,3 +19,4 @@ updated: 2026-12-05T08:16:02Z
 
 ## Orchestrator response
 - 2026-12-05T08:16:02Z Seen as A16. Held: this becomes the next mission once 2026-12-04-rabdi-support closes. At that point the Orchestrator scaffolds BRIEF.md (this Instruction verbatim) and PLAN.md and stops at the owner's PLAN.md approval gate; nothing is dispatched before that.
+- 2026-12-06T12:08:13Z Accepted. Mission scaffolded at missions/2026-12-06-dependency-security-review (BRIEF.md, PLAN.md); stopped at the owner's PLAN approval gate. Nothing dispatched.
