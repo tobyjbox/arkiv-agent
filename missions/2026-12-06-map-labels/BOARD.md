@@ -3,5 +3,5 @@
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
-| T01 | Decode map: name the largest shown planets, not a fixed 700-record cut-off (A47) | coder | fast | in-progress | 0/6 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-06T21:51:48Z |
+| T01 | Decode map: name the largest shown planets, not a fixed 700-record cut-off (A47) | coder | fast | review | 6/6 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-06T22:03:50Z |
 | T02 | Catalogue: Hide load generators as a real toggle (A48) | coder2 | fast | merged f6cda67 | 5/5 | — | — | 2026-12-06T22:03:13Z |
