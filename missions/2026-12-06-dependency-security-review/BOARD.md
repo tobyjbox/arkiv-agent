@@ -17,4 +17,4 @@
 | T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | merged 129217e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:51:18Z |
 | T13 | Decode map: batch membership lines into one draw (A43 follow-up) | coder | frontier | merged ddb7b5c | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T11 | 2026-12-06T17:26:47Z |
 | T14 | Catalogue full build: readBack index by project base; incremental on by default (A45) | coder2 | frontier | merged 6226c15 | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T08 | 2026-12-06T17:15:20Z |
-| T15 | Live change feed: announce late decodes and catch-up spans (A45) | coder | frontier | ready | — | — | T13 | 2026-12-06T17:26:47Z |
+| T15 | Live change feed: announce late decodes and catch-up spans (A45) | coder | frontier | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T13 | 2026-12-06T17:27:06Z |
