@@ -44,3 +44,4 @@
 - 2026-12-06T12:59:40Z HANDOFF T06@c4bed71 adjudicated: accepted (6b82732). PASS: audit (all and --prod) clean; lockfile diff only the approved bumps; no new names, no tarball/git sources, allowBuilds only shrank. Owner items: N1 accept trustPolicyExclude prisma@7.10.1 (recommend accept, re-check at next bump); M2 Anthropic spend cap; stray .pnpm-store in main checkout. Follow-up: drop viem age exclusion after 2026-12-07.
 - 2026-12-06T17:00:54Z GATE T11: owner chose "Merge, add batching" (accept the 4x CPU idle fps cost; new task to batch membership lines).
 - 2026-12-06T17:01:50Z HANDOFF T11@906d533 adjudicated: accepted on owner decision; merged d2eac51 (gate: unit 880 pass, typecheck, build green; hygiene clean). Frame-rate milestone unmet, accepted by owner. T13 added (Coder) for line batching.
+- 2026-12-06T17:02:06Z DISPATCH T13 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree perf/batch-member-lines. NUDGE queued.
