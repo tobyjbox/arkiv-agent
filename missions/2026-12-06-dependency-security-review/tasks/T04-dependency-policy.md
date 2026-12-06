@@ -27,6 +27,8 @@
 - 2026-12-06T12:51Z claimed (coder_claude-code_opus-5.5-med); branch fast-forwarded to main after T12 merged (e3ae68d).
 - 2026-12-06T13:05Z pnpm 11.1.2 defaults confirmed from its bundled config: minimum-release-age 1440 (1 day), strict-dep-builds true, block-exotic-subdeps true, trust-policy unset (off).
 - 2026-12-06T13:20Z implementation 3f8a163; gate green apart from known e2e baseline failures and one T12 test flake (see Handoff).
+- 2026-12-06T12:57Z review 3/3: candidate 9e09bbc, board 50ddfe5.
+- **Notify:** intent: one review nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh (board 50ddfe5).
 
 ## Handoff
 
