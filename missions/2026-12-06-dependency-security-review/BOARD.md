@@ -9,4 +9,4 @@
 | T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder2 | fast | draft | — | — | T02, owner gate | 2026-12-06T12:11:25Z |
 | T05 | QA regression after upgrades and policy | qa | fast | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
 | T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
-| T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | claimed | 0/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-06T12:31:09Z |
+| T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | review | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-06T12:37:47Z |
