@@ -1,4 +1,4 @@
-**Mission progress:** 12 tasks · 5 merged (T01, T03, T04, T07, T12) · 3 accepted (T02, T09, T10) · 1 review (T11) · 3 ready (T05, T06, T08) · updated 2026-12-06T12:58:27Z
+**Mission progress:** 12 tasks · 5 merged (T01, T03, T04, T07, T12) · 4 accepted (T02, T06, T09, T10) · 1 review (T11) · 1 in-progress (T05) · 1 ready (T08) · updated 2026-12-06T12:59:40Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -8,7 +8,7 @@
 | T03 | Apply approved upgrades; audit clean or accepted in writing | coder | frontier | merged a8e951b | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T02 | 2026-12-06T12:47:06Z |
 | T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder | fast | merged d98605d | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T03 | 2026-12-06T12:57:38Z |
 | T05 | QA regression after upgrades and policy | qa | fast | in-progress | 0/3 | arkiv-agent_QA_claude-code_opus-5.5-low | T03, T04 | 2026-12-06T12:59:02Z |
-| T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | ready | — | — | T03, T04 | 2026-12-06T12:58:27Z |
+| T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | accepted | — | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T03, T04 | 2026-12-06T12:59:40Z |
 | T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | merged a04917a | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-06T12:38:06Z |
 | T08 | Catalogue incremental refresh: profile, prototype behind a flag (A42) | coder2 | frontier | ready | — | — | T07 | 2026-12-06T12:54:41Z |
 | T09 | Rabdi history replay spike: bulk reads, paired replay (A42) | qa | fast | accepted | 4/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-06T12:43:55Z |
