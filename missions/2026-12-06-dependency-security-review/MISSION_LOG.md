@@ -36,3 +36,4 @@
 - 2026-12-06T12:54:41Z HANDOFF T11@906d533 detected: row review 4/5 by arkiv-agent_coder2_claude-code_opus-5.5-med (board d38ffb0 on its branch); handoff feat/map-depth:tasks/T11-map-depth.md.
 - 2026-12-06T12:54:41Z HANDOFF T11@906d533 BLOCKER: owner decision needed. Depth target met (Rabdi z/xy 0.27 -> 0.65, Tiramisu 0.29 -> 0.62) but the frame-rate milestone is not: under 4x CPU idle drops about 35% (47 -> 27-33 fps) as more link lines are in view (LINE_STRIP draws 1,067 -> 1,631 per frame); normal speed unchanged. Options: accept and add a batching task for membership lines, or lower DEPTH_SHARE. Not merged.
 - 2026-12-06T12:54:41Z T08 released early (Depends T07 only; T11 was a queue dependency, no code overlap) so Coder2 isn't idle while T11 waits.
+- 2026-12-06T12:54:41Z DISPATCH T08 -> arkiv-agent_coder2_claude-code_opus-5.5-med; worktree perf/catalogue-incremental. NUDGE queued.
