@@ -9,7 +9,7 @@
 | T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder2 | fast | draft | — | — | T03 | 2026-12-06T12:27:25Z |
 | T05 | QA regression after upgrades and policy | qa | fast | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
 | T06 | Security re-check of fixes and final audit | security_whitehat | alt-frontier | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
-| T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | ready | — | — | — | 2026-12-06T12:13:27Z |
+| T07 | Decode map: selected-view explainer link (A41) | coder2 | fast | merged | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-06T12:38:06Z |
 | T08 | Catalogue incremental refresh: profile, prototype behind a flag (A42) | coder2 | frontier | draft | — | — | T07, T11 | 2026-12-06T12:14:54Z |
 | T09 | Rabdi history replay spike: bulk reads, paired replay (A42) | qa | fast | in-progress | 1/4 | arkiv-agent_QA_claude-code_opus-5.5-low | — | 2026-12-06T12:33:44Z |
 | T10 | Change-feed polling profile (A42) | coder | fast | accepted | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:33:42Z |

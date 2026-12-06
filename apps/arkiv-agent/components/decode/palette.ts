@@ -15,6 +15,10 @@ export const LINK_KINDS: { kind: Exclude<GraphLink["kind"], "member">; label: st
 export const GUIDE_COLOR = { project: "#3ddcc5", dataset: "#8590a6", particle: "#b6fff3", purpose: "#ff7a7a", flags: "#f5b544" } as const;
 export const BROKEN_COLOR = "#ff7a7a";
 export const MEMBER_COLOR = "#3a4a6b";
+/** Record links up to this many all carry moving light; on a larger map only the selected project's do (T31). */
+export const PARTICLES_ALL_MAX = 200;
+/** At most this many lights move along one record-link line. */
+export const PARTICLES_MAX = 5;
 
 export const flagColor = (flags: number) => (flags === 0 ? "#3a4459" : flags === 1 ? "#f5b544" : "#ff7a7a");
 
