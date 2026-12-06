@@ -15,4 +15,4 @@
 | T10 | Change-feed polling profile (A42) | coder | fast | accepted | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:33:42Z |
 | T11 | Decode universe: more depth, not a flat plane (A43) | coder2 | fast | merged d2eac51 | 4/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | T07 | 2026-12-06T17:00:54Z |
 | T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | merged 129217e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:51:18Z |
-| T13 | Decode map: batch membership lines into one draw (A43 follow-up) | coder | frontier | ready | — | — | T11 | 2026-12-06T17:01:50Z |
+| T13 | Decode map: batch membership lines into one draw (A43 follow-up) | coder | frontier | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T11 | 2026-12-06T17:02:20Z |
