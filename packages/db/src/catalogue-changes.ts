@@ -1,4 +1,4 @@
-// Catalogue incremental refresh (T08, A42, behind CATALOGUE_INCREMENTAL): the catalogue's entity rows with
+// Catalogue incremental refresh (T08, A42; on unless CATALOGUE_INCREMENTAL=0): the catalogue's entity rows with
 // a stamp that changes whenever anything a catalogue record is built from changes, and attributes by key.
 import { catalogueScope, type EntityRow } from "./entities.ts";
 import type { AttributeRow } from "./attributes.ts";

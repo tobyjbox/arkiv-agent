@@ -23,8 +23,8 @@ export type Loaded = Catalogue & { membersById: Map<string, Member[]>; busyOwner
 type State = { cache: { at: number; value: Loaded } | null; isRebuilding: boolean; busy: { at: number; since: number; owners: Set<string> } | null; snap: Snapshot | null };
 /** What the incremental refresh (T08) starts from: the last build's records with their row stamps, and its read-backs. */
 type Snapshot = { members: Map<string, Member>; stamps: Map<string, string>; readBacks: ReadBackCache; busy: ReadonlySet<string> };
-/** T08 (A42): refresh only what changed since the last build instead of rebuilding. Off unless set. */
-const isIncremental = () => process.env.CATALOGUE_INCREMENTAL === "1";
+/** T08 (A42): refresh only what changed since the last build instead of rebuilding. On by default (T14, A45); `CATALOGUE_INCREMENTAL=0` turns it off. */
+const isIncremental = () => process.env.CATALOGUE_INCREMENTAL !== "0";
 type NetworkId = ReturnType<typeof activeNetwork>;
 const states = new Map<NetworkId, State>();
 const stateOf = (n: NetworkId) => states.get(n) ?? states.set(n, { cache: null, isRebuilding: false, busy: null, snap: null }).get(n)!;
