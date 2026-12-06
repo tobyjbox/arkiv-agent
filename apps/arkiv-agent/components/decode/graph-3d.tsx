@@ -3,6 +3,7 @@
 import { isReadableLabel } from "@arkiv-agent/catalogue/infer-name";
 import type { GraphLink, GraphNode } from "@arkiv-agent/decode";
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { namedHubs } from "../../lib/hub-labels";
 import { mapProjectKey } from "../../lib/map-search";
 import { IntroHud, type IntroStep } from "./intro-hud";
 import { createRecencyDepthForce } from "./recency-depth";
@@ -28,8 +29,12 @@ const isLinkShown = (link: Link, selected: string | null) => {
 const LINK_OPACITY = 0.42;
 /** A node's name where only text can go (design/10 row 17): an inferred project as `≈ Lookout (inferred)`. */
 const plain = (n: Node, isShort = false) => (n.inferred ? `≈ ${n.label}${isShort ? "" : " (inferred)"}` : n.label);
-/** Hubs with at least this many live records carry their name in the scene. */
-const LABEL_MIN_LIVE = 700;
+/**
+ * How many hubs carry their name in the scene: the largest among those shown (A47), so a colour-key
+ * filter to small projects still names them. 30 keeps the full map's names readable, about the set the
+ * old 700-record cut-off named; the selected hub is always named as well.
+ */
+const LABEL_MAX = 30;
 export const hubRadius = (live: number) => 3 + Math.log2(1 + live) * 0.85;
 export const datasetRadius = (live: number) => 1.1 + Math.log2(1 + live) * 0.32;
 /** Time between the start-up steps: long enough to watch each part arrive. */
@@ -55,7 +60,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
   const [stage, setStage] = useState(0);
   // What the map shows in full: which nodes and links (shape), and the nodes' facts (detail).
   const drawn = useRef({ shape: "", detail: "" });
-  const visible = useRef({ byId: new Map<string, Node>(), hubNames: new Map<string, string>(), datasetCounts: new Map<string, number>() });
+  const visible = useRef({ byId: new Map<string, Node>(), hubNames: new Map<string, string>(), datasetCounts: new Map<string, number>(), named: new Set<string>() });
   const recencyDepth = useRef<ReturnType<typeof createRecencyDepthForce> | null>(null);
   const state = useRef({ colorBy, selected, onSelect, isDecoded: false, refLinks: 0, restyle: () => {}, particles: (_l: object): number => 0, hasIntroRun: false, frame: (_force?: boolean) => {}, flyTo: (_hub: Node) => {}, hadSelection: false, focus: null as string | null, showRecords: (_node: Node) => {} });
   Object.assign(state.current, { colorBy, selected, onSelect });
@@ -146,13 +151,21 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
             isDimmed: s.selected !== null && node.project !== s.selected,
             isQuiet: !s.isDecoded ? !isHub : s.colorBy === "purpose" ? node.archetype === "unclear" : node.flags === 0,
             // An inferred name is drawn `≈ Lookout`: the ≈ leads, so the 22-character cut trims the name, never the glyph.
-            label: isHub && (node.live >= LABEL_MIN_LIVE || node.id === s.selected) ? plain(node, true) : null,
+            label: isHub && (visible.current.named.has(node.id) || node.id === s.selected) ? plain(node, true) : null,
           };
         };
         let batchesDirty = true;
         // Selection, colour mode and new facts change nodes in place, never rebuilding them (T31 option 2).
         state.current.restyle = () => {
-          for (const n of g.graphData().nodes as (Node & { __threeObj?: object })[]) if (n.__threeObj) scene.applyLook(n.__threeObj as never, lookOf(n));
+          let named = 0;
+          for (const n of g.graphData().nodes as (Node & { __threeObj?: object })[]) {
+            const look = lookOf(n);
+            if (look.label) named++;
+            // A node just added gets its first look when its object is made.
+            if (n.__threeObj) scene.applyLook(n.__threeObj as never, look);
+          }
+          // How many hubs carry a name, for tests (A47).
+          el.dataset.hubLabels = String(named);
           batchesDirty = true;
         };
         // Light along record links. On a large map only the selected project's links carry it, so a
@@ -336,7 +349,8 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
         if (node.kind === "project") hubNames.set(node.id, plain(node, true));
         else datasetCounts.set(node.project, (datasetCounts.get(node.project) ?? 0) + 1);
       }
-      visible.current = { byId, hubNames, datasetCounts };
+      // The named hubs follow what is shown; restyle, or a new node's first look, applies them.
+      visible.current = { byId, hubNames, datasetCounts, named: namedHubs(shown, LABEL_MAX) };
     };
     const setGraph = (shown: Node[], shownLinks: Link[]) => {
       indexNodes(shown);
