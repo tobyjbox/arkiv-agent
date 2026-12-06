@@ -1,4 +1,4 @@
-**Mission progress:** 16 tasks · 10 merged (T01, T03, T04, T07, T08, T11, T12, T13, T14, T15) · 5 accepted (T02, T05, T06, T09, T10) · 1 ready (T16) · updated 2026-12-06T21:33:46Z
+**Mission progress:** 16 tasks · 11 merged (T01, T03, T04, T07, T08, T11, T12, T13, T14, T15, T16) · 5 accepted (T02, T05, T06, T09, T10) · all terminal · updated 2026-12-06T21:42:31Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -18,4 +18,4 @@
 | T13 | Decode map: batch membership lines into one draw (A43 follow-up) | coder | frontier | merged ddb7b5c | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T11 | 2026-12-06T17:26:47Z |
 | T14 | Catalogue full build: readBack index by project base; incremental on by default (A45) | coder2 | frontier | merged 6226c15 | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T08 | 2026-12-06T17:15:20Z |
 | T15 | Live change feed: announce late decodes and catch-up spans (A45) | coder | frontier | merged 6f79289 | 5/5 | arkiv-agent_coder_claude-code_opus-5.5-med | T13 | 2026-12-06T17:46:03Z |
-| T16 | Compressed API responses again (A46) | coder2 | frontier | ready | — | — | T15 | 2026-12-06T21:33:46Z |
+| T16 | Compressed API responses again (A46) | coder2 | frontier | merged 62c5f09 | 5/5 | — | T15 | 2026-12-06T21:42:31Z |

@@ -66,3 +66,4 @@
 - 2026-12-06T21:33:46Z A46 accepted: T16 (Coder2) ready.
 - 2026-12-06T21:33:46Z DISPATCH T16 -> arkiv-agent_coder2_claude-code_opus-5.5-med; worktree perf/api-compression.
 - 2026-12-06T21:41:43Z HANDOFF detected: T16 review (coder2) candidate 05834b3.
+- 2026-12-06T21:42:31Z HANDOFF T16@05834b3 adjudicated: accepted; merged 62c5f09 (gate: unit 905, typecheck, build, deps:audit, hygiene green).
