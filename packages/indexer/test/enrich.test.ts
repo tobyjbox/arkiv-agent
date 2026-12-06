@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { toEvents } from "../src/chain.ts";
 import { createDecodeMetrics } from "../src/decode-metrics.ts";
 import { createEnricher } from "../src/enrich.ts";
-import { createIndexStore, type SyncRow } from "@arkiv-agent/db";
+import { createIndexStore, LATE_DECODE_ROWS_MAX, parseSummary, type SyncRow } from "@arkiv-agent/db";
 import { executeInput, fixture, str, tempDb, u64, unset } from "./helpers.ts";
 
 const state: SyncRow = { chainId: 1, genesisHash: "0x00", indexedBlock: 0n, chainHead: 0n, syncedAtMs: 0n };
@@ -142,5 +142,36 @@ describe("enricher", () => {
     createIndexStore(db).applySpan(toEvents(f.logs), f.toBlock, 0n, state);
     await createEnricher(db, async (tx) => f.inputs[tx]!).run(0n, 1_000, 0n);
     expect(db.prepare(`SELECT DISTINCT name FROM "Attribute" ORDER BY name`).pluck().all()).toEqual(["app", "note"]);
+  });
+
+  it("announces a record last written before the feed window as a late decode, at the block it is decoded (T15)", async () => {
+    const { db } = tempDb();
+    createIndexStore(db).applySpan([{ kind: "created", block: 10n, logIndex: 0, tx: T1!, op: 0, key: KEY, owner: OWNER, expiresAt: 9_000n, flags: 0 }], 30n, 0n, state);
+    const enricher = createEnricher(db, async () => executeInput([{ create: [str("kind", "note")] }]));
+    // Indexed at 1,900: the window floor is 100, and block 10 is older.
+    expect(await enricher.run(0n, 10, 100n)).toMatchObject({ written: 1 });
+    const rows = () => db.prepare(`SELECT block, kind, entityKey FROM "Change" WHERE kind LIKE 'decoded%'`).safeIntegers().all();
+    expect(rows()).toEqual([{ block: 1_900n, kind: "decoded-late", entityKey: KEY }]);
+  });
+
+  it("announces a fresh decode at its block, once, and never as late", async () => {
+    const { db } = tempDb();
+    createIndexStore(db).applySpan([{ kind: "created", block: 150n, logIndex: 0, tx: T1!, op: 0, key: KEY, owner: OWNER, expiresAt: 9_000n, flags: 0 }], 160n, 0n, state);
+    await createEnricher(db, async () => executeInput([{ create: [str("kind", "note")] }])).run(0n, 10, 100n);
+    expect(db.prepare(`SELECT block, kind FROM "Change" WHERE kind LIKE 'decoded%'`).safeIntegers().all()).toEqual([{ block: 150n, kind: "decoded" }]);
+  });
+
+  it("announces a large late batch (a backlog) as one row, not a row per record", async () => {
+    const { db } = tempDb();
+    const n = LATE_DECODE_ROWS_MAX + 10;
+    const keys = Array.from({ length: n }, (_, i) => `0x${(i + 1).toString(16).padStart(64, "0")}` as Hex);
+    createIndexStore(db).applySpan(keys.map((key, i) => (
+      { kind: "created" as const, block: 10n, logIndex: i, tx: T1!, op: i, key, owner: OWNER, expiresAt: 9_000n, flags: 0 }
+    )), 30n, 0n, state);
+    const input = executeInput(keys.map(() => ({ create: [str("kind", "note")] })));
+    expect(await createEnricher(db, async () => input).run(0n, 1_000, 100n)).toMatchObject({ written: n });
+    const rows = db.prepare(`SELECT block, kind, entityKey FROM "Change" WHERE kind LIKE 'decoded%'`).safeIntegers().all() as { block: bigint; kind: string; entityKey: string }[];
+    expect(rows.map((r) => [r.block, r.kind])).toEqual([[1_900n, "decoded-late-batch"]]);
+    expect(parseSummary(rows[0]!.kind, rows[0]!.entityKey)).toEqual({ count: n });
   });
 });

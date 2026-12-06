@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ago, formatCount } from "../../lib/format";
 import { RollingNumber } from "../ui/rolling-number";
 import type { SyncState as State } from "../../lib/sync-state";
+import { catchUpText, describeChanges } from "../../lib/change-summary";
 import { historySyncText } from "../../lib/history-copy";
 import { cliCommand } from "../../lib/network";
 import { useNetwork } from "../shell/network-context";
@@ -23,10 +24,11 @@ export function SyncIndicator() {
   // The server can't know the age when the page is read, so it doesn't claim one ("Synced 0 s ago").
   const [isMounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const announced = useAnnouncement(state);
+  const announced = useAnnouncement(state, live.lastChanges);
+  const lastUpdate = describeChanges(live.lastChanges);
   const dot = !isMounted ? "bg-text-tertiary" : isLoading ? "bg-warn" : { live: "bg-live", behind: "bg-warn", delayed: "bg-warn", stale: "bg-warn", offline: "bg-danger" }[state];
   const tooltip = `${isLoading ? `${historyText.full} · ` : ""}Last index sync ${live.syncedAt ?? "never"} · block ${formatCount(Number(live.indexedBlock))} · checks every 5 s · source: ArkivAgent index${
-    state === "stale" ? ` · the indexer isn't running: start ${cliCommand("index", id)} --watch to keep it live` : ""}`;
+    state === "stale" ? ` · the indexer isn't running: start ${cliCommand("index", id)} --watch to keep it live` : ""}${lastUpdate ? ` · ${lastUpdate}` : ""}`;
 
   return (
     <div className="flex items-center gap-2 whitespace-nowrap caption text-text-tertiary" title={tooltip}>
@@ -69,8 +71,11 @@ export function SyncIndicator() {
   );
 }
 
-/** Only moves into Delayed or Offline are announced, once each (Pattern 1, screen readers). */
-function useAnnouncement(state: State): string {
+/**
+ * Only moves into Delayed or Offline are announced, once each (Pattern 1, screen readers), and a catch-up
+ * (T15): the index skipped listing an older span's changes, so the pages refreshed as a whole.
+ */
+function useAnnouncement(state: State, changes: ReturnType<typeof useLive>["lastChanges"]): string {
   const [text, setText] = useState("");
   const prev = useRef(state);
   useEffect(() => {
@@ -79,5 +84,9 @@ function useAnnouncement(state: State): string {
     }
     prev.current = state;
   }, [state]);
+  useEffect(() => {
+    const caughtUp = changes.find((c) => c.kind === "caught-up");
+    if (caughtUp) setText(`The index ${catchUpText(caughtUp)}.`);
+  }, [changes]);
   return text;
 }

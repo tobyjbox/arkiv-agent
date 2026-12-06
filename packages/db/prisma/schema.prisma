@@ -74,8 +74,10 @@ model Patch {
 model Change {
   seq       Int    @id @default(autoincrement())
   block     BigInt
-  /// created | patched | extended | transferred | deleted | expired
+  /// created | patched | extended | transferred | deleted | expired | decoded | decoded-late,
+  /// or a summary row: decoded-late-batch | caught-up (see ChangeKind in src/feed.ts)
   kind      String
+  /// A record's key; for a summary row, its numbers (`<from>..<to>:<changes>`, `<records>:<first key>`)
   entityKey String
   owner     String
 
