@@ -57,3 +57,5 @@
 - 2026-12-06T17:19:19Z OWNER: indexers restarted on b79d4d8 (main checkout reinstalled: viem 2.58.10, frozen lockfile); both at head minus 2. README gains 'Running the indexers long term' at the owner's request.
 - 2026-12-06T17:23:20Z HANDOFF T05@2025dcd adjudicated: accepted. No regression from T03/T04; e2e failures are the two known pre-existing ones (price-chart env, decode:52 locator). Owner item: API JSON uncompressed (Rabdi /api/catalogue 2.06 MB vs 203 KB gzipped). Note: QA committed the handoff to main, not its task branch. Stray allowBuilds sharp line from the orchestrator's main-checkout install reverted (not committed).
 - 2026-12-06T17:25:59Z HANDOFF detected: T13 review (coder) candidate 41cd112 (tip 0fb2644).
+- 2026-12-06T17:26:47Z HANDOFF T13@0fb2644 adjudicated: accepted; merged ddb7b5c (gate: unit 893, typecheck, build, deps:audit, hygiene green). 4x CPU idle 59.8 fps, ~1,400 fewer draws/frame. T15 released.
+- 2026-12-06T17:26:47Z DISPATCH T15 -> arkiv-agent_coder_claude-code_opus-5.5-med; worktree feat/change-feed-complete.
