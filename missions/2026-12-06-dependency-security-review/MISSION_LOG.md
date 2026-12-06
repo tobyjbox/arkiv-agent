@@ -56,3 +56,4 @@
 - 2026-12-06T17:17:12Z DEPLOY :3140 rebuilt from main b79d4d8 (T03, T04, T07, T08, T11, T12, T14) in an isolated deploy worktree; smoke-checked on :3171 then switched; previous build kept in the main checkout. Indexers not restarted.
 - 2026-12-06T17:19:19Z OWNER: indexers restarted on b79d4d8 (main checkout reinstalled: viem 2.58.10, frozen lockfile); both at head minus 2. README gains 'Running the indexers long term' at the owner's request.
 - 2026-12-06T17:23:20Z HANDOFF T05@2025dcd adjudicated: accepted. No regression from T03/T04; e2e failures are the two known pre-existing ones (price-chart env, decode:52 locator). Owner item: API JSON uncompressed (Rabdi /api/catalogue 2.06 MB vs 203 KB gzipped). Note: QA committed the handoff to main, not its task branch. Stray allowBuilds sharp line from the orchestrator's main-checkout install reverted (not committed).
+- 2026-12-06T17:25:59Z HANDOFF detected: T13 review (coder) candidate 41cd112 (tip 0fb2644).
