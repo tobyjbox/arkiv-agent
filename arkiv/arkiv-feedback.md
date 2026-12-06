@@ -94,3 +94,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-06 · **Network:** both · **Area:** SDK · **Kind:** Friction · **Found in:** 2026-12-06-dependency-security-review T01
 - **What happened:** `@arkiv-network/sdk` 0.8.1 and 1.0.1 ship `LICENSE.md` (MIT, "Copyright (c) 2025 Arkiv Network"), but their `package.json` has no `license` field. `pnpm licenses list` groups both under an unknown licence, the npm page shows none, and licence-policy tools flag the package for manual review, even though it is MIT.
 - **What would help:** add `"license": "MIT"` to the SDK's `package.json` (and to any other published Arkiv packages), so licence scanners and the npm page read it.
+
+### F18 — SDK 0.8 and 1.0 share one package name, so apps on both networks need an npm alias
+- **Date:** 2026-12-06 · **Network:** both · **Area:** SDK · **Kind:** Suggestion · **Found in:** 2026-12-06-dependency-security-review T02
+- **What happened:** reading Tiramisu needs `@arkiv-network/sdk` 0.8.x and Rabdi needs 1.0.x (F03), so an app on both installs 1.0.1 as `"@arkiv-network/sdk-v1": "npm:@arkiv-network/sdk@1.0.1"`. Lockfiles and audit paths show the real name, so allowlists, licence and update tools that match the declared name don't see the second copy. Both versions do publish npm provenance and take `viem` as a `^2` peer, which is good.
+- **What would help:** while Tiramisu is live, publish the Tiramisu-compatible line under its own name (for example `@arkiv-network/sdk-tiramisu`), or ship one SDK that serves both, so apps don't need an alias.

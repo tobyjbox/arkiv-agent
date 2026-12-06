@@ -1,10 +1,10 @@
-**Mission progress:** 12 tasks · 1 merged (T01) · 5 ready (T02, T07, T09, T10, T12) · 6 draft (T03, T04, T05, T06, T08, T11) · updated 2026-12-06T12:22:51Z
+**Mission progress:** 12 tasks · 1 merged (T01) · 1 accepted (T02) · 4 ready (T07, T09, T10, T12) · 6 draft (T03, T04, T05, T06, T08, T11) · updated 2026-12-06T12:25:15Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
 | T01 | Dependency inventory (docs/security/deps-inventory.md) | coder | fast | merged e6d0041 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-06T12:22:51Z |
-| T02 | Dependency security review: advisories reachability, supply-chain posture | security_whitehat | alt-frontier | ready | — | — | T01 | 2026-12-06T12:22:51Z |
+| T02 | Dependency security review: advisories reachability, supply-chain posture | security_whitehat | alt-frontier | accepted | 3/3 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T01 | 2026-12-06T12:25:15Z |
 | T03 | Apply approved upgrades; audit clean or accepted in writing | coder | frontier | draft | — | — | T02, owner gate | 2026-12-06T12:11:25Z |
 | T04 | Apply approved dependency policy; .pnpm-store out of repo; AGENTS.md section | coder2 | fast | draft | — | — | T02, owner gate | 2026-12-06T12:11:25Z |
 | T05 | QA regression after upgrades and policy | qa | fast | draft | — | — | T03, T04 | 2026-12-06T12:11:25Z |
