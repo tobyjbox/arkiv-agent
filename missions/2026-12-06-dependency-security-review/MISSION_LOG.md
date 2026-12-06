@@ -54,3 +54,4 @@
 - 2026-12-06T17:14:28Z HANDOFF detected: T14 review (coder2) candidate 8b62e30.
 - 2026-12-06T17:15:20Z HANDOFF T14@8b62e30 adjudicated: accepted; merged 6226c15 (gate: unit 890, typecheck, build, deps:audit, hygiene green).
 - 2026-12-06T17:17:12Z DEPLOY :3140 rebuilt from main b79d4d8 (T03, T04, T07, T08, T11, T12, T14) in an isolated deploy worktree; smoke-checked on :3171 then switched; previous build kept in the main checkout. Indexers not restarted.
+- 2026-12-06T17:19:19Z OWNER: indexers restarted on b79d4d8 (main checkout reinstalled: viem 2.58.10, frozen lockfile); both at head minus 2. README gains 'Running the indexers long term' at the owner's request.

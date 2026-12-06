@@ -176,6 +176,44 @@ One-off runs also write a final snapshot. The terminal continues reporting if fi
 
 For a production build: `pnpm build`, then `pnpm start`.
 
+### Running the indexers long term
+
+On a machine that serves the app all day, each network gets its own indexer process, in watch mode,
+started in the background from the repository's main checkout:
+
+```bash
+cd packages/indexer
+nohup ./node_modules/.bin/tsx --env-file-if-exists=../../.env src/cli.ts --network rabdi --watch \
+  > ../../data/logs/indexer-$(git rev-parse --short HEAD)-rabdi.log 2>&1 < /dev/null &
+nohup ./node_modules/.bin/tsx --env-file-if-exists=../../.env src/cli.ts --network tiramisu --watch \
+  > ../../data/logs/indexer-$(git rev-parse --short HEAD)-tiramisu.log 2>&1 < /dev/null &
+```
+
+This is the same command as `pnpm index --network <name> --watch`, without pnpm staying in between.
+
+- **One process per network.** Each indexer writes only its own network's SQLite file in `data/`. A
+  lock file next to it (`data/<index>.db.indexer.lock`, holding the process ID) stops a second
+  indexer on the same file. An indexer that was stopped leaves its lock behind, and the next one
+  takes it over once that process ID is no longer running.
+- **What they do.** They follow the chain head (staying two blocks behind for confirmations), decode
+  new records, and every 30 seconds store the Insights, Financials and Arkiv-Decode results that
+  the app reads. The app never writes to the indexes; it only reads them.
+- **Logs.** The terminal output goes to `data/logs/indexer-<commit>-<network>.log`, named after the
+  commit the indexer was started from. The daily metrics go to the JSONL files described above.
+  Check a log's last `head … · indexed …` line to see that it is keeping up.
+- **Packages load at start.** A running indexer keeps the code and packages it started with. After
+  a pull that changes indexer, db or core code, or any dependency, restart both indexers:
+  1. Stop them with a normal `kill <pid>` (SIGTERM), and wait for the processes to exit. Find them
+     with `pgrep -fl "src/cli.ts --network"`.
+  2. With both stopped, run `pnpm install --frozen-lockfile` in the main checkout. Don't reinstall
+     while an indexer is running; it loads files from `node_modules`.
+  3. Start them again with the commands above. They resume from their saved cursors. Any new
+     migration is applied when an indexer starts.
+- **The served app runs from its own folder.** The production app is built and started from a
+  separate worktree of `main`, with `DATABASE_URL` and `DATABASE_URL_RABDI` set to absolute
+  `file:` paths of the main checkout's indexes. Rebuilding it there leaves the indexers and their
+  `node_modules` alone. Build and smoke-test a new version on a spare port before switching.
+
 ## Settings
 
 All optional. ArkivAgent runs with the `.env.example` defaults.
