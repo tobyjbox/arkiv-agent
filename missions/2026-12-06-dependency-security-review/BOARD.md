@@ -1,4 +1,4 @@
-**Mission progress:** 15 tasks · 7 merged (T01, T03, T04, T07, T08, T11, T12) · 4 accepted (T02, T06, T09, T10) · 2 in-progress (T05, T13) · 1 ready (T14) · 1 draft (T15) · updated 2026-12-06T17:09:21Z
+**Mission progress:** 15 tasks · 8 merged (T01, T03, T04, T07, T08, T11, T12, T14) · 4 accepted (T02, T06, T09, T10) · 2 in-progress (T05, T13) · 1 draft (T15) · updated 2026-12-06T17:15:20Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-06T12:11:25Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -16,5 +16,5 @@
 | T11 | Decode universe: more depth, not a flat plane (A43) | coder2 | fast | merged d2eac51 | 4/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | T07 | 2026-12-06T17:00:54Z |
 | T12 | Decode map colour key: Hide all toggle (A44) | coder | fast | merged 129217e | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-06T12:51:18Z |
 | T13 | Decode map: batch membership lines into one draw (A43 follow-up) | coder | frontier | in-progress | 0/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T11 | 2026-12-06T17:02:20Z |
-| T14 | Catalogue full build: readBack index by project base; incremental on by default (A45) | coder2 | frontier | ready | — | — | T08 | 2026-12-06T17:09:21Z |
+| T14 | Catalogue full build: readBack index by project base; incremental on by default (A45) | coder2 | frontier | merged 6226c15 | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T08 | 2026-12-06T17:15:20Z |
 | T15 | Live change feed: announce late decodes and catch-up spans (A45) | coder | frontier | draft | — | — | T13 | 2026-12-06T17:09:21Z |
