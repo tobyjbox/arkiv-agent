@@ -4,6 +4,17 @@ import { DEFAULT_NETWORK, NETWORK_COOKIE, NETWORK_HEADER, NETWORK_PARAM, network
 
 /** Routes another site mustn't make do heavy work: pages that aggregate the whole index, and the price history (outbound calls). */
 const HEAVY = /^\/(insights|pulse|financials|cost|api\/glm-history)(\/|$)/;
+/**
+ * API routes that answer JSON only, so their responses get gzipped (T16, A46). Next 15.5.29 copies a
+ * route handler's headers with `appendHeader`, which stores `Content-Type` as an array, and its built-in
+ * `compression` middleware skips any response whose Content-Type isn't a string ("not compressible").
+ * A Content-Type set here reaches the response first, as a string, and Next keeps it. Never list a route
+ * that can answer anything but JSON (a stream, text): it would be labelled JSON.
+ * GET and HEAD only: Next also copies middleware response headers onto the request, so on a POST this
+ * would relabel the request body as JSON and defeat refuseCrossSite's 415 for text/plain (the CSRF guard).
+ * The POSTs (Ask) answer a few KB; every large payload is a GET.
+ */
+const JSON_API = /^\/api\/(ask|catalogue|changes|datasets|glm-history|records)(\/|$)/;
 
 /**
  * Every request, pages included: refuse host names that aren't local (DNS rebinding). The heavy pages
@@ -34,7 +45,9 @@ export function middleware(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set(NETWORK_HEADER, raw ?? "");
   headers.set(PATH_HEADER, pathname);
-  return frameless(NextResponse.next({ request: { headers } }));
+  const response = NextResponse.next({ request: { headers } });
+  if (JSON_API.test(pathname) && (request.method === "GET" || request.method === "HEAD")) response.headers.set("Content-Type", "application/json");
+  return frameless(response);
 }
 
 function frameless(response: NextResponse) {
