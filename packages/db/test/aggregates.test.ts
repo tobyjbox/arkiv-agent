@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { readAggregate, writeAggregates } from "../src/aggregates.ts";
+import { readAggregate, readAggregateMetadata, writeAggregates } from "../src/aggregates.ts";
 import { openSqlite } from "../src/sqlite.ts";
 
 const MIGRATIONS = join(import.meta.dirname, "../prisma/migrations");
@@ -17,6 +17,20 @@ describe("stored aggregates", () => {
   it("reads null before the indexer has stored anything, or before the table exists", () => {
     expect(readAggregate("pulse:30:apps", migratedDb())).toBeNull();
     expect(readAggregate("pulse:30:apps", emptyDb())).toBeNull();
+    expect(readAggregateMetadata("decode:v1", migratedDb())).toBeNull();
+    expect(readAggregateMetadata("decode:v1", emptyDb())).toBeNull();
+  });
+
+  it("reads the generation without parsing the stored payload", () => {
+    const db = migratedDb();
+    try {
+      writeAggregates([["decode:v1", { projects: [] }]], 100, db);
+      const stored = readAggregate("decode:v1", db)!;
+      db.prepare(`UPDATE "Aggregate" SET value = 'not-json' WHERE key = ?`).run("decode:v1");
+      expect(readAggregateMetadata("decode:v1", db)).toEqual({ indexedBlock: 100, computedAtMs: stored.computedAtMs });
+    } finally {
+      db.close();
+    }
   });
 
   it("stores JSON values with the block they came from, and replaces them on the next refresh", () => {

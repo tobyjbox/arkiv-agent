@@ -36,7 +36,8 @@ describe("API compression (T16)", async () => {
   it("only lists routes that answer JSON: no streams, no hand-built bodies", () => {
     for (const file of routes) {
       const source = readFileSync(file, "utf8");
-      expect(source, relative(API, file)).not.toMatch(/new Response\(|ReadableStream|text\/event-stream|NextResponse\.(rewrite|redirect)/);
+      // Bodyless responses such as a conditional 204 have no content for the middleware to label.
+      expect(source, relative(API, file)).not.toMatch(/new Response\((?!\s*null\s*,)|ReadableStream|text\/event-stream|NextResponse\.(rewrite|redirect)/);
     }
   });
 });

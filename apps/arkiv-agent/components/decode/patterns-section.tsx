@@ -1,28 +1,28 @@
 "use client";
 
-import type { Decode } from "@arkiv-agent/decode";
 import { useMemo, useState } from "react";
 import { decodeText } from "../../lib/decode-names";
+import type { DecodeOverview } from "../../lib/decode-overview";
 import { middle } from "../../lib/format";
 import type { ProjectName } from "../../lib/project-name";
 import { NetAnchor } from "../shell/network-context";
 import { WriterGroups } from "./writer-groups";
 
 /** What projects chose in common: attribute names and their types, and whole record shapes. */
-export function PatternsSection({ decode, names, onSelect }: { decode: Decode; names: ReadonlyMap<string, ProjectName>; onSelect: (id: string) => void }) {
+export function PatternsSection({ decode, indexedBlock, names, onSelect }: { decode: DecodeOverview; indexedBlock: number; names: ReadonlyMap<string, ProjectName>; onSelect: (id: string) => void }) {
   // A project by its name: `≈ Lookout` for an inferred one (design/10 row 19), else the label or short wallet.
   const label = (id: string) => { const l = id.slice(id.indexOf(":") + 1); return decodeText(names, id, id.startsWith("creator:") ? middle(l) : l); };
   const [mode, setMode] = useState<"shape" | "writer">("shape");
-  const shapes = useMemo(() => decode.sharedShapes.slice(0, 8), [decode.sharedShapes]);
+  const shapes = decode.sharedShapes;
   const writerScope = useMemo(() => ({ datasetIds: new Set(shapes.flatMap((shape) => shape.datasets)) }), [shapes]);
-  const datasetNames = useMemo(() => mode === "writer" ? new Map(decode.projects.flatMap((project) => project.datasets.map((dataset) => [dataset.id, dataset.name]))) : null,
-    [decode.projects, mode]);
-  const conflicts = decode.conventions.filter((c) => c.types.length > 1).length;
+  const datasetNames = useMemo(() => mode === "writer" ? new Map(decode.nodes.filter((n) => n.kind === "dataset").map((n) => [n.id, n.label])) : null,
+    [decode.nodes, mode]);
+  const { total, conflicts } = decode.conventionCounts;
   return (
     <section aria-labelledby="patterns" className="space-y-3">
       <div>
         <h2 id="patterns" className="text-[20px] font-semibold">Patterns between projects</h2>
-        <p className="text-text-secondary">Nobody set a standard, yet projects converge on the same attribute names. {conflicts} of the top {decode.conventions.length} names are typed differently by different projects, which breaks any query written across them.</p>
+        <p className="text-text-secondary">Nobody set a standard, yet projects converge on the same attribute names. {conflicts} of the top {total} names are typed differently by different projects, which breaks any query written across them.</p>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         {/* Shown second: the shapes come first. */}
@@ -31,7 +31,7 @@ export function PatternsSection({ decode, names, onSelect }: { decode: Decode; n
             <caption className="label px-4 pt-3 text-left text-text-tertiary">Attribute names used by the most projects</caption>
             <thead className="caption text-text-tertiary"><tr className="border-b border-border-subtle"><th scope="col" className="px-4 py-2 font-medium">Attribute</th><th scope="col" className="px-3 py-2 text-right font-medium">Projects</th><th scope="col" className="px-3 py-2 font-medium">Typed as</th></tr></thead>
             <tbody>
-              {decode.conventions.slice(0, 16).map((c) => (
+              {decode.conventions.map((c) => (
                 <tr key={c.name} className="border-b border-border-subtle last:border-0">
                   <td className="mono-sm px-4 py-1.5">{c.name}</td>
                   <td className="px-3 py-1.5 text-right" style={{ fontVariantNumeric: "tabular-nums" }}>{c.projects}</td>
@@ -59,7 +59,7 @@ export function PatternsSection({ decode, names, onSelect }: { decode: Decode; n
           {shapes.length === 0 ? <p className="mt-2 text-text-secondary">None in the current catalogue.</p> : mode === "writer" ? (
             <>
               <p className="caption mt-2 text-text-tertiary">These shared shapes grouped by creator wallet and schema namespace.</p>
-              <WriterGroups indexedBlock={decode.indexedBlock} scope={writerScope} noun="project label" renderProject={({ id, datasets }) => (
+              <WriterGroups indexedBlock={indexedBlock} scope={writerScope} noun="project label" renderProject={({ id, datasets }) => (
                 <li key={id} className="space-y-0.5 px-1">
                   <button type="button" onClick={() => onSelect(id)} className="mono-sm break-words text-left text-ai hover:underline">{label(id)}</button>
                   <ul className="space-y-0.5 pb-1 pl-3 caption text-text-secondary">

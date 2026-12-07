@@ -1,5 +1,5 @@
 import { loadCatalogue } from "@arkiv-agent/catalogue";
-import { entityStatuses, readAggregate } from "@arkiv-agent/db";
+import { entityStatuses, readAggregate, readAggregateMetadata } from "@arkiv-agent/db";
 import { assembleDecode } from "./assemble.ts";
 import { candidateRefs, type Target } from "./links.ts";
 import type { Decode, DecodeWriterGroup } from "./types.ts";
@@ -23,7 +23,9 @@ export function decodeAggregates(): [string, Decode | DecodeWriterGroup[]][] {
 }
 
 /** The decode as the indexer last stored it; null until it has. */
-export const getDecode = (): Decode | null => readAggregate<Decode>(KEY)?.value ?? null;
+export const getStoredDecode = () => readAggregate<Decode>(KEY);
+export const getDecodeMetadata = () => readAggregateMetadata(KEY);
+export const getDecode = (): Decode | null => getStoredDecode()?.value ?? null;
 
 /** Fetched when a reader opens a writer view, so the initial map payload stays small. */
 export const getDecodeWriterGroups = (): DecodeWriterGroup[] | null => readAggregate<DecodeWriterGroup[]>(WRITER_GROUPS_KEY)?.value ?? null;

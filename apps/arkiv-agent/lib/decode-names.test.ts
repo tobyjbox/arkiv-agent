@@ -76,13 +76,12 @@ describe("universe map label fallbacks (A40)", () => {
 });
 
 describe("mapProjects (A34 Part A)", () => {
-  const ds = (id: string) => [{ id }] as never;
-  const ps = projects.map((p) => ({ id: p.id, refs: 0, datasets: ds(`${p.id}/d`) }));
+  const ps = projects.map((p) => ({ id: p.id, refs: 0 }));
   it("keeps labels and inferred names by default, hides bare and weakly named wallets that link to nothing", () => {
     expect([...mapProjects(ps, new Set(), names, false)]).toEqual(["label:kinetic", "creator:0x532c4f00b047", "creator:0xea30aa00bb2c"]);
   });
   it("keeps a linked wallet, and every wallet when Unlabelled wallets is on", () => {
-    expect(mapProjects(ps, new Set(["creator:0x99998888/d"]), names, false).has("creator:0x99998888")).toBe(true);
+    expect(mapProjects(ps, new Set(["creator:0x99998888"]), names, false).has("creator:0x99998888")).toBe(true);
     expect(mapProjects(ps, new Set(), names, true).size).toBe(ps.length);
   });
 });

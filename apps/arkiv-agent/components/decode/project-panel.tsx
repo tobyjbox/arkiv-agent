@@ -1,18 +1,19 @@
 "use client";
 
-import type { ArchetypeId, Decode, DecodeProject } from "@arkiv-agent/decode";
+import type { ArchetypeId, DecodeProject, GraphNode } from "@arkiv-agent/decode";
 // The purpose module has no database imports, so it is safe in the browser bundle.
 import { archetypeLabel } from "@arkiv-agent/decode/purpose";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { decodeText } from "../../lib/decode-names";
+import type { DecodeProjectDetails, DecodeProjectPreview } from "../../lib/decode-overview";
 import { formatCount, middle } from "../../lib/format";
 import { type ProjectName, plainName } from "../../lib/project-name";
 import { COLLAPSED_KEY, GROUP_PREVIEW, groupByDomain, isAllCollapsed, PICKER_MODE_KEY, type PickerMode, readCollapsed, readPickerMode, toggleCollapsed } from "../../lib/project-groups";
 import { DatasetRecords } from "./dataset-records";
 import { WriterGroups } from "./writer-groups";
 import { ARCHETYPE_COLOR } from "./palette";
-import { NetAnchor } from "../shell/network-context";
+import { NetAnchor, useNetHref } from "../shell/network-context";
 import { CopyButton } from "../ui/copy-button";
 import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../ui/project-name";
 
@@ -36,7 +37,7 @@ function PickName({ n, fallback }: { n: ProjectName | undefined; fallback: strin
 }
 
 /** One project in the picker: a click selects it on the map. 44 px tall below 400 px. */
-function PickRow({ p, n, onSelect, showDomain }: { p: DecodeProject; n: ProjectName | undefined; onSelect: (id: string) => void; showDomain: boolean }) {
+function PickRow({ p, n, onSelect, showDomain }: { p: DecodeProjectPreview; n: ProjectName | undefined; onSelect: (id: string) => void; showDomain: boolean }) {
   return (
     <li>
       <button type="button" onClick={() => onSelect(p.id)} className="flex min-h-11 w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-raised min-[400px]:min-h-0">
@@ -63,8 +64,8 @@ function ModeToggle({ mode, onChange }: { mode: PickerMode; onChange: (m: Picker
   );
 }
 
-function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; onSelect: (id: string) => void }) {
-  const decoded = useMemo(() => decode.projects.filter((p) => p.purpose.archetype !== "unclear"), [decode]);
+function Overview({ projects, indexedBlock, names, onSelect }: { projects: DecodeProjectPreview[]; indexedBlock: number; names: Names; onSelect: (id: string) => void }) {
+  const decoded = useMemo(() => projects.filter((p) => p.purpose.archetype !== "unclear"), [projects]);
   // The plain list on the server and the first paint, then the viewer's remembered choice.
   const [mode, setMode] = useState<PickerMode>("list");
   useEffect(() => { setMode(readPickerMode(() => localStorage.getItem(PICKER_MODE_KEY))); }, []);
@@ -102,7 +103,7 @@ function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; o
           {decoded.slice(0, 14).map((p) => <PickRow key={p.id} p={p} n={names.get(p.id)} onSelect={onSelect} showDomain />)}
         </ul>
       ) : mode === "writer" ? (
-        <WriterGroups indexedBlock={decode.indexedBlock} scope={writerScope} noun="project" renderProject={({ id }) => (
+        <WriterGroups indexedBlock={indexedBlock} scope={writerScope} noun="project" renderProject={({ id }) => (
           <PickRow key={id} p={decodedById.get(id)!} n={names.get(id)} onSelect={onSelect} showDomain />
         )} />
       ) : (
@@ -153,29 +154,21 @@ function Overview({ decode, names, onSelect }: { decode: Decode; names: Names; o
   );
 }
 
-export function ProjectPanel({ decode, names, project, datasetId, onCloseDataset, onSelect, heightClass }: { decode: Decode; names: Names; project: DecodeProject | null; datasetId: string | null; onCloseDataset: () => void; onSelect: (id: string | null) => void; heightClass: string }) {
-  if (!project) return <aside className={`${heightClass} overflow-y-auto rounded-md border border-border-subtle bg-surface p-5`}><Overview decode={decode} names={names} onSelect={onSelect} /></aside>;
-  // Text-only mentions (captions, data model): `≈ Lookout` for an inferred name (design/10 row 15).
-  const textOf = (p: DecodeProject) => decodeText(names, p.id, name(p));
-  const ownName = names.get(project.id);
-  const ids = new Map(decode.projects.flatMap((p) => p.datasets.map((d) => [d.id, { name: d.name, project: p }] as const)));
-  const own = new Set(project.datasets.map((d) => d.id));
-  const model = decode.refEdges.filter((e) => own.has(e.from) || (e.to !== null && own.has(e.to))).slice(0, 14);
-  const shapes = decode.sharedShapes.filter((s) => s.projects.includes(project.id));
-  const builders = decode.sharedBuilders.filter((b) => b.a === project.id || b.b === project.id);
-  const labelOf = (id: string) => { const p = decode.projects.find((x) => x.id === id); return p ? textOf(p) : id; };
-  const flagged = project.datasets.filter((d) => d.flags.length);
-  const { purpose } = project;
-  const dataset = datasetId ? project.datasets.find((d) => d.id === datasetId) ?? null : null;
+type PanelContext = { names: Names; nodes: ReadonlyMap<string, GraphNode>; stamp: string; onSelect: (id: string | null) => void; heightClass: string };
+
+export function ProjectPanel({ projects, indexedBlock, names, nodes, stamp, project, datasetId, onCloseDataset, onSelect, heightClass }: PanelContext & { projects: DecodeProjectPreview[]; indexedBlock: number; project: DecodeProjectPreview | null; datasetId: string | null; onCloseDataset: () => void }) {
+  if (!project) return <aside className={`${heightClass} overflow-y-auto rounded-md border border-border-subtle bg-surface p-5`}><Overview projects={projects} indexedBlock={indexedBlock} names={names} onSelect={onSelect} /></aside>;
+  const dataset = datasetId === null ? undefined : nodes.get(datasetId);
 
   // A dataset was clicked on the map: the pane becomes its records, and the table takes the height.
-  if (dataset) {
+  if (dataset?.kind === "dataset" && dataset.project === project.id) {
+    const ownName = names.get(project.id);
     return (
       <aside className={`${heightClass} flex flex-col gap-3 rounded-md border border-border-subtle bg-surface p-5`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="caption truncate text-text-tertiary">{textOf(project)}</p>
-            <h2 className="mono-sm break-all text-[15px] font-semibold">{dataset.name}</h2>
+            <p className="caption truncate text-text-tertiary">{decodeText(names, project.id, name(project))}</p>
+            <h2 className="mono-sm break-all text-[15px] font-semibold">{dataset.label}</h2>
           </div>
           <button type="button" onClick={onCloseDataset} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Project</button>
         </div>
@@ -183,16 +176,56 @@ export function ProjectPanel({ decode, names, project, datasetId, onCloseDataset
       </aside>
     );
   }
+  return <ProjectDetailsPanel key={project.id} preview={project} nodes={nodes} names={names} stamp={stamp} onSelect={onSelect} heightClass={heightClass} />;
+}
+
+function ProjectDetailsPanel({ preview, names, nodes, stamp, onSelect, heightClass }: PanelContext & { preview: DecodeProjectPreview }) {
+  const net = useNetHref();
+  const [details, setDetails] = useState<DecodeProjectDetails | "error" | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const url = net(`/api/decode?project=${encodeURIComponent(preview.id)}`);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(url, { cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Project details unavailable");
+        const value = await res.json() as DecodeProjectDetails;
+        if (!controller.signal.aborted) setDetails(value);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDetails((previous) => previous ?? "error");
+      });
+    return () => controller.abort();
+  }, [url, stamp, attempt]);
+
+  const ownName = names.get(preview.id);
+  const heading = (
+    <div className="flex items-start justify-between gap-2">
+      {ownName?.kind === "inferred"
+        ? <h2 className="min-w-0 text-[15px] font-semibold"><ProjectNameText n={ownName} tag="button" className="max-w-full" /></h2>
+        : <h2 className="mono-sm min-w-0 break-all text-[15px] font-semibold">{name(preview)}</h2>}
+      <button type="button" onClick={() => onSelect(null)} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Back</button>
+    </div>
+  );
+  const panelClass = `${heightClass} space-y-5 overflow-y-auto rounded-md border border-border-subtle bg-surface p-5`;
+  if (!details || details === "error") return (
+    <aside className={panelClass}>
+      {heading}
+      <p role="status" className="text-text-secondary">{details === "error" ? "Project details could not load." : "Loading project details…"}</p>
+      {details === "error" && <button type="button" className="text-accent hover:underline" onClick={() => { setDetails(null); setAttempt((n) => n + 1); }}>Retry</button>}
+    </aside>
+  );
+
+  const { project, model, shapes, builders } = details;
+  const own = new Set(project.datasets.map((d) => d.id));
+  const labelOf = (id: string) => decodeText(names, id, id);
+  const flagged = project.datasets.filter((d) => d.flags.length);
+  const { purpose } = project;
 
   return (
-    <aside className={`${heightClass} space-y-5 overflow-y-auto rounded-md border border-border-subtle bg-surface p-5`} aria-live="polite">
+    <aside className={panelClass} aria-live="polite">
       <div>
-        <div className="flex items-start justify-between gap-2">
-          {ownName?.kind === "inferred"
-            ? <h2 className="min-w-0 text-[15px] font-semibold"><ProjectNameText n={ownName} tag="button" className="max-w-full" /></h2>
-            : <h2 className="mono-sm min-w-0 break-all text-[15px] font-semibold">{name(project)}</h2>}
-          <button type="button" onClick={() => onSelect(null)} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Back</button>
-        </div>
+        {heading}
         <p className="caption mt-1 text-text-secondary">{formatCount(project.live)} live records · {project.datasets.length} dataset{project.datasets.length === 1 ? "" : "s"} · {project.writers} writer{project.writers === 1 ? "" : "s"}</p>
         {project.isLabel && <PreviouslyShownAs label={project.label} previous={project.previousInferred} className="mt-1" />}
         {project.isLabel && ownName?.kind !== "inferred" && <NetAnchor href={`/catalogue?q=${encodeURIComponent(project.label)}`} className="caption text-accent hover:underline">Open in the catalogue</NetAnchor>}
@@ -224,14 +257,14 @@ export function ProjectPanel({ decode, names, project, datasetId, onCloseDataset
         {model.length === 0 ? <p className="mt-1 text-text-secondary">No links between its records.</p> : (
           <ul className="mt-1 space-y-1.5">
             {model.map((e) => {
-              const to = e.to === null ? null : ids.get(e.to);
+              const to = e.to === null ? null : nodes.get(e.to);
               return (
                 <li key={`${e.from}|${e.attr}|${e.to}`} className="mono-sm leading-5">
-                  <NetAnchor href={`/catalogue/${e.from}`} className="hover:underline">{ids.get(e.from)?.name ?? e.from}</NetAnchor>
+                  <NetAnchor href={`/catalogue/${e.from}`} className="hover:underline">{nodes.get(e.from)?.label ?? e.from}</NetAnchor>
                   <span className="text-text-tertiary">.{e.attr} → </span>
-                  {to ? <NetAnchor href={`/catalogue/${e.to}`} className="hover:underline">{to.name}</NetAnchor> : <span className="text-danger">not in the catalogue</span>}
-                  {to && !own.has(e.to!) && <span className="caption text-info"> ({textOf(to.project)})</span>}
-                  {!own.has(e.from) && <span className="caption text-info"> (from {labelOf(ids.get(e.from)?.project.id ?? "")})</span>}
+                  {to ? <NetAnchor href={`/catalogue/${e.to}`} className="hover:underline">{to.label}</NetAnchor> : <span className="text-danger">not in the catalogue</span>}
+                  {to && !own.has(to.id) && <span className="caption text-info"> ({labelOf(to.project)})</span>}
+                  {!own.has(e.from) && <span className="caption text-info"> (from {labelOf(nodes.get(e.from)?.project ?? "")})</span>}
                   <span className="caption block font-sans text-text-tertiary">{formatCount(e.count)} link{e.count === 1 ? "" : "s"}{e.broken ? <span className="text-danger">, {formatCount(e.broken)} broken</span> : ""}{e.isImplicit ? ", stored as text" : ""}</span>
                 </li>
               );

@@ -1,13 +1,15 @@
 "use client";
 
-import type { Decode, GraphNode } from "@arkiv-agent/decode";
+import type { GraphNode } from "@arkiv-agent/decode";
 import { ArrowLeft, Maximize2, Minimize2, PanelBottom, PanelRight, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { type CSSProperties, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { decodeNames, mapProjects, namedNodes } from "../../lib/decode-names";
+import { decodeLinks, type DecodeSnapshot } from "../../lib/decode-overview";
 import { plainName } from "../../lib/project-name";
 import { formatCount } from "../../lib/format";
 import { useSyncState } from "../live/live-provider";
 import { HistoryBanner } from "../shell/history-banner";
+import { DecodeRefresh } from "./decode-refresh";
 import { type ColorBy, Graph3D, type MapApi } from "./graph-3d";
 import { MapGuide } from "./map-guide";
 import { MapSearch } from "./map-search";
@@ -34,7 +36,9 @@ function MapSyncIndicator({ indexedBlock }: { indexedBlock: number }) {
   );
 }
 
-export function DecodeView({ decode }: { decode: Decode }) {
+export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
+  const [snapshot, setSnapshot] = useState(initial);
+  const { overview: decode, indexedBlock, stamp } = snapshot;
   const [selected, setSelectedProject] = useState<string | null>(null);
   // The dataset node that was clicked: its records fill the pane as a table.
   const [datasetId, setDatasetId] = useState<string | null>(null);
@@ -71,6 +75,8 @@ export function DecodeView({ decode }: { decode: Decode }) {
   // A40 allows weak names on the map while the picker, pane and patterns retain the catalogue names.
   const names = useMemo(() => decodeNames(decode.projects), [decode]);
   const nodes = useMemo(() => namedNodes(decode.nodes, decode.projects), [decode]);
+  const nodeById = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
+  const links = useMemo(() => decodeLinks(nodes, decode.links), [nodes, decode.links]);
 
   // Items of the key that are switched off; everything is on to begin with.
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
@@ -79,8 +85,9 @@ export function DecodeView({ decode }: { decode: Decode }) {
   // with an inferred name counts as named (A34).
   // Before the key's filter: what the key lists, so an item switched off stays there to switch back on.
   const base = useMemo(() => {
-    const linked = new Set(decode.links.filter((l) => l.kind !== "member").flatMap((l) => [l.source, l.target]));
-    const keep = mapProjects(decode.projects, linked, names, showWallets);
+    const linked = new Set(decode.links.flatMap((l) => [l.source, l.target]));
+    const linkedProjects = new Set(nodes.flatMap((n) => n.kind === "dataset" && linked.has(n.id) ? [n.project] : []));
+    const keep = mapProjects(decode.projects, linkedProjects, names, showWallets);
     return nodes.filter((n) => keep.has(n.project));
   }, [decode, nodes, names, showWallets]);
   const graph = useMemo(() => {
@@ -88,9 +95,9 @@ export function DecodeView({ decode }: { decode: Decode }) {
     const gone = new Set(base.filter((n) => n.kind === "project" && off.has(colorBy === "purpose" ? n.archetype : flagKey(n.flags))).map((n) => n.id));
     const nodes = base.filter((n) => !gone.has(n.project));
     const ids = new Set(nodes.map((n) => n.id));
-    const links = decode.links.filter((l) => ids.has(l.source) && ids.has(l.target) && (l.kind === "member" || kinds.has(l.kind)) && !(off.has("broken") && l.kind === "ref" && l.broken * 2 > l.count));
-    return { nodes, links };
-  }, [base, decode, kinds, off, colorBy]);
+    const shownLinks = links.filter((l) => ids.has(l.source) && ids.has(l.target) && (l.kind === "member" || kinds.has(l.kind)) && !(off.has("broken") && l.kind === "ref" && l.broken * 2 > l.count));
+    return { nodes, links: shownLinks };
+  }, [base, links, kinds, off, colorBy]);
 
   // The selected hub as the map draws it, and the record links on the map now, for the explainer (A41).
   const selectedHub = selected ? graph.nodes.find((n) => n.id === selected && n.kind === "project") : undefined;
@@ -135,6 +142,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-8 px-4 pb-16 pt-8 sm:px-6">
+      <DecodeRefresh snapshot={snapshot} setSnapshot={setSnapshot} />
       <header className="space-y-1">
         <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">Arkiv-Decode</h1>
         <p className="text-text-secondary">What the data on Arkiv is for, how it links together, and what projects have in common. All of it is inferred from attribute names, types and record keys.</p>
@@ -156,7 +164,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
         <div className={`flex min-h-0 min-w-0 flex-col gap-2 ${isFull ? "h-full" : "h-[620px]"}`}>
         <MapSearch nodes={nodes} onChoose={findOnMap} />
         <div className={`relative min-h-0 flex-1 overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)] light:shadow-none`}>
-          <Graph3D nodes={graph.nodes} links={graph.links} indexedBlock={decode.indexedBlock} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} />
+          <Graph3D nodes={graph.nodes} links={graph.links} indexedBlock={indexedBlock} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} />
           <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
             <div className="pointer-events-auto flex flex-wrap gap-1.5">
               {LINK_KINDS.map((k) => (
@@ -171,7 +179,7 @@ export function DecodeView({ decode }: { decode: Decode }) {
             </div>
             <div className="pointer-events-auto flex items-center gap-1.5">
             <MapGuide hasWriteDepth={graph.nodes.some((n) => n.kind === "project" && (n.lastWriteBlock ?? 0) > 0)} />
-            <MapSyncIndicator indexedBlock={decode.indexedBlock} />
+            <MapSyncIndicator indexedBlock={indexedBlock} />
             <div className="flex overflow-hidden rounded-full border border-border-default bg-overlay caption" role="group" aria-label="Colour by">
               {(["purpose", "privacy"] as const).map((mode) => (
                 <button key={mode} type="button" aria-pressed={colorBy === mode} onClick={() => setColorBy(mode)} className={`px-3 py-1 ${colorBy === mode ? "bg-accent-fill text-on-accent" : "text-text-secondary hover:text-text-primary"}`}>
@@ -251,13 +259,13 @@ export function DecodeView({ decode }: { decode: Decode }) {
               <span className={`rounded-full bg-border-default group-hover:bg-accent group-focus-visible:bg-accent group-active:bg-accent ${isPaneBelow ? "h-1 w-16" : "h-16 w-1"}`} aria-hidden />
             </div>
           )}
-          <ProjectPanel decode={decode} names={names} project={project} datasetId={datasetId} onCloseDataset={() => setDatasetId(null)} onSelect={setSelected} heightClass={isFull ? "h-full min-h-0" : "h-[620px]"} />
+          <ProjectPanel projects={decode.projects} indexedBlock={indexedBlock} stamp={stamp} nodes={nodeById} names={names} project={project} datasetId={datasetId} onCloseDataset={() => setDatasetId(null)} onSelect={setSelected} heightClass={isFull ? "h-full min-h-0" : "h-[620px]"} />
         </div>
       </section>
 
-      <PatternsSection decode={decode} names={names} onSelect={setSelected} />
-      <PrivacySection decode={decode} names={names} onSelect={setSelected} />
-      <p className="caption text-text-tertiary">From the ArkivAgent index at block {formatCount(decode.indexedBlock)}: live records and those created in the last 7 days, load generators left out. Purposes come from a keyword match on names, and are a guess with its evidence shown.</p>
+      <PatternsSection decode={decode} indexedBlock={indexedBlock} names={names} onSelect={setSelected} />
+      <PrivacySection rows={decode.privacy} names={names} onSelect={setSelected} />
+      <p className="caption text-text-tertiary">From the ArkivAgent index at block {formatCount(indexedBlock)}: live records and those created in the last 7 days, load generators left out. Purposes come from a keyword match on names, and are a guess with its evidence shown.</p>
     </div>
   );
 }

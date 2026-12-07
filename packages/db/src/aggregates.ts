@@ -4,6 +4,17 @@ import type { Sqlite } from "./sqlite.ts";
 /** A result the indexer stored for the pages, with the index block and time it was computed at. */
 export type Stored<T> = { value: T; indexedBlock: number; computedAtMs: number };
 
+/** Check whether a cached result is current without reading or parsing its JSON. */
+export function readAggregateMetadata(key: string, db: Sqlite = readDb()): Omit<Stored<unknown>, "value"> | null {
+  try {
+    const row = db.prepare(`SELECT indexedBlock, computedAtMs FROM "Aggregate" WHERE key = ?`).get(key) as { indexedBlock: number; computedAtMs: number } | undefined;
+    return row ? { indexedBlock: Number(row.indexedBlock), computedAtMs: Number(row.computedAtMs) } : null;
+  } catch (error) {
+    if (error instanceof Error && /no such table/.test(error.message)) return null;
+    throw error;
+  }
+}
+
 /** A stored result, or null until the indexer has computed it (or added the table: it migrates when it starts). */
 export function readAggregate<T>(key: string, db: Sqlite = readDb()): Stored<T> | null {
   let row: { value: string; indexedBlock: number; computedAtMs: number } | undefined;

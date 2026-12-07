@@ -41,13 +41,13 @@ export const decodeText = (names: ReadonlyMap<string, ProjectName>, id: string, 
   return n ? plainName(n, true) : fallback;
 };
 
-type Kept = Pick<DecodeProject, "id" | "refs" | "datasets">;
+type Kept = Pick<DecodeProject, "id" | "refs">;
 
 /**
  * The projects the map shows by default (A34 Part A): any with a name (a label, or an inferred name shown
  * as one), or with record links; a bare wallet that links to nothing only when "Unlabelled wallets" is on.
  */
-export function mapProjects(projects: readonly Kept[], linked: ReadonlySet<string>, names: ReadonlyMap<string, ProjectName>, showWallets: boolean): Set<string> {
+export function mapProjects(projects: readonly Kept[], linkedProjects: ReadonlySet<string>, names: ReadonlyMap<string, ProjectName>, showWallets: boolean): Set<string> {
   const isNamed = (p: Kept) => { const k = names.get(p.id)?.kind; return k !== undefined && k !== "wallet"; };
-  return new Set(projects.filter((p) => showWallets || isNamed(p) || p.refs > 0 || p.datasets.some((d) => linked.has(d.id))).map((p) => p.id));
+  return new Set(projects.filter((p) => showWallets || isNamed(p) || p.refs > 0 || linkedProjects.has(p.id)).map((p) => p.id));
 }
