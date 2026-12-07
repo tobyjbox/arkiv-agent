@@ -1,4 +1,4 @@
-import { countTxFees, createsByWallet, readAggregate, readCursor, readTxFees, type TxFeeRow, updatesByWallet } from "@arkiv-agent/db";
+import { countTxFees, createsByWalletInWindows, readAggregate, readCursor, readTxFees, type TxFeeRow, updatesByWalletInWindows } from "@arkiv-agent/db";
 import { type InferredName, type ProjectContact, inferredNamesByWallet, loadGeneratorOwners, projectContactsByProject, projectsByWallet } from "@arkiv-agent/projects";
 import { type FeeModel, type FeeRow, fitFeeModel, GLM_PER_WEI } from "./model.ts";
 
@@ -105,10 +105,12 @@ export function costAggregates(): [string, FeeSummary | Spend | null][] {
   const projectOf = projectsByWallet();
   const inferredOf = inferredNamesByWallet();
   const contacts = f.model ? projectContactsByProject(projectOf) : new Map<string, ProjectContact>();
+  const sinceBlocks = SPEND_DAYS.map((days) => days === 0 ? 0 : indexed - days * BLOCKS_PER_DAY);
+  const creates = f.model ? createsByWalletInWindows(sinceBlocks) : [];
+  const updates = f.model ? updatesByWalletInWindows(sinceBlocks) : [];
   const out: [string, FeeSummary | Spend | null][] = [["fees", summarize(f)]];
-  for (const days of SPEND_DAYS) {
-    const since = days === 0 ? 0 : indexed - days * BLOCKS_PER_DAY;
-    const activity = f.model ? { creates: createsByWallet(since), updates: updatesByWallet(since), load, projectOf, inferredOf } : { creates: [], updates: [], load, projectOf, inferredOf };
+  for (const [i, days] of SPEND_DAYS.entries()) {
+    const activity = { creates: creates[i] ?? [], updates: updates[i] ?? [], load, projectOf, inferredOf };
     for (const includeLoad of [false, true]) {
       const spend = estimate(f, days, includeLoad, activity);
       for (const project of spend?.projects ?? []) {

@@ -88,6 +88,21 @@ export function createsByWallet(sinceBlock: number, db: Sqlite = readDb()): { w:
     { w: string; n: number; bytes: number }[];
 }
 
+/** One scan for all spend windows. Return each window in input order, with its active wallets sorted. */
+export function createsByWalletInWindows(sinceBlocks: readonly number[], db: Sqlite = readDb()): { w: string; n: number; bytes: number }[][] {
+  if (sinceBlocks.length === 0) return [];
+  const counts = sinceBlocks.map((_, i) => `COUNT(*) FILTER (WHERE createdAtBlock >= ?) AS writes${i}`);
+  const payloads = sinceBlocks.map((_, i) => `SUM(COALESCE(payloadBytes, 0)) FILTER (WHERE createdAtBlock >= ?) AS bytes${i}`);
+  const rows = db.prepare(`
+    SELECT lower(creator) AS w, ${counts.join(", ")}, ${payloads.join(", ")}
+    FROM "Entity" WHERE createdAtBlock >= ? GROUP BY w ORDER BY w
+  `).all(...sinceBlocks, ...sinceBlocks, Math.min(...sinceBlocks)) as ({ w: string } & Partial<Record<`writes${number}` | `bytes${number}`, number | null>>)[];
+  return sinceBlocks.map((_, i) => rows.flatMap((row) => {
+    const n = row[`writes${i}`];
+    return n ? [{ w: row.w, n, bytes: row[`bytes${i}`] ?? 0 }] : [];
+  }));
+}
+
 const BLOCK_MS = 2_000;
 const DAY_MS = 86_400_000;
 /** The UTC day of a block column, given block 0's time as the first parameter. */
