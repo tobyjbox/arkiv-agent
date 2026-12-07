@@ -22,6 +22,9 @@ function glowTexture(): THREE.Texture {
   return glow;
 }
 
+/** A name's height as a share of the view height (was 0.027, too large on the full map). */
+const LABEL_HEIGHT = 0.022;
+
 /** Text drawn to a canvas, so on-chain names never reach the DOM as HTML. */
 function labelSprite(text: string, color: string): THREE.Sprite {
   const font = "500 40px Inter, system-ui, sans-serif";
@@ -41,7 +44,7 @@ function labelSprite(text: string, color: string): THREE.Sprite {
   ctx.fillText(text, x, y);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false, depthTest: false, opacity: 0.85, sizeAttenuation: false, fog: false }));
   // Without size attenuation the scale is a share of the view height: names stay one size near and far.
-  sprite.scale.set((width / height) * 0.027, 0.027, 1);
+  sprite.scale.set((width / height) * LABEL_HEIGHT, LABEL_HEIGHT, 1);
   const left = (x - ink.actualBoundingBoxLeft) / width;
   const right = (x + ink.actualBoundingBoxRight) / width;
   const bottom = 1 - (y + ink.actualBoundingBoxDescent) / height;
