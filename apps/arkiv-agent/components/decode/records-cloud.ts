@@ -12,6 +12,10 @@ const RING = 44;
 const IN_S = 0.75;
 const OUT_S = 1.3;
 const STAGGER_S = 0.07;
+/** Cards draw after the rest of the map, nearest last; lines just before them. */
+const CARD_LAYER = 100;
+/** Two cards swap layers only when one is this much nearer, so near-ties don't flip every frame. */
+const SWAP_MARGIN = 6;
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 function cardTexture(r: CloudRecord, color: string): THREE.CanvasTexture {
@@ -64,10 +68,28 @@ export function createRecordCloud(o: { scene: THREE.Scene; anchor: Point; record
     const sprite = new THREE.Sprite(material);
     const geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
     const line = new THREE.Line(geometry, lineMaterial);
+    line.renderOrder = CARD_LAYER;
     group.add(line, sprite);
     return { sprite, material, target, geometry, delay: i * STAGGER_S };
   });
   o.scene.add(group);
+  // The cards skip the depth test, so the draw order alone decides which overlapping card is on top.
+  // Three re-sorts them every frame and near-ties flipped back and forth, so the order is kept here.
+  let camera: THREE.Camera | null = null;
+  if (cards[0]) cards[0].sprite.onBeforeRender = (_r, _s, cam) => { camera = cam; };
+  const order = cards.map((_, i) => i);
+  const depth = cards.map(() => 0);
+  const world = new THREE.Vector3();
+  const layer = () => {
+    if (camera) {
+      cards.forEach((c, i) => { depth[i] = c.sprite.getWorldPosition(world).distanceTo(camera!.position); });
+      // Farthest first. One insertion pass: a card moves forward only past cards it is clearly in front of.
+      for (let i = 1; i < order.length; i++) {
+        for (let j = i; j > 0 && depth[order[j - 1]!]! < depth[order[j]!]! - SWAP_MARGIN; j--) [order[j - 1], order[j]] = [order[j]!, order[j - 1]!];
+      }
+    }
+    order.forEach((card, rank) => { cards[card]!.sprite.renderOrder = CARD_LAYER + 1 + rank; });
+  };
 
   const started = performance.now();
   let leaveAt: number | null = null;
@@ -94,6 +116,7 @@ export function createRecordCloud(o: { scene: THREE.Scene; anchor: Point; record
       c.geometry.attributes.position!.needsUpdate = true;
     }
     lineMaterial.opacity = peak * 0.3;
+    layer();
     if (alive > 0) { frame = requestAnimationFrame(tick); return; }
     dispose();
     o.onGone();
