@@ -86,9 +86,11 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
     let removeClickGuard: (() => void) | undefined;
     const el = box.current;
     if (!el) return;
-    void Promise.all([import("3d-force-graph"), import("three"), import("three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("./graph-scene")])
-      .then(([{ default: ForceGraph3D }, THREE, { UnrealBloomPass }, scene]) => {
+    void Promise.all([import("3d-force-graph"), import("three"), import("three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("three/examples/jsm/postprocessing/RenderPass.js"), import("three/examples/jsm/postprocessing/ShaderPass.js"), import("three/examples/jsm/shaders/CopyShader.js"), import("./graph-scene")])
+      .then(([{ default: ForceGraph3D }, THREE, { UnrealBloomPass }, { RenderPass }, { ShaderPass }, { CopyShader }, scene]) => {
         if (isGone) return;
+        // Record cards are drawn after the glow: blurred at half size, it shimmered on their small text.
+        const cardScene = new THREE.Scene();
         const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const linkObjects = new WeakMap<Link, import("three").Object3D>();
         const linkParents = new WeakMap<Link, import("three").Object3D>();
@@ -240,7 +242,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
               if (!records.length) { setCloud({ ...base, status: "empty" }); return; }
               setCloud({ ...base, shown: records.length, status: "shown" });
               token.dismiss = createRecordCloud({
-                scene: g.scene(), anchor: node, records, color: ARCHETYPE_COLOR[node.archetype], holdSeconds: CLOUD_HOLD_S, isStill,
+                scene: cardScene, anchor: node, records, color: ARCHETYPE_COLOR[node.archetype], holdSeconds: CLOUD_HOLD_S, isStill,
                 onGone: () => { if (cloudRef.current === token) { cloudRef.current = null; setCloud(null); } },
               }).dismiss;
             })
@@ -319,6 +321,10 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
         const setBloomSize = bloom.setSize.bind(bloom);
         bloom.setSize = (w: number, h: number) => setBloomSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
         g.postProcessingComposer().addPass(bloom);
+        const cardPass = new RenderPass(cardScene, g.camera());
+        cardPass.clear = false;
+        g.postProcessingComposer().addPass(cardPass);
+        g.postProcessingComposer().addPass(new ShaderPass(CopyShader));
 
         const controls = g.controls() as { autoRotate: boolean; autoRotateSpeed: number; addEventListener: (type: string, f: () => void) => void };
         controls.autoRotate = !isStill;
