@@ -15,9 +15,10 @@ import { catalogueQuery } from "../../../lib/catalogue-service";
 import { isIndexReady, pageNetwork, onPageIndex } from "../../../lib/db";
 import { BLOCK_SECONDS, formatCount, middle, percent } from "../../../lib/format";
 import { titled } from "../../../lib/metadata";
-import { dataExplorerQuery } from "../../../lib/network-links";
+import { dataExplorerQuery, snippetChain } from "../../../lib/network-links";
 import { plainName, projectName, signalOf } from "../../../lib/project-name";
 import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../../../components/ui/project-name";
+import { SeededStrip } from "../../../components/shell/seeded-strip";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
   const isSdk1 = NETWORKS[network].sdk === "1.0";
   const snippet = isSdk1 && !d.unqueryable
     ? rabdiSnippet(datasetPredicates(d), d.schema.filter((f) => f.indexed === false).map((f) => f.name))
-    : datasetSnippet(d);
+    : datasetSnippet(d, snippetChain(network));
   const explorer = dataExplorerQuery(network, snippet.query);
   const isActive = (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
   const name = projectName(d.project, new Set(detail.labels));
@@ -83,6 +84,7 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
         </p>}
         {d.project.method === "label" && <PreviouslyShownAs label={d.project.label} previous={d.project.previousInferred} />}
       </header>
+      <SeededStrip />
 
       {d.liveCount === 0 && (
         <p className="rounded-md px-4 py-2.5 tint-warn">All records in this dataset have expired. Showing what ArkivAgent saw last, up to block {formatCount(d.lastWriteBlock)}.</p>

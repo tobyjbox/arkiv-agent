@@ -6,8 +6,11 @@ import { type ComponentProps, createContext, type ReactNode, useCallback, useCon
 import type { HistoryView } from "../../lib/history-copy";
 import { NETWORK_COOKIE, NETWORK_PARAM, networkChoice, type NetworkId, onNetwork } from "../../lib/network";
 
-/** A network as the picker shows it: name and its own index status line ("Live · block N", "Index not built"). */
-export type NetworkInfo = { id: NetworkId; name: string; status: string; isDefault: boolean };
+/**
+ * A network as the picker shows it: name, its own index status line ("Live · block N", "Index not built"),
+ * and whether its pages are in summary form (genesis-seeded, design/11 §1).
+ */
+export type NetworkInfo = { id: NetworkId; name: string; status: string; isDefault: boolean; isSummary: boolean };
 type NetworkState = { id: NetworkId; name: string; networks: NetworkInfo[]; history: HistoryView };
 
 const NetworkContext = createContext<NetworkState | null>(null);

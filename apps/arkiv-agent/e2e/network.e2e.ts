@@ -5,6 +5,9 @@ import { at, E2E_NETWORK, open } from "./open";
 // other network may have none, which is itself a state the switcher must handle (check 19).
 const PAGES = ["/catalogue", "/insights", "/financials", "/ask", "/decode"];
 const NAME = { rabdi: "Rabdi", tiramisu: "Tiramisu", sorbet: "Sorbet" } as const;
+const ORDER = ["rabdi", "tiramisu", "sorbet"] as const;
+/** The chip's accessible name: Sorbet adds "summary data" (design/11 §1). */
+const chipName = (id: keyof typeof NAME) => `Network: ${NAME[id]} testnet${id === "sorbet" ? ", summary data" : ""}. Change network`;
 
 test("no parameter means Rabdi; the chip and title say so (checks 1, 2)", async ({ page }) => {
   await page.goto("/catalogue");
@@ -47,24 +50,51 @@ test("the menu switches with a full load and keeps the page; keyboard works (che
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu", { name: "Network" })).toHaveCount(0);
   await expect(chip).toBeFocused();
-  // Keyboard switch: focus opens on the current network, ↓ wraps to the other one.
+  // Keyboard switch: focus opens on the current network, ↓ moves to the next one in menu order (wrapping).
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowDown");
-  const other = E2E_NETWORK === "tiramisu" ? "rabdi" : "tiramisu";
+  const other = ORDER[(ORDER.indexOf(E2E_NETWORK) + 1) % ORDER.length]!;
   await expect(page.getByRole("menuitemradio", { name: new RegExp(NAME[other]) })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(other === "tiramisu" ? /\/insights\?network=tiramisu$/ : /\/insights$/);
-  const after = page.getByRole("button", { name: `Network: ${NAME[other]} testnet. Change network` });
+  await expect(page).toHaveURL(other === "rabdi" ? /\/insights$/ : new RegExp(`/insights\\?network=${other}$`));
+  const after = page.getByRole("button", { name: chipName(other) });
   await expect(after).toBeVisible();
   await expect(after).toBeFocused(); // design/08 l.79: focus stays on the chip (T06 Q3)
 });
 
-test("an unknown network is named, escaped, and offers both (check 6)", async ({ page }) => {
+test("an unknown network is named, escaped, and offers all three (check 6, design/11 §1)", async ({ page }) => {
   await page.goto("/catalogue?network=%3Cb%3Efoo");
   await expect(page.getByRole("heading", { name: "Unknown network" })).toBeVisible();
   await expect(page.getByText("‘<b>foo’")).toBeVisible();
+  await expect(page.getByText("It reads Rabdi, Tiramisu and Sorbet.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Open on / })).toHaveText(["Open on Rabdi", "Open on Tiramisu", "Open on Sorbet"]);
   await expect(page.getByRole("link", { name: "Open on Rabdi" })).toHaveAttribute("href", "/catalogue");
   await expect(page.getByRole("link", { name: "Open on Tiramisu" })).toHaveAttribute("href", "/catalogue?network=tiramisu");
+  await expect(page.getByRole("link", { name: "Open on Sorbet" })).toHaveAttribute("href", "/catalogue?network=sorbet");
+});
+
+test("three networks in menu order; Sorbet is tagged summary and opens with ?network=sorbet (design/11 §1)", async ({ page }) => {
+  await open(page, "/catalogue");
+  await page.getByRole("button", { name: /^Network: / }).click();
+  const items = page.getByRole("menuitemradio");
+  await expect(items).toHaveCount(3);
+  for (const [i, id] of ORDER.entries()) await expect(items.nth(i)).toContainText(NAME[id]);
+  await expect(items.nth(2)).toContainText("testnet · summary");
+  await expect(items.nth(0)).not.toContainText("summary");
+  if (E2E_NETWORK !== "sorbet") {
+    await items.nth(2).click();
+    await expect(page).toHaveURL(/\/catalogue\?network=sorbet$/);
+  } else await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: chipName("sorbet") })).toBeVisible();
+  await expect(page).toHaveTitle(/· Sorbet · ArkivAgent$/);
+  await expect(page.getByRole("contentinfo")).toContainText("Rabdi, Tiramisu and Sorbet. Now showing Sorbet.");
+});
+
+test("the palette offers a switch to every other network, Sorbet included", async ({ page }) => {
+  await open(page, "/catalogue");
+  await page.keyboard.press("Control+k");
+  const others = ORDER.filter((id) => id !== E2E_NETWORK);
+  for (const id of others) await expect(page.getByRole("option", { name: new RegExp(`Switch to ${NAME[id]}`) })).toBeVisible();
 });
 
 test("an API request for an unknown network is refused, not defaulted", async ({ request }) => {

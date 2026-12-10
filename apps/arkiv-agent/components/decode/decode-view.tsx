@@ -19,6 +19,7 @@ import { PrivacySection } from "./privacy-section";
 import { ARCHETYPE_LABEL, ProjectPanel } from "./project-panel";
 import { SelectionExplainer } from "./selection-explainer";
 import { hideColours, keyState, showColours } from "../../lib/colour-key";
+import { SeededStrip } from "../shell/seeded-strip";
 
 /** The key's name for a privacy colour: no flags, one kind, or several. */
 const flagKey = (flags: number) => `flag:${Math.min(flags, 2)}`;
@@ -147,6 +148,7 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
         <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">Arkiv-Decode</h1>
         <p className="text-text-secondary">What the data on Arkiv is for, how it links together, and what projects have in common. All of it is inferred from attribute names, types and record keys.</p>
       </header>
+      <SeededStrip />
       <HistoryBanner />
 
       <section aria-label="Totals" className="grid grid-cols-2 gap-3 lg:grid-cols-5">

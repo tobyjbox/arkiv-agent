@@ -6,6 +6,7 @@ import { arkiv, arkivRabdi, brief, explorerUrl } from "../../../../lib/ask";
 import { catalogueQuery } from "../../../../lib/catalogue-service";
 import { rabdiLimits } from "../../../../lib/ask-limits";
 import { apiNetwork } from "../../../../lib/network";
+import { snippetChain } from "../../../../lib/network-links";
 import { indexNotReady, onRequestIndex } from "../../../../lib/db";
 import { refuseCrossSite } from "../../../../lib/guard";
 import { json } from "../../../../lib/json";
@@ -32,7 +33,7 @@ async function handlePOST(request: Request) {
   const { plan, cursor, block } = body.data;
   const d = plan.datasetId ? await catalogueQuery("datasetForAsk", plan.datasetId) : null;
   if (d === undefined) return Response.json({ error: "That dataset is no longer in the catalogue." }, { status: 404 });
-  const c = compile(plan, d);
+  const c = compile(plan, d, snippetChain(net.id));
   if (!c.ok) return Response.json({ ok: false, kind: "invalid", message: c.error });
   const compiled = { query: c.value.query, typescript: c.value.typescript, explorerUrl: explorerUrl(net.id, c.value.query) };
   const network = NETWORKS[net.id];
