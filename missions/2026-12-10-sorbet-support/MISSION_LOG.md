@@ -88,3 +88,5 @@
 - 2026-12-10T23:40:38Z NUDGE T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (board: pass 2; retry) {"status":"queued","watcher":"live","ide
 - 2026-12-10T23:43:37Z DEPLOY Sorbet on :3101 (73e958f): profile to data/seed/sorbet, build, app restart, Sorbet indexer restart (old process overwrote the seeded Decode); verified catalogue 5 datasets / 15.7M, Decode ~8.1M links
 - 2026-12-10T23:44:02Z HANDOFF T07@507f7b2 detected: row review 4/4 by arkiv-agent_security-whitehat_claude-code_opus-5.5-low; handoff sec/sorbet@507f7b2:missions/2026-12-10-sorbet-support/tasks/T07-sorbet-security.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T23:45:12Z HANDOFF T07@507f7b2 adjudicated: accepted; integrated 033a2a8; typecheck + unit 983 green; redeployed :3101; row -> merged ef7a173
+- 2026-12-10T23:45:12Z HANDOFF T07@507f7b2 dispatched: none eligible (T04 already ready); L2, I1 noted as post-mission follow-ups
