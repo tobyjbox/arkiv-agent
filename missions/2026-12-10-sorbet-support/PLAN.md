@@ -32,8 +32,9 @@ T01 lands first and alone (it touches every seam); T02 and T03 then run in paral
 - Indexer runs Sorbet on the live stack (data/run) next to the other two.
 - QA and Security lanes accepted; gate green (unit, typecheck, build, e2e); Arkiv friction logged; merged and pushed with hygiene.
 
-Approval: pending.
+Approval: owner in chat, 2026-12-10T18:00:37Z (A52, A53: "Make it happen"); unconditional.
 
 ## Amendments
 - 2026-12-10T17:56:39Z A50: add T08 size spike to the Amendments; option gate waits for it.
 - 2026-12-10T18:00:12Z Owner (A52): if summary-level + on-chain payloads fits <= 5 GB with all core features. PLAN implementation rows are rewritten from T08 and released without a further gate; otherwise back to Toby.
+- 2026-12-10T18:00:37Z A53 (Toby): unconditional; Sorbet browsable locally, summary/slow OK; ~5 GB target not gate.
