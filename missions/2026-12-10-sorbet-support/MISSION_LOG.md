@@ -56,3 +56,7 @@
 - 2026-12-10T18:18:11Z DISPATCH T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (preflight as T01)
 - 2026-12-10T18:18:11Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:19:22Z HANDOFF T02@7b1e8bf detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-indexer@7b1e8bf:missions/2026-12-10-sorbet-support/tasks/T02-sorbet-indexer.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:19:42Z HANDOFF T02@7b1e8bf adjudicated: accepted; integrated 0a8fa72; 953 tests green on main; row -> merged 7296360
+- 2026-12-10T18:19:42Z HANDOFF T02@7b1e8bf dispatched: none newly eligible on deps (T07 needs T06); new row T12 split from T06 for coder2
+- 2026-12-10T18:19:42Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:19:42Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"queued","watcher":"live","ide
