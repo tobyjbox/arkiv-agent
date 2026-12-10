@@ -61,7 +61,7 @@ ArkivAgent reads Rabdi and Tiramisu, one at a time, and never mixes them on a pa
 - **URLs.** No `network` parameter means Rabdi; Tiramisu pages carry `?network=tiramisu`, so a shared
   link always opens the network it was copied from. Your last choice is remembered only for `/`.
 - **Indexes.** Each network has its own index, built with `pnpm index --network rabdi --watch` (or
-  `--network tiramisu`, or `both`). A network without one shows how to build it, with the picker still there.
+  `--network tiramisu`, `--network sorbet`, or `both` for Rabdi and Tiramisu). A network without one shows how to build it, with the picker still there.
   Rabdi's first run walks every block (about an hour with an access key, longer on the public
   endpoint); until it ends, the sync indicator says "History loading · N%" and the history pages say which blocks are in.
 - **What differs on Rabdi.** Rabdi's query language has no `NOT` (so no "is not"), only filters on
@@ -191,7 +191,14 @@ nohup ./node_modules/.bin/tsx --env-file-if-exists=../../.env src/cli.ts --netwo
   > ../../data/logs/indexer-$(git rev-parse --short HEAD)-rabdi.log 2>&1 < /dev/null &
 nohup ./node_modules/.bin/tsx --env-file-if-exists=../../.env src/cli.ts --network tiramisu --watch \
   > ../../data/logs/indexer-$(git rev-parse --short HEAD)-tiramisu.log 2>&1 < /dev/null &
+nohup ./node_modules/.bin/tsx --env-file-if-exists=../../.env src/cli.ts --network sorbet --watch \
+  > ../../data/logs/indexer-$(git rev-parse --short HEAD)-sorbet.log 2>&1 < /dev/null &
 ```
+
+Sorbet's indexer reads only its written records (the load generator's, through `eth_getLogs` like
+Tiramisu): a first run from block 1 took about 17 s on 2026-12-10 (1.88M blocks, 123k events, a 57 MB index). The records seeded at genesis have no events, so they never reach
+this index; the summary import loads those. `--network both` stays Rabdi and Tiramisu, so an existing
+`both` setup doesn't start a Sorbet indexer by surprise.
 
 This is the same command as `pnpm index --network <name> --watch`, without pnpm staying in between.
 
@@ -243,7 +250,7 @@ All optional. ArkivAgent runs with the `.env.example` defaults.
 | Command | What it does |
 |---|---|
 | `pnpm live` | The indexer in watch mode and the app together (`pnpm live --start` serves the production build). |
-| `pnpm index` / `pnpm index --watch` | Sync the index once / keep following the chain. `--network rabdi\|tiramisu\|both` picks the network (default `ARKIV_NETWORK`, else Rabdi). The first Rabdi run walks every block (about an hour with an access key) and resumes where it stopped. |
+| `pnpm index` / `pnpm index --watch` | Sync the index once / keep following the chain. `--network rabdi\|tiramisu\|sorbet\|both` picks the network (`both` is Rabdi and Tiramisu; default `ARKIV_NETWORK`, else Rabdi). The first Rabdi run walks every block (about an hour with an access key) and resumes where it stopped. |
 | `pnpm fees [--limit N]` | Sample fees from the receipts of N recent writes (default 1,500) for the Financials page. Skips transactions it already has. |
 | `pnpm aggregates` | Work out and store the Insights, Financials and Arkiv-Decode results now, without syncing. The indexer does this itself; this is for when it isn't running. |
 | `pnpm index:verify --attrs 20` | Compare the index with the chain: live count, plus names, types and values of 20 random records. |

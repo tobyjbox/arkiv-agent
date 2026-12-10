@@ -59,7 +59,7 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, isPen
     update(id, (t) => ({ run: more ? { ...t.run!, isLoadingMore: true } : EMPTY_RUN }));
     const r = await runApi(net, { plan: result.plan, ...(more && { cursor: more.cursor, block: more.block }) });
     if (!r.ok) {
-      update(id, (t) => ({ run: { ...(t.run ?? EMPTY_RUN), status: "failed", failure: { kind: r.kind, message: r.message, ...(r.retryAfterS !== undefined && { retryAfterS: r.retryAfterS }) }, isLoadingMore: false } }));
+      update(id, (t) => ({ run: { ...(t.run ?? EMPTY_RUN), status: "failed", failure: { kind: r.kind, message: r.message, ...(r.retryAfterS !== undefined && { retryAfterS: r.retryAfterS }), ...(more && { atBlock: more.block }) }, isLoadingMore: false } }));
       setAnnouncement(r.kind === "timeout" || r.kind === "unreachable" ? r.message : r.kind === "rate-limited" ? `${r.message} Retry unlocks in ${r.retryAfterS ?? 20} seconds.` : "The query failed.");
       return;
     }
@@ -169,7 +169,13 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, isPen
               {t.result && t.run && (
                 <Results result={t.result} run={t.run}
                   onLoadMore={() => t.run?.cursor && t.run.block && void run(t.id, t.result!, { cursor: t.run.cursor, block: t.run.block })}
-                  onRetry={() => void run(t.id, t.result!)} onRemove={(p) => edit(t, p, null)} />
+                  onRetry={() => {
+                    // A gateway timeout on Load more retries that page at its pinned block; anything else starts again.
+                    const f = t.run?.failure;
+                    if (f?.kind === "gateway-timeout" && f.atBlock && t.run?.cursor) void run(t.id, t.result!, { cursor: t.run.cursor, block: f.atBlock });
+                    else void run(t.id, t.result!);
+                  }}
+                  onLatest={() => void run(t.id, t.result!)} onRemove={(p) => edit(t, p, null)} />
               )}
             </article>
           );

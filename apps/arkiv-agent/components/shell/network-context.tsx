@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useEffect } from "react";
 import type { HistoryView } from "../../lib/history-copy";
+import type { SeedView } from "../../lib/summary-copy";
 import { NETWORK_COOKIE, NETWORK_PARAM, networkChoice, type NetworkId, onNetwork } from "../../lib/network";
 
 /**
@@ -11,7 +12,8 @@ import { NETWORK_COOKIE, NETWORK_PARAM, networkChoice, type NetworkId, onNetwork
  * and whether its pages are in summary form (genesis-seeded, design/11 §1).
  */
 export type NetworkInfo = { id: NetworkId; name: string; status: string; isDefault: boolean; isSummary: boolean };
-type NetworkState = { id: NetworkId; name: string; networks: NetworkInfo[]; history: HistoryView };
+/** `seed`: the current network's seeded summary and written count, on summary networks only (design/11 §5). */
+type NetworkState = { id: NetworkId; name: string; networks: NetworkInfo[]; history: HistoryView; seed: SeedView | null };
 
 const NetworkContext = createContext<NetworkState | null>(null);
 
@@ -55,7 +57,7 @@ export function switchNetwork(to: NetworkId, name: string, href = `${window.loca
   window.location.assign(onNetwork(`${url.pathname}${url.search}${url.hash}`, to));
 }
 
-export function NetworkProvider({ id, networks, history, children }: { id: NetworkId; networks: NetworkInfo[]; history: HistoryView; children: ReactNode }) {
+export function NetworkProvider({ id, networks, history, seed = null, children }: { id: NetworkId; networks: NetworkInfo[]; history: HistoryView; seed?: SeedView | null; children: ReactNode }) {
   const params = useSearchParams();
   const urlChoice = networkChoice(params.get(NETWORK_PARAM));
   // A client navigation that lost or changed the parameter would show this layout's network under
@@ -63,7 +65,7 @@ export function NetworkProvider({ id, networks, history, children }: { id: Netwo
   const isStale = urlChoice.kind === "known" && urlChoice.id !== id;
   useEffect(() => { if (isStale) window.location.reload(); }, [isStale]);
   const name = networks.find((n) => n.id === id)!.name;
-  return <NetworkContext.Provider value={{ id, name, networks, history }}>{children}</NetworkContext.Provider>;
+  return <NetworkContext.Provider value={{ id, name, networks, history, seed }}>{children}</NetworkContext.Provider>;
 }
 
 /** Polite "Now showing …" after a switch (the switch itself reloads the page). */

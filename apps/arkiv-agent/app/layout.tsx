@@ -17,6 +17,7 @@ import { pickerStatus } from "../lib/picker-status";
 import { titled } from "../lib/metadata";
 import { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId, PATH_HEADER } from "../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../lib/network-links";
+import { seedSummary, seedView } from "../lib/seed-summary";
 import { isSummary, networkList, summaryPickerStatus } from "../lib/summary-copy";
 import { parseTheme, THEME_COOKIE } from "../lib/theme";
 import "./globals.css";
@@ -38,7 +39,7 @@ export const dynamic = "force-dynamic";
 function statusLine(id: NetworkId): string {
   const history = historyStatus(id);
   const line = pickerStatus(history, history.state === "not-built" ? null : readCursor(readDb(id)));
-  return isSummary(id) ? summaryPickerStatus(line) : line;
+  return isSummary(id) ? summaryPickerStatus(line, seedView(id, seedSummary(id), null)) : line;
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -63,7 +64,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <ThemeProvider initial={theme}>
-          <NetworkProvider id={id} networks={networks} history={historyView(id)}>
+          <NetworkProvider id={id} networks={networks} history={historyView(id)} seed={seedView(id)}>
             {content}
             <NetworkAnnouncer />
           </NetworkProvider>

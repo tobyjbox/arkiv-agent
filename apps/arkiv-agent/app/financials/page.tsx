@@ -13,7 +13,7 @@ import { cliCommand, NETWORKS } from "../../lib/network";
 import { HistoryBanner } from "../../components/shell/history-banner";
 import { ResultsPending } from "../../components/ui/results-pending";
 import { titled } from "../../lib/metadata";
-import { SeededStrip } from "../../components/shell/seeded-strip";
+import { SeededFeesNote, SeededStrip } from "../../components/shell/seeded-strip";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +72,7 @@ async function renderCostPage({ searchParams }: { searchParams: Promise<Record<s
         {priceStatus === "loading" && <RefreshForPrice />}
       </header>
       <SeededStrip />
+      <SeededFeesNote />
       <HistoryBanner />
 
       {model ? <Calculator model={model} fittedAt={fittedAt} initial={initial} price={price} hasLifetimeFinding={hasLifetimeFinding} />

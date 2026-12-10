@@ -4,7 +4,7 @@ import { ExternalLink, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatCount, middle } from "../../lib/format";
 import { createdText, expiresText } from "../../lib/record-times";
-import { gatewayTimeoutHint, isSummary, stillSearching } from "../../lib/summary-copy";
+import { gatewayTimeoutHint, isSummary, LATEST_BLOCK_ACTION, nodeRecords, stillSearching } from "../../lib/summary-copy";
 import { useNetwork } from "../shell/network-context";
 import { CopyButton } from "../ui/copy-button";
 import { RollingNumber } from "../ui/rolling-number";
@@ -33,8 +33,8 @@ function columnsFor(result: Interpreted, rows: AskRow[]): string[] {
   return [...counts].sort((a, b) => b[1] - a[1]).map(([k]) => k);
 }
 
-export function Results({ result, run, onLoadMore, onRetry, onRemove }: {
-  result: Interpreted; run: RunState; onLoadMore: () => void; onRetry: () => void; onRemove: (path: number[]) => void;
+export function Results({ result, run, onLoadMore, onRetry, onLatest, onRemove }: {
+  result: Interpreted; run: RunState; onLoadMore: () => void; onRetry: () => void; onLatest?: () => void; onRemove: (path: number[]) => void;
 }) {
   const [tab, setTab] = useState<"results" | "query" | "ts">("results");
   const [isWide, setWide] = useState(false);
@@ -80,7 +80,7 @@ export function Results({ result, run, onLoadMore, onRetry, onRemove }: {
       {tab === "results" && (
         <div>
           {run.status === "querying" && <QueryingRows columns={columns.length} />}
-          {run.status === "failed" && run.failure && <RunFailure failure={run.failure} onRetry={onRetry} />}
+          {run.status === "failed" && run.failure && <RunFailure failure={run.failure} onRetry={onRetry} onLatest={onLatest} />}
           {run.status === "done" && run.rows.length === 0 && <NoResults result={result} onRemove={onRemove} />}
           {run.rows.length > 0 && (
             <>
@@ -142,7 +142,7 @@ function Code({ text, label }: { text: string; label: string }) {
 }
 
 function QueryingRows({ columns }: { columns: number }) {
-  const { id, name } = useNetwork();
+  const { id, name, seed } = useNetwork();
   const [seconds, setSeconds] = useState(0);
   useEffect(() => { const t = setInterval(() => setSeconds((s) => s + 1), 1_000); return () => clearInterval(t); }, []);
   return (
@@ -155,7 +155,7 @@ function QueryingRows({ columns }: { columns: number }) {
       <p className="px-4 py-2 caption text-text-secondary">
         Running live on Arkiv… {seconds} s
         {/* A summary network's node searches every seeded record: say so early (design/11 Ask). */}
-        {isSummary(id) ? seconds >= 3 && <span className="text-text-tertiary"> · {stillSearching(name)}</span>
+        {isSummary(id) ? seconds >= 3 && <span className="text-text-tertiary"> · {stillSearching(name, nodeRecords(seed))}</span>
           : seconds >= 8 && <span className="text-text-tertiary"> · Arkiv reads can be slow. Still working.</span>}
       </p>
     </div>
@@ -200,24 +200,27 @@ function useCountdown(seconds: number | undefined): number {
 }
 
 /** The node's gateway gave up (HTTP 504, F22): a query to narrow, not a node that's down (design/11 Ask). */
-function GatewayTimeout({ onRetry }: { onRetry: () => void }) {
-  const { id, name } = useNetwork();
+function GatewayTimeout({ onRetry, onLatest }: { onRetry: () => void; onLatest?: (() => void) | undefined }) {
+  const { id, name, seed } = useNetwork();
   const editQuestion = () => (document.getElementById("ask-follow-up") ?? document.getElementById("ask-input"))?.focus();
   return (
     <div className="m-4 space-y-2 rounded-md px-4 py-3 tint-warn" data-testid="run-failure" role="alert">
-      <p><span className="font-medium">{name}&apos;s node timed out on this query.</span> {gatewayTimeoutHint(id)}</p>
+      <p><span className="font-medium">{name}&apos;s node timed out on this query.</span> {gatewayTimeoutHint(id, nodeRecords(seed))}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={editQuestion} className="rounded-sm border border-warn/40 px-2.5 py-1 hover:bg-warn/10">Edit question</button>
-        <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-sm border border-warn/40 px-2.5 py-1 hover:bg-warn/10">
-          <RotateCw size={13} aria-hidden /> Retry
-        </button>
+        {/* A pinned-block page (Load more) that timed out: the latest block is the useful second action (F22). */}
+        {onLatest ? <button type="button" onClick={onLatest} className="rounded-sm border border-warn/40 px-2.5 py-1 hover:bg-warn/10">{LATEST_BLOCK_ACTION}</button> : (
+          <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-sm border border-warn/40 px-2.5 py-1 hover:bg-warn/10">
+            <RotateCw size={13} aria-hidden /> Retry
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function RunFailure({ failure, onRetry }: { failure: Failure; onRetry: () => void }) {
-  if (failure.kind === "gateway-timeout") return <GatewayTimeout onRetry={onRetry} />;
+function RunFailure({ failure, onRetry, onLatest }: { failure: Failure; onRetry: () => void; onLatest?: (() => void) | undefined }) {
+  if (failure.kind === "gateway-timeout") return <GatewayTimeout onRetry={onRetry} onLatest={failure.atBlock ? onLatest : undefined} />;
   return <RunError failure={failure} onRetry={onRetry} />;
 }
 

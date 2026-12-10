@@ -51,3 +51,20 @@
 - 2026-12-10T18:16:08Z NUDGE T02 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:16:08Z NUDGE T02 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:18:11Z HANDOFF T05@17d90d5 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-med; handoff feat/seed-profiler@17d90d5:missions/2026-12-10-sorbet-support/tasks/T05-seed-profiler-trial.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:18:11Z HANDOFF T05@17d90d5 adjudicated: accepted; integrated 4455309; tests green on main; row -> merged 8cb3a31
+- 2026-12-10T18:18:11Z HANDOFF T05@17d90d5 dispatched: T06 (draft -> ready, coder nudged)
+- 2026-12-10T18:18:11Z DISPATCH T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (preflight as T01)
+- 2026-12-10T18:18:11Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:19:22Z HANDOFF T02@7b1e8bf detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-indexer@7b1e8bf:missions/2026-12-10-sorbet-support/tasks/T02-sorbet-indexer.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:19:42Z HANDOFF T02@7b1e8bf adjudicated: accepted; integrated 0a8fa72; 953 tests green on main; row -> merged 7296360
+- 2026-12-10T18:19:42Z HANDOFF T02@7b1e8bf dispatched: none newly eligible on deps (T07 needs T06); new row T12 split from T06 for coder2
+- 2026-12-10T18:19:42Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:19:42Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/seeded-ui@ff3b746:missions/2026-12-10-sorbet-support/tasks/T12-seeded-ui-states.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 adjudicated: accepted; integrated 32a5caf; typecheck + tests green; row -> merged cd0f684
+- 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 dispatched: none eligible (T11 waits on T06); coder nudged with the accessor contract
+- 2026-12-10T18:25:54Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board: T12 merged, accessor) {"status":"no-watcher","watcher":"none",
+- 2026-12-10T18:26:18Z RELEASE T11 -> coder2 (Depends rewired T06 -> T05 to run parallel with T06; edge shape coordinated via Notes)
+- 2026-12-10T18:26:18Z DISPATCH T11 -> arkiv-agent_coder2_claude-code_opus-5.5-med (preflight as T01)
+- 2026-12-10T18:26:18Z NUDGE T11 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:26:18Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"no-watcher","watcher":"none",
