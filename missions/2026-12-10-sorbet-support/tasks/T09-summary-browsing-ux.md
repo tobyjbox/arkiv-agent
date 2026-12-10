@@ -24,6 +24,7 @@
 - 2026-12-10T18:02:01Z Claimed (arkiv-agent_ux_designer_claude-code_opus-5.5-med) on design/sorbet-summary.
 - 2026-12-10T18:04:23Z All 4 milestones done: design/11-sorbet-summary.md, candidate 8d88469. -> review.
 - 2026-12-10T18:04:23Z Notify intent: T09 review, candidate 8d884697c58af654a4477df24e45adaa8efdbe68, recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread arkiv-agent), route ak-nudge.sh --kind review; one attempt, result below.
+- 2026-12-10T18:04:50Z Nudge result: queued (watcher live), message 8F4BB04F-DB8F-4421-9157-4CA5AFC1AA0C. Not proof of receipt; board 4c8e41e is the handoff.
 
 ## Handoff
 - **What changed:** new `design/11-sorbet-summary.md` (guidance only, no code) and a row in `design/README.md`. Candidate 8d884697c58af654a4477df24e45adaa8efdbe68 on branch `design/sorbet-summary` (worktree `~/dev/worktrees/arkiv-agent-sorbet-ux`).
