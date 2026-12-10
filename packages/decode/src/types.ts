@@ -16,6 +16,8 @@ export type RefEdge = {
   broken: number;
   /** References whose source and target have different owners. */
   crossWallet: number;
+  /** Set when the counts are estimated from this many looked-up targets (seeded data, design/11 §2); absent when exact. */
+  sample?: number;
 };
 
 export type ArchetypeId =
@@ -71,6 +73,8 @@ export type GraphNode = {
   inferred?: boolean;
   /** Latest indexed record mutation in the catalogue. Absent in older stored Decode aggregates. */
   lastWriteBlock?: number;
+  /** Seeded at genesis (design/11): no writes, never expires. A project is seeded when all its datasets are. */
+  seeded?: boolean;
 };
 export type GraphLink = { source: string; target: string; kind: "member" | "ref" | "shape" | "builder"; count: number; broken: number };
 
@@ -87,4 +91,10 @@ export type Decode = {
   sharedBuilders: SharedBuilder[];
   nodes: GraphNode[];
   links: GraphLink[];
+  /**
+   * On a genesis-seeded network with its seeded summary: how many datasets come from it, whether record
+   * links were traced on it (and from a sample), and up to 10 example record keys per seeded dataset,
+   * which the map reads live from the node when a dataset is clicked. Absent elsewhere.
+   */
+  seeded?: { datasets: number; traced: boolean; sampledRefs: boolean; examples: Record<string, string[]> };
 };

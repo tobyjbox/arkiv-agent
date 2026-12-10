@@ -4,14 +4,22 @@ import { inferLinks, type Target } from "./links.ts";
 import { conventions, type PatternDataset, sharedBuilders, sharedShapes } from "./patterns.ts";
 import { isSealed, privacyFlags } from "./privacy.ts";
 import { classifyPurpose } from "./purpose.ts";
+import type { SeededInput } from "./seeded.ts";
 import type { Decode, DecodeProject, DecodeWriterGroup, GraphLink, GraphNode } from "./types.ts";
 import { groupWriters } from "./writers.ts";
 
 const BLOCKS_PER_DAY = 43_200;
 export const projectId = (d: Pick<Dataset, "project">) => `${d.project.method}:${d.project.label}`;
 
-function traitsOf(datasets: readonly Dataset[], refs: number, broken: number): string[] {
+function traitsOf(datasets: readonly Dataset[], refs: number, broken: number, isSeeded = false): string[] {
   const traits: string[] = [];
+  // design/11: seeded data was never written, so it gets the seeded words, not lifetime and writer wording.
+  if (isSeeded) {
+    const owners = new Set(datasets.map((d) => d.soleOwner ?? d.id)).size;
+    traits.push("Seeded at genesis", "Records never expire", owners === 1 ? "One owner" : `${owners.toLocaleString("en")} owners`);
+    if (refs) traits.push(`Relational: about ${refs.toLocaleString("en")} links between records, from a sample`);
+    return traits;
+  }
   const lifetimes = datasets.flatMap((d) => (d.medianLifetimeBlocks === null ? [] : [d.medianLifetimeBlocks]));
   const permanent = datasets.length - lifetimes.length;
   if (permanent === datasets.length) traits.push("Records never expire");
@@ -25,16 +33,23 @@ function traitsOf(datasets: readonly Dataset[], refs: number, broken: number): s
   return traits;
 }
 
-/** `datasets` and `membersById` come from the catalogue; `resolve` looks a record key up in the index. */
-export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number }): Decode & { writerGroups: DecodeWriterGroup[] } {
-  const datasets = input.datasets.filter((d) => !d.isLoadGenerator);
+/**
+ * `datasets` and `membersById` come from the catalogue; `resolve` looks a record key up in the index.
+ * `seeded` (genesis-seeded networks with a seed profile) adds the seeded datasets and their sampled link
+ * edges; there the load generator's written datasets stay on the map as their own hub (design/11).
+ */
+export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number; seeded?: SeededInput | null }): Decode & { writerGroups: DecodeWriterGroup[] } {
+  const seeded = input.seeded ?? null;
+  const seededIds = new Set(seeded?.datasets.map((d) => d.id) ?? []);
+  const datasets = [...input.datasets.filter((d) => seeded || !d.isLoadGenerator), ...(seeded?.datasets ?? [])];
   const byId = new Map(datasets.map((d) => [d.id, d]));
   const members = new Map([...input.membersById].filter(([id]) => byId.has(id)));
   // A target in a load generator's dataset is outside this view: it counts as outside the catalogue.
-  const refEdges = inferLinks(members, (key) => {
+  const refEdges = [...inferLinks(members, (key) => {
     const t = input.resolve(key);
     return t && t.datasetId !== null && !byId.has(t.datasetId) ? { ...t, datasetId: null } : t;
-  });
+  }), ...(seeded?.edges ?? []).map((e) => (e.to !== null && !byId.has(e.to) ? { ...e, to: null } : e))].sort((a, b) => b.count - a.count);
+  const isSeededProject = (list: readonly Dataset[]) => list.every((d) => seededIds.has(d.id));
 
   const grouped = Map.groupBy(datasets, projectId);
   const refsBy = new Map<string, { refs: number; broken: number }>();
@@ -51,9 +66,11 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
     const vocabulary = [...(isLabel ? [first.project.label] : []), ...list.flatMap((d) => [...(d.discriminator ? [d.discriminator.value] : []), ...d.schema.map((f) => f.name)])];
     const r = refsBy.get(id) ?? { refs: 0, broken: 0 };
     const writers = new Set(list.flatMap((d) => (members.get(d.id) ?? []).map((m) => m.owner.toLowerCase())));
+    // Seeded datasets have no members: count their owners from the dataset itself.
+    for (const d of list) if (seededIds.has(d.id)) { if (d.soleOwner) writers.add(d.soleOwner.toLowerCase()); else for (let i = 0; i < d.writers; i++) writers.add(`${d.id}:${i}`); }
     return {
       id, label: first.project.label, isLabel, ...(first.project.inferred && { inferred: first.project.inferred }), ...(isLabel && first.project.previousInferred && { previousInferred: first.project.previousInferred }), live: list.reduce((n, d) => n + d.liveCount, 0), writers: writers.size,
-      purpose: classifyPurpose(vocabulary), traits: traitsOf(list, r.refs, r.broken), refs: r.refs, broken: r.broken,
+      purpose: classifyPurpose(vocabulary), traits: traitsOf(list, r.refs, r.broken, isSeededProject(list)), refs: r.refs, broken: r.broken,
       datasets: list.map((d) => ({ id: d.id, name: d.name, live: d.liveCount, writers: d.writers, fields: d.schema.length, flags: privacyFlags(d.schema), isSealed: isSealed(d.contentTypes) }))
         .sort((a, b) => b.live - a.live),
     };
@@ -76,12 +93,14 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
     ...projects.map((p): GraphNode => ({
       id: p.id, kind: "project", label: p.isLabel ? p.label : `${p.label.slice(0, 8)}…`, project: p.id,
       live: p.live, archetype: p.purpose.archetype, flags: p.datasets.filter((d) => d.flags.length).length,
-      lastWriteBlock: grouped.get(p.id)!.reduce((latest, d) => Math.max(latest, d.lastWriteBlock), 0),
+      lastWriteBlock: grouped.get(p.id)!.reduce((latest, d) => Math.max(latest, seededIds.has(d.id) ? 0 : d.lastWriteBlock), 0),
+      ...(isSeededProject(grouped.get(p.id)!) && { seeded: true }),
     })),
     ...datasets.map((d): GraphNode => ({
       id: d.id, kind: "dataset", label: d.name, project: projectId(d), live: d.liveCount,
       archetype: archetypeOf.get(projectId(d)) ?? "unclear", flags: privacyFlags(d.schema).length,
-      lastWriteBlock: d.lastWriteBlock,
+      lastWriteBlock: seededIds.has(d.id) ? 0 : d.lastWriteBlock,
+      ...(seededIds.has(d.id) && { seeded: true }),
     })),
   ];
   const refLinks = new Map<string, GraphLink>();
@@ -108,5 +127,11 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
       flaggedDatasets: projects.reduce((n, p) => n + p.datasets.filter((d) => d.flags.length).length, 0), sharedShapes: shapes.length, multiProjectWallets: builders.wallets,
     },
     projects, refEdges, conventions: conventions(patternInput), sharedShapes: shapes.slice(0, 30), sharedBuilders: builders.pairs.slice(0, 60), writerGroups, nodes, links,
+    ...(seeded && {
+      seeded: {
+        datasets: seeded.datasets.length, traced: seeded.traced, sampledRefs: refEdges.some((e) => e.sample !== undefined),
+        examples: Object.fromEntries(seeded.datasets.map((d) => [d.id, d.examples.slice(0, 10).map((k) => k.toLowerCase())])),
+      },
+    }),
   };
 }
