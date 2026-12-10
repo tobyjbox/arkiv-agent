@@ -1,6 +1,6 @@
 # T02 — Indexer: Sorbet events on the logs path
 
-- **Persona:** coder
+- **Persona:** coder (coder2)
 - **Model tier:** fast
 - **Depends on:** T01
 - **Workspace:** branch feat/sorbet-indexer, worktree ~/dev/worktrees/arkiv-agent-sorbet-indexer (created by the orchestrator from main when released); push this branch only

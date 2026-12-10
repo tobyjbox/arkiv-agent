@@ -26,3 +26,6 @@
 ## Progress log
 
 ## Handoff
+
+## Carried from T03 (orchestrator, 2026-12-10T18:16:08Z)
+T03 deferred these to T06: Insights genesis marker and caption, Financials "No fees on seeded data" note, the strip's "summary built" and "importing" states, the "How this works" popover, summary progress in the sync indicator, exact|sampled tags with sample size, real counts in the strip and Ask copy, the Ask 504 "latest block" second action.
