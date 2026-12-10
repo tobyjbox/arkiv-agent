@@ -10,7 +10,7 @@ const DEPTH_SHARE = 0.85;
 const DEPTH_MIN = 120;
 const ATTRACTION = 0.065;
 
-type Recency = Pick<GraphNode, "kind" | "project" | "lastWriteBlock">;
+type Recency = Pick<GraphNode, "kind" | "project" | "lastWriteBlock" | "seeded">;
 type LayoutNode = { project?: string; x?: number; y?: number; z?: number; vz?: number };
 
 /**
@@ -20,8 +20,9 @@ type LayoutNode = { project?: string; x?: number; y?: number; z?: number; vz?: n
  */
 export function depthByRecency(graphNodes: readonly Recency[], indexedBlock: number): Map<string, number> {
   const projects = graphNodes
-    .filter((n) => n.kind === "project" && n.lastWriteBlock !== undefined && n.lastWriteBlock > 0)
-    .map((n) => ({ project: n.project, age: Math.max(0, indexedBlock - n.lastWriteBlock!) }))
+    .filter((n) => n.kind === "project" && (n.seeded || (n.lastWriteBlock !== undefined && n.lastWriteBlock > 0)))
+    // Seeded projects (design/11) were placed at genesis: the oldest depth, behind every written one.
+    .map((n) => ({ project: n.project, age: n.seeded ? indexedBlock + 1 : Math.max(0, indexedBlock - n.lastWriteBlock!) }))
     .sort((a, b) => a.age - b.age || (a.project < b.project ? -1 : a.project > b.project ? 1 : 0));
   const last = projects.length - 1;
   return new Map(projects.map((p, i) => [p.project, last > 0 ? 1 - (2 * i) / last : 0]));

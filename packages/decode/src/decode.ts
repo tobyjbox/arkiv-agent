@@ -2,13 +2,15 @@ import { loadCatalogue } from "@arkiv-agent/catalogue";
 import { entityStatuses, readAggregate, readAggregateMetadata } from "@arkiv-agent/db";
 import { assembleDecode } from "./assemble.ts";
 import { candidateRefs, type Target } from "./links.ts";
+import { loadSeededInput, type SeededInput } from "./seeded.ts";
 import type { Decode, DecodeWriterGroup } from "./types.ts";
 
 const KEY = "decode:v1";
 const WRITER_GROUPS_KEY = "decode:writers:v1";
 
 /** The decode of the current catalogue, as a `[key, value]` pair for the indexer to store. Reads the catalogue and looks up link targets outside it. */
-export function decodeAggregates(): [string, Decode | DecodeWriterGroup[]][] {
+/** `seeded`: a genesis-seeded network's seeded datasets and link edges (T06 supplies them; null elsewhere). */
+export function decodeAggregates(seeded: SeededInput | null = loadSeededInput()): [string, Decode | DecodeWriterGroup[]][] {
   const { datasets, membersById, summary } = loadCatalogue();
   const known = new Map<string, Target>();
   for (const [datasetId, members] of membersById) {
@@ -18,7 +20,7 @@ export function decodeAggregates(): [string, Decode | DecodeWriterGroup[]][] {
   const outside = new Set<string>();
   for (const members of membersById.values()) for (const m of members) for (const r of candidateRefs(m)) if (!known.has(r.value)) outside.add(r.value);
   for (const row of entityStatuses([...outside])) known.set(row.key.toLowerCase(), { datasetId: null, owner: row.owner, isLive: row.status === "live" });
-  const { writerGroups, ...decode } = assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock });
+  const { writerGroups, ...decode } = assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock, seeded });
   return [[KEY, decode], [WRITER_GROUPS_KEY, writerGroups]];
 }
 

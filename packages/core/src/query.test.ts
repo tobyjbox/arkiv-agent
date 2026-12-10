@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AnyArkivClient } from "./client.ts";
-import { entityCount, getEntityRow, pagedQuery, queryAll, queryPage, selectFor } from "./query.ts";
+import { entityCount, getEntityRow, keysQuery, pagedQuery, queryAll, queryPage, selectFor } from "./query.ts";
 import { decodeValue } from "./rows.ts";
 
 type Call = { method: string; params: unknown[] };
@@ -150,5 +150,16 @@ describe("decodeValue", () => {
     expect(decodeValue("vector", [1, 2])).toBe("1,2");
     expect(decodeValue("bytes32", "0xAA")).toBe("0xaa");
     expect(decodeValue("bool", "true")).toBe(true);
+  });
+});
+
+describe("keysQuery (T11: read records by key, no payloads)", () => {
+  const k = (n: number) => `0x${n.toString(16).padStart(64, "0")}`;
+  it("ORs typed key literals, deduplicated and lowercase, in the grammar the 0.8 nodes take", () => {
+    expect(keysQuery([k(1), k(1).replace("0x", "0X").toUpperCase().replace("0X", "0x"), k(2)])).toBe(`$key = key(${k(1)}) OR $key = key(${k(2)})`);
+  });
+  it("drops anything that isn't a 32-byte key, and gives null when nothing is left", () => {
+    expect(keysQuery(["0x12", "kind = str('x')", k(3)])).toBe(`$key = key(${k(3)})`);
+    expect(keysQuery(["nope"])).toBeNull();
   });
 });

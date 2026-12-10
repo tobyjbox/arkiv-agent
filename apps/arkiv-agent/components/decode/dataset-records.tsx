@@ -4,7 +4,7 @@ import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react"
 import { formatCount, middle } from "../../lib/format";
 import { RecordSummary } from "./record-summary";
 import { SplitHandle, useSummarySplit } from "./summary-splitter";
-import { NetAnchor, useNetHref } from "../shell/network-context";
+import { NetAnchor, useNetHref, useNetwork } from "../shell/network-context";
 
 type Row = { key: string; createdAtBlock: number; attributes: { name: string; value: string }[] };
 type Loaded = { total: number; records: Row[] };
@@ -19,11 +19,17 @@ const FULL_MS = 900;
  * Every live record of one dataset as a table: one row per record, one column per attribute name.
  * Values are rendered as text by React, so nothing a record holds can run as markup.
  */
-/** `project`: the plain-text form of the dataset's project when its name is inferred, for the record summary. */
-export function DatasetRecords({ id, live, project = null }: { id: string; live: number; project?: string | null }) {
+/**
+ * `project`: the plain-text form of the dataset's project when its name is inferred, for the record summary.
+ * `isSeeded`: a seeded dataset (design/11), whose records aren't in the index: its sample records are read
+ * live from the node instead, owner and attributes only.
+ */
+export function DatasetRecords({ id, live, project = null, isSeeded = false }: { id: string; live: number; project?: string | null; isSeeded?: boolean }) {
   const net = useNetHref();
+  const { name: networkName } = useNetwork();
   const [data, setData] = useState<Loaded | null>(null);
   const [hasFailed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // The record whose summary is open in the panel beside the table (A28), and the row to hand focus
   // back to once it closes.
   const [open, setOpen] = useState<string | null>(null);
@@ -45,6 +51,14 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
   useEffect(() => {
     const stop = new AbortController();
     void (async () => {
+      if (isSeeded) {
+        const r = await fetch(net(`/api/decode/records/${encodeURIComponent(id)}`), { cache: "no-store", signal: stop.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const sample = ((await r.json()) as { records: Omit<Row, "createdAtBlock">[] }).records.map((x) => ({ ...x, createdAtBlock: 0 }));
+        setProgress({ read: sample.length, of: sample.length });
+        setData({ total: sample.length, records: sample });
+        return;
+      }
       const records: Row[] = [];
       let total = 0;
       do {
@@ -59,7 +73,7 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
       setData({ total, records });
     })().catch(() => { if (!stop.signal.aborted) setFailed(true); });
     return () => stop.abort();
-  }, [id]);
+  }, [id, attempt]);
 
   // The bar's share of the whole job. The first answer carries the set-up cost (the server may be
   // re-reading the index), so it is worth FIRST of the bar; the remaining pages split the rest. While
@@ -95,6 +109,7 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
     return [...seen].sort((a, b) => b[1] - a[1]).map(([name]) => name);
   }, [data]);
 
+  if (hasFailed && isSeeded) return <p className="text-text-secondary">Couldn&apos;t read records from {networkName}. <button type="button" onClick={() => { setFailed(false); setAttempt((n) => n + 1); }} className="text-accent hover:underline">Retry</button></p>;
   if (hasFailed) return <p className="text-text-secondary">Its records could not be read. <NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open the dataset</NetAnchor></p>;
   if (!data || isCounting) {
     const share = Math.min(1, shown);
@@ -127,13 +142,14 @@ export function DatasetRecords({ id, live, project = null }: { id: string; live:
       </div>
     );
   }
+  if (data.records.length === 0 && isSeeded) return <p className="text-text-secondary">No sample records stored for this seeded dataset.</p>;
   if (data.records.length === 0) return <p className="text-text-secondary">No live records right now. <NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open the dataset</NetAnchor></p>;
 
   const isCut = data.records.length < data.total;
   return (
     <>
       <p className="caption text-text-secondary">
-        {isCut ? `The newest ${formatCount(data.records.length)} of ${formatCount(data.total)} live records` : `${formatCount(data.total)} live record${data.total === 1 ? "" : "s"}, newest first`}
+        {isSeeded ? `${formatCount(data.total)} sample record${data.total === 1 ? "" : "s"} of ${formatCount(live)} seeded at genesis, read live from ${networkName}` : isCut ? `The newest ${formatCount(data.records.length)} of ${formatCount(data.total)} live records` : `${formatCount(data.total)} live record${data.total === 1 ? "" : "s"}, newest first`}
         {" · "}click a row for its summary{" · "}<NetAnchor href={`/catalogue/${id}`} className="text-accent hover:underline">Open dataset</NetAnchor>
       </p>
       {/* The summary sits right of the table, inside the pane and never taller than it. Where the pane

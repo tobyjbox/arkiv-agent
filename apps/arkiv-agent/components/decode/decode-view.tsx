@@ -133,10 +133,13 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
   const colourKeys: string[] = colorBy === "purpose" ? usedArchetypes : [0, 1, 2].map((n) => flagKey(n));
   const keys = keyState(off, colourKeys);
 
-  const tiles = [
-    { label: "Record links", value: s.refs, note: `${formatCount(s.implicit)} stored as text, not as a key`, tip: "Attributes whose value is another record's key. Arkiv has a key type for this, and no tool that shows it." },
-    { label: "Broken links", value: s.broken, note: "live records pointing at expired or missing ones", tip: "A live record whose link target has expired, was deleted, or was never on this chain.", tone: "text-danger" },
-    { label: "Across wallets", value: s.crossWallet, note: `${formatCount(s.crossProject)} cross between projects`, tip: "Links whose two ends have different owners: one wallet's data depending on another's." },
+  // design/11 §2: link counts that include seeded estimates carry "~" and say so; untraced seeded data is named, never counted as 0.
+  const seededLinks = decode.seeded ? (decode.seeded.sampledRefs ? " Links on seeded data are estimated from a sample." : decode.seeded.traced ? "" : " Record links aren't traced on seeded data.") : "";
+  const isApprox = decode.seeded?.sampledRefs === true;
+  const tiles: { label: string; value: number; note: string; tip: string; tone?: string; approx?: boolean }[] = [
+    { label: "Record links", value: s.refs, note: `${formatCount(s.implicit)} stored as text, not as a key`, tip: "Attributes whose value is another record's key. Arkiv has a key type for this, and no tool that shows it." + seededLinks, approx: isApprox },
+    { label: "Broken links", value: s.broken, note: "live records pointing at expired or missing ones", tip: "A live record whose link target has expired, was deleted, or was never on this chain." + seededLinks, tone: "text-danger", approx: isApprox },
+    { label: "Across wallets", value: s.crossWallet, note: `${formatCount(s.crossProject)} cross between projects`, tip: "Links whose two ends have different owners: one wallet's data depending on another's." + seededLinks, approx: isApprox },
     { label: "Shared shapes", value: s.sharedShapes, note: `${formatCount(s.multiProjectWallets)} wallets write for several projects`, tip: "Record shapes (the same attribute names and types) that appear under more than one project." },
     { label: "Privacy flags", value: s.flaggedDatasets, note: "datasets with attribute names that suggest personal data", tip: "From attribute names only. Values are not read.", tone: "text-warn" },
   ];
@@ -155,7 +158,7 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
         {tiles.map((t) => (
           <div key={t.label} className="rounded-md bg-surface p-4" title={t.tip}>
             <div className="label text-text-tertiary">{t.label}</div>
-            <div className={`stat mt-1 ${t.tone ?? ""}`}>{formatCount(t.value)}</div>
+            <div className={`stat mt-1 ${t.tone ?? ""}`}>{t.approx ? "~" : ""}{formatCount(t.value)}</div>
             <div className="caption mt-1 text-text-secondary">{t.note}</div>
           </div>
         ))}
@@ -166,7 +169,7 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
         <div className={`flex min-h-0 min-w-0 flex-col gap-2 ${isFull ? "h-full" : "h-[620px]"}`}>
         <MapSearch nodes={nodes} onChoose={findOnMap} />
         <div className={`relative min-h-0 flex-1 overflow-hidden rounded-md border border-border-default bg-black shadow-[0_0_0_1px_rgba(61,220,197,0.08),0_0_40px_rgba(61,220,197,0.06)] light:shadow-none`}>
-          <Graph3D nodes={graph.nodes} links={graph.links} indexedBlock={indexedBlock} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} />
+          <Graph3D nodes={graph.nodes} links={graph.links} indexedBlock={indexedBlock} colorBy={colorBy} selected={selected} onSelect={select} api={mapApi} onApiReady={onApiReady} seeded={decode.seeded} />
           <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
             <div className="pointer-events-auto flex flex-wrap gap-1.5">
               {LINK_KINDS.map((k) => (
@@ -180,7 +183,7 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
                 className={`caption rounded-full border px-2.5 py-1 ${showWallets ? "border-border-default bg-overlay text-text-primary" : "border-border-subtle bg-surface/80 text-text-tertiary"}`}>Unlabelled wallets</button>
             </div>
             <div className="pointer-events-auto flex items-center gap-1.5">
-            <MapGuide hasWriteDepth={graph.nodes.some((n) => n.kind === "project" && (n.lastWriteBlock ?? 0) > 0)} />
+            <MapGuide hasWriteDepth={graph.nodes.some((n) => n.kind === "project" && (n.lastWriteBlock ?? 0) > 0)} seededLine={decode.seeded && `Seeded data is drawn from a summary.${decode.seeded.traced ? "" : " Record links aren't traced on it."}`} />
             <MapSyncIndicator indexedBlock={indexedBlock} />
             <div className="flex overflow-hidden rounded-full border border-border-default bg-overlay caption" role="group" aria-label="Colour by">
               {(["purpose", "privacy"] as const).map((mode) => (

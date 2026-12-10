@@ -100,6 +100,17 @@ export async function* queryAll(client: AnyArkivClient, network: NetworkId, quer
   } while (page);
 }
 
+const RECORD_KEY = /^0x[0-9a-f]{64}$/;
+
+/**
+ * A query for these record keys (\`$key = key(0x…) OR …\`), so a batch reads in one page without payloads
+ * (choose the fields). Keys that aren't 32-byte hex are dropped; null when none is left. SDK 0.8 networks.
+ */
+export function keysQuery(keys: readonly string[]): string | null {
+  const valid = [...new Set(keys.map((k) => k.toLowerCase()).filter((k) => RECORD_KEY.test(k)))];
+  return valid.length ? valid.map((k) => `$key = key(${k})`).join(" OR ") : null;
+}
+
 /** One live entity by key with every field, or null when it is gone. Same reader on both networks (`arkiv_getEntity`). */
 export async function getEntityRow(client: AnyArkivClient, key: Hex): Promise<Result<EntityRow | null, QueryError>> {
   let raw: unknown;
