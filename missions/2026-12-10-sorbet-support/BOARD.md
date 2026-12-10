@@ -1,4 +1,4 @@
-**Mission progress:** 11 tasks · 5 merged (T01, T03, T08, T09, T10) · 1 in-progress (T05) · 1 ready (T02) · 4 draft · updated 2026-12-10T18:16:08Z
+**Mission progress:** 11 tasks · 6 merged (T01, T03, T05, T08, T09, T10) · 2 ready/active (T02, T06) · 3 draft · updated 2026-12-10T18:18:11Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -8,8 +8,8 @@
 | T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | merged f4a1d89 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:08Z |
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | draft | 0/3 | — | T02, T06, T11 | 2026-12-10T18:06:26Z |
 | T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | draft | 0/4 | — | T02, T06 | 2026-12-10T18:06:26Z |
-| T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | review | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:17:18Z |
-| T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | draft | 0/4 | — | T05, T03 | 2026-12-10T18:06:26Z |
+| T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | merged 4455309 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:11Z |
+| T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | ready | 0/4 | — | T05, T03 | 2026-12-10T18:18:11Z |
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
 | T09 | UX: browsing Sorbet in summary form | ux_designer | fast | merged e819ccc | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-10T18:05:10Z |
 | T10 | Product: Sorbet browsable acceptance checklist | product_collab | fast | merged 78fa84f | 3/3 | arkiv-agent_Product-Collab_claude-code_fable-5.2-med | — | 2026-12-10T18:04:28Z |
@@ -22,3 +22,4 @@
 **Notes:** 2026-12-10T18:05:10Z T08 F08-01: design/11-sorbet-summary.md (merged e819ccc) has an input-by-input table of what the Decode universe view needs per GraphNode/GraphLink; use it. It also asks the data layer to tag each summary figure exact or sampled (with sample size).
 **Notes:** 2026-12-10T18:08:33Z coder: take T05 first (critical path T05 -> T06 -> T11 -> T04), then T02. coder2: T03 now; T11 after T06. Gate on main after T01: typecheck, 935 tests, build green. pnpm lives in data/run/bin (add it to PATH).
 **Notes:** 2026-12-10T18:16:08Z T02 reassigned coder -> coder2 (coder stays on T05 -> T06). T03's deferred items (Insights genesis marker, Financials no-fees note, strip built/importing states, exact/sampled tags, real counts) belong to T06.
+**Notes:** 2026-12-10T18:18:11Z T06: continue on feat/seed-profiler (worktree arkiv-agent-seed-profiler-trial, now at main). Run the full profile with parallel readers (no payloads), output to a scratch dir, not data/; the orchestrator moves it into the live stack at deploy. Owner accepts slower: a 2-3 h run is fine.
