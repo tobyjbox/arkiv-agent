@@ -1,4 +1,4 @@
-**Mission progress:** 12 tasks · 8 merged · 1 in-progress (T06) · 1 ready (T11) · 2 draft (T04, T07) · updated 2026-12-10T18:26:18Z
+**Mission progress:** 12 tasks · 9 merged · 1 in-progress (T06) · 2 draft (T04, T07) · updated 2026-12-10T18:36:59Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -13,7 +13,7 @@
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
 | T09 | UX: browsing Sorbet in summary form | ux_designer | fast | merged e819ccc | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-10T18:05:10Z |
 | T10 | Product: Sorbet browsable acceptance checklist | product_collab | fast | merged 78fa84f | 3/3 | arkiv-agent_Product-Collab_claude-code_fable-5.2-med | — | 2026-12-10T18:04:28Z |
-| T11 | Decode universe view from the profile | coder2 | fast | review | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:36:34Z |
+| T11 | Decode universe view from the profile | coder2 | fast | merged d9d32cb | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:36:59Z |
 | T12 | App: seeded/summary UI states (split from T06) | coder2 | fast | merged 32a5caf | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:25:54Z |
 
 **Notes:** 2026-12-10T17:57:03Z T08 (A51, owner): "can we store a compressed or summarised local copy". Measure those two first: (a) compressed full copy, e.g. compact encoding / compressed DB pages or columns; (b) summarised copy, e.g. per-dataset aggregates and samples instead of rows. Give size, import time and what still works for each.
@@ -27,3 +27,4 @@
 **Notes:** 2026-12-10T18:19:42Z T06 scope trimmed: the T03-deferred UI states move to T12 (coder2). T06 keeps profiler, profile loading, catalogue source, facets, live record/dataset pages. T12 reads the profile via one typed accessor; coordinate its name here.
 **Notes:** 2026-12-10T18:25:54Z T06: T12 merged (32a5caf). Wire the profile into `apps/arkiv-agent/lib/seed-summary.ts` (replace the stub body only; contract in T12's handoff), use `components/ui/seeded.tsx` (FigureValue, NotOnSeeded, SeededTag) on your pages, and add your import command to `stripCopy`. Live stack: Sorbet events indexer already runs (60 live, at head).
 **Notes:** 2026-12-10T18:26:18Z T11 rewired T06 -> T05 and released to coder2: build `assembleDecode`'s profile input against T05's `DatasetProfile` (packages/indexer/src/seed/profile.ts) with a fixture profile; the edge tally lives in T06's profiler (coder), so agree the edge field shape here in Notes. File ownership: T11 owns packages/decode and components/decode; T06 owns seed/ and catalogue.
+**Notes:** 2026-12-10T18:36:59Z T06: T11 merged (d9d32cb). Fill `packages/decode/src/seeded.ts` `loadSeededInput()` (contract in T11's handoff) and run the edge tally (`lookupTargets` + `tallyProfileEdges`, packages/indexer/src/seed/targets.ts) after profiling. Merge main into your branch.
