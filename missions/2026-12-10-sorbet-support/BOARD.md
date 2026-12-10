@@ -9,7 +9,7 @@
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | draft | 0/3 | — | T02, T06, T11 | 2026-12-10T18:06:26Z |
 | T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | in-progress | 1/4 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T02 (pass 2 after T06) | 2026-12-10T19:37:02Z |
 | T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | merged 4455309 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:11Z |
-| T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | in-progress | 2/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T05, T03 | 2026-12-10T18:27:29Z |
+| T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | review | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T05, T03 | 2026-12-10T23:39:30Z |
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
 | T09 | UX: browsing Sorbet in summary form | ux_designer | fast | merged e819ccc | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-10T18:05:10Z |
 | T10 | Product: Sorbet browsable acceptance checklist | product_collab | fast | merged 78fa84f | 3/3 | arkiv-agent_Product-Collab_claude-code_fable-5.2-med | — | 2026-12-10T18:04:28Z |
