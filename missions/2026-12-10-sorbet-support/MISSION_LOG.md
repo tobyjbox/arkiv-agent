@@ -18,3 +18,7 @@
 - T09 arkiv-agent_ux_designer_claude-code_opus-5.5-med NUDGE {"status":"bad-arguments","error":"unkno ->  
 - 2026-12-10T18:01:24Z DISPATCH T10 arkiv-agent_Product-Collab_claude-code_fable-5.2-med -> 2026-12-10T18:01:24Z. Preflight: grant=standing (~/.claude/CLAUDE.md, own row through review, push=own task branch only); recipient=arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread arkiv-agent); route=ak-nudge.sh --kind review|blocked; notify=nudge; read/status=ak-nudge.sh status; wakeup mode=event (watcher live); recovery=scan-on-turn + akrh.
 - T10 arkiv-agent_Product-Collab_claude-code_fable-5.2-med NUDGE {"status":"bad-arguments","error":"unkno ->  
+- 2026-12-10T18:01:36Z CORRECTION: the 18:0x NUDGE lines above failed (bad-arguments, shell word-split); worktrees created now; nudges resent below.
+- 2026-12-10T18:01:36Z NUDGE T01 -> arkiv-agent_coder2_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:01:36Z NUDGE T09 -> arkiv-agent_ux_designer_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:01:36Z NUDGE T10 -> arkiv-agent_Product-Collab_claude-code_fable-5.2-med {"status":"queued","watcher":"live","ide
