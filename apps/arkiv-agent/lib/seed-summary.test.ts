@@ -38,4 +38,9 @@ describe("seed summary accessor (T12, T06)", () => {
     });
     expect(seedSummary("sorbet")).toEqual({ state: "built", seeded: 15_712_156, asOfBlock: 1_882_500 });
   });
+
+  it("stays importing on a partial preview profile (T06, A54)", () => {
+    seedDirWith({ "seed-profile.json": { version: 1, network: "sorbet", block: "1882720", generatedAt: "", run: {}, partial: { done: 14_675_292, total: 15_712_156 }, datasets: [{ records: 14_675_292 }] } });
+    expect(seedSummary("sorbet")).toEqual({ state: "importing", done: 14_675_292, total: 15_712_156, asOfBlock: 1_882_720 });
+  });
 });

@@ -140,6 +140,19 @@ export async function runSeedProfile(client: AnyArkivClient, network: NetworkId,
   db.exec("VACUUM");
   db.close();
 
+  const file = await finishProfile(client, network, profilers, { block: state.block, seconds: state.seconds, pages: state.pages, partitions: state.partitions.length, readers }, { log });
+  writeFileSync(join(outDir, PROFILE_FILE), JSON.stringify(file));
+  return file;
+}
+
+export type FinishOptions = { log?: (line: object) => void; refTargets?: number; payloadKeys?: number };
+
+/**
+ * The profile file from finished (or, for a preview, partial) profilers: after the pass it reads what
+ * reference targets point at, payload sizes of a key sample (all tagged sampled) and the record-link edges.
+ */
+export async function finishProfile(client: AnyArkivClient, network: NetworkId, profilers: ReadonlyMap<string, ReturnType<typeof createProfiler>>,
+  run: SeedProfileFile["run"] & { block: string }, { log = () => {}, refTargets = 50, payloadKeys = 100 }: FinishOptions = {}): Promise<SeedProfileFile> {
   // After the pass: what reference targets point at, and payload sizes of a key sample (all tagged sampled).
   const kindOf = async (key: string) => {
     const res = await getEntityRow(client, key as Hex);
@@ -152,11 +165,11 @@ export async function runSeedProfile(client: AnyArkivClient, network: NetworkId,
       const resolvedRefs: Record<string, Record<string, number>> = {};
       for (const [attr, targets] of [...Object.entries(d.refs).map(([a, r]) => [a, r.targets] as const), ...Object.entries(d.refCandidates)]) {
         const tally: Record<string, number> = {};
-        for (const t of targets.slice(0, 50)) { const k = (await kindOf(t)) ?? "(none)"; tally[k] = (tally[k] ?? 0) + 1; }
+        for (const t of targets.slice(0, refTargets)) { const k = (await kindOf(t)) ?? "(none)"; tally[k] = (tally[k] ?? 0) + 1; }
         resolvedRefs[attr] = tally;
       }
       const sizes: number[] = [];
-      for (const key of d.sampleKeys.slice(0, 100)) {
+      for (const key of d.sampleKeys.slice(0, payloadKeys)) {
         const res = await getEntityRow(client, key as Hex);
         if (res.ok && res.value?.payload) sizes.push((res.value.payload.length - 2) / 2);
       }
@@ -164,12 +177,12 @@ export async function runSeedProfile(client: AnyArkivClient, network: NetworkId,
       datasets.push({ ...d, kind, resolvedRefs, payloadSample: sizes.length ? { median: sizes[Math.floor(sizes.length / 2)]!, mean: Math.round(sizes.reduce((a, b) => a + b, 0) / sizes.length), sample: sizes.length } : null });
     }
   }
-  const file: SeedProfileFile = { version: 1, network, block: state.block, generatedAt: new Date().toISOString(), run: { seconds: Math.round(state.seconds), pages: state.pages, partitions: state.partitions.length, readers }, datasets };
+  const { block, ...rest } = run;
+  const file: SeedProfileFile = { version: 1, network, block, generatedAt: new Date().toISOString(), run: { ...rest, seconds: Math.round(rest.seconds) }, datasets };
   try {
     file.edges = await tallySeedEdges(client, network, file);
   } catch (cause) {
     log({ event: "edges failed", error: String(cause).slice(0, 200) }); // no edges: Decode says links aren't traced
   }
-  writeFileSync(join(outDir, PROFILE_FILE), JSON.stringify(file));
   return file;
 }

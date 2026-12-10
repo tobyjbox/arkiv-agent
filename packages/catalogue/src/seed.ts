@@ -43,6 +43,8 @@ export type DatasetProfile = {
 export type SeedProfileFile = {
   version: 1; network: NetworkId; block: string; generatedAt: string;
   run: { seconds: number; pages: number; partitions: number; readers: number };
+  /** Set on a preview snapshot of a run still going: records read so far of the live total (every figure is partial). */
+  partial?: { done: number; total: number | null };
   datasets: (DatasetProfile & {
     kind: string;
     /** Kind each sampled reference target resolves to (`(none)`: no such record): `{ attr: { kind: n } }`. */

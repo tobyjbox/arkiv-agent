@@ -19,6 +19,7 @@ export type SeedSummary =
 
 export function seedSummary(network: NetworkId): SeedSummary | null {
   const profile = loadSeedProfile(network);
+  if (profile?.partial) return { state: "importing", done: profile.partial.done, total: Math.max(profile.partial.total ?? 0, profile.partial.done), asOfBlock: Number(profile.block) };
   if (profile) return { state: "built", seeded: profile.datasets.reduce((n, d) => n + d.records, 0), asOfBlock: Number(profile.block) };
   const run = runProgress(network);
   return run ? { state: "importing", done: run.done, total: Math.max(run.total ?? 0, run.done), asOfBlock: Number(run.block) } : null;
