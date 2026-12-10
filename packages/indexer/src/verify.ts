@@ -20,7 +20,10 @@ const chainCount = Number(counted.value);
 const indexLive = countAliveAt(indexed, db);
 const diff = indexLive - chainCount;
 console.log(`chain arkiv_getEntityCount ${chainCount} at head ${head}; index live ${indexLive} at block ${indexed} (${head - indexed} behind)`);
-console.log(`difference ${diff} (${((Math.abs(diff) / chainCount) * 100).toFixed(3)}%); expected within the ~${(head - indexed) * 3n} writes/expiries of the lag`);
+if (NETWORKS[network].genesisSeeded) {
+  // The node's count includes the records seeded at genesis: no events, so never in this index (docs/sorbet-spike.md).
+  console.log(`difference ${diff}: ${NETWORKS[network].name}'s count includes its genesis-seeded records, which have no events and aren't in an events index; compare written records with the explorer instead`);
+} else console.log(`difference ${diff} (${((Math.abs(diff) / chainCount) * 100).toFixed(3)}%); expected within the ~${(head - indexed) * 3n} writes/expiries of the lag`);
 if (head - indexed > 30n) console.log("the index is behind: run `pnpm index` (or keep `pnpm index --watch` running) and verify again");
 
 const sample = Number(process.argv[process.argv.indexOf("--attrs") + 1] ?? 0);

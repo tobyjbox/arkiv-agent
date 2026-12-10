@@ -8,6 +8,7 @@
     "start": "tsx --env-file-if-exists=../../.env src/cli.ts",
     "fixtures:record": "tsx --env-file-if-exists=../../.env src/fixtures/record.ts",
     "fixtures:record-rabdi": "tsx src/fixtures/record-rabdi.ts",
+    "fixtures:record-sorbet": "tsx --env-file-if-exists=../../.env src/fixtures/record.ts --network sorbet --blocks 400",
     "verify": "tsx --env-file-if-exists=../../.env src/verify.ts",
     "fees": "tsx --env-file-if-exists=../../.env src/fees.ts",
     "aggregates": "tsx --env-file-if-exists=../../.env src/aggregates-cli.ts"

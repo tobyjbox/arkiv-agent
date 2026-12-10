@@ -19,7 +19,7 @@ export function tempDb() {
   return { db, path };
 }
 
-export const fixture = (name: "tiramisu" | "rabdi" = "tiramisu") => parse(readFileSync(join(import.meta.dirname, `fixtures/${name}-window.json`), "utf8"));
+export const fixture = (name: "tiramisu" | "rabdi" | "sorbet" = "tiramisu") => parse(readFileSync(join(import.meta.dirname, `fixtures/${name}-window.json`), "utf8"));
 
 type Cell = { name: string; typeId: number; value: Hex };
 export const name32 = (name: string) => toHex(name, { size: 32 });
