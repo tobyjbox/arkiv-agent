@@ -109,3 +109,18 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-10 · **Network:** Rabdi · **Area:** node, docs · **Kind:** Suggestion · **Found in:** 2026-12-10-rabdi-receipt-skip T01
 - **What happened:** with no history `eth_getLogs` (F01) and no bulk receipts (F19), a replay reads one receipt per transaction. Rabdi's block `logsBloom` turns out to be correct (no false negatives on 20,000 blocks checked against every receipt; 0 of 1,042 sampled transactions in a bloom-ruled-out block carried a registry log), so a walker can skip receipts for blocks whose bloom lacks the registry address or the entity event signatures. The saving depends on traffic: blocks 300,000–309,999 (nearly every transaction writes entities) save 0.4% of calls; 600,000–609,999 save 30% of calls and walk 42% faster. Every block also carries a housekeeping `execute([])` to the registry that emits no logs, which a walker has to recognise by its calldata.
 - **What would help:** document that `logsBloom` is maintained and safe to filter on, and document the housekeeping transaction; better still, flag in the block (or a cheap per-block call) whether it holds any entity event.
+
+### F21 — No way to ask a node which API generation or capabilities it has; Sorbet is unannounced
+- **Date:** 2026-12-10 · **Network:** all · **Area:** node, docs · **Kind:** Gap · **Found in:** 2026-12-10-sorbet-spike T01
+- **What happened:** a third testnet, Sorbet (chain id 7706815), was found through an app's bundle, not docs. Its API is Tiramisu's (same `reth/v2.5.0-189c0df` build: cursor paging, `atBlock`, payload fields, limit 200), unlike Rabdi's (`reth/v2.7.0`). The only runtime signal is `web3_clientVersion`; `arkiv_version`, `arkiv_getVersion`, `arkiv_nodeInfo`, `rpc_modules` and `admin_nodeInfo` don't exist. SDK 0.8.1 reads Sorbet, 1.0.1 doesn't (`offset`, `count`, `ORDER BY` rejected), and neither ships a `sorbet` chain.
+- **What would help:** a published list of networks with their API generation and supported SDK line, and an `arkiv_capabilities` (or similar) method so clients can check what a node serves.
+
+### F22 — Sorbet `atBlock` queries over recent rows time out with a bare gateway 504
+- **Date:** 2026-12-10 · **Network:** Sorbet · **Area:** node · **Kind:** Friction · **Found in:** 2026-12-10-sorbet-spike T01
+- **What happened:** `$createdAt > u64(0)` (about 60 rows) answers at the head in ~1.2 s, but at 500, 1,000, 2,000 or 200,000 blocks back it ends in `HTTP 504` (`error code: 504`) with no JSON-RPC error. `$expiresAt < u64(<max>)` at the head does the same. Queries over the genesis-seeded set answer at any block (200k back: 0.76 s).
+- **What would help:** a JSON-RPC error with a reason (timeout, unsupported plan) instead of a gateway 504, and documented limits for past-state queries.
+
+### F23 — Sorbet's 15.7M genesis-seeded entities have no events and no bulk read
+- **Date:** 2026-12-10 · **Network:** Sorbet · **Area:** node, docs · **Kind:** Gap · **Found in:** 2026-12-10-sorbet-spike T01
+- **What happened:** all but ~60 of 15,712,156 entities have `createdAt = 0`: block 0 has no transactions and blocks 0–5,999 no logs, so an event indexer never sees them. The only way to read them is `arkiv_query` pages of 200 at ~0.75 s each (78,561 pages, ~16 h sequential, ~82 GB with payloads). `$key` can't be range-compared (`key values have no ordering`), there is one owner and no `offset`, so splitting the read needs knowledge of the dataset's own attributes.
+- **What would help:** document the genesis seed (what it is, whether it changes), and offer a bulk export or snapshot, or an orderable `$key` / `offset` paging for parallel reads.
