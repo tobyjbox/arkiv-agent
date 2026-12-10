@@ -5,7 +5,7 @@ import { ago, formatCount } from "../../lib/format";
 import { RollingNumber } from "../ui/rolling-number";
 import type { SyncState as State } from "../../lib/sync-state";
 import { catchUpText, describeChanges } from "../../lib/change-summary";
-import { historySyncText } from "../../lib/history-copy";
+import { historyPercent, historySyncText, showsHistoryBar } from "../../lib/history-copy";
 import { cliCommand } from "../../lib/network";
 import { useNetwork } from "../shell/network-context";
 import { useLive, useSecondsSince, useSyncState } from "./live-provider";
@@ -21,6 +21,7 @@ export function SyncIndicator() {
   const isLoading = history.state === "loading" && state !== "offline";
   const { percent, pace } = useHistoryPace(history.state === "loading", history.percent ?? 0);
   const historyText = historySyncText({ ...history, percent }, pace);
+  const barPercent = showsHistoryBar({ ...history, percent }) ? historyPercent({ ...history, percent }) : null;
   // The server can't know the age when the page is read, so it doesn't claim one ("Synced 0 s ago").
   const [isMounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -46,11 +47,17 @@ export function SyncIndicator() {
       ) : isLoading ? (
         // Above "behind" in priority (design/08 §2): static warn dot, real cursor percentage. Pace (A17) only
         // once measured, and only where the top bar has room (xl); the finish time stays in the tooltip.
-        <span className="text-warn">
+        // The bar sits under the label out of flow (no header shift) and is hidden from AT: the label already says the percent.
+        <span className="relative inline-block text-warn">
           <span aria-hidden className="sm:hidden">{historyText.short}</span>
           <span aria-hidden className="hidden sm:inline xl:hidden">{historyText.long}</span>
           <span aria-hidden className="hidden xl:inline">{historyText.pace}</span>
           <span className="sr-only">{historyText.full}</span>
+          {barPercent !== null && (
+            <span aria-hidden data-testid="history-bar" className="absolute inset-x-0 -bottom-1 h-0.5 overflow-hidden rounded-full bg-border-default">
+              <span className="block h-full rounded-full bg-warn transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${barPercent}%` }} />
+            </span>
+          )}
         </span>
       ) : state === "behind" ? (
         <span className="text-warn">Index {formatCount(Number(live.lagBlocks))} blocks behind</span>
