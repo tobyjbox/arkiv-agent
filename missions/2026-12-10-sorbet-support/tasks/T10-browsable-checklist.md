@@ -15,10 +15,21 @@
 - [x] Write `docs/sorbet-acceptance.md`: a checklist QA (T04) can run against the local stack
 
 ## Acceptance criteria
-- [ ] Docs only; no code
-- [ ] No session IDs, emails or home paths in files or commits; use <session>
+- [x] Docs only; no code
+- [x] No session IDs, emails or home paths in files or commits; use <session>
 
 ## Progress log
 - 2026-12-10T18:03:29Z claimed by arkiv-agent_Product-Collab_claude-code_fable-5.2-med; all three milestones reached in one pass: `docs/sorbet-acceptance.md` written from README.md, docs/demo.md, docs/sorbet-spike.md, the app routes and board notes A51 to A53.
+- 2026-12-10T18:03:44Z notification intent: T10 review, candidate c5ecb30; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med (verified with ak-orch.sh thread); route ak-nudge.sh send --kind review (board: notify=nudge); state: not yet sent.
 
 ## Handoff
+- **Outcome:** review (ready for review; not accepted or merged).
+- **What changed:** new `docs/sorbet-acceptance.md` (Draft). 63 checks in nine groups (network switching, sync, catalogue, dataset page, Ask, Decode, Insights, Financials, regressions), each `Must` or `Should`; a table of what may differ on Sorbet with proposed UI wording; six fail conditions; open questions.
+- **Branch:** docs/sorbet-acceptance, candidate c5ecb30152fb12d478de66ee3d4107bbad10badb. Docs only; no code, no dependencies.
+- **How to verify:** read the doc against README.md "What it is" and "Networks", docs/demo.md and docs/sorbet-spike.md; every Sorbet fact in section 2 is from the spike. `git diff main --stat` shows only the doc, this task file and the T10 board row.
+- **Not run:** the checklist has not been run against a stack; there is no Sorbet build yet. No tests apply to a docs change.
+- **Deviations and limits:**
+  - Written before T08 (summary copy design) and T09 (UX copy) finished, so the checks state outcomes, not mechanisms. C2, D2, U4 and U7 may need a pass after T08 lands.
+  - Thresholds C7 (5 s) and U10 (10 s) are proposals with no measurement behind them, marked [Speculation] and `Should`.
+  - Open for the owner or orchestrator: whether Sorbet gets its own fee model (M3); whether Sorbet's explorer can run a dataset query (D8).
+- **Next action owner:** orchestrator (review); then QA (T04) runs it once Sorbet is deployed locally.
