@@ -27,3 +27,4 @@
 - 2026-12-10T18:04:28Z HANDOFF T10@c5ecb30 adjudicated: accepted; integrated 78fa84f; row -> merged 66b124f
 - 2026-12-10T18:04:28Z HANDOFF T10@c5ecb30 dispatched: none eligible (T04 QA uses it once T02, T03 land)
 - 2026-12-10T18:04:28Z HANDOFF T08@c96da1d adjudicated: findings F08-01 (Decode universe view not covered); row -> in-progress 66b124f; worker resumed
+- 2026-12-10T18:04:28Z NUDGE T08 -> arkiv-agent_coder_claude-code_opus-5.5-med (finding F08-01) {"status":"no-watcher","watcher":"none",
