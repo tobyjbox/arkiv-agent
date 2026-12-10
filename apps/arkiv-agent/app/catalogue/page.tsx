@@ -4,6 +4,7 @@ import { cataloguePage, getCatalogueData } from "../../lib/catalogue";
 import { isIndexReady, pageNetwork, onPageIndex } from "../../lib/db";
 import { cliCommand, NETWORKS } from "../../lib/network";
 import { titled } from "../../lib/metadata";
+import { SeededStrip } from "../../components/shell/seeded-strip";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = () => titled("Data catalogue");
@@ -26,6 +27,7 @@ async function renderCataloguePage({ searchParams }: { searchParams: Promise<Rec
         <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">Data catalogue</h1>
         <p className="mt-1 text-text-secondary">What&apos;s stored on Arkiv, who writes it, and how fresh it is.</p>
       </header>
+      <SeededStrip />
       {isMissing && <p role="status" className="rounded-md px-4 py-2 caption tint-info">That dataset isn&apos;t on {name}. Showing the {name} catalogue.</p>}
       {data.summary.indexedBlock === 0 ? (
         <div className="rounded-md bg-surface p-8">

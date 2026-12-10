@@ -20,6 +20,7 @@ import { titled } from "../../lib/metadata";
 import { NetAnchor } from "../../components/shell/network-context";
 import { InferredLinkCell } from "../../components/ui/project-name";
 import { inferredOnly, labelsFromKeys } from "../../lib/project-name";
+import { SeededStrip } from "../../components/shell/seeded-strip";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = () => titled("Insights");
@@ -80,6 +81,7 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
         </div>
         <PulseControls period={period} includeLoad={includeLoad} loadWallets={p.loadWallets} />
       </header>
+      <SeededStrip />
       <HistoryBanner />
 
       <p className="caption text-text-tertiary">No weekly summary yet.{process.env.ANTHROPIC_API_KEY ? "" : " (A weekly AI summary needs ANTHROPIC_API_KEY.)"}</p>

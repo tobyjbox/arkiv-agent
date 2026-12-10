@@ -38,3 +38,23 @@ describe("datasetSnippet", () => {
     expect(s.typescript).toMatch(/^\/\/ One query can't read this dataset back yet: 2 other/);
   });
 });
+
+describe("datasetSnippet on a network the SDK has no chain for (Sorbet, F21)", () => {
+  const project = { label: "tideland", method: "label" as const, labelAttr: "app", isPrefix: false, confidence: 0.92, conflictWallets: null };
+  const sorbet = { name: "Sorbet", chainId: 7_706_815, rpcUrl: "https://rpc.sorbet.db-chain.testnet.arkiv.network", nativeSymbol: "GLM" };
+
+  it("defines the chain from the registry instead of importing Tiramisu's", () => {
+    const s = datasetSnippet({ ...base, project }, sorbet);
+    expect(s.typescript).not.toContain("tiramisu");
+    expect(s.typescript).toContain('import { defineChain, http } from "viem";');
+    expect(s.typescript).toContain("id: 7706815,");
+    expect(s.typescript).toContain('http: ["https://rpc.sorbet.db-chain.testnet.arkiv.network"]');
+    expect(s.typescript).toContain("createPublicClient({ chain: sorbet, transport: http() })");
+    expect(s.query).toBe(datasetSnippet({ ...base, project }).query);
+  });
+
+  it("leaves Tiramisu's snippet exactly as it was without a chain", () => {
+    const s = datasetSnippet({ ...base, project });
+    expect(s.typescript).toContain('import { tiramisu } from "@arkiv-network/sdk/chains";\nimport { eq } from "@arkiv-network/sdk/query";\nimport { http } from "viem";\n\nconst client = createPublicClient({ chain: tiramisu, transport: http() });');
+  });
+});

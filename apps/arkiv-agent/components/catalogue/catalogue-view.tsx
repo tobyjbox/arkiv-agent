@@ -14,6 +14,7 @@ import { StatTiles } from "./stat-tiles";
 import { useLiveRows } from "./use-live-rows";
 import { NetAnchor, useNetHref, useNetwork } from "../shell/network-context";
 import { historyPercent } from "../../lib/history-copy";
+import { isSummary, SEEDED_EMPTY_CATALOGUE } from "../../lib/summary-copy";
 import { plainName, projectName } from "../../lib/project-name";
 import { ProjectNameText } from "../ui/project-name";
 
@@ -165,12 +166,17 @@ function NoResults({ view, onClear, isEmpty }: { view: View; onClear: () => void
   );
 }
 
-/** Never "nothing on Arkiv" while history loads: say how much is loaded (design/08 §2). */
+/**
+ * Never "nothing on Arkiv" while history loads: say how much is loaded (design/08 §2). On a summary
+ * network the seeded records aren't in the index at all, so say that instead (design/11 §5).
+ */
 function EmptyCatalogue() {
-  const { history } = useNetwork();
+  const { id, history } = useNetwork();
   return (
     <div className="p-10 text-center text-text-secondary">
-      {history.state === "loading" ? `No datasets found yet · history ${historyPercent(history)}% loaded` : "No datasets decoded yet. The indexer is still reading Arkiv; this list fills in as it goes."}
+      {history.state === "loading" ? `No datasets found yet · history ${historyPercent(history)}% loaded`
+        : isSummary(id) ? SEEDED_EMPTY_CATALOGUE
+        : "No datasets decoded yet. The indexer is still reading Arkiv; this list fills in as it goes."}
     </div>
   );
 }

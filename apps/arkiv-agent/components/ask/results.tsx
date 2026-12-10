@@ -2,7 +2,10 @@
 
 import { ExternalLink, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { BLOCK_SECONDS, ago, duration, formatCount, middle } from "../../lib/format";
+import { formatCount, middle } from "../../lib/format";
+import { createdText, expiresText } from "../../lib/record-times";
+import { gatewayTimeoutHint, isSummary, stillSearching } from "../../lib/summary-copy";
+import { useNetwork } from "../shell/network-context";
 import { CopyButton } from "../ui/copy-button";
 import { RollingNumber } from "../ui/rolling-number";
 import { type AskQuery, type AskRow, chipText, type Failure, type Interpreted, leafPaths } from "./plan";
@@ -39,8 +42,8 @@ export function Results({ result, run, onLoadMore, onRetry, onRemove }: {
   const all = columnsFor(result, run.rows);
   const columns = isWide ? all : all.slice(0, SHOWN_COLUMNS);
   const head = run.block ? Number(run.block) : null;
-  const created = (r: AskRow) => (head && r.createdAtBlock ? ago(Math.max(0, (head - Number(r.createdAtBlock)) * BLOCK_SECONDS)) : "—");
-  const expires = (r: AskRow) => (head && r.expiresAtBlock ? `in ${duration(Math.max(0, Number(r.expiresAtBlock) - head)).replace("~", "")}` : "—");
+  const created = (r: AskRow) => createdText(r.createdAtBlock, head);
+  const expires = (r: AskRow) => expiresText(r.expiresAtBlock, head);
   const names = ["results", "query", "ts"] as const;
   const onTabKey = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -139,6 +142,7 @@ function Code({ text, label }: { text: string; label: string }) {
 }
 
 function QueryingRows({ columns }: { columns: number }) {
+  const { id, name } = useNetwork();
   const [seconds, setSeconds] = useState(0);
   useEffect(() => { const t = setInterval(() => setSeconds((s) => s + 1), 1_000); return () => clearInterval(t); }, []);
   return (
@@ -149,7 +153,10 @@ function QueryingRows({ columns }: { columns: number }) {
         </div>
       ))}
       <p className="px-4 py-2 caption text-text-secondary">
-        Running live on Arkiv… {seconds} s{seconds >= 8 && <span className="text-text-tertiary"> · Arkiv reads can be slow. Still working.</span>}
+        Running live on Arkiv… {seconds} s
+        {/* A summary network's node searches every seeded record: say so early (design/11 Ask). */}
+        {isSummary(id) ? seconds >= 3 && <span className="text-text-tertiary"> · {stillSearching(name)}</span>
+          : seconds >= 8 && <span className="text-text-tertiary"> · Arkiv reads can be slow. Still working.</span>}
       </p>
     </div>
   );
@@ -192,7 +199,29 @@ function useCountdown(seconds: number | undefined): number {
   return left;
 }
 
+/** The node's gateway gave up (HTTP 504, F22): a query to narrow, not a node that's down (design/11 Ask). */
+function GatewayTimeout({ onRetry }: { onRetry: () => void }) {
+  const { id, name } = useNetwork();
+  const editQuestion = () => (document.getElementById("ask-follow-up") ?? document.getElementById("ask-input"))?.focus();
+  return (
+    <div className="m-4 space-y-2 rounded-md px-4 py-3 tint-warn" data-testid="run-failure" role="alert">
+      <p><span className="font-medium">{name}&apos;s node timed out on this query.</span> {gatewayTimeoutHint(id)}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={editQuestion} className="rounded-sm border border-warn/40 px-2.5 py-1 hover:bg-warn/10">Edit question</button>
+        <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-sm border border-warn/40 px-2.5 py-1 hover:bg-warn/10">
+          <RotateCw size={13} aria-hidden /> Retry
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function RunFailure({ failure, onRetry }: { failure: Failure; onRetry: () => void }) {
+  if (failure.kind === "gateway-timeout") return <GatewayTimeout onRetry={onRetry} />;
+  return <RunError failure={failure} onRetry={onRetry} />;
+}
+
+function RunError({ failure, onRetry }: { failure: Failure; onRetry: () => void }) {
   const isWait = failure.kind === "rate-limited";
   const left = useCountdown(isWait ? failure.retryAfterS ?? 20 : undefined);
   if (failure.kind === "invalid") return <p className="px-4 py-5 text-danger">This query can't run: {failure.message}</p>;

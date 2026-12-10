@@ -12,6 +12,7 @@ const FOCUS_KEY = "arkiv-agent:focus-network-chip";
 /** The network chip and menu beside the wordmark (design/08 §1). */
 export function NetworkPicker() {
   const { id, name, networks } = useNetwork();
+  const isSummary = networks.find((n) => n.id === id)?.isSummary ?? false;
   const [isOpen, setOpen] = useState(false);
   const [box, setBox] = useState({ width: 320, left: 0 });
   const chip = useRef<HTMLButtonElement>(null);
@@ -69,7 +70,7 @@ export function NetworkPicker() {
         type="button"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        aria-label={`Network: ${name} testnet. Change network`}
+        aria-label={`Network: ${name} testnet${isSummary ? ", summary data" : ""}. Change network`}
         onClick={() => (isOpen ? close() : open())}
         onKeyDown={onChipKey}
         data-testid="network-chip"
@@ -77,6 +78,8 @@ export function NetworkPicker() {
       >
         <span className="font-medium">{name}</span>
         <span className="hidden text-text-secondary sm:inline">testnet</span>
+        {/* The only network whose pages aren't full data, said on every page (design/11 §1); drops at 375 px like "testnet". */}
+        {isSummary && <span className="hidden rounded-sm bg-surface px-1.5 caption text-text-secondary sm:inline">summary</span>}
         <ChevronDown size={14} className="text-text-secondary" aria-hidden />
       </button>
       {isOpen && (
@@ -103,7 +106,7 @@ export function NetworkPicker() {
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
                   <span className="font-medium text-text-primary">{n.name}</span>
-                  <span className="caption text-text-tertiary">testnet{n.isDefault ? " · default" : ""}</span>
+                  <span className="caption text-text-tertiary">testnet{n.isDefault ? " · default" : ""}{n.isSummary ? " · summary" : ""}</span>
                 </span>
                 <span className="block caption text-text-secondary">{n.status}</span>
               </span>

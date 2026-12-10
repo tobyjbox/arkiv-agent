@@ -20,8 +20,11 @@ export type AskPage = { rows: AskRow[]; block: string; cursor: string | null; ms
 /**
  * `retryAfterS`: a rate limit's wait, from the node's Retry-After or a default; Retry stays locked
  * until it ends (design/08 check 20). `unreachable`: no answer from the node at all (check 21).
+ * `gateway-timeout`: the node's gateway gave up on the query (HTTP 504, F22): narrow it, don't wait.
  */
-export type RunError = { kind: "timeout" | "rate-limited" | "unreachable" | "rpc"; message: string; retryAfterS?: number };
+export type RunError = { kind: "timeout" | "gateway-timeout" | "rate-limited" | "unreachable" | "rpc"; message: string; retryAfterS?: number };
+
+const GATEWAY_TIMEOUT = "The node's gateway timed out on this query.";
 
 /** Seconds to wait from a Retry-After header (seconds or an HTTP date), or null if it has none. */
 export function retryAfterSeconds(header: string | null, now = Date.now()): number | null {
@@ -76,10 +79,13 @@ export async function runAsk(
   const controller = new AbortController();
   // A 429 is an answer, not silence: stop at once and say so, instead of retrying into the timeout.
   let isRateLimited = false;
+  // A 504 is the gateway giving up on a broad or historical query (F22): stop, don't retry into it.
+  let isGatewayTimeout = false;
   const client = connect(controller.signal, (response) => {
-    if (response.status !== 429) return;
-    isRateLimited = true;
-    controller.abort(new Error("Arkiv rate limit"));
+    if (response.status === 429) isRateLimited = true;
+    else if (response.status === 504) isGatewayTimeout = true;
+    else return;
+    controller.abort(new Error(isRateLimited ? "Arkiv rate limit" : "Gateway timeout"));
   });
   let timer: NodeJS.Timeout | undefined;
   const timeout = new Promise<"timeout">((resolve) => {
@@ -107,6 +113,7 @@ export async function runAsk(
     });
   } catch (cause) {
     if (isRateLimited) return err({ kind: "rate-limited", message: RATE_LIMITED });
+    if (isGatewayTimeout) return err({ kind: "gateway-timeout", message: GATEWAY_TIMEOUT });
     return err({ kind: "rpc", message: cause instanceof Error ? cause.message.split("\n")[0]! : String(cause) });
   } finally {
     clearTimeout(timer);

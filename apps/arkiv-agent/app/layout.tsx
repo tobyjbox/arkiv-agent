@@ -17,6 +17,7 @@ import { pickerStatus } from "../lib/picker-status";
 import { titled } from "../lib/metadata";
 import { DEFAULT_NETWORK, NETWORK_IDS, NETWORKS, type NetworkId, PATH_HEADER } from "../lib/network";
 import { blockExplorer, dataExplorerActivity } from "../lib/network-links";
+import { isSummary, networkList, summaryPickerStatus } from "../lib/summary-copy";
 import { parseTheme, THEME_COOKIE } from "../lib/theme";
 import "./globals.css";
 
@@ -36,13 +37,14 @@ export const dynamic = "force-dynamic";
 /** The picker's status line for a network, from that network's own index (design/08 §1, menu). */
 function statusLine(id: NetworkId): string {
   const history = historyStatus(id);
-  return pickerStatus(history, history.state === "not-built" ? null : readCursor(readDb(id)));
+  const line = pickerStatus(history, history.state === "not-built" ? null : readCursor(readDb(id)));
+  return isSummary(id) ? summaryPickerStatus(line) : line;
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const choice = await requestNetwork();
   const id = choice.kind === "known" ? choice.id : DEFAULT_NETWORK;
-  const networks: NetworkInfo[] = NETWORK_IDS.map((n) => ({ id: n, name: NETWORKS[n].name, isDefault: n === DEFAULT_NETWORK, status: statusLine(n) }));
+  const networks: NetworkInfo[] = NETWORK_IDS.map((n) => ({ id: n, name: NETWORKS[n].name, isDefault: n === DEFAULT_NETWORK, isSummary: isSummary(n), status: statusLine(n) }));
   const path = (await headers()).get(PATH_HEADER) ?? "/catalogue";
   // Without an index, say how to build one, in the content area: reading it would create an empty
   // file (T21 M2), and the top bar stays so the user can switch to a network that is built.
@@ -66,7 +68,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <NetworkAnnouncer />
           </NetworkProvider>
           <footer className="mx-auto max-w-[1280px] px-4 py-10 caption text-text-tertiary sm:px-6">
-            ArkivAgent reads Arkiv&apos;s public testnets, Rabdi and Tiramisu. Now showing {name}. Read-only. Not affiliated with Golem.{" "}
+            ArkivAgent reads Arkiv&apos;s public testnets, {networkList()}. Now showing {name}. Read-only. Not affiliated with Golem.{" "}
             {dataExplorer && (
               <>
                 <a href={dataExplorer} target="_blank" rel="noreferrer" aria-label={`Data explorer (${name})`} className="underline-offset-2 hover:underline">Data explorer</a>

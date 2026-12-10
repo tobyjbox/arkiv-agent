@@ -13,6 +13,7 @@ import { cliCommand, NETWORKS } from "../../lib/network";
 import { HistoryBanner } from "../../components/shell/history-banner";
 import { ResultsPending } from "../../components/ui/results-pending";
 import { titled } from "../../lib/metadata";
+import { SeededStrip } from "../../components/shell/seeded-strip";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,7 @@ async function renderCostPage({ searchParams }: { searchParams: Promise<Record<s
         <p className="caption text-text-tertiary">{price ? `USD amounts use the mainnet GLM price, $${price.usd.toPrecision(4)} (${price.source}, ${price.at.slice(11, 16)} UTC); ${name} testnet GLM itself has no value.` : PRICE_NOTE[priceStatus as Exclude<typeof priceStatus, "ok">]}</p>
         {priceStatus === "loading" && <RefreshForPrice />}
       </header>
+      <SeededStrip />
       <HistoryBanner />
 
       {model ? <Calculator model={model} fittedAt={fittedAt} initial={initial} price={price} hasLifetimeFinding={hasLifetimeFinding} />
