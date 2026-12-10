@@ -78,3 +78,4 @@
 - 2026-12-10T19:05:20Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id <session>
 - 2026-12-10T19:05:20Z NUDGE T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (ready, unclaimed 28m; re-nudge) {"status":"queued","watcher":"live","identity":"arkiv-agent_
 - 2026-12-10T22:38:07Z INBOX A54 accepted (preview of partial Sorbet profile on :3102 via T06; no merge)
+- 2026-12-10T22:38:07Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board: A54 preview) {"status":"queued","watcher":"live","identity":"arkiv-agent_
