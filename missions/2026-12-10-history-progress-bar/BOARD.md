@@ -4,4 +4,4 @@
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
 | T01 | Sync indicator: progress bar under "History loading", hidden at 100% | coder2 | fast | merged b8c040e | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T12:01:59Z |
-| T02 | QA: progress bar on the live local build | qa | fast | claimed | 0/3 | arkiv-agent_QA_claude-code_opus-5.5-low | T01 | 2026-12-10T13:30:09Z |
+| T02 | QA: progress bar on the live local build | qa | fast | review | 2/3 | arkiv-agent_QA_claude-code_opus-5.5-low | T01 | 2026-12-10T13:31:35Z |
