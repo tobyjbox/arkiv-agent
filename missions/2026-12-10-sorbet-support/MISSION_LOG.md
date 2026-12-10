@@ -32,3 +32,5 @@
 - 2026-12-10T18:05:10Z HANDOFF T09@8d88469 adjudicated: accepted; integrated e819ccc (board conflict resolved to main rows); row -> merged 2e5a0ac
 - 2026-12-10T18:05:10Z HANDOFF T09@8d88469 dispatched: none eligible (feeds T03 and T08 F08-01; board note)
 - 2026-12-10T18:05:10Z NUDGE T08 -> arkiv-agent_coder_claude-code_opus-5.5-med (board note: design/11 for F08-01) {"status":"no-watcher","watcher":"none",
+- 2026-12-10T18:05:58Z HANDOFF T08@c96da1d superseded: row now review at T08@264ad3b
+- 2026-12-10T18:05:58Z HANDOFF T08@264ad3b detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med; handoff spike/sorbet-size@264ad3b; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
