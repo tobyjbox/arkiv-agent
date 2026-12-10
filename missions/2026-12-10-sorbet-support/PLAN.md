@@ -39,3 +39,4 @@ Approval: owner in chat, 2026-12-10T18:00:37Z (A52, A53: "Make it happen"); unco
 - 2026-12-10T18:00:12Z Owner (A52): if summary-level + on-chain payloads fits <= 5 GB with all core features. PLAN implementation rows are rewritten from T08 and released without a further gate; otherwise back to Toby.
 - 2026-12-10T18:00:37Z A53 (Toby): unconditional; Sorbet browsable locally, summary/slow OK; ~5 GB target not gate.
 - 2026-12-10T18:01:24Z Owner (chat): "fan out as needed, make use of the full squad"; "Tell me when its done and deployed locally". T01 reassigned to coder2 and released with T09 (ux_designer) and T10 (product_collab).
+- 2026-12-10T18:06:26Z T08 design adopted (D + E, Decode from profile, <= 1.5 GB). Rows rewritten: T05 trial (dep T01, no owner gate), T06 profiler + views, T11 Decode from profile (new), T04 QA and T07 security deps updated. Task files written for all.
