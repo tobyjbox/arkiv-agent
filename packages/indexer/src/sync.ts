@@ -1,3 +1,4 @@
+import { isUnprobedClient } from "@arkiv-agent/core";
 import { FEED_WINDOW_BLOCKS, type IndexStore as Store, type SyncRow } from "@arkiv-agent/db";
 import type { Hex } from "viem";
 import type { ChainReader, ChainSpan } from "./reader.ts";
@@ -14,12 +15,16 @@ type SyncOptions = { onProgress?: Progress; rememberInputs?: (inputs: ReadonlyMa
 
 /**
  * Refuses an index built on another chain: a testnet reset keeps the chain id, not block 0. Also
- * refuses an endpoint that is not the network's chain (an RPC override pointing elsewhere).
+ * refuses an endpoint that is not the network's chain (an RPC override pointing elsewhere). Warns,
+ * without refusing, when the node build isn't the one the network's capability flags were probed on.
  */
-export async function openChain(reader: ChainReader, store: Store): Promise<SyncRow> {
-  const { chainId, genesisHash } = await reader.identity();
+export async function openChain(reader: ChainReader, store: Store, warn: (message: string) => void = console.warn): Promise<SyncRow> {
+  const { chainId, genesisHash, clientVersion } = await reader.identity();
   const { name, chainId: expected, env } = reader.network;
   if (chainId !== expected) throw new Error(`The ${name} endpoint serves chain ${chainId}, not ${name} (${expected}). Check ${env.rpcUrl}.`);
+  if (clientVersion && isUnprobedClient(reader.network, clientVersion)) {
+    warn(`${name} runs ${clientVersion.slice(0, 60)}; ArkivAgent's ${name} settings were checked on ${reader.network.probedClient}. If reads fail, the node's API may have changed.`);
+  }
   const state = store.readState();
   if (state && (state.chainId !== chainId || state.genesisHash !== genesisHash)) {
     throw new Error(`The ${name} index belongs to another chain (block 0 ${state.genesisHash}, now ${genesisHash}). Delete it to rebuild.`);

@@ -1,5 +1,5 @@
 import type { Dataset } from "@arkiv-agent/catalogue";
-import { type AnyArkivClient, type ArkivClient, createArkivClient } from "@arkiv-agent/core";
+import { type AnyArkivClient, type ArkivClient, createArkivClient, createSdk08Client } from "@arkiv-agent/core";
 import type { NetworkId } from "./network";
 import { dataExplorerQuery } from "./network-links";
 import { plainName, projectName } from "./project-name";
@@ -23,11 +23,11 @@ export function brief(d: Dataset, labels: ReadonlySet<string> = new Set()): Data
 export const explorerUrl = (network: NetworkId, query: string) => dataExplorerQuery(network, query);
 
 /**
- * Public, read-only client (no wallet, so Ask can only read), one per read so its timeout can
- * abort it. One retry: a person is waiting, and the indexer shares the RPC budget.
+ * Public, read-only client for an SDK 0.8 network (Tiramisu, Sorbet; no wallet, so Ask can only read),
+ * one per read so its timeout can abort it. One retry: a person is waiting, and the indexer shares the RPC budget.
  */
-export const arkiv = (signal: AbortSignal, onResponse: (response: Response) => void): ArkivClient =>
-  createArkivClient("tiramisu", { signal, retryCount: 1, onResponse });
+export const arkiv = (network: NetworkId) => (signal: AbortSignal, onResponse: (response: Response) => void): ArkivClient =>
+  createSdk08Client(network, { signal, retryCount: 1, onResponse });
 
 /** The same for Rabdi (SDK 1.0 client; its access key stays inside core's transport). */
 export const arkivRabdi = (signal: AbortSignal, onResponse: (response: Response) => void): AnyArkivClient =>

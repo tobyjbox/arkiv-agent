@@ -1,6 +1,6 @@
 // Per-network wiring for the indexer commands: which network (`--network`, else ARKIV_NETWORK, else
 // Rabdi), where its events come from, and how calldata and current state are read.
-import { createArkivClient, NETWORKS, type NetworkId, type RabdiClient, networkFromEnv, parseNetwork, redactKeys } from "@arkiv-agent/core";
+import { createArkivClient, createSdk08Client, NETWORKS, type NetworkId, type RabdiClient, networkFromEnv, parseNetwork, redactKeys } from "@arkiv-agent/core";
 import type { Hex } from "viem";
 import type { AttrFormat } from "./abi.ts";
 import { stateFromSdk } from "./attributes.ts";
@@ -24,18 +24,20 @@ export type IndexerSetup = { reader: ChainReader; input: InputSource; current?: 
 
 const envNumber = (name: string, fallback: number) => Number(process.env[name]) || fallback;
 
-function tiramisu(): IndexerSetup {
-  const client = createArkivClient("tiramisu");
+/** A network read through `eth_getLogs` at any age (Tiramisu, Sorbet): one SDK 0.8 client, current state from `getEntity`. */
+function logs(id: NetworkId): IndexerSetup {
+  const network = NETWORKS[id];
+  const client = createSdk08Client(id);
   // Public RPC allows 600 requests/min; leave headroom for sync. Raise with an access key.
-  const rps = envNumber("ARKIV_RPS", process.env.ARKIV_API_KEY ? 25 : 8);
+  const rps = envNumber("ARKIV_RPS", process.env[network.env.key]?.trim() ? 25 : 8);
   return {
-    reader: tiramisuReader(NETWORKS.tiramisu, client),
+    reader: tiramisuReader(network, client),
     input: rateLimited(async (hash: Hex) => (await client.getTransaction({ hash })).input, rps),
     current: rateLimited(async (key: Hex) => {
       const entity = await client.getEntity(key).catch(() => null);
       return entity ? stateFromSdk(entity as Parameters<typeof stateFromSdk>[0]) : null;
     }, rps),
-    format: "tiramisu",
+    format: network.attrFormat,
     rate: `${rps} req/s`,
   };
 }
@@ -71,12 +73,12 @@ function rabdi(): IndexerSetup {
   return {
     reader: rabdiReader(network, tail, lanes as unknown as Parameters<typeof rabdiReader>[2]),
     input: (hash) => lanes.run(1, async (c) => (await c.getTransaction({ hash })).input),
-    format: "rabdi",
+    format: network.attrFormat,
     rate: `${lanes.perSecond} calls/s over ${lanes.names.join(" + ")}`,
   };
 }
 
-export const indexerSetup = (network: NetworkId): IndexerSetup => (network === "rabdi" ? rabdi() : tiramisu());
+export const indexerSetup = (network: NetworkId): IndexerSetup => (NETWORKS[network].history === "walk" ? rabdi() : logs(network));
 
 /** For error output: never print an access key. */
 export const safeMessage = (error: unknown) => redactKeys(error instanceof Error ? error.message : String(error));

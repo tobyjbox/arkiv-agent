@@ -13,11 +13,12 @@ export function repoRoot(from = process.cwd()): string {
 
 /**
  * One index per network, each its own SQLite file. Tiramisu keeps the path it always had, so an
- * existing index works without a rebuild; Rabdi gets its own file and env var.
+ * existing index works without a rebuild; Rabdi and Sorbet get their own files and env vars.
  */
 export const DATABASE_ENV: Readonly<Record<NetworkId, { env: string; file: string }>> = {
   tiramisu: { env: "DATABASE_URL", file: "file:./data/arkiv-agent.db" },
   rabdi: { env: "DATABASE_URL_RABDI", file: "file:./data/arkiv-agent-rabdi.db" },
+  sorbet: { env: "DATABASE_URL_SORBET", file: "file:./data/arkiv-agent-sorbet.db" },
 };
 
 // Which index a call without an explicit network reads: a scope set by `withNetwork` (per request in

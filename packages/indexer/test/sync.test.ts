@@ -30,6 +30,16 @@ describe("openChain per network", () => {
     await expect(openChain(reader, createIndexStore(tempDb().db))).rejects.toThrow(/serves chain 1, not Rabdi/);
   });
 
+  it("warns, without refusing, when the node build isn't the probed one", async () => {
+    const warnings: string[] = [];
+    const probed = fakeReader(10n, [], { identity: async () => ({ chainId: NETWORKS.rabdi.chainId, genesisHash: "0xabc", clientVersion: `${NETWORKS.rabdi.probedClient}/x86_64` }) });
+    await openChain(probed.reader, createIndexStore(tempDb().db), (m) => warnings.push(m));
+    expect(warnings).toEqual([]);
+    const other = fakeReader(10n, [], { identity: async () => ({ chainId: NETWORKS.rabdi.chainId, genesisHash: "0xabc", clientVersion: "reth/v9.9.9-0000000" }) });
+    await expect(openChain(other.reader, createIndexStore(tempDb().db), (m) => warnings.push(m))).resolves.toMatchObject({ chainId: NETWORKS.rabdi.chainId });
+    expect(warnings).toEqual([expect.stringMatching(/^Rabdi runs reth\/v9\.9\.9-0000000; .* checked on reth\/v2\.7\.0-a91d851/)]);
+  });
+
   it("refuses an index whose block 0 differs", async () => {
     const store = createIndexStore(tempDb().db);
     await openChain(fakeReader(10n, []).reader, store);

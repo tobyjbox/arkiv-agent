@@ -8,6 +8,7 @@ import { type AskPlan, type AskQuery, askApi, type Failure, type Interpreted, in
 import { Results, type RunState } from "./results";
 import { rabdiLimits } from "../../lib/ask-limits";
 import { carryOnSwitch, switchNetwork, useNetHref, useNetwork } from "../shell/network-context";
+import { NETWORKS } from "../../lib/network";
 
 type Turn = {
   id: number;
@@ -46,7 +47,7 @@ export function AskView({ examples, scopes, initialScope, initialQuestion, isPen
   const net = useNetHref();
   const { id: network, name, networks } = useNetwork();
   const other = networks.find((n) => n.id !== network)!;
-  const limitsOf = useCallback((r: Interpreted) => (network === "rabdi" ? rabdiLimits(r.plan, r.dataset?.columns ?? null) : []), [network]);
+  const limitsOf = useCallback((r: Interpreted) => (NETWORKS[network].sdk === "1.0" ? rabdiLimits(r.plan, r.dataset?.columns ?? null) : []), [network]);
   /** Switch with this question kept and not run: the user chooses to ask again there. */
   const askOn = useCallback((q: string) => switchNetwork(other.id, other.name, `/ask?q=${encodeURIComponent(q)}&pending=1`), [other]);
   useEffect(() => carryOnSwitch(() => (latest ? { q: latest.question, pending: "1" } : null)), [latest]);

@@ -1,5 +1,6 @@
 // Arkiv entity-registry ABIs as of @arkiv-network/sdk 0.8.1 (src/entity/operations.ts). The SDK
 // does not export them (arkiv/friction.md item 6), so they are copied here; keep in step on upgrade.
+import type { AttrFormat } from "@arkiv-agent/core";
 import { parseAbi, parseAbiParameters } from "viem";
 
 export const EXECUTE_ABI = parseAbi([
@@ -27,7 +28,7 @@ export type TypeTag = (typeof TYPE_TAGS)[keyof typeof TYPE_TAGS];
  * system cells). `rabdi` is SDK 1.0: bit 7 of the typeId marks an indexed attribute, 6 is read as
  * `key`, and payloads are plain `bytes` attributes (docs/rabdi-spike.md, On-chain format).
  */
-export type AttrFormat = "tiramisu" | "rabdi";
+export type { AttrFormat };
 
 const INDEXED_BIT = 0x80;
 

@@ -36,13 +36,18 @@ function transport({ network, url, key }: Endpoint, { signal, retryCount = 5, on
   });
 }
 
-/** Tiramisu read client on SDK 0.8.1, exactly as before networks existed. */
-const tiramisuClient = (ep: Endpoint, opts: ClientOptions) => createPublicClient({ chain: tiramisu, transport: transport(ep, opts) });
+/**
+ * Read client on SDK 0.8.1 for a Tiramisu-generation node. Tiramisu keeps the SDK's own chain, exactly
+ * as before networks existed; other 0.8 networks (Sorbet) get theirs from the registry (the SDK has none).
+ */
+const sdk08Client = (ep: Endpoint, opts: ClientOptions) =>
+  createPublicClient({ chain: ep.network.id === "tiramisu" ? tiramisu : viemChain(ep.network, ep.url), transport: transport(ep, opts) });
 
 /** Rabdi read client on SDK 1.0.1 (Tiramisu's node rejects 1.0's query options, and 0.8.1's queries are rejected by Rabdi's). */
 const rabdiClient = (ep: Endpoint, opts: ClientOptions) => createPublicClientV1({ chain: viemChain(ep.network, ep.url), transport: transport(ep, opts) });
 
-export type TiramisuClient = ReturnType<typeof tiramisuClient>;
+/** An SDK 0.8.1 client (Tiramisu, Sorbet); the name predates the third network. */
+export type TiramisuClient = ReturnType<typeof sdk08Client>;
 export type RabdiClient = ReturnType<typeof rabdiClient>;
 /** The Tiramisu client, under the name every caller used before networks existed. */
 export type ArkivClient = TiramisuClient;
@@ -50,17 +55,25 @@ export type ArkivClient = TiramisuClient;
 export type AnyArkivClient = TiramisuClient | RabdiClient;
 
 /**
- * Read-only client for one network. Endpoint and key come from that network's env vars
- * (`ARKIV_RPC_URL` / `ARKIV_API_KEY` for Tiramisu, `ARKIV_RABDI_RPC_URL` / `ARKIV_RABDI_ACCESS_KEY`
- * for Rabdi), so one network's settings never reach the other. Pick the network with
+ * Read-only client for one network, on the SDK line its node speaks (`sdk`). Endpoint and key come
+ * from that network's env vars (`ARKIV_RPC_URL` / `ARKIV_API_KEY` for Tiramisu, `ARKIV_RABDI_RPC_URL` /
+ * `ARKIV_RABDI_ACCESS_KEY` for Rabdi, `ARKIV_SORBET_RPC_URL` / `ARKIV_SORBET_ACCESS_KEY` for Sorbet),
+ * so one network's settings never reach another. Pick the network with
  * `networkFromEnv()` or `parseNetwork()`.
  */
-export function createArkivClient(network: "tiramisu", opts?: ClientOptions): TiramisuClient;
+export function createArkivClient(network: "tiramisu" | "sorbet", opts?: ClientOptions): TiramisuClient;
 export function createArkivClient(network: "rabdi", opts?: ClientOptions): RabdiClient;
 export function createArkivClient(network: NetworkId, opts?: ClientOptions): AnyArkivClient;
 export function createArkivClient(network: NetworkId, opts: ClientOptions = {}): AnyArkivClient {
   const ep = endpoint(network, opts.env);
-  return network === "tiramisu" ? tiramisuClient(ep, opts) : rabdiClient(ep, opts);
+  return ep.network.sdk === "0.8" ? sdk08Client(ep, opts) : rabdiClient(ep, opts);
+}
+
+/** An SDK 0.8.1 client for a network whose node speaks 0.8, for callers typed by capability rather than name. */
+export function createSdk08Client(network: NetworkId, opts: ClientOptions = {}): TiramisuClient {
+  const ep = endpoint(network, opts.env);
+  if (ep.network.sdk !== "0.8") throw new Error(`${ep.network.name} speaks SDK ${ep.network.sdk}, not 0.8`);
+  return sdk08Client(ep, opts);
 }
 
 /**

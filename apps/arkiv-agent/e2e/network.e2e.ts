@@ -4,7 +4,7 @@ import { at, E2E_NETWORK, open } from "./open";
 // The network switcher (design/08-network-switcher.md §3). Runs with E2E_NETWORK's index built; the
 // other network may have none, which is itself a state the switcher must handle (check 19).
 const PAGES = ["/catalogue", "/insights", "/financials", "/ask", "/decode"];
-const NAME = { rabdi: "Rabdi", tiramisu: "Tiramisu" } as const;
+const NAME = { rabdi: "Rabdi", tiramisu: "Tiramisu", sorbet: "Sorbet" } as const;
 
 test("no parameter means Rabdi; the chip and title say so (checks 1, 2)", async ({ page }) => {
   await page.goto("/catalogue");
