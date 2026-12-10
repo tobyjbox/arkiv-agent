@@ -11,7 +11,7 @@ import { createLanes } from "../src/lanes.ts";
 import { isHistoryGap, rabdiReader } from "../src/reader.ts";
 import { syncEvents } from "../src/sync.ts";
 import { type BlockReader, isHousekeeping, walkEvents } from "../src/walk.ts";
-import { fixture, tempDb } from "./helpers.ts";
+import { bloomOf, fixture, tempDb } from "./helpers.ts";
 
 const HOUSEKEEPING = encodeFunctionData({ abi: EXECUTE_ABI, functionName: "execute", args: [[]] });
 type Recorded = ReturnType<typeof fixture>["logs"][number];
@@ -29,14 +29,22 @@ function rawLog(l: Recorded): Log {
   } as Log;
 }
 
-/** The recorded Rabdi window served as blocks and receipts, each block led by its housekeeping transaction. */
+const OTHER = "0x0000000000000000000000000000000000000001";
+const hashOf = (n: bigint, kind: number) => `0x${kind.toString(16)}${n.toString(16).padStart(63, "0")}` as Hex;
+
+/**
+ * The recorded Rabdi window served as blocks and receipts: each block is led by its housekeeping
+ * transaction, then a transfer with no logs, then the recorded transactions, under the bloom of its logs.
+ */
 function chainFrom(f = fixture("rabdi")) {
   const receipts: Hex[] = [];
   const txBlock = new Map(f.logs.map((l) => [l.transactionHash, l.blockNumber]));
   const reader: BlockReader = {
     getBlock: async ({ blockNumber }) => ({
+      logsBloom: bloomOf(f.logs.filter((l) => l.blockNumber === blockNumber).map(rawLog).flatMap((l) => [l.address, ...l.topics] as Hex[])),
       transactions: [
-        { hash: `0x${blockNumber.toString(16).padStart(64, "0")}` as Hex, to: ARKIV_ADDRESS, input: HOUSEKEEPING },
+        { hash: hashOf(blockNumber, 0), to: ARKIV_ADDRESS, input: HOUSEKEEPING },
+        { hash: hashOf(blockNumber, 1), to: OTHER, input: "0x" },
         ...Object.entries(f.inputs).filter(([h]) => txBlock.get(h as Hex) === blockNumber).map(([hash, input]) => ({ hash: hash as Hex, to: ARKIV_ADDRESS, input })),
       ],
     }),
@@ -56,7 +64,20 @@ describe("walkEvents (Rabdi block-and-receipt walk)", () => {
     expect(events).toEqual(toEvents(f.logs));
     const needed = new Set(events.filter((e) => e.kind === "created" || e.kind === "patched").map((e) => e.tx));
     expect(inputs).toEqual(new Map([...needed].map((tx) => [tx, f.inputs[tx]])));
-    expect(receipts.length).toBe(Object.keys(f.inputs).length);
+    const eventBlocks = new Set(f.logs.map((l) => l.blockNumber)).size;
+    expect(receipts.length).toBe(Object.keys(f.inputs).length + eventBlocks);
+  });
+
+  it("skips receipts only where the bloom rules out entity events, with the same result", async () => {
+    const { f, reader, receipts } = chainFrom();
+    const lanes = createLanes([{ name: "a", client: reader, perSecond: 100_000 }]);
+    const skipped = await walkEvents(lanes, f.fromBlock, f.toBlock);
+    const withSkip = receipts.splice(0).length;
+    const full = await walkEvents(lanes, f.fromBlock, f.toBlock, { bloomSkip: false });
+    expect(skipped).toEqual(full);
+    const blocks = Number(f.toBlock - f.fromBlock + 1n);
+    expect(receipts.length).toBe(Object.keys(f.inputs).length + blocks);
+    expect(withSkip).toBeLessThan(receipts.length);
   });
 
   it("knows the housekeeping transaction", () => {

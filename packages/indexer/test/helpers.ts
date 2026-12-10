@@ -2,8 +2,9 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openSqlite } from "@arkiv-agent/db";
-import { encodeAbiParameters, encodeFunctionData, type Hex, stringToHex, toHex } from "viem";
+import { bytesToHex, encodeAbiParameters, encodeFunctionData, type Hex, stringToHex, toHex } from "viem";
 import { EXECUTE_ABI, OP, OP_PARAMS } from "../src/abi.ts";
+import { bloomBits } from "../src/bloom.ts";
 import { parse } from "../src/fixtures/format.ts";
 
 const MIGRATIONS = join(import.meta.dirname, "../../db/prisma/migrations");
@@ -39,4 +40,11 @@ export function executeInput(ops: ({ create: Cell[]; minLifetime?: bigint } | { 
       return { operation: op.other, operationData: "0x" as Hex };
     })],
   });
+}
+
+/** A logs bloom holding exactly these values (addresses and topics), as a node builds it. */
+export function bloomOf(values: readonly Hex[]): Hex {
+  const bloom = new Uint8Array(256);
+  for (const bit of values.flatMap(bloomBits)) bloom[255 - (bit >> 3)]! |= 1 << (bit & 7);
+  return bytesToHex(bloom);
 }
