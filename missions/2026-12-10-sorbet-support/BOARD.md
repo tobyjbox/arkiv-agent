@@ -7,7 +7,7 @@
 | T02 | Indexer: Sorbet events on the logs path | coder2 | fast | merged 0a8fa72 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:19:42Z |
 | T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | merged f4a1d89 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:08Z |
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | draft | 0/3 | — | T02, T06, T11 | 2026-12-10T18:06:26Z |
-| T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | ready | 0/4 | — | T02 (pass 2 after T06) | 2026-12-10T18:37:22Z |
+| T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | claimed | 0/4 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T02 (pass 2 after T06) | 2026-12-10T19:36:05Z |
 | T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | merged 4455309 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:11Z |
 | T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | in-progress | 2/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T05, T03 | 2026-12-10T18:27:29Z |
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
