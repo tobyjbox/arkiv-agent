@@ -6,6 +6,7 @@ import { RollingNumber } from "../ui/rolling-number";
 import type { SyncState as State } from "../../lib/sync-state";
 import { catchUpText, describeChanges } from "../../lib/change-summary";
 import { historyPercent, historySyncText, showsHistoryBar } from "../../lib/history-copy";
+import { seedPercent, summarySyncText } from "../../lib/summary-copy";
 import { cliCommand } from "../../lib/network";
 import { useNetwork } from "../shell/network-context";
 import { useLive, useSecondsSince, useSyncState } from "./live-provider";
@@ -17,11 +18,13 @@ export function SyncIndicator() {
   const live = useLive();
   const age = useSecondsSince(live.syncedAt);
   const state = useSyncState();
-  const { history, id } = useNetwork();
-  const isLoading = history.state === "loading" && state !== "offline";
+  const { history, id, seed } = useNetwork();
   const { percent, pace } = useHistoryPace(history.state === "loading", history.percent ?? 0);
-  const historyText = historySyncText({ ...history, percent }, pace);
-  const barPercent = showsHistoryBar({ ...history, percent }) ? historyPercent({ ...history, percent }) : null;
+  // design/11 §5: a seeded summary import uses the same slot, after the events history (no pace: not measured).
+  const summary = history.state !== "loading" && seed?.state === "importing" ? seedPercent(seed) : null;
+  const isLoading = (history.state === "loading" || summary !== null) && state !== "offline";
+  const historyText = summary !== null ? summarySyncText(summary) : historySyncText({ ...history, percent }, pace);
+  const barPercent = summary !== null ? (summary < 100 ? summary : null) : showsHistoryBar({ ...history, percent }) ? historyPercent({ ...history, percent }) : null;
   // The server can't know the age when the page is read, so it doesn't claim one ("Synced 0 s ago").
   const [isMounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
