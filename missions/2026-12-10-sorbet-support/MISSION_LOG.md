@@ -55,3 +55,4 @@
 - 2026-12-10T18:18:11Z HANDOFF T05@17d90d5 dispatched: T06 (draft -> ready, coder nudged)
 - 2026-12-10T18:18:11Z DISPATCH T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (preflight as T01)
 - 2026-12-10T18:18:11Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:19:22Z HANDOFF T02@7b1e8bf detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-indexer@7b1e8bf:missions/2026-12-10-sorbet-support/tasks/T02-sorbet-indexer.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
