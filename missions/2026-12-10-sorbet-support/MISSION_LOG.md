@@ -75,3 +75,5 @@
 - 2026-12-10T18:37:22Z RELEASE T07 early (pass 1 on merged code; pass 2 after T06)
 - 2026-12-10T18:37:22Z DISPATCH T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (preflight as T01)
 - 2026-12-10T18:37:22Z NUDGE T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low {"status":"queued","watcher":"live","ide
+- 2026-12-10T19:05:20Z HANDOVER accepted by arkiv-agent_orchestrator_claude-code_opus-5.5-med; id <session>
+- 2026-12-10T19:05:20Z NUDGE T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (ready, unclaimed 28m; re-nudge) {"status":"queued","watcher":"live","identity":"arkiv-agent_
