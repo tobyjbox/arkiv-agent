@@ -56,8 +56,10 @@ async function walk(bloomSkip: boolean) {
 const json = (v: unknown) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? String(x) : x instanceof Map ? [...x] : x));
 const full = await walk(false);
 const skipped = await walk(true);
-const identical = json(full) === json(skipped);
-const verdict = { from: String(from), blocks: Number(blocks), identical, spans: spans.length };
+// Span by span: one string of a dense range's events is past V8's string limit.
+const differing = spans.map((_, i) => i).filter((i) => json(full[i]) !== json(skipped[i]));
+const identical = differing.length === 0;
+const verdict = { from: String(from), blocks: Number(blocks), identical, spans: spans.length, differingSpans: differing.length };
 console.log(JSON.stringify(verdict));
 if (out) appendFileSync(out, `${JSON.stringify(verdict)}\n`);
 process.exit(identical ? 0 : 1);
