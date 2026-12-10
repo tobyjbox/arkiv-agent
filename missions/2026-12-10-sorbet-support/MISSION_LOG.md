@@ -64,3 +64,7 @@
 - 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 adjudicated: accepted; integrated 32a5caf; typecheck + tests green; row -> merged cd0f684
 - 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 dispatched: none eligible (T11 waits on T06); coder nudged with the accessor contract
 - 2026-12-10T18:25:54Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board: T12 merged, accessor) {"status":"no-watcher","watcher":"none",
+- 2026-12-10T18:26:18Z RELEASE T11 -> coder2 (Depends rewired T06 -> T05 to run parallel with T06; edge shape coordinated via Notes)
+- 2026-12-10T18:26:18Z DISPATCH T11 -> arkiv-agent_coder2_claude-code_opus-5.5-med (preflight as T01)
+- 2026-12-10T18:26:18Z NUDGE T11 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:26:18Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"no-watcher","watcher":"none",
