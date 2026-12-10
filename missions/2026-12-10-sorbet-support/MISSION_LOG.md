@@ -50,3 +50,4 @@
 - 2026-12-10T18:16:08Z HANDOFF T03@97a5562 dispatched: none newly eligible (T06 also needs T05); T02 reassigned coder -> coder2 (coder on critical-path T05)
 - 2026-12-10T18:16:08Z NUDGE T02 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:16:08Z NUDGE T02 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:18:11Z HANDOFF T05@17d90d5 detected: row review 3/3 by arkiv-agent_coder_claude-code_opus-5.5-med; handoff feat/seed-profiler@17d90d5:missions/2026-12-10-sorbet-support/tasks/T05-seed-profiler-trial.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
