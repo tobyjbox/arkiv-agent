@@ -24,3 +24,6 @@
 - 2026-12-10T18:01:36Z NUDGE T10 -> arkiv-agent_Product-Collab_claude-code_fable-5.2-med {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:04:28Z HANDOFF T10@c5ecb30 detected: row review 3/3 by arkiv-agent_Product-Collab_claude-code_fable-5.2-med; handoff docs/sorbet-acceptance@c5ecb30:missions/2026-12-10-sorbet-support/tasks/T10-browsable-checklist.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-10T18:04:28Z HANDOFF T08@c96da1d detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-med; handoff spike/sorbet-size@c96da1d:missions/2026-12-10-sorbet-support/tasks/T08-local-size-spike.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:04:28Z HANDOFF T10@c5ecb30 adjudicated: accepted; integrated 78fa84f; row -> merged 66b124f
+- 2026-12-10T18:04:28Z HANDOFF T10@c5ecb30 dispatched: none eligible (T04 QA uses it once T02, T03 land)
+- 2026-12-10T18:04:28Z HANDOFF T08@c96da1d adjudicated: findings F08-01 (Decode universe view not covered); row -> in-progress 66b124f; worker resumed
