@@ -6,3 +6,4 @@
 - 2026-12-10T11:41:46Z NUDGE T01 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","identity":"arkiv-agent_coder_claude-code_op
 - 2026-12-10T11:56:09Z grant=standing-verified (claude-code): coder claimed T01 under the standing grant (board 5ecf8f9; committed on local main, pushed with the orchestrator's next push).
 - 2026-12-10T13:11:26Z NUDGE T01 -> arkiv-agent_coder_claude-code_opus-5.5-med (board note: Rabdi replay done) {"status":"queued","watcher":"live","ide
+- 2026-12-10T13:34:54Z NUDGE T01 -> arkiv-agent_coder_claude-code_opus-5.5-med (board note: benchmarks clear) {"status":"queued","watcher":"live","ide
