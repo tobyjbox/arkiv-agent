@@ -172,7 +172,7 @@ export function ProjectPanel({ projects, indexedBlock, names, nodes, stamp, proj
           </div>
           <button type="button" onClick={onCloseDataset} className="caption shrink-0 rounded-full border border-border-default px-2.5 py-1 text-text-secondary hover:text-text-primary">← Project</button>
         </div>
-        <DatasetRecords key={dataset.id} id={dataset.id} live={dataset.live} project={ownName?.kind === "inferred" ? plainName(ownName) : null} />
+        <DatasetRecords key={dataset.id} id={dataset.id} live={dataset.live} isSeeded={dataset.seeded === true} project={ownName?.kind === "inferred" ? plainName(ownName) : null} />
       </aside>
     );
   }

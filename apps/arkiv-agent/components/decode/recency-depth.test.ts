@@ -6,6 +6,12 @@ const week = 302_400;
 const hub = (project: string, lastWriteBlock?: number) => ({ kind: "project" as const, project, ...(lastWriteBlock !== undefined ? { lastWriteBlock } : {}) });
 
 describe("map depth by write recency, stretched (T42, T11)", () => {
+  it("puts seeded projects (design/11) at the oldest depth, behind every written one", () => {
+    const places = depthByRecency([{ kind: "project", project: "sourcify", lastWriteBlock: 0, seeded: true }, hub("load", head - 100), hub("old", head - 9 * week)], head);
+    expect([...places.keys()]).toEqual(["load", "old", "sourcify"]);
+    expect(places.get("sourcify")).toBe(-1);
+  });
+
   it("spreads projects evenly from nearest (+1, most recent) to furthest (-1, oldest), by rank", () => {
     const places = depthByRecency([hub("b", head - 1_800), hub("a", head), hub("d", head - 10 * week), hub("c", head - 2 * week)], head);
     expect([...places.keys()]).toEqual(["a", "b", "c", "d"]);

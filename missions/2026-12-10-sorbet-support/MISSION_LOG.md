@@ -68,3 +68,7 @@
 - 2026-12-10T18:26:18Z DISPATCH T11 -> arkiv-agent_coder2_claude-code_opus-5.5-med (preflight as T01)
 - 2026-12-10T18:26:18Z NUDGE T11 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:26:18Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"no-watcher","watcher":"none",
+- 2026-12-10T18:36:59Z HANDOFF T11@50419ca detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/decode-profile@50419ca:missions/2026-12-10-sorbet-support/tasks/T11-decode-from-profile.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:36:59Z HANDOFF T11@50419ca adjudicated: accepted; integrated d9d32cb; typecheck + tests green; row -> merged d38c916
+- 2026-12-10T18:36:59Z HANDOFF T11@50419ca dispatched: none eligible (T04, T07 wait on T06)
+- 2026-12-10T18:36:59Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board: T11 merged, loadSeededInput) {"status":"queued","watcher":"live","ide

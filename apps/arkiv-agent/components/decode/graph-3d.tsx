@@ -10,7 +10,7 @@ import { IntroHud, type IntroStep } from "./intro-hud";
 import { createRecencyDepthForce } from "./recency-depth";
 import type { CloudRecord } from "./records-cloud";
 import { ARCHETYPE_COLOR, BROKEN_COLOR, escapeHtml, flagColor, LINK_KINDS, MEMBER_COLOR, PARTICLES_ALL_MAX, PARTICLES_MAX } from "./palette";
-import { NetAnchor, useNetHref } from "../shell/network-context";
+import { NetAnchor, useNetHref, useNetwork } from "../shell/network-context";
 
 export type ColorBy = "purpose" | "privacy";
 type Node = GraphNode & { x?: number; y?: number; z?: number };
@@ -21,7 +21,8 @@ type Link = Omit<GraphLink, "source" | "target"> & {
 };
 /** What the page can ask of the map: fly to a node and select it, as a click would (map search, T16). */
 export type MapApi = { focus: (id: string) => void };
-type Props = { nodes: GraphNode[]; links: GraphLink[]; indexedBlock: number; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null>; onApiReady?: () => void };
+/** `seeded`: on a genesis-seeded network with its summary, whether record links were traced on seeded data, and from a sample (design/11). */
+type Props = { nodes: GraphNode[]; links: GraphLink[]; indexedBlock: number; colorBy: ColorBy; selected: string | null; onSelect: (node: GraphNode | null) => void; api?: RefObject<MapApi | null>; onApiReady?: () => void; seeded?: { traced: boolean; sampledRefs: boolean } | undefined };
 
 const LINK_COLOR = Object.fromEntries(LINK_KINDS.map((k) => [k.kind, k.color])) as Record<string, string>;
 const endId = (end: string | Node) => (typeof end === "string" ? end : end.id);
@@ -50,11 +51,13 @@ const UNDECODED = "#5b6884";
 /** Cards shown for a clicked dataset, and how long they stay before dissolving. */
 const CLOUD_RECORDS = 10;
 const CLOUD_HOLD_S = 12;
-type Cloud = { id: string; label: string; shown: number; live: number; status: "loading" | "shown" | "empty" | "failed" };
+/** `isSeeded`: a seeded dataset, whose cards are its sample records read live from the node (design/11). */
+type Cloud = { id: string; label: string; shown: number; live: number; isSeeded: boolean; status: "loading" | "shown" | "empty" | "failed" };
 
 /** The 3D map: projects are glowing hubs, their datasets orbit them, and light runs along the links between records. */
-export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelect, api, onApiReady }: Props) {
+export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelect, api, onApiReady, seeded }: Props) {
   const net = useNetHref();
+  const { name: networkName } = useNetwork();
   const box = useRef<HTMLDivElement>(null);
   // biome-ignore lint/suspicious/noExplicitAny: 3d-force-graph's instance type is a chained builder
   const graph = useRef<any>(null);
@@ -63,6 +66,7 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
   // The dataset whose records are in the air, for the caption under them.
   const [cloud, setCloud] = useState<Cloud | null>(null);
   const cloudRef = useRef<{ id: string; dismiss: () => void } | null>(null);
+  const cloudNode = useRef<Node | null>(null);
   // How many start-up steps are done; equal to the step count once the map is whole.
   const [stage, setStage] = useState(0);
   // What the map shows in full: which nodes and links (shape), and the nodes' facts (detail).
@@ -74,7 +78,10 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
   const intro: IntroStep[] = [
     { label: "Placing projects", count: nodes.filter((n) => n.kind === "project").length, unit: "projects" },
     { label: "Attaching datasets", count: nodes.filter((n) => n.kind === "dataset").length, unit: "datasets" },
-    { label: "Tracing record links", count: links.reduce((n, l) => n + (l.kind === "ref" ? l.count : 0), 0), unit: "links" },
+    // On seeded data, links are either estimated from a sample or not traced at all: never "0 links" (design/11).
+    seeded && !seeded.traced
+      ? { label: "Record links", count: 0, unit: "links", text: "not traced on seeded data" }
+      : { label: "Tracing record links", count: links.reduce((n, l) => n + (l.kind === "ref" ? l.count : 0), 0), unit: "links", ...(seeded?.sampledRefs && { note: "from a sample" }) },
     { label: "Matching shapes and wallets", count: links.filter((l) => l.kind === "shape" || l.kind === "builder").length, unit: "matches" },
     { label: "Reading purposes", count: nodes.filter((n) => n.kind === "project" && n.archetype !== "unclear").length, unit: "decoded" },
   ];
@@ -105,7 +112,9 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
             const node = n as Node;
             // The centre ball is the project as a whole, not a dataset of its own: say so, with what it adds up.
             const datasets = visible.current.datasetCounts.get(node.id) ?? 0;
-            const what = node.kind === "project" ? `the whole project · ${datasets} dataset${datasets === 1 ? "" : "s"} · ${node.live.toLocaleString("en")} live records in all` : `dataset · ${node.live.toLocaleString("en")} live records`;
+            // Seeded nodes never expire and were never written: their depth is "oldest", and the label says why (design/11).
+            const records = node.seeded ? "records" : "live records";
+            const what = node.kind === "project" ? `the whole project · ${datasets} dataset${datasets === 1 ? "" : "s"} · ${node.live.toLocaleString("en")} ${records} in all` : `dataset · ${node.live.toLocaleString("en")} ${records}${node.seeded ? " · seeded at genesis" : ""}`;
             const project = node.kind === "project" ? ` data-project-id="${escapeHtml(node.id)}"` : "";
             const key = node.kind === "project" ? (mapProjectKey(node.id) ?? node.id) : null;
             const raw = key && !isReadableLabel(key) ? `<div style="color:#8590a6;overflow-wrap:anywhere">Key ${escapeHtml(key)}</div>` : "";
@@ -229,13 +238,15 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
           cloudRef.current?.dismiss();
           const token = { id: node.id, dismiss: () => {} };
           cloudRef.current = token;
-          const base = { id: node.id, label: node.label, shown: 0, live: node.live };
+          const isSeeded = node.seeded === true;
+          const base = { id: node.id, label: node.label, shown: 0, live: node.live, isSeeded };
+          cloudNode.current = node;
           setCloud({ ...base, status: "loading" });
           (g.controls() as { autoRotate: boolean }).autoRotate = false;
           const reach = Math.max(1, Math.hypot(node.x ?? 0, node.y ?? 0, node.z ?? 0));
           const ratio = 1 + 215 / reach;
           g.cameraPosition({ x: (node.x ?? 0) * ratio, y: (node.y ?? 0) * ratio, z: (node.z ?? 0) * ratio }, { x: node.x ?? 0, y: node.y ?? 0, z: node.z ?? 0 }, 1000);
-          void Promise.all([fetch(net(`/api/datasets/${encodeURIComponent(node.id)}`)).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not found")))), import("./records-cloud")])
+          void Promise.all([fetch(net(isSeeded ? `/api/decode/records/${encodeURIComponent(node.id)}` : `/api/datasets/${encodeURIComponent(node.id)}`)).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not found")))), import("./records-cloud")])
             .then(([body, { createRecordCloud }]) => {
               if (cloudRef.current !== token) return;
               const records = ((body as { records?: CloudRecord[] }).records ?? []).slice(0, CLOUD_RECORDS);
@@ -483,7 +494,12 @@ export function Graph3D({ nodes, links, indexedBlock, colorBy, selected, onSelec
       {cloud && (
         <p aria-live="polite" className="fade-in pointer-events-auto absolute left-1/2 top-24 flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-2 rounded-full border border-border-default bg-canvas/85 px-3.5 py-1.5 caption text-text-secondary backdrop-blur">
           <span className="mono-sm max-w-[24ch] truncate text-text-primary">{cloud.label}</span>
-          {cloud.status === "loading" ? "reading records…" : cloud.status === "empty" ? "no decoded records to show" : cloud.status === "failed" ? "its records could not be read" : `${cloud.shown} newest of ${cloud.live.toLocaleString("en")} live records`}
+          {cloud.isSeeded
+            ? cloud.status === "loading" ? `Reading sample records from ${networkName}…` : cloud.status === "empty" ? "no sample records stored" : cloud.status === "failed" ? `Couldn't read records from ${networkName}` : `${cloud.shown} sample record${cloud.shown === 1 ? "" : "s"}`
+            : cloud.status === "loading" ? "reading records…" : cloud.status === "empty" ? "no decoded records to show" : cloud.status === "failed" ? "its records could not be read" : `${cloud.shown} newest of ${cloud.live.toLocaleString("en")} live records`}
+          {cloud.isSeeded && cloud.status === "failed" && cloudNode.current && (
+            <button type="button" onClick={() => cloudNode.current && state.current.showRecords(cloudNode.current)} className="text-accent hover:underline">Retry</button>
+          )}
           <NetAnchor href={`/catalogue/${cloud.id}`} className="text-accent hover:underline">Open dataset</NetAnchor>
         </p>
       )}

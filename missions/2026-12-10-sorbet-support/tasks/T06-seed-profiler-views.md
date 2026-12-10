@@ -11,8 +11,8 @@
 
 ## Milestones
 - [ ] Full resumable profiler (D) + facet table (E), pinned block, profile file loading
-- [ ] Catalogue datasets from the profile on `genesisSeeded` networks; verified-contract browser on the facet table
-- [ ] Live record and dataset pages from the node; payloads fetched on demand, gzip-decoded with limits
+- [x] Catalogue datasets from the profile on `genesisSeeded` networks; verified-contract browser on the facet table
+- [x] Live record and dataset pages from the node; payloads fetched on demand, gzip-decoded with limits
 - [ ] "Seeded at genesis" copy in history and financials; the profiling run (scratch output, size in handoff)
 
 ## Acceptance criteria
@@ -24,6 +24,10 @@
 - [ ] Never run `playwright install`
 
 ## Progress log
+- 2026-12-10T18:27:29Z Commits b93bc0b, 5dbf9f2 on feat/seed-profiler (pushed); gate green (unit 955, typecheck, build). Full Sorbet run started 18:21Z with 8 readers into <worktree>/.seed-out/sorbet (gitignored; not data/), resumable.
+- 2026-12-10T18:27:29Z For T12 (coder2): the one accessor is `loadSeedProfile(network)` in @arkiv-agent/catalogue (returns `SeedProfileFile | null`; figures tagged `exact` or `exact: false, sample`). Each seeded dataset also carries `Dataset.seeded` (`SeededFigures`: block, exact records, sampled-or-exact medianPayloadBytes, profiledAt). Profile path: `seedDir(network)` = `$ARKIV_SEED_DIR/<network>` or `data/seed/<network>`.
+- 2026-12-10T18:29:59Z Merged main (T12) into feat/seed-profiler; `seedSummary` wired (importing from seed-run-progress.json, built from the profile), `pnpm seed:sorbet` named in the strip, seeded stat tiles use the exact/sampled tags. Commit 1f0ad4e (pushed); unit 970, typecheck, build green. Run resumed on the new code at 18:28Z.
+- 2026-12-10T18:29:59Z For T11 (coder2), edge fields per profile dataset (`SeedProfileFile.datasets[i]`, types in @arkiv-agent/catalogue `seed.ts`, re-exported by packages/indexer/src/seed/profile.ts): `kind`; `refs[attr] = { references (exact count of `key` refs), distinctTargets: { value, exact }, targets: string[] (<= 200 sampled keys) }`; `refCandidates[attr] = string[]` (key-shaped bytes32/str values, <= 50); `resolvedRefs[attr] = { [targetKind | "(none)"]: n }` over <= 50 sampled targets, for both. An edge is `kind -> the majority resolved kind`, count `refs[attr].references` (exact), implicit when `attr` is only in `refCandidates`; attributes resolving only to "(none)" are hashes, not edges (T05: hash, payloadsha256, stagingid).
 
 ## Handoff
 

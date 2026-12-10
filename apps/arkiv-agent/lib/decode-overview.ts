@@ -9,6 +9,8 @@ export type DecodeOverview = Pick<Decode, "summary" | "nodes" | "links" | "conve
   projects: DecodeProjectPreview[];
   conventionCounts: { total: number; conflicts: number };
   privacy: PrivacyRow[];
+  /** Genesis-seeded networks with a seed profile: whether links were traced on seeded data, and from a sample (design/11). */
+  seeded?: { datasets: number; traced: boolean; sampledRefs: boolean };
 };
 export type DecodeVersion = { indexedBlock: number; stamp: string; revision: string };
 export type DecodeSnapshot = DecodeVersion & { overview: DecodeOverview };
@@ -31,6 +33,7 @@ export function decodeOverview(decode: Decode): DecodeOverview {
     conventionCounts: { total: decode.conventions.length, conflicts: decode.conventions.filter((c) => c.types.length > 1).length },
     sharedShapes: decode.sharedShapes.slice(0, 8),
     privacy,
+    ...(decode.seeded && { seeded: { datasets: decode.seeded.datasets, traced: decode.seeded.traced, sampledRefs: decode.seeded.sampledRefs } }),
   };
 }
 

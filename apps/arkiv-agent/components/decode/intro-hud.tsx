@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { formatCount } from "../../lib/format";
 
-export type IntroStep = { label: string; count: number; unit: string };
+/** `text` replaces the count where a number would be a claim (design/11: "not traced on seeded data"); `note` qualifies it ("from a sample"). */
+export type IntroStep = { label: string; count: number; unit: string; text?: string; note?: string };
 
 /** Counts up to `to` over about 0.8 s once `isRunning`. */
 function CountUp({ to, isRunning }: { to: number; isRunning: boolean }) {
@@ -49,7 +50,7 @@ export function IntroHud({ steps, stage }: { steps: readonly IntroStep[]; stage:
                   <span className={`relative h-2 w-2 rounded-full ${status === "done" ? "bg-accent" : status === "active" ? "bg-accent" : "bg-border-control"}`} />
                 </span>
                 <span className={status === "pending" ? "text-text-tertiary" : "text-text-primary"}>{s.label}</span>
-                <span className="mono-sm ml-auto text-text-secondary">{status === "pending" ? "" : <><CountUp to={s.count} isRunning /> <span className="text-text-tertiary">{s.unit}</span></>}</span>
+                <span className="mono-sm ml-auto text-text-secondary">{status === "pending" ? "" : s.text ? <span className="text-text-tertiary">{s.text}</span> : <><CountUp to={s.count} isRunning /> <span className="text-text-tertiary">{s.unit}{s.note ? ` · ${s.note}` : ""}</span></>}</span>
               </li>
             );
           })}
