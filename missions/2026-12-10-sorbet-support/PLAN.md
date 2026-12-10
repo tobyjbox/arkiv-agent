@@ -35,3 +35,4 @@ T01 lands first and alone (it touches every seam); T02 and T03 then run in paral
 Approval: pending.
 
 ## Amendments
+- 2026-12-10T17:56:39Z A50: add T08 size spike to the Amendments; option gate waits for it.

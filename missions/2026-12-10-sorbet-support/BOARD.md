@@ -1,4 +1,4 @@
-**Mission progress:** 7 tasks · 7 draft · awaiting owner PLAN approval · updated 2026-12-10T17:52:53Z
+**Mission progress:** 8 tasks · 1 ready (T08 size spike) · 7 draft awaiting owner gate · updated 2026-12-10T17:56:39Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -10,3 +10,4 @@
 | T07 | Security: endpoint allowlist, gzip payload limits | security | alt-frontier | draft | 0 | — | T02, T03 | 2026-12-10T17:52:53Z |
 | T05 | Snapshot trial (1%) + owner gate | coder | frontier | draft | 0 | — | T02 | 2026-12-10T17:52:53Z |
 | T06 | Snapshot importer (if gate yes) | coder | frontier | draft | 0 | — | T05 | 2026-12-10T17:52:53Z |
+| T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | ready | 0/4 | — | — | 2026-12-10T17:56:39Z |
