@@ -75,7 +75,23 @@ see below); the measured rows are the ones named.
 
 G needs infrastructure and probably a new dependency (Postgres or DuckDB driver); not pursued.
 
-## Recommendation: D now, E if the owner wants per-contract filters
+## Recommendation: D + E (owner outcome A53: browsable locally, core features incl. Decode, ≤5 GB)
+
+A53 (2026-12-10T18:00Z) sets the outcome: Sorbet browsable as a third network locally, summary form
+or slower is fine, core features kept including the Decode universe view, ≤5 GB as the design target.
+D + E fits it at **≤1.5 GB**:
+
+- **Browsable locally:** E's facet table lists and filters verified contracts (name, chain, address,
+  compiler, verification time) without the node; opening one reads the node live.
+- **Catalogue:** datasets, counts and field distributions from D.
+- **Decode universe:** Decode draws a stored aggregate of dataset nodes and the reference links
+  between them, not raw rows. D carries what it needs: one node per Sourcify dataset with its count,
+  and links from `key`-typed attributes (`compilationref` on `verified_contract` points at
+  `compilation`), so the profile feeds the Decode aggregate builder directly.
+- **History, financials:** the seeded set shows as "seeded at genesis" counts (no events, no fees);
+  the load-generator events index as usual.
+
+How it works:
 
 1. **Events stay as planned** (load-generator records, small, they expire): T02 unchanged.
 2. **A seed profiler instead of a snapshot importer.** It streams the seeded set once, partitioned by
@@ -92,7 +108,7 @@ G needs infrastructure and probably a new dependency (Postgres or DuckDB driver)
 5. **Payloads never land locally.** A record's payload is fetched on demand and gzip-decoded with
    limits (T07 already covers that).
 
-Size target: **under 10 MB for D, under 1.5 GB for E**, against 51–117 GB for rows.
+Size target: **under 1.5 GB for D + E** (D alone under 10 MB), against 51–117 GB for rows and the 5 GB design target.
 
 Time: the one read is the cost either way, ~78,600 pages at ~0.75 s (~16 h one reader). Partitions
 by `kind` and `chainid` allow parallel readers (the node shows no rate limit), but parallel speed is
@@ -103,8 +119,8 @@ by `kind` and `chainid` allow parallel readers (the node shows no rate limit), b
 | ID | Change | Task | Persona | Tier | Depends |
 |---|---|---|---|---|---|
 | T01–T04, T07 | unchanged | as in PLAN.md | | | |
-| T05 | **replaced** | Seed profiler trial: profile one partition (`kind = str('compilation')`) end to end, measure page rate with 1, 4 and 8 parallel readers, size of the profile; owner gate on D or E and on running the full profile | coder | frontier | T02 |
-| T06 | **replaced** | Seed profiler + catalogue source: full resumable profiler (D, plus E if chosen), profile file loading, catalogue datasets from the profile on `genesisSeeded` networks, live record and dataset pages from the node, "seeded at genesis" copy in history and financials; the profiling run | coder | frontier | T05, T03 |
+| T05 | **replaced** | Seed profiler trial: profile and facet one partition (`kind = str('compilation')`) end to end, measure page rate with 1, 4 and 8 parallel readers and the profile and facet sizes; report before the full run (no gate needed per A53) | coder | frontier | T02 |
+| T06 | **replaced** | Seed profiler + Sorbet views: full resumable profiler (D) and facet table (E), profile file loading, catalogue datasets and the Decode aggregate from the profile on `genesisSeeded` networks, a local verified-contract browser on the facet table, live record pages from the node, "seeded at genesis" copy in history and financials; the profiling run | coder | frontier | T05, T03 |
 
 ## Reproduce
 
