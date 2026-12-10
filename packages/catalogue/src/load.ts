@@ -152,6 +152,7 @@ function finish(s: State, state: ReturnType<typeof readCursor>, byKey: Map<strin
   const profile = loadSeedProfile(activeNetwork());
   const seeded = profile ? seedDatasets(profile) : [];
   withSeeded(datasets, seeded);
+  for (const d of seeded) if (!membersById.has(d.id)) membersById.set(d.id, []);
   withInferredNames(datasets);
   withPreviousNames(datasets, readLedger(), Date.now());
   s.snap = isIncremental() ? { members: byKey, stamps, readBacks, busy: busyOwnerSet } : null;

@@ -1,9 +1,10 @@
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
+import { seededContracts } from "@arkiv-agent/catalogue";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openSqlite } from "@arkiv-agent/db";
 import { describe, expect, it } from "vitest";
-import { createFacetWriter } from "../src/seed/facets.ts";
+import { createFacetWriter, FACET_INDEX_SQL } from "../src/seed/facets.ts";
 import { createProfiler, DISTINCT_CAP, RESERVOIR, type SeedRecord } from "../src/seed/profile.ts";
 import { canonical, toSeedRecord } from "../src/seed/read.ts";
 import { contractPartitions, MAX_SPLIT, SEEDED } from "../src/seed/run.ts";
@@ -84,5 +85,26 @@ describe("seed run state", () => {
     expect(rest.id).toBe("verified_contract#rest");
     expect(rest.query.match(/ = /g)).toHaveLength(MAX_SPLIT + 2);
     expect(contractPartitions([])).toEqual([{ id: "verified_contract", kind: "verified_contract", query: `${SEEDED} AND kind = str('verified_contract')` }]);
+  });
+});
+
+describe("verified-contract browser", () => {
+  it("filters seeded contracts by chain, compiler and name, newest verified first", () => {
+    const dir = mkdtempSync(join(tmpdir(), "arkiv-agent-seed-dir-"));
+    process.env.ARKIV_SEED_DIR = dir;
+    mkdirSync(join(dir, "sorbet"));
+    const db = openSqlite(join(dir, "sorbet", "seed-facets.db"));
+    const { write } = createFacetWriter(db);
+    const c = (n: number, name: string, chain: string, compiler: string) => record(n, [{ name: "kind", type: "str", value: "verified_contract" }, { name: "name", type: "str", value: name }, { name: "chainid", type: "u64", value: chain }, { name: "compilerversion", type: "str", value: compiler }, { name: "verifiedat", type: "u64", value: String(1_000 + n) }]);
+    write([c(1, "Deposit", "1", "0.4.16"), c(2, "Deposit", "1", "0.8.30"), c(3, "Token", "10", "0.8.30"), record(4, [{ name: "kind", type: "str", value: "code" }])]);
+    db.exec(FACET_INDEX_SQL);
+    db.close();
+    const names = (f: Parameters<typeof seededContracts>[1]) => seededContracts("sorbet", f)!.rows.map((r) => `${r.name}@${r.chainid}#${r.compilerversion}`);
+    expect(names({})).toEqual(["Token@10#0.8.30", "Deposit@1#0.8.30", "Deposit@1#0.4.16"]);
+    expect(names({ name: "Deposit", compiler: "0.8.30" })).toEqual(["Deposit@1#0.8.30"]);
+    expect(names({ chainid: 10 })).toEqual(["Token@10#0.8.30"]);
+    expect(names({ name: "Nope" })).toEqual([]);
+    expect(seededContracts("tiramisu")).toBeNull();
+    delete process.env.ARKIV_SEED_DIR;
   });
 });

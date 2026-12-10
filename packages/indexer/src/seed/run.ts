@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { join } from "node:path";
 import { type AnyArkivClient, getEntityRow, type Hex, type NetworkId } from "@arkiv-agent/core";
 import { openSqlite } from "@arkiv-agent/db";
-import { createFacetWriter } from "./facets.ts";
+import { createFacetWriter, FACET_INDEX_SQL } from "./facets.ts";
 import type { SeedProfileFile } from "@arkiv-agent/catalogue";
 import { createProfiler, type ProfilerSnapshot } from "./profile.ts";
 
@@ -121,6 +121,7 @@ export async function runSeedProfile(client: AnyArkivClient, network: NetworkId,
     clearInterval(timer);
     save();
   }
+  db.exec(FACET_INDEX_SQL);
   db.exec("VACUUM");
   db.close();
 

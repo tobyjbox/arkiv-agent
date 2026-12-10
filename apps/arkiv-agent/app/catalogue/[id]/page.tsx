@@ -19,6 +19,9 @@ import { dataExplorerQuery, snippetChain } from "../../../lib/network-links";
 import { plainName, projectName, signalOf } from "../../../lib/project-name";
 import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../../../components/ui/project-name";
 import { SeededStrip } from "../../../components/shell/seeded-strip";
+import { withSeededRecords } from "../../../lib/seeded";
+import { type ContractOptions, SeededContracts } from "../../../components/dataset/seeded-contracts";
+import { loadSeedProfile } from "@arkiv-agent/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -42,8 +45,10 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
   if (!detail && (await searchParams).switched === "1") redirect(onNetwork("/catalogue?missing=1", await pageNetwork()));
   if (!detail) notFound();
   const { dataset: d, chainHead, activity } = detail;
-  const live = { dataset: d, chainHead, records: detail.records };
   const network = await pageNetwork();
+  // Seeded records (T06) are not in the index: a seeded dataset shows a page of them read from the node.
+  const live = await withSeededRecords(network, { dataset: d, chainHead, records: detail.records });
+  const contracts = d.seeded && d.discriminator?.value === "verified_contract" ? contractOptions(network) : null;
   // An SDK 1.0 network (Rabdi) gets 1.0 code, never Tiramisu's 0.8.1 (design/08 §2).
   const isSdk1 = NETWORKS[network].sdk === "1.0";
   const snippet = isSdk1 && !d.unqueryable
@@ -103,14 +108,29 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
 
       <ActivityChart writes={activity.writes} expiries={activity.expiries} />
 
+      {contracts && (
+        <section aria-labelledby="contracts" className="space-y-3">
+          <h2 id="contracts" className="text-[20px] font-semibold">Verified contracts</h2>
+          <SeededContracts total={d.seeded?.records ?? d.liveCount} options={contracts} />
+        </section>
+      )}
+
       <section aria-labelledby="recent" className="space-y-3">
-        <h2 id="recent" className="text-[20px] font-semibold">Recent records</h2>
+        <h2 id="recent" className="text-[20px] font-semibold">{d.seeded ? "Records" : "Recent records"}</h2>
+        {d.seeded && <p className="caption text-text-tertiary">Seeded at genesis: a page of records read live from the node, in the node&apos;s order (not newest first).</p>}
         <DatasetLive initial={live} part="records" />
       </section>
 
       <SdkSnippet typescript={snippet.typescript} query={snippet.query} caption={`${isSdk1 ? "SDK 1.0" : "SDK 0.8.1"} · ${NETWORKS[network].name}`} />
     </div>
   );
+}
+
+/** Filter choices for the verified-contract browser: the seed profile's most common values. */
+function contractOptions(network: Parameters<typeof loadSeedProfile>[0]): ContractOptions {
+  const fields = loadSeedProfile(network)?.datasets.filter((x) => x.kind === "verified_contract").map((x) => x.fields) ?? [];
+  const top = (name: string) => [...new Set(fields.flatMap((f) => f[name]?.top.value.map(([v]) => v) ?? []))];
+  return { chains: top("chainid"), compilers: top("compilerversion"), names: top("name") };
 }
 
 /** An inferred project (design/10 row 4): marked name, wallet line with copy, attribution, evidence inline. */

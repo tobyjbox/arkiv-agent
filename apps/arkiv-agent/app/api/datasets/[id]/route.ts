@@ -1,5 +1,7 @@
 import { LIVE_RECORDS_MAX } from "@arkiv-agent/catalogue";
+import { activeNetwork } from "@arkiv-agent/db";
 import { catalogueQuery } from "../../../../lib/catalogue-service";
+import { withSeededRecords } from "../../../../lib/seeded";
 import { indexNotReady, onRequestIndex } from "../../../../lib/db";
 import { json } from "../../../../lib/json";
 
@@ -24,7 +26,9 @@ async function handleGET(request: Request, { params }: { params: Promise<{ id: s
   }
   const detail = await catalogueQuery("dataset", id);
   if (!detail || !("dataset" in detail)) return Response.json({ error: "not found" }, { status: 404 });
-  return json(request, { dataset: detail.dataset, chainHead: detail.chainHead, records: detail.records }, { headers: { "Cache-Control": "no-store" } });
+  // Seeded records (T06) are not in the index: a seeded dataset gets a page of them from the node.
+  const live = await withSeededRecords(activeNetwork(), { dataset: detail.dataset, chainHead: detail.chainHead, records: detail.records });
+  return json(request, live, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** Scoped to the network the request names (T04 index per network). */
