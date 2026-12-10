@@ -46,3 +46,7 @@
 - 2026-12-10T18:08:33Z DISPATCH T03 -> arkiv-agent_coder2_claude-code_opus-5.5-med (preflight as T01: grant=standing; route ak-nudge.sh review|blocked; mode=event; recovery scan-on-turn + akrh)
 - 2026-12-10T18:08:33Z NUDGE T03 -> arkiv-agent_coder2_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:15:43Z HANDOFF T03@97a5562 detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-app@97a5562:missions/2026-12-10-sorbet-support/tasks/T03-sorbet-app.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:16:08Z HANDOFF T03@97a5562 adjudicated: accepted; integrated f4a1d89; typecheck + 945 tests green on main (build at deploy); row -> merged 99db2f7
+- 2026-12-10T18:16:08Z HANDOFF T03@97a5562 dispatched: none newly eligible (T06 also needs T05); T02 reassigned coder -> coder2 (coder on critical-path T05)
+- 2026-12-10T18:16:08Z NUDGE T02 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:16:08Z NUDGE T02 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"queued","watcher":"live","ide
