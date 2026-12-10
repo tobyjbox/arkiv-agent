@@ -12,8 +12,8 @@
   - full-budget benchmarks wait until the board's Notes say "Rabdi replay done" (orchestrator posts it; ETA about 13:00 UTC).
 
 ## Milestones
-- [ ] Count first: on a sample range, how many non-housekeeping transactions sit in blocks whose bloom lacks the registry address (the saving's upper bound); report it before building
-- [ ] Skip: use the block's `logsBloom` (registry address, and the entity event topics if it helps) to skip receipt reads for those blocks; keep the housekeeping filter; no false negatives (bloom semantics), documented in code
+- [x] Count first: on a sample range, how many non-housekeeping transactions sit in blocks whose bloom lacks the registry address (the saving's upper bound); report it before building
+- [x] Skip: use the block's `logsBloom` (registry address, and the entity event topics if it helps) to skip receipt reads for those blocks; keep the housekeeping filter; no false negatives (bloom semantics), documented in code
 - [ ] Equivalence: identical events and inputs with and without the skip on a fixed range (>=10,000 blocks incl. 300,000-309,999), plus unit tests for the bloom check
 - [ ] Measure: calls per 10,000 blocks and blocks/s before and after at the same budget, raw data in `docs/perf/rabdi-receipt-skip-2026-12-10.jsonl`, summary in the handoff
 - [ ] Gate green (unit, typecheck, build)
@@ -26,5 +26,7 @@
 - [ ] Never run `playwright install`
 
 ## Progress log
+- 2026-12-10T13:11:46Z Count (7 ranges x 200 blocks at 50k, 300k, 600k, 900k, 1.2M, 1.5M, 1.75M; keyed lane at 8 calls/s, as the public lane was saturated by the import): 59 of 1,042 non-housekeeping transactions sit in blocks whose bloom lacks the registry address or every entity event topic (5.7%), all of them receipts with no registry log (0 false negatives). Uneven: dense 300k range 2/810 (0.25%), 600k 52/147 (35%). Expect a small saving on the T09 range; the gain is in sparse stretches.
+- 2026-12-10T13:11:46Z Skip built: bd6b7b1 on feat/rabdi-receipt-skip (pushed). Bloom check (registry AND any entity topic; missing bloom reads all), unit tests incl. a real Rabdi block bloom, bench script for equivalence and calls/s. Unit 925, typecheck, build green. Full-budget runs wait for the board note "Rabdi decode done".
 
 ## Handoff
