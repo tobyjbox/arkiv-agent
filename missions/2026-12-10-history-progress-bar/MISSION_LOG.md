@@ -11,3 +11,4 @@
 - 2026-12-10T12:02:45Z DISPATCH T02 -> qa (arkiv-agent_QA_claude-code_opus-5.5-low). Preflight: grant=standing (~/.claude/CLAUDE.md, own-row fields through review, push=none needed); recipient=arkiv-agent_orchestrator_claude-code_opus-5.5-med; route=ak-nudge.sh; notify=nudge; read/status=ak-nudge.sh status; wakeup: mode=event; recovery=scan-on-turn + akrh.
 - 2026-12-10T12:02:45Z NUDGE T02 -> arkiv-agent_QA_claude-code_opus-5.5-low {"status":"queued","watcher":"live","identity":"arkiv-agent_
 - 2026-12-10T12:41:15Z CHASE T02 -> qa: ready 38m unclaimed although nudge delivered (pending 0); direct session message sent (delivered, turn started).
+- 2026-12-10T13:32:02Z HANDOFF T02@43e00d9 detected: row review 2/3 by arkiv-agent_QA_claude-code_opus-5.5-low; handoff main@43e00d9:missions/2026-12-10-history-progress-bar/tasks/T02-qa-progress-bar.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
