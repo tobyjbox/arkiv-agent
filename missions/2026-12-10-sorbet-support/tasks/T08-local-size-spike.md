@@ -29,9 +29,12 @@
 - 2026-12-10T18:04:32Z Board note A53 (owner outcome: browsable locally, Decode kept, <=5 GB target) arrived during the handoff; recommendation updated to D + E (<=1.5 GB), T05/T06 rows adjusted. New candidate b0d4ed9 (supersedes c96da1d before any notification was sent).
 - 2026-12-10T18:04:32Z NOTIFY intent: T08 review candidate=b0d4ed9c9177f2d5e4218dede63c68d6fb6bc216 -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh --kind review (dispatch route); attempt 1.
 
+- 2026-12-10T18:05:30Z F08-01 addressed: new section "Decode universe view (F08-01)" (what decode/graph-3d read per dataset and per record; nodes from the profile, edges tallied by the profiler with distinct-target resolution and implicit-ref sampling, record cloud from E or one live page; size: a few KB). New task T11 (Decode from the profile, coder, standard, after T06). Candidate 264ad3b on spike/sorbet-size (pushed); docs only, gate unchanged since c96da1d (green).
+- 2026-12-10T18:05:30Z NOTIFY intent: T08 review candidate=264ad3bd1d36fff6491a35bbd5465bb7822b05b4 -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh --kind review; attempt 1.
+
 ## Handoff
 
-**Candidate:** `b0d4ed9c9177f2d5e4218dede63c68d6fb6bc216` on `spike/sorbet-size` (pushed; worktree ~/dev/worktrees/arkiv-agent-sorbet-size).
+**Candidate:** `264ad3bd1d36fff6491a35bbd5465bb7822b05b4` on `spike/sorbet-size` (pushed; worktree ~/dev/worktrees/arkiv-agent-sorbet-size).
 
 **What changed (no production code):** `docs/sorbet-size-spike.md`; `scripts/spike/sorbet-sample.py`, `scripts/spike/sorbet-size.ts` (throwaway); `arkiv/arkiv-feedback.md` F24.
 
@@ -51,3 +54,4 @@
 
 ## Findings (orchestrator, 2026-12-10T18:04:28Z)
 - **F08-01** The doc never covers the Decode universe view, which the owner named as a must (A52) and the board note asked for ("say exactly what it needs per entity and how the summary feeds it"). Add a section: what `packages/decode` and `components/decode/graph-3d.tsx` read per entity/dataset today; whether recommendation D (profile) or E (facets) can drive it for the 15.7M seeded records (e.g. a sampled or aggregated universe, plus the load-generator events at full detail); the size it adds; and adjust the task list if Decode needs its own task. Keep it short; then back to review.
+- F08-01: Decode section and task T11 added (see doc); edges come from distinct-target resolution of explicit `key` refs; implicit hash refs are sampled, not resolved in full.
