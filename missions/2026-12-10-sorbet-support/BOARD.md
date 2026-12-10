@@ -1,4 +1,4 @@
-**Mission progress:** 10 tasks · 1 merged (T10) · 1 in-progress (T08, finding F08-01) · 2 ready (T01, T09) · 6 draft · updated 2026-12-10T18:04:28Z
+**Mission progress:** 10 tasks · 2 merged (T09, T10) · 1 in-progress (T08) · 1 ready (T01) · 6 draft · updated 2026-12-10T18:05:10Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -11,10 +11,11 @@
 | T05 | Snapshot trial (1%) + owner gate | coder | frontier | draft | 0 | — | T02 | 2026-12-10T17:52:53Z |
 | T06 | Snapshot importer (if gate yes) | coder | frontier | draft | 0 | — | T05 | 2026-12-10T17:52:53Z |
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | in-progress | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:04:28Z |
-| T09 | UX: browsing Sorbet in summary form | ux_designer | fast | ready | 0/4 | — | — | 2026-12-10T18:01:16Z |
+| T09 | UX: browsing Sorbet in summary form | ux_designer | fast | merged e819ccc | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-10T18:05:10Z |
 | T10 | Product: Sorbet browsable acceptance checklist | product_collab | fast | merged 78fa84f | 3/3 | arkiv-agent_Product-Collab_claude-code_fable-5.2-med | — | 2026-12-10T18:04:28Z |
 
 **Notes:** 2026-12-10T17:57:03Z T08 (A51, owner): "can we store a compressed or summarised local copy". Measure those two first: (a) compressed full copy, e.g. compact encoding / compressed DB pages or columns; (b) summarised copy, e.g. per-dataset aggregates and samples instead of rows. Give size, import time and what still works for each.
 **Notes:** 2026-12-10T17:57:22Z T08 (A51 follow-up, owner): "so not the full copy of all of the smart contract code, but something smaller". Assume no payloads (gzip contract source) stored locally; fetch on demand from the node if a page needs one. Size the attribute rows and the summaries on that basis.
 **Notes:** 2026-12-10T18:00:12Z T08 (A52, owner go-ahead): design target = summary-level local copy for the seeded set + payloads from the chain on the fly. Must keep ALL core features working, especially the Decode universe view (packages/decode, components/decode/graph-3d.tsx): say exactly what it needs per entity and how the summary feeds it. Budget: a few GB for Sorbet (target <= 5 GB). If your design meets it, end the handoff with the implementation task list; Toby has pre-approved building and deploying it locally.
 **Notes:** 2026-12-10T18:00:37Z T08 (A53, owner): approval is now unconditional. Outcome = Sorbet browsable as a third network locally, summary form or slower OK; keep core features incl. Decode universe view; <= 5 GB is the design target, not a gate. Finish the spike fast with the implementation task list; build follows straight after.
+**Notes:** 2026-12-10T18:05:10Z T08 F08-01: design/11-sorbet-summary.md (merged e819ccc) has an input-by-input table of what the Decode universe view needs per GraphNode/GraphLink; use it. It also asks the data layer to tag each summary figure exact or sampled (with sample size).
