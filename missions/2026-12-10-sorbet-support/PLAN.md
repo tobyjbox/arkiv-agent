@@ -38,3 +38,4 @@ Approval: owner in chat, 2026-12-10T18:00:37Z (A52, A53: "Make it happen"); unco
 - 2026-12-10T17:56:39Z A50: add T08 size spike to the Amendments; option gate waits for it.
 - 2026-12-10T18:00:12Z Owner (A52): if summary-level + on-chain payloads fits <= 5 GB with all core features. PLAN implementation rows are rewritten from T08 and released without a further gate; otherwise back to Toby.
 - 2026-12-10T18:00:37Z A53 (Toby): unconditional; Sorbet browsable locally, summary/slow OK; ~5 GB target not gate.
+- 2026-12-10T18:01:24Z Owner (chat): "fan out as needed, make use of the full squad"; "Tell me when its done and deployed locally". T01 reassigned to coder2 and released with T09 (ux_designer) and T10 (product_collab).
