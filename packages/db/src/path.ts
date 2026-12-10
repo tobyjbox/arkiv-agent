@@ -55,3 +55,13 @@ export function databasePath(network: NetworkId = activeNetwork()): string {
 }
 
 export const databaseUrl = (network: NetworkId = activeNetwork()) => `file:${databasePath(network)}`;
+
+/**
+ * Where a genesis-seeded network's seed profile lives (T06): `<dir>/<network>/seed-profile.json` and
+ * `seed-facets.db`, with `<dir>` from `ARKIV_SEED_DIR` (relative to the repo root) or `data/seed`.
+ */
+export function seedDir(network: NetworkId = activeNetwork()): string {
+  databasePath(network); // loads .env and the root once
+  const raw = process.env.ARKIV_SEED_DIR ?? "data/seed";
+  return join(isAbsolute(raw) ? raw : join(root!, raw), network);
+}

@@ -14,7 +14,7 @@ const HEAVY = /^\/(insights|pulse|financials|cost|api\/glm-history)(\/|$)/;
  * would relabel the request body as JSON and defeat refuseCrossSite's 415 for text/plain (the CSRF guard).
  * The POSTs (Ask) answer a few KB; every large payload is a GET.
  */
-const JSON_API = /^\/api\/(ask|catalogue|changes|datasets|decode|glm-history|records)(\/|$)/;
+const JSON_API = /^\/api\/(ask|catalogue|changes|datasets|decode|glm-history|records|seed)(\/|$)/;
 
 /**
  * Every request, pages included: refuse host names that aren't local (DNS rebinding). The heavy pages

@@ -31,3 +31,6 @@ playwright-report/
 
 # publish prep (local executor brief; not for the public repo)
 docs/publish-scrub.md
+
+# Seed profiler output (T06): moved into the live stack by the operator
+.seed-out/

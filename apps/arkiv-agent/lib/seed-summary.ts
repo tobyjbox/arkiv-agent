@@ -1,4 +1,7 @@
-import { readDb } from "@arkiv-agent/db";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { loadSeedProfile } from "@arkiv-agent/catalogue";
+import { readDb, seedDir } from "@arkiv-agent/db";
 import type { NetworkId } from "./network";
 import { isSummary, type SeedView } from "./summary-copy";
 
@@ -14,8 +17,31 @@ export type SeedSummary =
   | { state: "importing"; done: number; total: number; asOfBlock: number }
   | { state: "built"; seeded: number; asOfBlock: number };
 
-export function seedSummary(_network: NetworkId): SeedSummary | null {
-  return null; // T06: read the profile file.
+export function seedSummary(network: NetworkId): SeedSummary | null {
+  const profile = loadSeedProfile(network);
+  if (profile?.partial) return { state: "importing", done: profile.partial.done, total: Math.max(profile.partial.total ?? 0, profile.partial.done), asOfBlock: Number(profile.block) };
+  if (profile) return { state: "built", seeded: profile.datasets.reduce((n, d) => n + d.records, 0), asOfBlock: Number(profile.block) };
+  const run = runProgress(network);
+  return run ? { state: "importing", done: run.done, total: Math.max(run.total ?? 0, run.done), asOfBlock: Number(run.block) } : null;
+}
+
+/** A seed run's progress file (packages/indexer/src/seed/run.ts `SeedRunProgress`), re-read when it changes. */
+type RunProgress = { block: string; total: number | null; done: number };
+const progress = new Map<string, { mtimeMs: number; value: RunProgress | null }>();
+function runProgress(network: NetworkId): RunProgress | null {
+  const path = join(seedDir(network), "seed-run-progress.json");
+  if (!existsSync(path)) return null;
+  const mtimeMs = statSync(path).mtimeMs;
+  const hit = progress.get(path);
+  if (hit?.mtimeMs === mtimeMs) return hit.value;
+  let value: RunProgress | null;
+  try {
+    value = JSON.parse(readFileSync(path, "utf8")) as RunProgress;
+  } catch {
+    value = hit?.value ?? null; // caught mid-write: keep the last reading
+  }
+  progress.set(path, { mtimeMs, value });
+  return value;
 }
 
 /** Written records the events index holds: every record a transaction created, live or not (exact). */
