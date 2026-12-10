@@ -79,3 +79,8 @@
 - 2026-12-10T19:05:20Z NUDGE T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (ready, unclaimed 28m; re-nudge) {"status":"queued","watcher":"live","identity":"arkiv-agent_
 - 2026-12-10T22:38:07Z INBOX A54 accepted (preview of partial Sorbet profile on :3102 via T06; no merge)
 - 2026-12-10T22:38:07Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board: A54 preview) {"status":"queued","watcher":"live","identity":"arkiv-agent_
+- 2026-12-10T23:39:55Z HANDOFF T06@6a43340 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-med; handoff feat/seed-profiler@6a43340:missions/2026-12-10-sorbet-support/tasks/T06-seed-profiler-views.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T23:40:30Z HANDOFF T06@6a43340 adjudicated: accepted; integrated 73e958f; typecheck + unit 983 green; row -> merged 2977821
+- 2026-12-10T23:40:30Z HANDOFF T06@6a43340 dispatched: T04 (draft -> ready, QA), T07 pass 2 (security)
+- 2026-12-10T23:40:30Z NUDGE arkiv-agent_QA_claude-code_opus-5.5-low T04 ready -> {"status":"bad-arguments","error":"unkno () 
+- 2026-12-10T23:40:30Z NUDGE arkiv-agent_security-whitehat_claude-code_opus-5.5-low T07 board -> {"status":"bad-arguments","error":"unkno () 
