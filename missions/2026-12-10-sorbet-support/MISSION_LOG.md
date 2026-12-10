@@ -84,3 +84,5 @@
 - 2026-12-10T23:40:30Z HANDOFF T06@6a43340 dispatched: T04 (draft -> ready, QA), T07 pass 2 (security)
 - 2026-12-10T23:40:30Z NUDGE arkiv-agent_QA_claude-code_opus-5.5-low T04 ready -> {"status":"bad-arguments","error":"unkno () 
 - 2026-12-10T23:40:30Z NUDGE arkiv-agent_security-whitehat_claude-code_opus-5.5-low T07 board -> {"status":"bad-arguments","error":"unkno () 
+- 2026-12-10T23:40:38Z NUDGE T04 -> arkiv-agent_QA_claude-code_opus-5.5-low (ready; retry after bad-arguments) {"status":"queued","watcher":"live","ide
+- 2026-12-10T23:40:38Z NUDGE T07 -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (board: pass 2; retry) {"status":"queued","watcher":"live","ide
