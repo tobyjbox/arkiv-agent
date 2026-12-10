@@ -34,3 +34,5 @@
 - 2026-12-10T18:05:10Z NUDGE T08 -> arkiv-agent_coder_claude-code_opus-5.5-med (board note: design/11 for F08-01) {"status":"no-watcher","watcher":"none",
 - 2026-12-10T18:05:58Z HANDOFF T08@c96da1d superseded: row now review at T08@264ad3b
 - 2026-12-10T18:05:58Z HANDOFF T08@264ad3b detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med; handoff spike/sorbet-size@264ad3b; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:06:26Z HANDOFF T08@264ad3b adjudicated: accepted; integrated 3e576dd; row -> merged e3a5a9b
+- 2026-12-10T18:06:26Z HANDOFF T08@264ad3b dispatched: none eligible (all build rows wait on T01)
