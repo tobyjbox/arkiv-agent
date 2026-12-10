@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { createFacetWriter, FACET_INDEX_SQL } from "../src/seed/facets.ts";
 import { createProfiler, DISTINCT_CAP, RESERVOIR, type SeedRecord } from "../src/seed/profile.ts";
 import { canonical, toSeedRecord } from "../src/seed/read.ts";
-import { contractPartitions, MAX_SPLIT, SEEDED } from "../src/seed/run.ts";
+import { contractPartitions, MAX_SPLIT, restoreProfilers, SEEDED } from "../src/seed/run.ts";
 
 const key = (n: number) => `0x${n.toString(16).padStart(64, "0")}`;
 const record = (n: number, attrs: SeedRecord["attrs"], payloadBytes: number | null = 10): SeedRecord => ({ key: key(n), owner: "0xowner", payloadBytes, attrs });
@@ -65,6 +65,14 @@ describe("seed reader and facets", () => {
 });
 
 describe("seed run state", () => {
+  it("restores every saved profiler on resume, including kinds already finished", () => {
+    const blob = createProfiler(1);
+    for (let i = 0; i < 10; i++) blob.add(record(i, [{ name: "kind", type: "str", value: "blob" }], i));
+    const restored = restoreProfilers(JSON.parse(JSON.stringify({ blob: blob.snapshot() })));
+    expect([...restored.keys()]).toEqual(["blob"]);
+    expect(restored.get("blob")!.result()).toEqual(blob.result());
+  });
+
   it("resumes a profiler from its snapshot with the same result as one pass", () => {
     const rows = Array.from({ length: 3_500 }, (_, i) => record(i, [{ name: "kind", type: "str", value: "code" }, { name: "size", type: "i32", value: String(i % 1_700) }], i));
     const once = createProfiler();

@@ -50,6 +50,13 @@ export function contractPartitions(byCount: readonly string[]): Partition[] {
   ];
 }
 
+/**
+ * Every saved profiler, restored up front: a kind whose partitions all finished before a resume is
+ * never read again, and must still be in the profile (the first full Sorbet run lost `blob` this way).
+ */
+export const restoreProfilers = (saved: Readonly<Record<string, ProfilerSnapshot>>) =>
+  new Map(Object.entries(saved).map(([kind, snap]) => [kind, createProfiler(1, snap)]));
+
 export type RunOptions = { readers?: number; log?: (line: object) => void; facetKinds?: readonly string[]; checkpointMs?: number };
 
 export async function runSeedProfile(client: AnyArkivClient, network: NetworkId, outDir: string, { readers = 8, log = () => {}, facetKinds = ["verified_contract"], checkpointMs = 15_000 }: RunOptions = {}): Promise<SeedProfileFile> {
@@ -60,8 +67,8 @@ export async function runSeedProfile(client: AnyArkivClient, network: NetworkId,
     : { block: String((await client.getBlockNumber()) - 10n), startedAt: new Date().toISOString(), seconds: 0, pages: 0, splitDone: false, done: [], cursors: {}, profilers: {},
         partitions: BASE_KINDS.map((k) => ({ id: k, kind: k, query: `${SEEDED} AND kind = str('${k}')` })) };
   const block = BigInt(state.block);
-  const profilers = new Map<string, ReturnType<typeof createProfiler>>();
-  const profilerOf = (kind: string) => profilers.get(kind) ?? profilers.set(kind, createProfiler(1, state.profilers[kind])).get(kind)!;
+  const profilers = restoreProfilers(state.profilers);
+  const profilerOf = (kind: string) => profilers.get(kind) ?? profilers.set(kind, createProfiler(1)).get(kind)!;
   const db = openSqlite(join(outDir, FACET_FILE));
   const facets = createFacetWriter(db);
   const t0 = performance.now(), seconds0 = state.seconds;
