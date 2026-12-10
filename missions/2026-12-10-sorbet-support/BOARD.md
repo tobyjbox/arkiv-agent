@@ -1,14 +1,14 @@
-**Mission progress:** 11 tasks · 3 merged (T08, T09, T10) · 1 ready (T01) · 7 draft · updated 2026-12-10T18:06:26Z
+**Mission progress:** 11 tasks · 4 merged (T01, T08, T09, T10) · 3 ready (T02, T03, T05) · 4 draft · updated 2026-12-10T18:08:33Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
-| T01 | Network layer: sorbet entry + capability flags | coder2 | fast | ready | 0/4 | — | — | 2026-12-10T18:01:16Z |
-| T02 | Indexer: Sorbet events on the logs path | coder | fast | draft | 0/4 | — | T01 | 2026-12-10T18:06:26Z |
-| T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | draft | 0/4 | — | T01 | 2026-12-10T18:06:26Z |
+| T01 | Network layer: sorbet entry + capability flags | coder2 | fast | merged 8b7b831 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T18:08:33Z |
+| T02 | Indexer: Sorbet events on the logs path | coder | fast | ready | 0/4 | — | T01 | 2026-12-10T18:08:33Z |
+| T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | ready | 0/4 | — | T01 | 2026-12-10T18:08:33Z |
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | draft | 0/3 | — | T02, T06, T11 | 2026-12-10T18:06:26Z |
 | T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | draft | 0/4 | — | T02, T06 | 2026-12-10T18:06:26Z |
-| T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | draft | 0/3 | — | T01 | 2026-12-10T18:06:26Z |
+| T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | ready | 0/3 | — | T01 | 2026-12-10T18:08:33Z |
 | T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | draft | 0/4 | — | T05, T03 | 2026-12-10T18:06:26Z |
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
 | T09 | UX: browsing Sorbet in summary form | ux_designer | fast | merged e819ccc | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-10T18:05:10Z |
@@ -20,3 +20,4 @@
 **Notes:** 2026-12-10T18:00:12Z T08 (A52, owner go-ahead): design target = summary-level local copy for the seeded set + payloads from the chain on the fly. Must keep ALL core features working, especially the Decode universe view (packages/decode, components/decode/graph-3d.tsx): say exactly what it needs per entity and how the summary feeds it. Budget: a few GB for Sorbet (target <= 5 GB). If your design meets it, end the handoff with the implementation task list; Toby has pre-approved building and deploying it locally.
 **Notes:** 2026-12-10T18:00:37Z T08 (A53, owner): approval is now unconditional. Outcome = Sorbet browsable as a third network locally, summary form or slower OK; keep core features incl. Decode universe view; <= 5 GB is the design target, not a gate. Finish the spike fast with the implementation task list; build follows straight after.
 **Notes:** 2026-12-10T18:05:10Z T08 F08-01: design/11-sorbet-summary.md (merged e819ccc) has an input-by-input table of what the Decode universe view needs per GraphNode/GraphLink; use it. It also asks the data layer to tag each summary figure exact or sampled (with sample size).
+**Notes:** 2026-12-10T18:08:33Z coder: take T05 first (critical path T05 -> T06 -> T11 -> T04), then T02. coder2: T03 now; T11 after T06. Gate on main after T01: typecheck, 935 tests, build green. pnpm lives in data/run/bin (add it to PATH).
