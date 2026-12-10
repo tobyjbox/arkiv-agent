@@ -13,7 +13,7 @@
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
 | T09 | UX: browsing Sorbet in summary form | ux_designer | fast | merged e819ccc | 4/4 | arkiv-agent_ux_designer_claude-code_opus-5.5-med | — | 2026-12-10T18:05:10Z |
 | T10 | Product: Sorbet browsable acceptance checklist | product_collab | fast | merged 78fa84f | 3/3 | arkiv-agent_Product-Collab_claude-code_fable-5.2-med | — | 2026-12-10T18:04:28Z |
-| T11 | Decode universe view from the profile | coder2 | fast | ready | 0/4 | — | T05 | 2026-12-10T18:26:18Z |
+| T11 | Decode universe view from the profile | coder2 | fast | claimed | 0/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:26:33Z |
 | T12 | App: seeded/summary UI states (split from T06) | coder2 | fast | merged 32a5caf | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:25:54Z |
 
 **Notes:** 2026-12-10T17:57:03Z T08 (A51, owner): "can we store a compressed or summarised local copy". Measure those two first: (a) compressed full copy, e.g. compact encoding / compressed DB pages or columns; (b) summarised copy, e.g. per-dataset aggregates and samples instead of rows. Give size, import time and what still works for each.
