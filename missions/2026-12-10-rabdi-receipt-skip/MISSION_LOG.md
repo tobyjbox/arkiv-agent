@@ -2,3 +2,5 @@
 
 - 2026-12-10T11:41:30Z OPEN mission; BRIEF frozen; PLAN approved by owner in chat ("for the speedups lets do 1 and 2 as you suggest"). Option 1 (env budgets 480+190) applied by orchestrator to the running re-import, outside this mission.
 - 2026-12-10T11:41:30Z RELEASE T01 draft -> ready (coder).
+- 2026-12-10T11:41:46Z DISPATCH T01 -> coder (arkiv-agent_coder_claude-code_opus-5.5-med). Preflight: grant=standing (~/.claude/CLAUDE.md, own-row Status/Progress/Claimed-by/Updated through review, push=own task branch only); project=arkiv-agent; mission=2026-12-10-rabdi-receipt-skip; recipient=arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread arkiv-agent); route=ak-nudge.sh --kind review|blocked; notify=nudge; read/status=ak-nudge.sh status; wakeup: notify=nudge; mode=event (nudge watcher live); recovery=scan-on-turn + akrh.
+- 2026-12-10T11:41:46Z NUDGE T01 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","identity":"arkiv-agent_coder_claude-code_op
