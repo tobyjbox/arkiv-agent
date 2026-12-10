@@ -50,6 +50,11 @@ export type SeedProfileFile = {
     /** Payload bytes of sampled keys, read from the node after the pass (the run reads no payloads). */
     payloadSample: { median: number; mean: number; sample: number } | null;
   })[];
+  /**
+   * Record-link edges between seeded datasets, tallied from the sampled targets after the pass (T11's
+   * `tallyProfileEdges`, decode's `RefEdge` shape). Absent when the run didn't trace links.
+   */
+  edges?: { from: string; to: string | null; attr: string; isImplicit: boolean; count: number; broken: number; crossWallet: number; sample?: number }[];
 };
 
 /** What a dataset's seeded part adds, on `Dataset.seeded`. Record counts are exact. */
@@ -83,14 +88,21 @@ export function loadSeedProfile(network: NetworkId): SeedProfileFile | null {
   return file;
 }
 
+/** A profile schema's catalogue grouping: only label and discriminator values matter, so its most common values stand for them. */
+function groupOf(d: SeedProfileFile["datasets"][number]) {
+  const attrs = new Map<string, Attr>(Object.entries(d.fields).flatMap(([name, f]) => (ATTR_TYPES.has(f.type) ? [[name, { type: f.type as AttrType, value: f.top.value[0]?.[0] ?? "" }] as const] : [])));
+  return groupKey(attrs, d.owners[0] ?? "0x");
+}
+
+/** Which catalogue dataset each profile schema (`schemaSig`) belongs to. */
+export const seedDatasetIds = (file: SeedProfileFile) => new Map(file.datasets.map((d) => [d.schemaSig, datasetId(groupOf(d).key)]));
+
 /** The seed profile's datasets, grouped the way the catalogue groups indexed records (same ids). */
 export function seedDatasets(file: SeedProfileFile): Dataset[] {
   const block = Number(file.block);
   const groups = new Map<string, { g: ReturnType<typeof groupKey>; parts: SeedProfileFile["datasets"] }>();
   for (const d of file.datasets) {
-    // A record's grouping only reads label and discriminator values; a schema's most common value stands for them.
-    const attrs = new Map<string, Attr>(Object.entries(d.fields).flatMap(([name, f]) => (ATTR_TYPES.has(f.type) ? [[name, { type: f.type as AttrType, value: f.top.value[0]?.[0] ?? "" }] as const] : [])));
-    const g = groupKey(attrs, d.owners[0] ?? "0x");
+    const g = groupOf(d);
     (groups.get(g.key) ?? groups.set(g.key, { g, parts: [] }).get(g.key)!).parts.push(d);
   }
   return [...groups.values()].map(({ g, parts }) => {

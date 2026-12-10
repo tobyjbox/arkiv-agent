@@ -1,7 +1,8 @@
 // Decode on a genesis-seeded network (Sorbet, design/11): the seeded datasets come from the seed profile
 // (T05/T06) instead of indexed records, so their record links are tallied from the profile's sampled
 // targets, looked up on the node, instead of from members.
-import type { Dataset } from "@arkiv-agent/catalogue";
+import { type Dataset, loadCatalogue, loadSeedProfile, seedDatasetIds } from "@arkiv-agent/catalogue";
+import { activeNetwork } from "@arkiv-agent/db";
 import type { RefEdge } from "./types.ts";
 
 /** A seeded dataset in the catalogue's shape (T06 builds these from the profile), with a few example record keys. */
@@ -13,9 +14,21 @@ export type SeededDataset = Dataset & { examples: readonly string[] };
  */
 export type SeededInput = { datasets: readonly SeededDataset[]; edges: readonly RefEdge[]; traced: boolean };
 
-/** T06 replaces this body: build the input from the stored profile, with `tallyProfileEdges` for `edges`. */
+/**
+ * The active network's seeded datasets (as the catalogue lists them, seeded and written counts together)
+ * with example keys from the seed profile, and the edges the seed run tallied (T06). Null without a profile.
+ */
 export function loadSeededInput(): SeededInput | null {
-  return null;
+  const profile = loadSeedProfile(activeNetwork());
+  if (!profile) return null;
+  const ids = seedDatasetIds(profile);
+  const examples = new Map<string, string[]>();
+  for (const d of profile.datasets) {
+    const id = ids.get(d.schemaSig);
+    if (id) (examples.get(id) ?? examples.set(id, []).get(id)!).push(...d.examples, ...d.sampleKeys.slice(0, 10));
+  }
+  const datasets = loadCatalogue().datasets.filter((d) => d.seeded).map((d) => ({ ...d, examples: [...new Set(examples.get(d.id) ?? [])] }));
+  return { datasets, edges: profile.edges ?? [], traced: profile.edges !== undefined };
 }
 
 /** The parts of a T05 `DatasetProfile` the edge tally reads (structural, so decode needn't import the indexer). */

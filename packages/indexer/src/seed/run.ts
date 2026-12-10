@@ -12,6 +12,7 @@ import { createProfiler, type ProfilerSnapshot } from "./profile.ts";
 
 export type { SeedProfileFile };
 import { readPartition } from "./read.ts";
+import { tallySeedEdges } from "./targets.ts";
 
 export const SEEDED = "$createdAt = u64(0)";
 export const PROFILE_FILE = "seed-profile.json";
@@ -164,6 +165,11 @@ export async function runSeedProfile(client: AnyArkivClient, network: NetworkId,
     }
   }
   const file: SeedProfileFile = { version: 1, network, block: state.block, generatedAt: new Date().toISOString(), run: { seconds: Math.round(state.seconds), pages: state.pages, partitions: state.partitions.length, readers }, datasets };
+  try {
+    file.edges = await tallySeedEdges(client, network, file);
+  } catch (cause) {
+    log({ event: "edges failed", error: String(cause).slice(0, 200) }); // no edges: Decode says links aren't traced
+  }
   writeFileSync(join(outDir, PROFILE_FILE), JSON.stringify(file));
   return file;
 }
