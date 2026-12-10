@@ -11,8 +11,8 @@
 
 ## Milestones
 - [ ] Full resumable profiler (D) + facet table (E), pinned block, profile file loading
-- [ ] Catalogue datasets from the profile on `genesisSeeded` networks; verified-contract browser on the facet table
-- [ ] Live record and dataset pages from the node; payloads fetched on demand, gzip-decoded with limits
+- [x] Catalogue datasets from the profile on `genesisSeeded` networks; verified-contract browser on the facet table
+- [x] Live record and dataset pages from the node; payloads fetched on demand, gzip-decoded with limits
 - [ ] "Seeded at genesis" copy in history and financials; the profiling run (scratch output, size in handoff)
 
 ## Acceptance criteria
@@ -24,6 +24,8 @@
 - [ ] Never run `playwright install`
 
 ## Progress log
+- 2026-12-10T18:27:29Z Commits b93bc0b, 5dbf9f2 on feat/seed-profiler (pushed); gate green (unit 955, typecheck, build). Full Sorbet run started 18:21Z with 8 readers into <worktree>/.seed-out/sorbet (gitignored; not data/), resumable.
+- 2026-12-10T18:27:29Z For T12 (coder2): the one accessor is `loadSeedProfile(network)` in @arkiv-agent/catalogue (returns `SeedProfileFile | null`; figures tagged `exact` or `exact: false, sample`). Each seeded dataset also carries `Dataset.seeded` (`SeededFigures`: block, exact records, sampled-or-exact medianPayloadBytes, profiledAt). Profile path: `seedDir(network)` = `$ARKIV_SEED_DIR/<network>` or `data/seed/<network>`.
 
 ## Handoff
 
