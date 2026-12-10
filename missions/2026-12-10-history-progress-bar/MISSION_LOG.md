@@ -7,3 +7,6 @@
 - 2026-12-10T11:56:09Z NUDGE T01 -> arkiv-agent_coder2_claude-code_opus-5.5-med {"status":"queued","watcher":"live","identity":"arkiv-agent_
 - 2026-12-10T12:01:53Z HANDOFF T01@f6ffb77 detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/history-progress-bar@a9792fe:missions/2026-12-10-history-progress-bar/tasks/T01-history-progress-bar.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-10T12:01:59Z HANDOFF T01@f6ffb77 adjudicated: accepted; integrated b8c040e; row -> merged 651bfdb
+- 2026-12-10T12:02:45Z HANDOFF T01@f6ffb77 dispatched: T02 (draft -> ready, qa nudged)
+- 2026-12-10T12:02:45Z DISPATCH T02 -> qa (arkiv-agent_QA_claude-code_opus-5.5-low). Preflight: grant=standing (~/.claude/CLAUDE.md, own-row fields through review, push=none needed); recipient=arkiv-agent_orchestrator_claude-code_opus-5.5-med; route=ak-nudge.sh; notify=nudge; read/status=ak-nudge.sh status; wakeup: mode=event; recovery=scan-on-turn + akrh.
+- 2026-12-10T12:02:45Z NUDGE T02 -> arkiv-agent_QA_claude-code_opus-5.5-low {"status":"queued","watcher":"live","identity":"arkiv-agent_
