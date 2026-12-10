@@ -36,3 +36,4 @@
 - 2026-12-10T18:05:58Z HANDOFF T08@264ad3b detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med; handoff spike/sorbet-size@264ad3b; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-10T18:06:26Z HANDOFF T08@264ad3b adjudicated: accepted; integrated 3e576dd; row -> merged e3a5a9b
 - 2026-12-10T18:06:26Z HANDOFF T08@264ad3b dispatched: none eligible (all build rows wait on T01)
+- 2026-12-10T18:07:34Z HANDOFF T01@6654c8d detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-network@6654c8d:missions/2026-12-10-sorbet-support/tasks/T01-network-layer.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
