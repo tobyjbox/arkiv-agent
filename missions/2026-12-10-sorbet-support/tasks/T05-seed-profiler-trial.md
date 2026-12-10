@@ -51,4 +51,3 @@
 - Select no payload in the full run: payloads cost 20% speed and ~5 KB per record transfer; `size` already exists on sourcefile/code/blob, and payload medians for the other kinds can come from `getEntity` on the reservoir sample (tagged sampled).
 - No new Arkiv friction found beyond F22–F24; no feedback entry added.
 - Board/task-file commits on main are local, not pushed (grant pushes the task branch only).
-\n
