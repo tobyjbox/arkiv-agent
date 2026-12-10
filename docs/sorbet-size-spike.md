@@ -87,7 +87,7 @@ D + E fits it at **≤1.5 GB**:
 - **Decode universe:** Decode draws a stored aggregate of dataset nodes and the reference links
   between them, not raw rows. D carries what it needs: one node per Sourcify dataset with its count,
   and links from `key`-typed attributes (`compilationref` on `verified_contract` points at
-  `compilation`), so the Decode aggregate can be built from the profile. The builder reads rows today, so it needs a profile input (part of T06; not prototyped here).
+  `compilation`), so the Decode aggregate can be built from the profile. The builder reads rows today, so it needs a profile input (see Decode universe view below; task T11).
 - **History, financials:** the seeded set shows as "seeded at genesis" counts (no events, no fees);
   the load-generator events index as usual.
 
