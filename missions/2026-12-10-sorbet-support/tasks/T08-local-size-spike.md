@@ -26,17 +26,18 @@
 
 ## Progress log
 - 2026-12-10T18:03:40Z All four milestones done: 10,000 real seeded rows plus 1,000 of each other kind loaded into scratch SQLite (our migrations) in 5 layouts, sized with dbstat; scratch DBs deleted. Candidate c96da1d on spike/sorbet-size (pushed). Gate green (unit 926, typecheck, build). Owner added mid-task: Sorbet is a bespoke partner chain, so the approach is tailored (Sourcify profile).
-- 2026-12-10T18:03:40Z NOTIFY intent: T08 review candidate=c96da1d554aee36d1867d50e052fdf21389df3d0 -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh --kind review (dispatch route); attempt 1.
+- 2026-12-10T18:04:32Z Board note A53 (owner outcome: browsable locally, Decode kept, <=5 GB target) arrived during the handoff; recommendation updated to D + E (<=1.5 GB), T05/T06 rows adjusted. New candidate b0d4ed9 (supersedes c96da1d before any notification was sent).
+- 2026-12-10T18:04:32Z NOTIFY intent: T08 review candidate=b0d4ed9c9177f2d5e4218dede63c68d6fb6bc216 -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh --kind review (dispatch route); attempt 1.
 
 ## Handoff
 
-**Candidate:** `c96da1d554aee36d1867d50e052fdf21389df3d0` on `spike/sorbet-size` (pushed; worktree ~/dev/worktrees/arkiv-agent-sorbet-size).
+**Candidate:** `b0d4ed9c9177f2d5e4218dede63c68d6fb6bc216` on `spike/sorbet-size` (pushed; worktree ~/dev/worktrees/arkiv-agent-sorbet-size).
 
 **What changed (no production code):** `docs/sorbet-size-spike.md`; `scripts/spike/sorbet-sample.py`, `scripts/spike/sorbet-size.ts` (throwaway); `arkiv/arkiv-feedback.md` F24.
 
 **Findings:** the 31 GB was node JSON, not our DB. In today's layout the seeded set would be 51–117 GB (verified_contract: ~7.4 KB per record, 71% in the `Attribute` table and its primary key index). Measured alternatives: entity rows only 13–20 GB; compact dictionary-coded facet table for verified contracts 88 B per record (≤1.4 GB worst case); per-dataset Sourcify profile ~25 KB for 9,543 rows (KB–MB overall).
 
-**Recommendation (tailored, per owner):** D, a Sourcify profile (per-dataset counts and top-20 value distributions) built once by a resumable profiler partitioned by `kind` (and `chainid`), shipped as a small file; optionally E, the facet table; record and dataset pages read the node live; payloads never stored. Target <10 MB (D) / <1.5 GB (E).
+**Recommendation (tailored, per owner; updated for A53):** D + E (≤1.5 GB, inside the 5 GB target): D, a Sourcify profile (per-dataset counts and top-20 value distributions) built once by a resumable profiler partitioned by `kind` (and `chainid`), shipped as a small file; E, the compact verified-contract facet table, so Sorbet is browsable locally; the Decode aggregate built from the profile (builder needs a profile input, not prototyped); record and dataset pages read the node live; payloads never stored. Target <10 MB (D) / <1.5 GB (E).
 
 **Changed task list:** T05 and T06 replaced (seed profiler trial with parallel-rate measurement and owner gate; then profiler + catalogue profile source + live pages). T01–T04, T07 unchanged. Table in the doc.
 
