@@ -4,7 +4,7 @@
 // a facet SQLite file in an output directory (never `data/`: the operator moves them into place).
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type AnyArkivClient, getEntityRow, type Hex, type NetworkId } from "@arkiv-agent/core";
+import { type AnyArkivClient, entityCount, getEntityRow, type Hex, type NetworkId } from "@arkiv-agent/core";
 import { openSqlite } from "@arkiv-agent/db";
 import { createFacetWriter, FACET_INDEX_SQL } from "./facets.ts";
 import type { SeedProfileFile } from "@arkiv-agent/catalogue";
@@ -17,9 +17,14 @@ export const SEEDED = "$createdAt = u64(0)";
 export const PROFILE_FILE = "seed-profile.json";
 export const FACET_FILE = "seed-facets.db";
 const STATE_FILE = "seed-run-state.json";
+/** Small progress file the app reads while a run is going (`seedSummary`): `SeedRunProgress`. */
+export const PROGRESS_FILE = "seed-run-progress.json";
+export type SeedRunProgress = { block: string; total: number | null; done: number; pages: number; startedAt: string; updatedAt: string };
 
 export type Partition = { id: string; kind: string; query: string };
 type State = {
+  /** Live entities at the start (seeded plus the few written ones live then): the import's denominator. */
+  total?: number | null;
   block: string; startedAt: string; seconds: number; pages: number;
   partitions: Partition[]; cursors: Record<string, string | null>; done: string[];
   profilers: Record<string, ProfilerSnapshot>; splitDone: boolean;
@@ -60,11 +65,20 @@ export async function runSeedProfile(client: AnyArkivClient, network: NetworkId,
   const facets = createFacetWriter(db);
   const t0 = performance.now(), seconds0 = state.seconds;
 
+  if (state.total === undefined) {
+    const n = await entityCount(client);
+    state.total = n.ok ? Number(n.value) : null;
+  }
   const save = () => {
     state.seconds = seconds0 + (performance.now() - t0) / 1000;
     for (const [kind, p] of profilers) state.profilers[kind] = p.snapshot();
     writeFileSync(`${statePath}.tmp`, JSON.stringify(state));
     renameSync(`${statePath}.tmp`, statePath);
+    let done = 0;
+    for (const snap of Object.values(state.profilers)) for (const [, d] of snap.sets) done += (d as { records: number }).records;
+    const progress: SeedRunProgress = { block: state.block, total: state.total ?? null, done, pages: state.pages, startedAt: state.startedAt, updatedAt: new Date().toISOString() };
+    writeFileSync(join(outDir, `${PROGRESS_FILE}.tmp`), JSON.stringify(progress));
+    renameSync(join(outDir, `${PROGRESS_FILE}.tmp`), join(outDir, PROGRESS_FILE));
   };
   const timer = setInterval(save, checkpointMs);
 

@@ -7,6 +7,7 @@ import { useLive } from "../live/live-provider";
 import { StatTiles } from "../catalogue/stat-tiles";
 import { CopyButton } from "../ui/copy-button";
 import { useNetHref } from "../shell/network-context";
+import { figureText, NOT_ON_SEEDED } from "../../lib/summary-copy";
 
 type Live = { dataset: Dataset; chainHead: number; records: RecordView[] };
 
@@ -33,6 +34,20 @@ export function DatasetLive({ initial, part }: { initial: Live; part: "stats" | 
   }, [version, initial.dataset.id]);
 
   const d = data.dataset;
+  if (part === "stats" && d.seeded) {
+    // Seeded at genesis (T06, design/11 §2): exact counts plain, sampled figures with "~" and their sample.
+    const payload = d.seeded.medianPayloadBytes ? figureText(d.seeded.medianPayloadBytes, (n) => `${formatCount(n)} B`) : null;
+    return (
+      <StatTiles isCompact tiles={[
+        { label: "Live", value: d.liveCount, tooltip: `Live records: ${formatCount(d.seeded.records)} seeded at genesis (exact, block ${formatCount(d.seeded.block)})${d.liveCount > d.seeded.records ? ` and ${formatCount(d.liveCount - d.seeded.records)} written since` : ""}.` },
+        { label: "Writers", value: d.writers, tooltip: `Distinct wallets writing it (${d.ownership}).` },
+        { label: "Median life", value: 0, text: duration(d.medianLifetimeBlocks), tooltip: "Seeded records never expire." },
+        payload
+          ? { label: "Payload (median)", value: 0, text: payload.text, tooltip: payload.caption ?? "Median payload size." }
+          : { label: "Payload (median)", value: 0, text: NOT_ON_SEEDED.text, tooltip: "Not measured for this dataset." },
+      ]} />
+    );
+  }
   if (part === "stats") {
     return (
       <StatTiles isCompact tiles={[

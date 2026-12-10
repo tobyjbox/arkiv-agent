@@ -47,10 +47,13 @@ export function summarySyncText(percent: number) {
 export type StripCopy = { tone: "info" | "warn"; title: string; body: string; short: string };
 
 /** design/11 §5 "Summary missing, events present", without counts: the source strip, warn tint. */
+/** Builds the seed summary into `data/seed/sorbet` (T06; about 3 hours, resumable: run it again to carry on). */
+export const SEED_COMMAND = "pnpm seed:sorbet";
+
 export const SEEDED_MISSING = {
   tone: "warn",
   title: "Seeded data isn't loaded yet.",
-  body: "Only records written since genesis are shown. Records seeded at genesis appear once the summary import has run.",
+  body: `Only records written since genesis are shown. Records seeded at genesis appear once the summary import has run (${SEED_COMMAND}).`,
   short: "Seeded data isn't loaded yet · written records only",
 } as const satisfies StripCopy;
 
@@ -76,7 +79,7 @@ export function stripCopy(seed: SeedView | null): StripCopy {
     };
   }
   if (written === null) return SEEDED_MISSING;
-  return { ...SEEDED_MISSING, body: `Only the ${written} written records are shown. Records seeded at genesis appear once the summary import has run.` };
+  return { ...SEEDED_MISSING, body: `Only the ${written} written records are shown. Records seeded at genesis appear once the summary import has run (${SEED_COMMAND}).` };
 }
 
 /** "How this works" (design/11 §2): the two kinds of data in three lines, plus where contract source comes from. */
