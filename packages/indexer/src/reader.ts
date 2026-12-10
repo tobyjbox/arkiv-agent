@@ -14,7 +14,8 @@ export type ChainReader = {
   /** Spans read ahead while one is written (a walk is latency-bound, so Rabdi keeps several in flight). */
   lookahead: number;
   head(): Promise<bigint>;
-  identity(): Promise<{ chainId: number; genesisHash: Hex }>;
+  /** `clientVersion` is the node build (`web3_clientVersion`), or null when the node won't say. */
+  identity(): Promise<{ chainId: number; genesisHash: Hex; clientVersion?: string | null }>;
   /** Read [from, to] in chain order; `head` is the chain head this sync tick saw. */
   readSpan(from: bigint, to: bigint, head: bigint): Promise<ChainSpan>;
 };
@@ -23,8 +24,12 @@ type Client = TiramisuClient | RabdiClient;
 type LogClient = Parameters<typeof readEvents>[0];
 
 const identity = (client: Client) => async () => {
-  const [chainId, genesis] = await Promise.all([client.getChainId(), client.getBlock({ blockNumber: 0n })]);
-  return { chainId, genesisHash: genesis.hash };
+  const [chainId, genesis, clientVersion] = await Promise.all([
+    client.getChainId(), client.getBlock({ blockNumber: 0n }),
+    // Both SDK lines' clients share viem's request, but their RPC schemas differ, so the union isn't callable.
+    (client.request as (args: { method: "web3_clientVersion" }) => Promise<string>)({ method: "web3_clientVersion" }).catch(() => null),
+  ]);
+  return { chainId, genesisHash: genesis.hash, clientVersion };
 };
 
 /** Tiramisu: `eth_getLogs` at any age, in spans of up to 5,000 blocks (unchanged from before networks). */

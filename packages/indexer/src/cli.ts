@@ -1,8 +1,9 @@
 // `pnpm index` syncs once and exits; `pnpm index --watch` keeps following the chain head.
-// Both are safe to stop at any point (Ctrl-C) and resume. `--network rabdi|tiramisu|both` picks the
+// Both are safe to stop at any point (Ctrl-C) and resume. `--network rabdi|tiramisu|sorbet|both` picks the
 // index (default: ARKIV_NETWORK, else Rabdi); each network has its own database file.
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { NETWORKS } from "@arkiv-agent/core";
 import { countLive, createIndexStore, databasePath, openSqlite, repoRoot, setDefaultNetwork } from "@arkiv-agent/db";
 import { storeAggregates } from "./aggregates.ts";
 import { runBoth } from "./both.ts";
@@ -41,7 +42,7 @@ migrate(network);
 const { reader, input, current, format, rate } = indexerSetup(network);
 const db = openSqlite(databasePath(network));
 const store = createIndexStore(db);
-const calldata = network === "rabdi" ? createCalldataCache() : null;
+const calldata = NETWORKS[network].history === "walk" ? createCalldataCache() : null;
 telemetry.record({ event: "start", mode: isWatch ? "watch" : "once", indexedBlock: String(store.readState()?.indexedBlock ?? 0n) });
 const startState = await openChain(reader, store);
 const metrics = createDecodeMetrics();

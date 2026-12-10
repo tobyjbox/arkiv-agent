@@ -3,7 +3,7 @@ import { AlertTriangle, ExternalLink, Sparkles } from "lucide-react";
 import { NetLink } from "../../../components/shell/network-context";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { onNetwork } from "../../../lib/network";
+import { NETWORKS, onNetwork } from "../../../lib/network";
 import { ActivityChart } from "../../../components/dataset/activity-chart";
 import { cache, Suspense } from "react";
 import { AiSummary, AiSummarySkeleton } from "../../../components/dataset/ai-summary";
@@ -43,8 +43,9 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
   const { dataset: d, chainHead, activity } = detail;
   const live = { dataset: d, chainHead, records: detail.records };
   const network = await pageNetwork();
-  // Rabdi reads through SDK 1.0, so its snippet is 1.0 code, never Tiramisu's 0.8.1 (design/08 §2).
-  const snippet = network === "rabdi" && !d.unqueryable
+  // An SDK 1.0 network (Rabdi) gets 1.0 code, never Tiramisu's 0.8.1 (design/08 §2).
+  const isSdk1 = NETWORKS[network].sdk === "1.0";
+  const snippet = isSdk1 && !d.unqueryable
     ? rabdiSnippet(datasetPredicates(d), d.schema.filter((f) => f.indexed === false).map((f) => f.name))
     : datasetSnippet(d);
   const explorer = dataExplorerQuery(network, snippet.query);
@@ -105,7 +106,7 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
         <DatasetLive initial={live} part="records" />
       </section>
 
-      <SdkSnippet typescript={snippet.typescript} query={snippet.query} caption={network === "rabdi" ? "SDK 1.0 · Rabdi" : "SDK 0.8.1 · Tiramisu"} />
+      <SdkSnippet typescript={snippet.typescript} query={snippet.query} caption={`${isSdk1 ? "SDK 1.0" : "SDK 0.8.1"} · ${NETWORKS[network].name}`} />
     </div>
   );
 }

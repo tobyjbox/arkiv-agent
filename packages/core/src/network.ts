@@ -1,11 +1,12 @@
 import { defineChain } from "viem";
 
 /**
- * The Arkiv networks ArkivAgent reads: Tiramisu (the original testnet, kept for backward
- * compatibility) and Rabdi (Arkiv's current testnet, the default). Ids are an allowlist: nothing
- * outside it ever becomes an RPC endpoint (no arbitrary URLs from requests).
+ * The Arkiv networks ArkivAgent reads: Rabdi (Arkiv's current testnet, the default), Tiramisu (the
+ * original testnet, kept for backward compatibility) and Sorbet (a Tiramisu-generation node with a
+ * genesis-seeded state, docs/sorbet-spike.md). Ids are an allowlist: nothing outside it ever becomes
+ * an RPC endpoint (no arbitrary URLs from requests).
  */
-export const NETWORK_IDS = ["rabdi", "tiramisu"] as const;
+export const NETWORK_IDS = ["rabdi", "tiramisu", "sorbet"] as const;
 export type NetworkId = (typeof NETWORK_IDS)[number];
 
 /** With nothing chosen, ArkivAgent opens on Rabdi (owner decision, mission brief). */
@@ -14,7 +15,26 @@ export const DEFAULT_NETWORK: NetworkId = "rabdi";
 /** How an access key reaches the node: an `X-API-KEY` header (Tiramisu) or the RPC URL's last path segment (Rabdi). */
 export type KeyStyle = "header" | "path";
 
-export type Network = {
+/** How calldata attributes are encoded, named by the node line that writes them (docs/sorbet-spike.md). */
+export type AttrFormat = "tiramisu" | "rabdi";
+
+/**
+ * What a network's node can do, so code branches on capabilities, never on a network's name. Probed,
+ * not discovered: Arkiv has no capability method (F21), so `probedClient` records the build they hold for.
+ */
+export type Capabilities = {
+  /** The Arkiv SDK line its node speaks: 0.8 (cursor pages, payload fields, `NOT`) or 1.0 (offset pages, Rabdi's query rules). */
+  sdk: "0.8" | "1.0";
+  /** How history is read: `eth_getLogs` at any age, or a block walk outside the node's hot log window. */
+  history: "logs" | "walk";
+  attrFormat: AttrFormat;
+  /** Most of its state was seeded at genesis, with no create events, transactions or fees. */
+  genesisSeeded: boolean;
+  /** `web3_clientVersion` prefix the flags were probed on; another build gets a warning, not a refusal. */
+  probedClient: string;
+};
+
+export type Network = Capabilities & {
   id: NetworkId;
   name: string;
   chainId: number;
@@ -47,6 +67,7 @@ export const NETWORKS: Readonly<Record<NetworkId, Network>> = {
     explorerUrl: "https://rabdi.explorer.arkiv.network", dataExplorerUrl: null,
     blockTimeSeconds: 2, pageSize: 100, hasPayloadFields: false, paging: "offset", keepsPastState: false,
     keyStyle: "path", env: { rpcUrl: "ARKIV_RABDI_RPC_URL", key: "ARKIV_RABDI_ACCESS_KEY" }, nativeSymbol: "tGLM",
+    sdk: "1.0", history: "walk", attrFormat: "rabdi", genesisSeeded: false, probedClient: "reth/v2.7.0-a91d851",
   },
   tiramisu: {
     id: "tiramisu", name: "Tiramisu", chainId: 7_738_577,
@@ -55,8 +76,22 @@ export const NETWORKS: Readonly<Record<NetworkId, Network>> = {
     blockTimeSeconds: 2, pageSize: 200, hasPayloadFields: true, paging: "cursor", keepsPastState: true,
     // Unchanged from before networks existed, so existing `.env` files keep working.
     keyStyle: "header", env: { rpcUrl: "ARKIV_RPC_URL", key: "ARKIV_API_KEY" }, nativeSymbol: "GLM",
+    sdk: "0.8", history: "logs", attrFormat: "tiramisu", genesisSeeded: false, probedClient: "reth/v2.5.0-189c0df",
+  },
+  // Same node build as Tiramisu (spike): its API, page size, cursor paging and calldata format. No key
+  // was seen or needed; a key, if Arkiv issues one, goes in the header as on Tiramisu.
+  sorbet: {
+    id: "sorbet", name: "Sorbet", chainId: 7_706_815,
+    rpcUrl: `https://${host("sorbet")}`, wsUrl: `wss://${host("sorbet")}`,
+    explorerUrl: "https://sorbet.explorer.arkiv.network", dataExplorerUrl: null,
+    blockTimeSeconds: 2, pageSize: 200, hasPayloadFields: true, paging: "cursor", keepsPastState: true,
+    keyStyle: "header", env: { rpcUrl: "ARKIV_SORBET_RPC_URL", key: "ARKIV_SORBET_ACCESS_KEY" }, nativeSymbol: "GLM",
+    sdk: "0.8", history: "logs", attrFormat: "tiramisu", genesisSeeded: true, probedClient: "reth/v2.5.0-189c0df",
   },
 };
+
+/** Whether a node build differs from the one a network's flags were probed on (`web3_clientVersion`). */
+export const isUnprobedClient = (network: Network, clientVersion: string) => !clientVersion.startsWith(network.probedClient);
 
 export const isNetworkId = (value: unknown): value is NetworkId => typeof value === "string" && (NETWORK_IDS as readonly string[]).includes(value);
 

@@ -3,7 +3,7 @@ import { tiramisu } from "@arkiv-network/sdk/chains";
 import { render } from "@arkiv-network/sdk/query";
 import { http } from "viem";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { allLive, createArkivClient } from "./client.ts";
+import { allLive, createArkivClient, createSdk08Client } from "./client.ts";
 import { attempt } from "./result.ts";
 
 describe("allLive", () => {
@@ -70,6 +70,24 @@ describe("createArkivClient", () => {
     expect(Object.keys(sent[0]?.headers ?? {})).not.toContain("x-api-key");
     expect(client.chain.id).toBe(7_794_095);
     expect(JSON.stringify(client.chain)).not.toContain(RABDI_KEY);
+  });
+
+  it("reads Sorbet on SDK 0.8.1 with its own chain, endpoint and header key, never Tiramisu's", async () => {
+    const sent = captureFetch();
+    const client = createArkivClient("sorbet", { env: { ...env, ARKIV_SORBET_ACCESS_KEY: "sorbet-secret-9012" } });
+    await client.getBlockNumber({ cacheTime: 0 });
+    expect(sent[0]?.url).toBe("https://rpc.sorbet.db-chain.testnet.arkiv.network/");
+    expect(sent[0]?.headers["x-api-key"]).toBe("sorbet-secret-9012");
+    expect(client.chain.id).toBe(7_706_815);
+    expect(client.chain.name).toBe("Sorbet");
+    await createArkivClient("sorbet", { env }).getBlockNumber({ cacheTime: 0 });
+    expect(sent[1]?.headers["x-api-key"]).toBeUndefined(); // Tiramisu's key never goes to Sorbet
+  });
+
+  it("gives an SDK 0.8 client only for an SDK 0.8 network", () => {
+    expect(createSdk08Client("sorbet", { env }).chain.id).toBe(7_706_815);
+    expect(createSdk08Client("tiramisu", { env }).chain).toBe(tiramisu);
+    expect(() => createSdk08Client("rabdi", { env })).toThrow(/Rabdi speaks SDK 1.0/);
   });
 
   it("never puts the Rabdi key in an error message", async () => {

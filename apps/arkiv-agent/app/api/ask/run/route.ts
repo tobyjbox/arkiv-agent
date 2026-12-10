@@ -35,16 +35,17 @@ async function handlePOST(request: Request) {
   const c = compile(plan, d);
   if (!c.ok) return Response.json({ ok: false, kind: "invalid", message: c.error });
   const compiled = { query: c.value.query, typescript: c.value.typescript, explorerUrl: explorerUrl(net.id, c.value.query) };
-  if (net.id === "rabdi") {
+  const network = NETWORKS[net.id];
+  if (network.sdk === "1.0") {
     // Refused here too, so no NOT or unindexed filter reaches Rabdi's node whatever the client sent (design/08 check 16).
     const limit = rabdiLimits(plan, d ? brief(d).columns : null)[0]
       ?? (d && datasetPredicates(d).some((p) => /(^|[^\w$])not\(/.test(p.code)) ? { message: "Rabdi can't read this dataset with one query: it is picked out by attributes its records lack, and Rabdi's query language has no NOT. Ask on Tiramisu." } : undefined);
     if (limit) return json(request, { ok: false, ...compiled, kind: "refused", message: limit.message });
   }
-  const page = net.id === "rabdi"
+  const page = network.sdk === "1.0"
     // Keyed or not decides the 429 wording only; the key itself never leaves core's transport.
-    ? await runAskRabdi(arkivRabdi, c.value.query, { limit: plan.limit, cursor: cursor ?? null, isKeyed: Boolean(process.env[NETWORKS.rabdi.env.key]) })
-    : await runAsk(arkiv, c.value.expression, { limit: plan.limit, cursor: cursor ?? null, block: block ?? null });
+    ? await runAskRabdi(arkivRabdi, c.value.query, { limit: plan.limit, cursor: cursor ?? null, isKeyed: Boolean(process.env[network.env.key]) })
+    : await runAsk(arkiv(net.id), c.value.expression, { limit: plan.limit, cursor: cursor ?? null, block: block ?? null });
   return json(request, page.ok ? { ok: true, ...compiled, ...page.value } : { ok: false, ...compiled, ...page.error });
 }
 

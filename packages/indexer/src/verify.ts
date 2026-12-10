@@ -2,8 +2,8 @@
 // --watch`. Compares the live count with arkiv_getEntityCount, and with `--attrs N` spot-checks the
 // names, types and values of N decoded live entities against getEntity (this spends the anonymous
 // `arkiv_query` budget). Values are normalized as the indexer stores them (addresses lowercased).
-// `--network <id>` picks the index; `--attrs` is Tiramisu only (SDK 1.0 `getEntity` rows differ).
-import { attempt, createArkivClient, entityCount, type TiramisuClient } from "@arkiv-agent/core";
+// `--network <id>` picks the index; `--attrs` needs an SDK 0.8 node (SDK 1.0 `getEntity` rows differ).
+import { attempt, createArkivClient, entityCount, NETWORKS, type TiramisuClient } from "@arkiv-agent/core";
 import { countAliveAt, createIndexStore, databasePath, entityAttributes, openSqlite, sampleDecodedKeys, setDefaultNetwork } from "@arkiv-agent/db";
 import type { Hex } from "viem";
 import { attributeDiff } from "./attributes.ts";
@@ -24,8 +24,8 @@ console.log(`difference ${diff} (${((Math.abs(diff) / chainCount) * 100).toFixed
 if (head - indexed > 30n) console.log("the index is behind: run `pnpm index` (or keep `pnpm index --watch` running) and verify again");
 
 const sample = Number(process.argv[process.argv.indexOf("--attrs") + 1] ?? 0);
-if (process.argv.includes("--attrs") && sample > 0 && network !== "tiramisu") {
-  console.log("--attrs compares with SDK 0.8 getEntity rows: Tiramisu only for now");
+if (process.argv.includes("--attrs") && sample > 0 && NETWORKS[network].sdk !== "0.8") {
+  console.log("--attrs compares with SDK 0.8 getEntity rows: not on an SDK 1.0 network");
 } else if (process.argv.includes("--attrs") && sample > 0) {
   const keys = sampleDecodedKeys(sample, db) as Hex[];
   let matched = 0;
