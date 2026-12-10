@@ -29,3 +29,5 @@
 
 ## Carried from T03 (orchestrator, 2026-12-10T18:16:08Z)
 T03 deferred these to T06: Insights genesis marker and caption, Financials "No fees on seeded data" note, the strip's "summary built" and "importing" states, the "How this works" popover, summary progress in the sync indicator, exact|sampled tags with sample size, real counts in the strip and Ask copy, the Ask 504 "latest block" second action.
+
+- 2026-12-10T18:19:42Z Orchestrator: the items above move to T12 (coder2), except real counts that only your data layer can supply. You expose the profile through one typed accessor T12 can read.
