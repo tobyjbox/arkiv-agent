@@ -2,7 +2,7 @@
 
 - **Persona:** coder (coder2)
 - **Model tier:** fast
-- **Depends on:** T06
+- **Depends on:** T05 (rewired by orchestrator; edge tally comes from T06, agree the shape in board Notes)
 - **Workspace:** branch feat/decode-profile, worktree ~/dev/worktrees/arkiv-agent-decode-from-profile (created by the orchestrator from main when released); push this branch only
 
 ## Inputs
