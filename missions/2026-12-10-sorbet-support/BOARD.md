@@ -3,7 +3,7 @@
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
-| T01 | Network layer: sorbet entry + capability flags | coder2 | fast | claimed | 0/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T18:01:53Z |
+| T01 | Network layer: sorbet entry + capability flags | coder2 | fast | review | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T18:07:09Z |
 | T02 | Indexer: Sorbet on the logs path + events backfill | coder | fast | draft | 0 | — | T01 | 2026-12-10T17:52:53Z |
 | T03 | App: three-way switcher, Ask, snippet, copy | coder2 | fast | draft | 0 | — | T01 | 2026-12-10T17:52:53Z |
 | T04 | QA: Sorbet parity + three-network e2e | qa | fast | draft | 0 | — | T02, T03 | 2026-12-10T17:52:53Z |
