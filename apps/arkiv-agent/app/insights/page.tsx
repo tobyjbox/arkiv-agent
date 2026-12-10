@@ -20,7 +20,7 @@ import { titled } from "../../lib/metadata";
 import { NetAnchor } from "../../components/shell/network-context";
 import { InferredLinkCell } from "../../components/ui/project-name";
 import { inferredOnly, labelsFromKeys } from "../../lib/project-name";
-import { SeededStrip } from "../../components/shell/seeded-strip";
+import { SeededCaption, SeededStrip } from "../../components/shell/seeded-strip";
 
 export const dynamic = "force-dynamic";
 export const generateMetadata = () => titled("Insights");
@@ -101,6 +101,7 @@ async function renderPulsePage({ searchParams }: { searchParams: Promise<{ perio
           <div className="caption mt-1 text-text-secondary">{spend ? `range ${glm(spend.low)} to ${glm(spend.high)}` : `needs sampled fees (${cliCommand("fees", network)})`}</div>
         </NetAnchor>
       </section>
+      <SeededCaption />
       {includeLoad && <p className="rounded-md px-4 py-2 caption tint-warn">Load generators included: {p.loadWallets} wallets that write thousands of records an hour dominate these totals.</p>}
 
       <section aria-labelledby="retention" className="space-y-3">

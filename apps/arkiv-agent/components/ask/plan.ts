@@ -15,7 +15,8 @@ export type Interpreted = {
   explorerUrl: string | null;
 };
 
-export type Failure = { kind: "not-understood" | "invalid" | "refused" | "timeout" | "gateway-timeout" | "rate-limited" | "unreachable" | "rpc"; message: string; retryAfterS?: number };
+/** `atBlock`: the run read a pinned block (Load more), so a gateway timeout can offer the latest block instead (F22). */
+export type Failure = { kind: "not-understood" | "invalid" | "refused" | "timeout" | "gateway-timeout" | "rate-limited" | "unreachable" | "rpc"; message: string; retryAfterS?: number; atBlock?: string };
 
 export const OP_SYMBOL: Record<Leaf["op"], string> = { eq: "=", ne: "≠", gt: ">", gte: "≥", lt: "<", lte: "≤", startsWith: "starts with", exists: "has" };
 export const OP_WORDS: Record<Leaf["op"], string> = { eq: "equals", ne: "is not", gt: "greater than", gte: "at least", lt: "less than", lte: "at most", startsWith: "starts with", exists: "is set" };
