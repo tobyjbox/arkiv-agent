@@ -23,7 +23,9 @@ async function handleGET(request: Request, { params }: { params: Promise<{ id: s
   const headers = { "Cache-Control": "no-store" };
   if (!NETWORKS[net.id].genesisSeeded || NETWORKS[net.id].sdk !== "0.8") return json(request, { error: "No seeded records on this network." }, { headers, status: 404 });
   const { id } = await params;
-  const keys = getDecode()?.seeded?.examples[id];
+  const examples = getDecode()?.seeded?.examples;
+  // Own keys only: an id like "constructor" or "__proto__" must not reach Object.prototype (T07).
+  const keys = examples && Object.hasOwn(examples, id) ? examples[id] : undefined;
   if (!keys) return json(request, { error: "Not a seeded dataset." }, { headers, status: 404 });
   const query = keysQuery(keys);
   if (!query) return json(request, { records: [] }, { headers });
