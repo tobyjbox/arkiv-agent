@@ -29,3 +29,5 @@
 - 2026-12-10T18:04:28Z HANDOFF T08@c96da1d adjudicated: findings F08-01 (Decode universe view not covered); row -> in-progress 66b124f; worker resumed
 - 2026-12-10T18:04:28Z NUDGE T08 -> arkiv-agent_coder_claude-code_opus-5.5-med (finding F08-01) {"status":"no-watcher","watcher":"none",
 - 2026-12-10T18:04:58Z HANDOFF T09@8d88469 detected: row review 4/4 by arkiv-agent_ux_designer_claude-code_opus-5.5-med; handoff design/sorbet-summary@8d88469:missions/2026-12-10-sorbet-support/tasks/T09-summary-browsing-ux.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:05:10Z HANDOFF T09@8d88469 adjudicated: accepted; integrated e819ccc (board conflict resolved to main rows); row -> merged 2e5a0ac
+- 2026-12-10T18:05:10Z HANDOFF T09@8d88469 dispatched: none eligible (feeds T03 and T08 F08-01; board note)
