@@ -114,13 +114,47 @@ Time: the one read is the cost either way, ~78,600 pages at ~0.75 s (~16 h one r
 by `kind` and `chainid` allow parallel readers (the node shows no rate limit), but parallel speed is
 **not measured**; T05 measures it before the full run.
 
+## Decode universe view (F08-01)
+
+What it reads today, per dataset and per record:
+
+| Input | From | Per record? |
+|---|---|---|
+| Dataset nodes: id, label, project, `live` count (sphere radius) | catalogue datasets (`assembleDecode` `datasets`) | no, per dataset |
+| Reference edges: `from` dataset, attribute, `to` dataset, `count`, `broken`, `crossWallet` (`inferLinks`) | every member's `key` attributes (explicit) and key-shaped `str`/`bytes32` values (implicit), each resolved to its target's dataset through the local index | **yes**: each record's references are resolved |
+| Writer groups, shapes, conventions | dataset schemas and owners | no |
+| Record cloud on a dataset (`graph-3d.tsx`, "newest N of live records") | `/api/decode` reads N records of that dataset | N records, on demand |
+
+How D + E drive it for the 15.7M seeded records, with no per-record rows:
+
+- **Nodes:** D's per-dataset counts give `live` (five Sourcify datasets, one owner, one project).
+- **Edges:** the profiler counts references during its one pass. Explicit `key` references
+  (`compilationref` on `verified_contract`) are tallied by distinct target, then each distinct target
+  is resolved once with `arkiv_getEntity` to its `kind`. In the sample, 9,543 contracts point at 98
+  distinct compilations, so this is a few calls per thousand records. `broken` = targets the node
+  doesn't return; `crossWallet` is 0 (one owner). Implicit candidates (`abihash`, `stagingid`,
+  `payloadsha256`, `hash`, … `bytes32` hashes) are unique per record, so resolving them all would cost
+  millions of calls: the profiler resolves a sample of 1,000 values per attribute and keeps the
+  attribute only if any resolves (none is expected: they are content hashes).
+- **Record cloud:** `verified_contract` from E (local); the other four kinds read one live page of
+  200 (`kind = str('…')`) from the node. Node order is not "newest", so the caption says "a page of"
+  rather than "newest".
+- **Load-generator events:** indexed in full as today, so they appear at full detail next to the
+  Sourcify datasets.
+
+Size added: the edge list is a few KB inside the profile; nothing per record. Code: `assembleDecode`
+takes catalogue datasets and members today, so it needs a second input (profile datasets with
+precomputed edges), and `/api/decode` a node-backed record cloud for `genesisSeeded` networks. That is
+its own task (T11 below), so T06 stays the profiler and the facet table.
+
 ## Changed task list for this mission
 
 | ID | Change | Task | Persona | Tier | Depends |
 |---|---|---|---|---|---|
 | T01–T04, T07 | unchanged | as in PLAN.md | | | |
 | T05 | **replaced** | Seed profiler trial: profile and facet one partition (`kind = str('compilation')`) end to end, measure page rate with 1, 4 and 8 parallel readers and the profile and facet sizes; report before the full run (no gate needed per A53) | coder | frontier | T02 |
-| T06 | **replaced** | Seed profiler + Sorbet views: full resumable profiler (D) and facet table (E), profile file loading, catalogue datasets and the Decode aggregate from the profile on `genesisSeeded` networks, a local verified-contract browser on the facet table, live record pages from the node, "seeded at genesis" copy in history and financials; the profiling run | coder | frontier | T05, T03 |
+| T06 | **replaced** | Seed profiler + Sorbet views: full resumable profiler (D) and facet table (E), profile file loading, catalogue datasets from the profile on `genesisSeeded` networks, a local verified-contract browser on the facet table, live record pages from the node, "seeded at genesis" copy in history and financials; the profiling run | coder | frontier | T05, T03 |
+| T11 | **new** | Decode from the profile: `assembleDecode` profile input (datasets with precomputed edges), profiler edge tally with distinct-target resolution and implicit-ref sampling, node-backed record cloud on `genesisSeeded` networks, caption copy | coder | standard | T06 |
 
 ## Reproduce
 
