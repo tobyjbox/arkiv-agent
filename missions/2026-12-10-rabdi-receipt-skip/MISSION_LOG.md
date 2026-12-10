@@ -7,3 +7,4 @@
 - 2026-12-10T11:56:09Z grant=standing-verified (claude-code): coder claimed T01 under the standing grant (board 5ecf8f9; committed on local main, pushed with the orchestrator's next push).
 - 2026-12-10T13:11:26Z NUDGE T01 -> arkiv-agent_coder_claude-code_opus-5.5-med (board note: Rabdi replay done) {"status":"queued","watcher":"live","ide
 - 2026-12-10T13:34:54Z NUDGE T01 -> arkiv-agent_coder_claude-code_opus-5.5-med (board note: benchmarks clear) {"status":"queued","watcher":"live","ide
+- 2026-12-10T13:43:27Z HANDOFF T01@27efb31 detected: row review 5/5 by arkiv-agent_coder_claude-code_opus-5.5-med; handoff feat/rabdi-receipt-skip@27efb31:missions/2026-12-10-rabdi-receipt-skip/tasks/T01-bloom-receipt-skip.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
