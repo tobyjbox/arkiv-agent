@@ -20,3 +20,4 @@ can we store a compressed or summarised local copy
 
 ## Orchestrator response
 - 2026-12-10T17:57:03Z Seen as A51. Accepted as guidance for T08: measure a compressed copy and a summarised copy first. Board note + nudge to coder.
+- 2026-12-10T17:57:22Z Owner follow-up in chat: "so not the full copy of all of the smart contract code, but something smaller". Passed to T08: no payloads (contract source) locally.

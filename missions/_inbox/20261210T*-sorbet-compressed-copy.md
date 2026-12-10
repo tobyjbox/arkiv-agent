@@ -1,1 +1,0 @@
-- 2026-12-10T17:57:22Z Owner follow-up in chat: "so not the full copy of all of the smart contract code, but something smaller". Passed to T08: no payloads (contract source) locally.
