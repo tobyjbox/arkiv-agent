@@ -1,4 +1,4 @@
-**Mission progress:** 12 tasks · 9 merged · 1 in-progress (T06) · 2 draft (T04, T07) · updated 2026-12-10T18:36:59Z
+**Mission progress:** 12 tasks · 9 merged · 1 in-progress (T06) · 1 ready (T07) · 1 draft (T04) · updated 2026-12-10T18:37:22Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -7,7 +7,7 @@
 | T02 | Indexer: Sorbet events on the logs path | coder2 | fast | merged 0a8fa72 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:19:42Z |
 | T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | merged f4a1d89 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:08Z |
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | draft | 0/3 | — | T02, T06, T11 | 2026-12-10T18:06:26Z |
-| T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | draft | 0/4 | — | T02, T06 | 2026-12-10T18:06:26Z |
+| T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | ready | 0/4 | — | T02 (pass 2 after T06) | 2026-12-10T18:37:22Z |
 | T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | merged 4455309 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:11Z |
 | T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | in-progress | 2/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T05, T03 | 2026-12-10T18:27:29Z |
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
@@ -28,3 +28,4 @@
 **Notes:** 2026-12-10T18:25:54Z T06: T12 merged (32a5caf). Wire the profile into `apps/arkiv-agent/lib/seed-summary.ts` (replace the stub body only; contract in T12's handoff), use `components/ui/seeded.tsx` (FigureValue, NotOnSeeded, SeededTag) on your pages, and add your import command to `stripCopy`. Live stack: Sorbet events indexer already runs (60 live, at head).
 **Notes:** 2026-12-10T18:26:18Z T11 rewired T06 -> T05 and released to coder2: build `assembleDecode`'s profile input against T05's `DatasetProfile` (packages/indexer/src/seed/profile.ts) with a fixture profile; the edge tally lives in T06's profiler (coder), so agree the edge field shape here in Notes. File ownership: T11 owns packages/decode and components/decode; T06 owns seed/ and catalogue.
 **Notes:** 2026-12-10T18:36:59Z T06: T11 merged (d9d32cb). Fill `packages/decode/src/seeded.ts` `loadSeededInput()` (contract in T11's handoff) and run the edge tally (`lookupTargets` + `tallyProfileEdges`, packages/indexer/src/seed/targets.ts) after profiling. Merge main into your branch.
+**Notes:** 2026-12-10T18:37:22Z T07 released early to security: pass 1 now on main (T01 network/allowlist, T02 indexer, T11 `/api/decode/records/[id]`, T12, Ask 504 path); pass 2 on T06's payload fetch + gzip + profile loading once T06 merges. Report pass 1 as Progress, hand off after pass 2.

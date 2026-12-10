@@ -2,7 +2,7 @@
 
 - **Persona:** security-whitehat
 - **Model tier:** alt-frontier
-- **Depends on:** T02, T06
+- **Depends on:** T02 (pass 1 now on main); T06 (pass 2: payload fetch, gzip, profile loading)
 - **Workspace:** branch sec/sorbet, worktree ~/dev/worktrees/arkiv-agent-sorbet-security (created by the orchestrator from main when released); push this branch only
 
 ## Inputs
