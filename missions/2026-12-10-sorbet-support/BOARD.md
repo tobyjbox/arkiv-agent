@@ -5,7 +5,7 @@
 |---|---|---|---|---|---|---|---|---|
 | T01 | Network layer: sorbet entry + capability flags | coder2 | fast | merged 8b7b831 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T18:08:33Z |
 | T02 | Indexer: Sorbet events on the logs path | coder | fast | ready | 0/4 | — | T01 | 2026-12-10T18:08:33Z |
-| T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | claimed | 0/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:08:47Z |
+| T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | review | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:15:17Z |
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | draft | 0/3 | — | T02, T06, T11 | 2026-12-10T18:06:26Z |
 | T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | draft | 0/4 | — | T02, T06 | 2026-12-10T18:06:26Z |
 | T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | ready | 0/3 | — | T01 | 2026-12-10T18:08:33Z |
