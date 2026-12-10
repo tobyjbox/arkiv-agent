@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { historyBanner, historySyncText } from "./history-copy";
+import { historyBanner, historySyncText, showsHistoryBar } from "./history-copy";
 
 describe("history copy", () => {
   it("rounds the percentage down", () => {
@@ -20,5 +20,12 @@ describe("history copy", () => {
   });
   it("says only the percentage without a cursor", () => {
     expect(historyBanner({ state: "loading", percent: 3 }, "Rabdi")).toBe("Rabdi history is still loading: 3% indexed. Charts are incomplete until it ends.");
+  });
+  it("shows the bar only while loading and below 100% (floored, like the text)", () => {
+    expect(showsHistoryBar({ state: "loading", percent: 6 })).toBe(true);
+    expect(showsHistoryBar({ state: "loading", percent: 99.9 })).toBe(true);
+    expect(showsHistoryBar({ state: "loading", percent: 100 })).toBe(false);
+    expect(showsHistoryBar({ state: "complete", percent: 100 })).toBe(false);
+    expect(showsHistoryBar({ state: "not-built" })).toBe(false);
   });
 });

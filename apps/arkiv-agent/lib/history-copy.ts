@@ -16,6 +16,9 @@ export type HistoryView = {
 /** Blocks walked over the head, rounded down: never claim more than is done. */
 export const historyPercent = (h: HistoryView) => Math.floor(h.percent ?? 0);
 
+/** The indicator's bar shows only while history loads and isn't at 100% yet (same floored percent as the text). */
+export const showsHistoryBar = (h: HistoryView) => h.state === "loading" && historyPercent(h) < 100;
+
 /**
  * Sync indicator text while history loads: "History loading · 54%", short "History 54%" at 375 px. With a
  * measured pace (A17), `pace` adds the throughput and time left where the top bar has room, and
