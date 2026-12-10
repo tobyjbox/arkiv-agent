@@ -4,7 +4,7 @@
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
 |---|---|---|---|---|---|---|---|---|
 | T01 | Network layer: sorbet entry + capability flags | coder2 | fast | merged 8b7b831 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T18:08:33Z |
-| T02 | Indexer: Sorbet events on the logs path | coder2 | fast | claimed | 0/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:20Z |
+| T02 | Indexer: Sorbet events on the logs path | coder2 | fast | review | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:48Z |
 | T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | merged f4a1d89 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:08Z |
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | draft | 0/3 | — | T02, T06, T11 | 2026-12-10T18:06:26Z |
 | T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | draft | 0/4 | — | T02, T06 | 2026-12-10T18:06:26Z |
