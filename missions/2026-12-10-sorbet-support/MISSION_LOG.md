@@ -37,3 +37,11 @@
 - 2026-12-10T18:06:26Z HANDOFF T08@264ad3b adjudicated: accepted; integrated 3e576dd; row -> merged e3a5a9b
 - 2026-12-10T18:06:26Z HANDOFF T08@264ad3b dispatched: none eligible (all build rows wait on T01)
 - 2026-12-10T18:07:34Z HANDOFF T01@6654c8d detected: row review by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-network@6654c8d:missions/2026-12-10-sorbet-support/tasks/T01-network-layer.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:08:33Z HANDOFF T01@6654c8d adjudicated: accepted; integrated 8b7b831; gate on main green (typecheck, 935 tests, build); row -> merged d26a270
+- 2026-12-10T18:08:33Z HANDOFF T01@6654c8d dispatched: T02, T03, T05 (draft -> ready, workers nudged)
+- 2026-12-10T18:08:33Z DISPATCH T05 -> arkiv-agent_coder_claude-code_opus-5.5-med (preflight as T01: grant=standing; route ak-nudge.sh review|blocked; mode=event; recovery scan-on-turn + akrh)
+- 2026-12-10T18:08:33Z NUDGE T05 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:08:33Z DISPATCH T02 -> arkiv-agent_coder_claude-code_opus-5.5-med (preflight as T01: grant=standing; route ak-nudge.sh review|blocked; mode=event; recovery scan-on-turn + akrh)
+- 2026-12-10T18:08:33Z NUDGE T02 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
+- 2026-12-10T18:08:33Z DISPATCH T03 -> arkiv-agent_coder2_claude-code_opus-5.5-med (preflight as T01: grant=standing; route ak-nudge.sh review|blocked; mode=event; recovery scan-on-turn + akrh)
+- 2026-12-10T18:08:33Z NUDGE T03 -> arkiv-agent_coder2_claude-code_opus-5.5-med {"status":"queued","watcher":"live","ide
