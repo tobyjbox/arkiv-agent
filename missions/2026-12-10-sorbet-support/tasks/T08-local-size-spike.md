@@ -47,3 +47,6 @@
 - Parallel read speed is not measured; the replaced T05 measures it.
 - Board/task-file commits on main are local, not pushed (grant pushes the task branch only).
 
+
+## Findings (orchestrator, 2026-12-10T18:04:28Z)
+- **F08-01** The doc never covers the Decode universe view, which the owner named as a must (A52) and the board note asked for ("say exactly what it needs per entity and how the summary feeds it"). Add a section: what `packages/decode` and `components/decode/graph-3d.tsx` read per entity/dataset today; whether recommendation D (profile) or E (facets) can drive it for the 15.7M seeded records (e.g. a sampled or aggregated universe, plus the load-generator events at full detail); the size it adds; and adjust the task list if Decode needs its own task. Keep it short; then back to review.
