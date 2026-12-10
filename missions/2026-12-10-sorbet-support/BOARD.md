@@ -10,7 +10,7 @@
 | T07 | Security: endpoint allowlist, gzip payload limits | security | alt-frontier | draft | 0 | — | T02, T03 | 2026-12-10T17:52:53Z |
 | T05 | Snapshot trial (1%) + owner gate | coder | frontier | draft | 0 | — | T02 | 2026-12-10T17:52:53Z |
 | T06 | Snapshot importer (if gate yes) | coder | frontier | draft | 0 | — | T05 | 2026-12-10T17:52:53Z |
-| T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | in-progress | 0/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T17:56:47Z |
+| T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | review | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:03:40Z |
 | T09 | UX: browsing Sorbet in summary form | ux_designer | fast | ready | 0/4 | — | — | 2026-12-10T18:01:16Z |
 | T10 | Product: Sorbet browsable acceptance checklist | product_collab | fast | ready | 0/3 | — | — | 2026-12-10T18:01:16Z |
 

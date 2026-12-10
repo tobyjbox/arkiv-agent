@@ -11,10 +11,10 @@
 - How the catalogue, history, financials and Ask use the local index: `packages/catalogue`, `packages/db` (Prisma schema), `packages/indexer`, `packages/ask`.
 
 ## Milestones
-- [ ] What the 31.5 GB is made of (per table/column/index), measured on a small real sample rather than extrapolated
-- [ ] Options, each with local size, import time, and what still works (catalogue, history, financials, Ask): e.g. aggregates/sketches instead of rows, sampling, attribute subset, compact encoding, live reads from the node, a separate/remote store, on-demand partitions; add others you find
-- [ ] Measure the two or three most promising on a real sample (scratch DATABASE_URL)
-- [ ] Write-up `docs/sorbet-size-spike.md`: a recommendation with a size target well under 31 GB, trade-offs for the owner, and the changed task list for this mission
+- [x] What the 31.5 GB is made of (per table/column/index), measured on a small real sample rather than extrapolated
+- [x] Options, each with local size, import time, and what still works (catalogue, history, financials, Ask): e.g. aggregates/sketches instead of rows, sampling, attribute subset, compact encoding, live reads from the node, a separate/remote store, on-demand partitions; add others you find
+- [x] Measure the two or three most promising on a real sample (scratch DATABASE_URL)
+- [x] Write-up `docs/sorbet-size-spike.md`: a recommendation with a size target well under 31 GB, trade-offs for the owner, and the changed task list for this mission
 
 ## Acceptance criteria
 - [ ] No production code changes (docs, `scripts/spike/`, feedback log only); gate green
@@ -25,5 +25,25 @@
 - [ ] Never run `playwright install`
 
 ## Progress log
+- 2026-12-10T18:03:40Z All four milestones done: 10,000 real seeded rows plus 1,000 of each other kind loaded into scratch SQLite (our migrations) in 5 layouts, sized with dbstat; scratch DBs deleted. Candidate c96da1d on spike/sorbet-size (pushed). Gate green (unit 926, typecheck, build). Owner added mid-task: Sorbet is a bespoke partner chain, so the approach is tailored (Sourcify profile).
+- 2026-12-10T18:03:40Z NOTIFY intent: T08 review candidate=c96da1d554aee36d1867d50e052fdf21389df3d0 -> arkiv-agent_orchestrator_claude-code_opus-5.5-med via ak-nudge.sh --kind review (dispatch route); attempt 1.
 
 ## Handoff
+
+**Candidate:** `c96da1d554aee36d1867d50e052fdf21389df3d0` on `spike/sorbet-size` (pushed; worktree ~/dev/worktrees/arkiv-agent-sorbet-size).
+
+**What changed (no production code):** `docs/sorbet-size-spike.md`; `scripts/spike/sorbet-sample.py`, `scripts/spike/sorbet-size.ts` (throwaway); `arkiv/arkiv-feedback.md` F24.
+
+**Findings:** the 31 GB was node JSON, not our DB. In today's layout the seeded set would be 51–117 GB (verified_contract: ~7.4 KB per record, 71% in the `Attribute` table and its primary key index). Measured alternatives: entity rows only 13–20 GB; compact dictionary-coded facet table for verified contracts 88 B per record (≤1.4 GB worst case); per-dataset Sourcify profile ~25 KB for 9,543 rows (KB–MB overall).
+
+**Recommendation (tailored, per owner):** D, a Sourcify profile (per-dataset counts and top-20 value distributions) built once by a resumable profiler partitioned by `kind` (and `chainid`), shipped as a small file; optionally E, the facet table; record and dataset pages read the node live; payloads never stored. Target <10 MB (D) / <1.5 GB (E).
+
+**Changed task list:** T05 and T06 replaced (seed profiler trial with parallel-rate measurement and owner gate; then profiler + catalogue profile source + live pages). T01–T04, T07 unchanged. Table in the doc.
+
+**How to verify:** read the doc; rerun the sample and size scripts per its Reproduce section (light load; delete the scratch dir after).
+
+**Deviations / notes**
+- The kind mix of the 15.7M is unknown (no `count`; range predicates 504, F24), so sizes are given per kind and as a range, not one number.
+- Parallel read speed is not measured; the replaced T05 measures it.
+- Board/task-file commits on main are local, not pushed (grant pushes the task branch only).
+
