@@ -1,3 +1,7 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { withNetwork } from "@arkiv-agent/db";
 import type { Dataset } from "@arkiv-agent/catalogue";
 import { describe, expect, it } from "vitest";
 import { assembleDecode } from "../src/assemble.ts";
@@ -38,8 +42,13 @@ describe("tallyProfileEdges (seeded record links from the profile's samples)", (
       .toEqual([key(1), key(2)]);
   });
 
-  it("is a stub until T06 reads the stored profile", () => {
-    expect(loadSeededInput()).toBeNull();
+  it("is null on a network without a seed profile (T06)", () => {
+    process.env.ARKIV_SEED_DIR = mkdtempSync(join(tmpdir(), "arkiv-agent-no-seed-"));
+    try {
+      expect(withNetwork("sorbet", () => loadSeededInput())).toBeNull();
+    } finally {
+      delete process.env.ARKIV_SEED_DIR;
+    }
   });
 });
 

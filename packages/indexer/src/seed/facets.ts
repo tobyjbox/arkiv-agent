@@ -10,6 +10,16 @@ CREATE TABLE IF NOT EXISTS SeedFacet (
   key BLOB PRIMARY KEY, kind INT, chainid INT, matchid INT, verifiedat INT, compilerversion INT, name INT, address BLOB
 ) WITHOUT ROWID;`;
 
+/**
+ * Read paths of the verified-contract browser, made once the run has written every row (building them
+ * while writing would slow each page). Newest verified first within each filter.
+ */
+export const FACET_INDEX_SQL = `
+CREATE INDEX IF NOT EXISTS SeedFacet_verifiedat ON SeedFacet (verifiedat DESC);
+CREATE INDEX IF NOT EXISTS SeedFacet_name ON SeedFacet (name, verifiedat DESC);
+CREATE INDEX IF NOT EXISTS SeedFacet_compiler ON SeedFacet (compilerversion, verifiedat DESC);
+CREATE INDEX IF NOT EXISTS SeedFacet_chain ON SeedFacet (chainid, verifiedat DESC);`;
+
 const bytes = (hex: string | undefined) => (hex?.startsWith("0x") ? Buffer.from(hex.slice(2), "hex") : null);
 const int = (v: string | undefined) => (v === undefined || !/^\d+$/.test(v) ? null : Number(v));
 

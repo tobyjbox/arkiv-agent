@@ -7,6 +7,8 @@ export * from "./snippet-rabdi.ts";
 export * from "./infer.ts";
 export * from "./infer-name.ts";
 export * from "./previous-names.ts";
+export * from "./seed.ts";
+export * from "./seed-facets.ts";
 export * from "./track-names.ts";
 export * from "./load.ts";
 export type * from "./types.ts";

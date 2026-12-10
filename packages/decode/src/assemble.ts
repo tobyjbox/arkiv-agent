@@ -41,7 +41,8 @@ function traitsOf(datasets: readonly Dataset[], refs: number, broken: number, is
 export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number; seeded?: SeededInput | null }): Decode & { writerGroups: DecodeWriterGroup[] } {
   const seeded = input.seeded ?? null;
   const seededIds = new Set(seeded?.datasets.map((d) => d.id) ?? []);
-  const datasets = [...input.datasets.filter((d) => seeded || !d.isLoadGenerator), ...(seeded?.datasets ?? [])];
+  // The catalogue already lists seeded datasets (T06); `seeded` carries them with examples, so it wins.
+  const datasets = [...input.datasets.filter((d) => (seeded || !d.isLoadGenerator) && !seededIds.has(d.id)), ...(seeded?.datasets ?? [])];
   const byId = new Map(datasets.map((d) => [d.id, d]));
   const members = new Map([...input.membersById].filter(([id]) => byId.has(id)));
   // A target in a load generator's dataset is outside this view: it counts as outside the catalogue.

@@ -16,6 +16,7 @@
     "dev": "pnpm --filter arkiv-agent dev",
     "index": "pnpm --filter @arkiv-agent/indexer start",
     "index:verify": "pnpm --filter @arkiv-agent/indexer verify",
+    "seed:sorbet": "pnpm --filter @arkiv-agent/indexer exec tsx ../../scripts/seed/profile-network.ts sorbet ../../data/seed/sorbet",
     "describe": "pnpm --filter @arkiv-agent/catalogue describe",
     "test:e2e": "pnpm --filter arkiv-agent test:e2e",
     "start": "pnpm --filter arkiv-agent start",
