@@ -1,4 +1,4 @@
-**Mission progress:** 12 tasks · 10 merged · 2 in progress/ready (T07 security pass 2, T04 QA) · updated 2026-12-10T23:40:30Z
+**Mission progress:** 12 tasks · 11 merged · 1 ready (T04 QA) · updated 2026-12-10T23:45:12Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -7,7 +7,7 @@
 | T02 | Indexer: Sorbet events on the logs path | coder2 | fast | merged 0a8fa72 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:19:42Z |
 | T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | merged f4a1d89 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:08Z |
 | T04 | QA: acceptance checklist + three-network regression | qa | fast | ready | 0/3 | — | T02, T06, T11 | 2026-12-10T23:40:30Z |
-| T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | review | 4/4 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T02 (pass 2 after T06) | 2026-12-10T23:42:27Z |
+| T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | merged 033a2a8 | 4/4 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T02 (pass 2 after T06) | 2026-12-10T23:45:12Z |
 | T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | merged 4455309 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:11Z |
 | T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | merged 73e958f | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T05, T03 | 2026-12-10T23:40:30Z |
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | merged 3e576dd | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T18:06:26Z |
@@ -33,3 +33,4 @@
 **Notes:** 2026-12-10T23:40:30Z T06 merged 73e958f (gate: typecheck, unit 983). Profile deployed to data/seed/sorbet (seed-profile.json + seed-facets.db). T04 QA released: run docs/sorbet-acceptance.md against :3101 ?network=sorbet once the orchestrator posts 'deployed' here, plus the three-network regression. T07 pass 2 now on main: apps/arkiv-agent/lib/seeded.ts (payload fetch + gunzip limits), /api/seed/* (contracts filters, offset cap), profile/facets read-only loading.
 
 **Notes:** 2026-12-10T23:43:37Z deployed: T06 (73e958f) live on :3101. Profile in data/seed/sorbet; app rebuilt and restarted; Sorbet indexer restarted on the merged code so the stored Decode includes the seeded datasets (~8.1M links). QA (T04) and Security (T07 pass 2): test against :3101 ?network=sorbet.
+**Notes:** 2026-12-10T23:45:12Z T07 merged 033a2a8 (L1 guard; gate green, redeployed on :3101, /api/decode/records/constructor now 404). L2 (validate seeded discriminator name, lib/seeded.ts) and I1 (redactKeys on Ask raw error, packages/ask/src/run.ts) are non-blocking follow-ups after this mission.
