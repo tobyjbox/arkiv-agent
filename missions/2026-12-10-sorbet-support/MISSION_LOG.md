@@ -4,3 +4,4 @@
 - 2026-12-10T17:56:39Z A50 accepted (amend, Toby): local index must not take ~31 GB; T08 size spike added, ready. Owner option gate stays open until T08 reports.
 - 2026-12-10T17:56:39Z DISPATCH T08 -> coder (arkiv-agent_coder_claude-code_opus-5.5-med). Preflight: grant=standing (~/.claude/CLAUDE.md, own row through review, push=own task branch only); recipient=arkiv-agent_orchestrator_claude-code_opus-5.5-med (ak-orch.sh thread arkiv-agent); route=ak-nudge.sh --kind review|blocked; notify=nudge; read/status=ak-nudge.sh status; wakeup mode=event (watcher live); recovery=scan-on-turn + akrh. Worktree ~/dev/worktrees/arkiv-agent-sorbet-size on spike/sorbet-size.
 - 2026-12-10T17:56:39Z NUDGE T08 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","identity":"arkiv-agent_coder_claude-code_opus-5.5-med
+- 2026-12-10T17:57:03Z A51 note (Toby): prefer a compressed or summarised local copy; passed to T08 as a board note.
