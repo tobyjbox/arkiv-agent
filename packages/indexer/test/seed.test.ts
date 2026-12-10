@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createFacetWriter } from "../src/seed/facets.ts";
 import { createProfiler, DISTINCT_CAP, RESERVOIR, type SeedRecord } from "../src/seed/profile.ts";
 import { canonical, toSeedRecord } from "../src/seed/read.ts";
+import { contractPartitions, MAX_SPLIT, SEEDED } from "../src/seed/run.ts";
 
 const key = (n: number) => `0x${n.toString(16).padStart(64, "0")}`;
 const record = (n: number, attrs: SeedRecord["attrs"], payloadBytes: number | null = 10): SeedRecord => ({ key: key(n), owner: "0xowner", payloadBytes, attrs });
@@ -59,5 +60,29 @@ describe("seed reader and facets", () => {
     expect(db.prepare("SELECT COUNT(*) AS n FROM SeedFacet").get()).toEqual({ n: 2 });
     expect(db.prepare("SELECT text FROM SeedDict").all()).toEqual([{ text: "verified_contract" }]);
     expect(db.prepare("SELECT chainid, hex(address) AS a FROM SeedFacet WHERE chainid IS NOT NULL").get()).toEqual({ chainid: 1, a: "24E05664F488A8E1BA9586EDE8529F9738E61013" });
+  });
+});
+
+describe("seed run state", () => {
+  it("resumes a profiler from its snapshot with the same result as one pass", () => {
+    const rows = Array.from({ length: 3_500 }, (_, i) => record(i, [{ name: "kind", type: "str", value: "code" }, { name: "size", type: "i32", value: String(i % 1_700) }], i));
+    const once = createProfiler();
+    rows.forEach((r) => once.add(r));
+    const first = createProfiler();
+    rows.slice(0, 1_234).forEach((r) => first.add(r));
+    const resumed = createProfiler(1, JSON.parse(JSON.stringify(first.snapshot())));
+    rows.slice(1_234).forEach((r) => resumed.add(r));
+    expect(resumed.result()).toEqual(once.result());
+  });
+
+  it("splits contracts by the most common compiler versions plus a catch-all within the node's predicate limit", () => {
+    const versions = Array.from({ length: 70 }, (_, i) => `0.8.${i}`);
+    const parts = contractPartitions(versions);
+    expect(parts).toHaveLength(MAX_SPLIT + 1);
+    expect(parts[0]!.query).toContain("compilerversion = str('0.8.0')");
+    const rest = parts.at(-1)!;
+    expect(rest.id).toBe("verified_contract#rest");
+    expect(rest.query.match(/ = /g)).toHaveLength(MAX_SPLIT + 2);
+    expect(contractPartitions([])).toEqual([{ id: "verified_contract", kind: "verified_contract", query: `${SEEDED} AND kind = str('verified_contract')` }]);
   });
 });

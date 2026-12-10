@@ -93,6 +93,11 @@ export type Dataset = {
   isLoadGenerator: boolean;
   /** One writer, for SDK snippets (`ownedBy`); null when many. */
   soleOwner: string | null;
+  /**
+   * Genesis-seeded networks only (T06): the records the seed profile counted, which the index does not
+   * hold. `liveCount` already includes them. Absent on every other dataset.
+   */
+  seeded?: import("./seed.ts").SeededFigures;
 };
 
 export type CatalogueSummary = {

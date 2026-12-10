@@ -2,6 +2,7 @@ import { activeNetwork, withNetwork, busyOwners as readBusyOwners, catalogueAttr
 import { buildDatasets, hourlySeries, type Member, type ReadBackCache } from "./build.ts";
 import { withInferredNames } from "./infer-name.ts";
 import { readLedger, withPreviousNames } from "./previous-names.ts";
+import { loadSeedProfile, seedDatasets, withSeeded } from "./seed.ts";
 import type { Attr } from "./infer.ts";
 import type { Catalogue } from "./types.ts";
 
@@ -146,6 +147,11 @@ function finish(s: State, state: ReturnType<typeof readCursor>, byKey: Map<strin
   const since = Math.max(0, indexed - HISTORY_BLOCKS);
   const busyOwnerSet = busyOwners(s, since);
   const { datasets, membersById, readBacks } = buildDatasets([...byKey.values()], { indexedBlock: indexed, busyOwners: busyOwnerSet }, reuse ?? undefined);
+  // Genesis-seeded networks (T06): the seed profile's datasets, whose records the index does not hold.
+  // Only such a network has a profile file (packages/indexer/src/seed), so the others are unchanged.
+  const profile = loadSeedProfile(activeNetwork());
+  const seeded = profile ? seedDatasets(profile) : [];
+  withSeeded(datasets, seeded);
   withInferredNames(datasets);
   withPreviousNames(datasets, readLedger(), Date.now());
   s.snap = isIncremental() ? { members: byKey, stamps, readBacks, busy: busyOwnerSet } : null;
@@ -159,7 +165,7 @@ function finish(s: State, state: ReturnType<typeof readCursor>, byKey: Map<strin
       syncedAt: state ? new Date(state.syncedAtMs).toISOString() : null,
       datasets: datasets.filter((x) => !x.isLoadGenerator).length,
       projects: new Set(datasets.filter((x) => !x.isLoadGenerator).map((x) => x.project.label)).size,
-      liveRecords: counts.live, undecodedLive: counts.undecoded,
+      liveRecords: counts.live + seeded.reduce((n, d) => n + (d.seeded?.records ?? 0), 0), undecodedLive: counts.undecoded,
       writes24h: hourlyWrites24h.reduce((a, b) => a + b, 0), hourlyWrites24h,
     },
     datasets, membersById, busyOwners: busyOwnerSet,
