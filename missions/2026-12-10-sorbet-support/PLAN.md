@@ -36,3 +36,4 @@ Approval: pending.
 
 ## Amendments
 - 2026-12-10T17:56:39Z A50: add T08 size spike to the Amendments; option gate waits for it.
+- 2026-12-10T18:00:12Z Owner (A52): if summary-level + on-chain payloads fits <= 5 GB with all core features. PLAN implementation rows are rewritten from T08 and released without a further gate; otherwise back to Toby.
