@@ -13,3 +13,4 @@
 | T08 | Spike: Sorbet seeded data without ~31 GB locally (A50) | coder | frontier | in-progress | 0/4 | arkiv-agent_coder_claude-code_opus-5.5-med | — | 2026-12-10T17:56:47Z |
 
 **Notes:** 2026-12-10T17:57:03Z T08 (A51, owner): "can we store a compressed or summarised local copy". Measure those two first: (a) compressed full copy, e.g. compact encoding / compressed DB pages or columns; (b) summarised copy, e.g. per-dataset aggregates and samples instead of rows. Give size, import time and what still works for each.
+**Notes:** 2026-12-10T17:57:22Z T08 (A51 follow-up, owner): "so not the full copy of all of the smart contract code, but something smaller". Assume no payloads (gzip contract source) stored locally; fetch on demand from the node if a page needs one. Size the attribute rows and the summaries on that basis.

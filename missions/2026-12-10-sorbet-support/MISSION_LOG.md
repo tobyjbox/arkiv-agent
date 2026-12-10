@@ -6,3 +6,4 @@
 - 2026-12-10T17:56:39Z NUDGE T08 -> arkiv-agent_coder_claude-code_opus-5.5-med {"status":"queued","watcher":"live","identity":"arkiv-agent_coder_claude-code_opus-5.5-med
 - 2026-12-10T17:57:03Z A51 note (Toby): prefer a compressed or summarised local copy; passed to T08 as a board note.
 - 2026-12-10T17:57:03Z NUDGE T08 -> arkiv-agent_coder_claude-code_opus-5.5-med (board note A51) {"status":"no-watcher","watcher":"none","identity":"arkiv-ag
+- 2026-12-10T17:57:22Z A51 follow-up (Toby): no full contract code locally; passed to T08 as a board note.
