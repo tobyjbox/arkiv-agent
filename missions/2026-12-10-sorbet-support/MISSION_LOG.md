@@ -61,3 +61,6 @@
 - 2026-12-10T18:19:42Z NUDGE T12 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:19:42Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board) {"status":"queued","watcher":"live","ide
 - 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/seeded-ui@ff3b746:missions/2026-12-10-sorbet-support/tasks/T12-seeded-ui-states.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 adjudicated: accepted; integrated 32a5caf; typecheck + tests green; row -> merged cd0f684
+- 2026-12-10T18:25:54Z HANDOFF T12@ff3b746 dispatched: none eligible (T11 waits on T06); coder nudged with the accessor contract
+- 2026-12-10T18:25:54Z NUDGE T06 -> arkiv-agent_coder_claude-code_opus-5.5-med (board: T12 merged, accessor) {"status":"no-watcher","watcher":"none",
