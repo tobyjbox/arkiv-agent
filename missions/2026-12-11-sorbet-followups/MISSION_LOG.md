@@ -10,3 +10,5 @@
 - 2026-12-11T10:30:43Z HANDOFF T02@bb42498 adjudicated: accepted; integrated b3187be; typecheck + unit 997 green; row -> merged 1302baa
 - 2026-12-11T10:30:43Z HANDOFF T02@bb42498 dispatched: none eligible (T04 waits on T01)
 - 2026-12-11T10:32:17Z HANDOFF T01@5fd4a31 detected: row review 2/2 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff fix/seeded-name-validate@c98a1ac:missions/2026-12-11-sorbet-followups/tasks/T01-seeded-name-validate.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-11T10:32:38Z HANDOFF T01@5fd4a31 adjudicated: accepted; integrated c234d8c; typecheck + unit 1004 green; row -> merged c054a50
+- 2026-12-11T10:32:38Z HANDOFF T01@5fd4a31 dispatched: T04 (draft -> ready, security; worktree sec/followups); NUDGE {"status":"no-watcher","watcher":"none",
