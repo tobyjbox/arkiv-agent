@@ -19,3 +19,4 @@
 - 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 detected: row review by arkiv-agent_security-whitehat_claude-code_opus-5.5-low; handoff sec/followups@8aaea91:missions/2026-12-11-sorbet-followups/tasks/T04-security-verify.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 adjudicated: accepted (L2, I1 confirmed fixed, no new findings); integrated d7d846e; row -> done 9a9fcc4
 - 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 dispatched: none eligible
+- 2026-12-11T10:35:45Z DEPLOY :3101 at 72cef4c (T01 L2, T02 I1): build, app restart; smoke 200s
