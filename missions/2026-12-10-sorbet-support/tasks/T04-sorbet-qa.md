@@ -10,8 +10,8 @@
 - Design: `docs/sorbet-spike.md`, `docs/sorbet-size-spike.md` (D + E, task table), `design/11-sorbet-summary.md` (UX, exact vs sampled tags, states), `docs/sorbet-acceptance.md` (checklist).
 
 ## Milestones
-- [ ] Run `docs/sorbet-acceptance.md` against a scratch stack built from main (all Must checks)
-- [ ] Regression on Rabdi and Tiramisu (unit, e2e)
+- [x] Run `docs/sorbet-acceptance.md` against a scratch stack built from main (all Must checks)
+- [x] Regression on Rabdi and Tiramisu (unit, e2e)
 - [x] Findings as specific rows in the handoff; screenshots of Sorbet catalogue and Decode universe
 
 ## Acceptance criteria
@@ -26,6 +26,28 @@
 - 2026-12-11T09:20:18Z QA (arkiv-agent_QA_claude-code_opus-5.5-low): ran docs/sorbet-acceptance.md on live :3101 (T06 deploy 73e958f + T07 033a2a8); gate on qa/sorbet from main; e2e against :3101. Handoff text follows the review flip in bbd92ed.
 
 ## Handoff
+
+### Re-test 2026-12-11T09:38:46Z (after T13 01123dd + T14 82dd402, deployed on :3101)
+**Verdict: PASS. All five failed Must checks now pass; no new Must fails; no Rabdi/Tiramisu regression seen.**
+
+| ID | Now |
+|---|---|
+| C5 | Catalogue rows: "never expires · Seeded at genesis"; dataset header badge "Seeded at genesis" (no "Quiet") |
+| D4 | "Records seeded at genesis have no write events, so there is no activity to chart." |
+| U1 | Map "1 project · 5 datasets", load generator hidden as in the catalogue |
+| U5 | Record 0x240e…ec6a (sourcefile): Created "At genesis (block 0)", Transaction "None: seeded at genesis", Fee "No fee: seeded at genesis", Expires "Never expires", payload "Contract source · 2.9 KB (gzip, shown decompressed) · read from Sorbet just now" |
+| U7 | Broken links and Across wallets: "Not checked · Can't be checked for seeded data"; record links "~8,113,782 estimated from a sample of seeded records" |
+
+- Fixed too: the sourcefile sample now holds `kind: sourcefile` records; Decode at 1024 px no longer overflows (scrollWidth 1009 with a record open); the Sourcify project now reads "Registry and records"; the decode strip reads "All written records decoded".
+- **U3 risk (T13 added "verified", "compilation" to registry words):** no Registry-purpose project on Rabdi or Tiramisu matches either word, so their purposes are unaffected.
+- **Newly tested, pass:** C3 (toggle shows 6 datasets incl. baseload), N2 ("Switch to Sorbet" in ⌘K from Rabdi).
+- **I3:** Sorbet behaves as Rabdi (same "Exclude load generators" control); neither shows a separate "load generators included" banner, so no Sorbet-specific gap.
+- **D5 (open):** the dataset page's records list shows attribute rows but has no per-record payload view; the payload on demand works from Decode (U5). Suggest the orchestrator decide whether D5 is met by Decode.
+- **e2e against :3101:** `theme.e2e.ts`, `colour-key.e2e.ts`, `hub-labels.e2e.ts` 12/12 pass.
+- Still not tested (unchanged reasons): F2, N7, A6, A7, A8, U2, U8, U9, D6, D8, C6, C7, N3, M1 calculator, R4.
+- Screenshot `sorbet-decode-retest.jpg` in the QA scratchpad, not committed.
+
+### First run
 **Verdict: FAIL — 5 Must checks fail (C5, D4, U1, U5, U7); the rest of what was tested passes. Gate green; no Rabdi/Tiramisu regression found.**
 
 Tested on live :3101 at main 033a2a8, read-only. Gate on branch qa/sorbet (= main): typecheck OK, unit 983/983, build OK. No dependencies added, nothing on :3101, the indexers or `data/` changed. No Arkiv friction found, so no feedback entry.
