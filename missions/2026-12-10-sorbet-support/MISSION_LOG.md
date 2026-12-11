@@ -95,3 +95,4 @@
 - 2026-12-11T09:21:09Z RELEASE T13 -> coder2, T14 -> coder (worktrees from main 141b8e1; preflight as T01)
 - 2026-12-11T09:21:09Z NUDGE T13 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"no-watcher","watcher":"none",
 - 2026-12-11T09:21:09Z NUDGE T14 -> arkiv-agent_coder_claude-code_opus-5.5-med (ready) {"status":"no-watcher","watcher":"none",
+- 2026-12-11T09:21:28Z NUDGE T13 -> coder2, T14 -> coder via session message (ak-nudge no-watcher); both delivered
