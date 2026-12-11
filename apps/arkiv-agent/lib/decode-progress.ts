@@ -121,8 +121,8 @@ export type Spoken = { quarter: number; phase: Phase | "caught-up"; at: number }
  * Live-region cadence (design/07): on first appearance, at each 25% boundary crossed, on Stalled, on
  * Offline and on Caught up. At most one per 30 s, except Caught up, which always speaks.
  */
-export function announcement(prev: Spoken | null, cur: Spoken, percentText: string): string | null {
-  if (cur.phase === "caught-up") return prev?.phase === "caught-up" ? null : "All records decoded.";
+export function announcement(prev: Spoken | null, cur: Spoken, percentText: string, noun = "records"): string | null {
+  if (cur.phase === "caught-up") return prev?.phase === "caught-up" ? null : `All ${noun} decoded.`;
   if (prev && cur.at - prev.at < 30_000) return null;
   if (!prev) return `Decoding records: ${percentText} done.`;
   if (cur.phase === "stalled" && prev.phase !== "stalled") return "Decoding paused: no progress for 2 minutes.";
@@ -130,3 +130,6 @@ export function announcement(prev: Spoken | null, cur: Spoken, percentText: stri
   if (cur.quarter > prev.quarter) return `Decoding records: ${percentText} done.`;
   return null;
 }
+
+/** What the strip counts: on summary networks (design/11) the index decodes written records only (QA T04). */
+export const decodedNoun = (summary: boolean) => (summary ? "written records" : "records");

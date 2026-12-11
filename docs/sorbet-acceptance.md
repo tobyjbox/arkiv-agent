@@ -178,4 +178,4 @@ Any one of these fails the task, whatever else passes:
   report real times; the owner sets the bar if he wants one.
 - **Fee model on Sorbet (M3):** not yet decided whether Sorbet gets its own fitted model from the
   load generator's receipts or shows another network's. Owner or orchestrator to decide.
-- **Hackathon cohorts** are tracked on Tiramisu only today; this checklist assumes that stays so.
+- **Hackathon cohorts** are tracked on Rabdi only today (`packages/pulse/src/event-cohorts.json`); this checklist assumes that stays so.

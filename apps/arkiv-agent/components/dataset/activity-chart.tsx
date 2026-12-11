@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { formatCount } from "../../lib/format";
+import { activityText } from "../../lib/record-times";
 
 /** Writes per hour (series 1) with expiries as a muted second series; a sentence states the gist. */
-export function ActivityChart({ writes, expiries }: { writes: number[]; expiries: number[] }) {
+export function ActivityChart({ writes, expiries, seededOnly = false }: { writes: number[]; expiries: number[]; seededOnly?: boolean }) {
   const [range, setRange] = useState<24 | 168>(168);
   const w = writes.slice(-range);
   const x = expiries.slice(-range);
   const total = w.reduce((a, b) => a + b, 0);
+  const text = activityText(total, range, seededOnly);
   const max = Math.max(1, ...w, ...x);
   const width = 800, height = 160;
   const path = (s: number[], isArea: boolean) => {
@@ -28,8 +29,8 @@ export function ActivityChart({ writes, expiries }: { writes: number[]; expiries
         </div>
       </div>
       <p className="text-text-secondary">
-        {total ? `About ${formatCount(Math.round(total / range))} writes per hour over the last ${range === 24 ? "24 hours" : "7 days"} (${formatCount(total)} in all).` : `No writes in the last ${range === 24 ? "24 hours" : "7 days"}.`}
-        {" "}<span className="text-text-tertiary">ArkivAgent decodes 7 days of history, so longer ranges are not shown.</span>
+        {text.line}
+        {text.note && <>{" "}<span className="text-text-tertiary">{text.note}</span></>}
       </p>
       <div className="rounded-md bg-surface p-4">
         <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="h-40 w-full" role="img" aria-label={`Writes per hour, ${range === 24 ? "24 hours" : "7 days"}; expiries muted.`}>
