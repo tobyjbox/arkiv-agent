@@ -109,3 +109,6 @@
 - 2026-12-11T09:39:27Z RELEASE T15 -> coder2 (worktree from main; preflight as T01)
 - 2026-12-11T09:39:27Z NUDGE T15 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
 - 2026-12-11T09:44:08Z HANDOFF T15@d275b75 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-record-payload@c6b4516:missions/2026-12-10-sorbet-support/tasks/T15-dataset-record-payload.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-11T09:44:49Z HANDOFF T15@d275b75 adjudicated: accepted; integrated 6000b0e; typecheck + unit 995 + build green; deployed :3101 (app restart); row -> merged a7d8b2a
+- 2026-12-11T09:44:49Z HANDOFF T15@d275b75 dispatched: T04 (blocked -> in-progress, D5 re-check)
+- 2026-12-11T09:44:49Z NUDGE T04 -> arkiv-agent_QA_claude-code_opus-5.5-low (board: D5 re-check) {"status":"queued","watcher":"live","ide
