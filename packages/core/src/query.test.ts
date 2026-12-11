@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AnyArkivClient } from "./client.ts";
-import { entityCount, getEntityRow, keysQuery, pagedQuery, queryAll, queryPage, selectFor } from "./query.ts";
+import { entityCount, getEntityRow, isQueryName, keysQuery, pagedQuery, queryAll, queryPage, selectFor, strLiteral } from "./query.ts";
 import { decodeValue } from "./rows.ts";
 
 type Call = { method: string; params: unknown[] };
@@ -161,5 +161,19 @@ describe("keysQuery (T11: read records by key, no payloads)", () => {
   it("drops anything that isn't a 32-byte key, and gives null when nothing is left", () => {
     expect(keysQuery(["0x12", "kind = str('x')", k(3)])).toBe(`$key = key(${k(3)})`);
     expect(keysQuery(["nope"])).toBeNull();
+  });
+});
+
+describe("names and str literals from chain data (security T07 L2)", () => {
+  it("accepts names in the SDK grammar and refuses the rest", () => {
+    expect(["kind", "arkiv.schema", "project_id", "a-b"].every(isQueryName)).toBe(true);
+    expect(["", "$owner", "1kind", "kind) OR (1", "a b", "k".repeat(33)].some(isQueryName)).toBe(false);
+  });
+
+  it("doubles quotes and refuses what a str can't hold", () => {
+    expect(strLiteral("it's")).toBe("str('it''s')");
+    expect(strLiteral("x') OR kind = str('y")).toBe("str('x'') OR kind = str(''y')");
+    expect(strLiteral("a\nb")).toBeNull();
+    expect(strLiteral("x".repeat(129))).toBeNull();
   });
 });

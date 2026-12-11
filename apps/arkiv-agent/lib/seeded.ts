@@ -2,7 +2,7 @@
 // live from the node. Payloads are read only for one record at a time, and decoded within limits.
 import { gunzipSync } from "node:zlib";
 import type { Dataset, RecordView } from "@arkiv-agent/catalogue";
-import { createArkivClient, type EntityRow, getEntityRow, type Hex, keysQuery, queryPage } from "@arkiv-agent/core";
+import { createArkivClient, type EntityRow, getEntityRow, type Hex, isQueryName, keysQuery, queryPage, strLiteral } from "@arkiv-agent/core";
 import type { RecordDetail } from "@arkiv-agent/db";
 import type { NetworkId } from "./network";
 
@@ -46,11 +46,31 @@ const attr = (row: EntityRow, name: string) => {
 };
 const text = (v: unknown) => (typeof v === "bigint" ? v.toString() : String(v));
 
-/** The node query for a seeded dataset's records: its discriminator, among records seeded at genesis. */
-export function seededQuery(d: Pick<Dataset, "discriminator">): string | null {
-  if (!d.discriminator) return null;
-  return `$createdAt = u64(0) AND ${d.discriminator.name} = str('${d.discriminator.value.replace(/'/g, "")}')`;
+export type SeededQuery = { query: string } | { skip: "no discriminator" | "unsafe name" | "unsafe value" };
+
+/**
+ * The node query for a seeded dataset's records: its discriminator, among records seeded at genesis.
+ * Both parts come from chain data (via the seed profile), so the name must match the attribute-name
+ * grammar and the value must be a valid `str`, quotes doubled, both by the SDK's rules (security T07 L2).
+ * Otherwise the query isn't built and the live list is skipped.
+ */
+export function seededQueryFor(d: Pick<Dataset, "discriminator">): SeededQuery {
+  if (!d.discriminator) return { skip: "no discriminator" };
+  const { name, value } = d.discriminator;
+  if (!isQueryName(name)) return { skip: "unsafe name" };
+  const literal = strLiteral(value);
+  if (!literal) return { skip: "unsafe value" };
+  return { query: `$createdAt = u64(0) AND ${name} = ${literal}` };
 }
+
+/** The query, or null when there is none to run. */
+export function seededQuery(d: Pick<Dataset, "discriminator">): string | null {
+  const q = seededQueryFor(d);
+  return "query" in q ? q.query : null;
+}
+
+/** Shown under the records heading when a seeded dataset's live list was skipped for an unsafe discriminator. */
+export const SKIPPED_NOTE = "ArkivAgent didn't read this dataset's records from the node: its grouping attribute has a name or value it can't put safely into a query.";
 
 /** One page of a seeded dataset's records, as the node lists them (no order: "a page of", not "newest"). */
 export async function seededRecords(network: NetworkId, d: Dataset, limit = 20): Promise<RecordView[]> {
@@ -111,8 +131,10 @@ const PAGE_TTL_MS = 60_000;
  * A dataset's records for its page: the index's newest first, then, for a seeded dataset, one page read
  * from the node (cached a minute per dataset, as the page refetches on every feed change).
  */
-export async function withSeededRecords<T extends { dataset: Dataset; records: RecordView[] }>(network: NetworkId, detail: T, limit = 20): Promise<T> {
+export async function withSeededRecords<T extends { dataset: Dataset; records: RecordView[] }>(network: NetworkId, detail: T, limit = 20): Promise<T & { seededSkipped?: true }> {
   if (!detail.dataset.seeded || detail.records.length >= limit) return detail;
+  const q = seededQueryFor(detail.dataset);
+  if ("skip" in q) return q.skip === "no discriminator" ? detail : { ...detail, seededSkipped: true };
   const id = `${network}:${detail.dataset.id}`;
   let hit = pages.get(id);
   if (!hit || Date.now() - hit.at > PAGE_TTL_MS) {
