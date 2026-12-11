@@ -90,3 +90,4 @@
 - 2026-12-10T23:44:02Z HANDOFF T07@507f7b2 detected: row review 4/4 by arkiv-agent_security-whitehat_claude-code_opus-5.5-low; handoff sec/sorbet@507f7b2:missions/2026-12-10-sorbet-support/tasks/T07-sorbet-security.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-10T23:45:12Z HANDOFF T07@507f7b2 adjudicated: accepted; integrated 033a2a8; typecheck + unit 983 green; redeployed :3101; row -> merged ef7a173
 - 2026-12-10T23:45:12Z HANDOFF T07@507f7b2 dispatched: none eligible (T04 already ready); L2, I1 noted as post-mission follow-ups
+- 2026-12-11T09:21:09Z HANDOFF T04@141b8e1 detected: row review 2/3 by arkiv-agent_QA_claude-code_opus-5.5-low; handoff main@141b8e1:missions/2026-12-10-sorbet-support/tasks/T04-sorbet-qa.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
