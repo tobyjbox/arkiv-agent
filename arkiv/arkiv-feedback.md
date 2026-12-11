@@ -139,3 +139,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-10 · **Network:** Sorbet (and Tiramisu) · **Area:** docs · **Kind:** Gap · **Found in:** 2026-12-10-sorbet-support T07
 - **What happened:** the app builds `arkiv_query` strings from attribute names and values read from chain data (`name = str('value')`). Without a documented escape rule for quotes or backslashes inside `str('…')`, or a grammar for which characters an attribute name may hold, a client can only strip quotes and hope, and can't safely quote an arbitrary name.
 - **What would help:** the escaping rule for string literals, the allowed attribute-name characters, and ideally parameterised queries (values passed separately from the query text).
+
+### F27 — Sorbet genesis records expire at u64 max, with no "never expires" flag
+- **Date:** 2026-12-11 · **Network:** Sorbet · **Area:** node, SDK, docs · **Kind:** Friction · **Found in:** 2026-12-10-sorbet-support T13
+- **What happened:** records seeded at genesis report `expiresAt` = 18,446,744,073,709,551,615 (2^64 − 1). The SDK returns it as a `bigint`, but anything that turns it into a JavaScript number rounds it to 18,446,744,073,709,552,000. Our record view first showed "Expires at block 18,446,744,073,709,552,000" (QA T04). Nothing in the docs we found says this value means "never".
+- **What would help:** document that u64 max means "never expires" (or add a `neverExpires` flag to entity rows), and note that block numbers above 2^53 must stay `bigint`.

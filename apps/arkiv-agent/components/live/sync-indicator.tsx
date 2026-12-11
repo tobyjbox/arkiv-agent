@@ -41,7 +41,7 @@ export function SyncIndicator() {
         <span className={`relative size-2 rounded-full ${dot}`} />
       </span>
       {!isMounted ? (
-        <span>Checking sync<span className="hidden lg:inline"> · block {formatCount(Number(live.indexedBlock))}</span></span>
+        <span>Checking sync<span className="hidden xl:inline"> · block {formatCount(Number(live.indexedBlock))}</span></span>
       ) : state === "offline" ? (
         <span>
           Sync paused ·{" "}
@@ -66,12 +66,12 @@ export function SyncIndicator() {
         <span className="text-warn">Index {formatCount(Number(live.lagBlocks))} blocks behind</span>
       ) : (
         <>
-          <span className="hidden lg:inline">
+          <span className="hidden xl:inline">
             Synced {ago(age ?? 0)}{state === "delayed" ? " · retrying" : state === "stale" ? " · index not updating" : ""} · block{" "}
             <RollingNumber value={Number(live.indexedBlock)} className="text-text-secondary" />
           </span>
-          {/* Narrower screens keep the state and drop the block number. */}
-          <span className="lg:hidden">
+          {/* Below 1280 px the block number goes, so the top bar fits at 1024 px with the network switcher (QA T04). */}
+          <span className="xl:hidden">
             {age === null ? "Not synced yet" : `${state === "delayed" ? "Retrying · " : state === "stale" ? "Not updating · " : "Synced "}${ago(age)}`}
           </span>
         </>

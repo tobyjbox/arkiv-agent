@@ -65,24 +65,26 @@ describe("assembleDecode with seeded input (genesis-seeded networks)", () => {
     examples: [key(1), key(2)],
   });
   const load = dataset("baseload", "load", ["x"], { isLoadGenerator: true, liveCount: 60 });
+  const written = dataset("notes", "notes", ["text"]);
   const d = assembleDecode({
-    datasets: [load], membersById: new Map(), indexedBlock: 1_882_000, resolve: () => null,
+    datasets: [load, written], membersById: new Map(), indexedBlock: 1_882_000, resolve: () => null,
     seeded: {
       datasets: [seededSet("contracts", 9_000_000), seededSet("compilations", 6_700_000)], traced: true,
       edges: [{ from: "compilations", to: "contracts", attr: "contract", isImplicit: false, count: 6_000_000, broken: 0, crossWallet: 0, sample: 200 }],
     },
   });
 
-  it("keeps the load generator as its own hub next to the seeded project", () => {
-    expect(d.nodes.filter((n) => n.kind === "project").map((n) => n.id).sort()).toEqual(["label:load", "label:sourcify"]);
+  it("leaves the load generator out, as the catalogue does by default (QA T04 U1)", () => {
+    expect(d.nodes.filter((n) => n.kind === "project").map((n) => n.id).sort()).toEqual(["label:notes", "label:sourcify"]);
+    expect(d.nodes.some((n) => n.id === "baseload")).toBe(false);
   });
 
   it("marks seeded datasets and their project, at block 0, and leaves written ones unmarked", () => {
     const byId = new Map(d.nodes.map((n) => [n.id, n]));
     expect(byId.get("contracts")).toMatchObject({ seeded: true, lastWriteBlock: 0, live: 9_000_000 });
     expect(byId.get("label:sourcify")).toMatchObject({ seeded: true, live: 15_700_000 });
-    expect(byId.get("baseload")?.seeded).toBeUndefined();
-    expect(byId.get("label:load")?.seeded).toBeUndefined();
+    expect(byId.get("notes")?.seeded).toBeUndefined();
+    expect(byId.get("label:notes")?.seeded).toBeUndefined();
   });
 
   it("draws the sampled link and says so, with the seeded traits and one owner", () => {

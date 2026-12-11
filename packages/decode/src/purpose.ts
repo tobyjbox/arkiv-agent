@@ -6,7 +6,9 @@ export const ARCHETYPES: Record<Exclude<ArchetypeId, "unclear">, { label: string
   marketplace: { label: "Marketplace", words: ["price", "seller", "buyer", "order", "listing", "offer", "bid", "sku", "product", "cart", "payment", "escrow", "marketplace", "shop", "store", "auction"] },
   social: { label: "Messaging and social", words: ["message", "inbox", "post", "comment", "follower", "thread", "chat", "reply", "like", "feed", "channel", "subscription", "mention", "dm"] },
   identity: { label: "Identity and consent", words: ["consent", "credential", "did", "kyc", "identity", "profile", "fiduciary", "principal", "attestation", "attest", "proof", "verifier", "issuer", "claim", "seal", "witness"] },
-  registry: { label: "Registry and records", words: ["registry", "record", "certificate", "license", "document", "doc", "notice", "permit", "deed", "archive", "revision", "ledger", "log", "audit", "entry"] },
+  registry: { label: "Registry and records", words: ["registry", "record", "certificate", "license", "document", "doc", "notice", "permit", "deed", "archive", "revision", "ledger", "log", "audit", "entry",
+    // Verified-contract registries such as Sourcify on Sorbet (QA T04 U3): kinds `verified_contract`, `compilation`.
+    "verified", "compilation"] },
   logistics: { label: "Logistics and mobility", words: ["rider", "driver", "eta", "route", "delivery", "shipment", "parcel", "zone", "trip", "vehicle", "dest", "warehouse", "courier", "pickup", "supply"] },
   health: { label: "Health and medicines", words: ["hospital", "patient", "insurer", "medicine", "drug", "clinic", "lab", "dose", "mfr", "pharmacy", "diagnosis", "recall", "batch"] },
   finance: { label: "Finance", words: ["lender", "loan", "borrower", "interest", "invoice", "salary", "payroll", "asset", "balance", "repay", "wage", "debt", "lease", "rent", "tax",

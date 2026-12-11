@@ -13,6 +13,8 @@ import { DecodeRefresh } from "./decode-refresh";
 import { type ColorBy, Graph3D, type MapApi } from "./graph-3d";
 import { MapGuide } from "./map-guide";
 import { MapSearch } from "./map-search";
+import { linkTiles } from "./link-tiles";
+
 import { ARCHETYPE_COLOR, BROKEN_COLOR, flagColor, LINK_KINDS } from "./palette";
 import { PatternsSection } from "./patterns-section";
 import { PrivacySection } from "./privacy-section";
@@ -20,6 +22,9 @@ import { ARCHETYPE_LABEL, ProjectPanel } from "./project-panel";
 import { SelectionExplainer } from "./selection-explainer";
 import { hideColours, keyState, showColours } from "../../lib/colour-key";
 import { SeededStrip } from "../shell/seeded-strip";
+
+/** "1 project", "5 datasets". */
+const plural = (n: number, word: string) => `${formatCount(n)} ${word}${n === 1 ? "" : "s"}`;
 
 /** The key's name for a privacy colour: no flags, one kind, or several. */
 const flagKey = (flags: number) => `flag:${Math.min(flags, 2)}`;
@@ -133,15 +138,11 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
   const colourKeys: string[] = colorBy === "purpose" ? usedArchetypes : [0, 1, 2].map((n) => flagKey(n));
   const keys = keyState(off, colourKeys);
 
-  // design/11 §2: link counts that include seeded estimates carry "~" and say so; untraced seeded data is named, never counted as 0.
-  const seededLinks = decode.seeded ? (decode.seeded.sampledRefs ? " Links on seeded data are estimated from a sample." : decode.seeded.traced ? "" : " Record links aren't traced on seeded data.") : "";
-  const isApprox = decode.seeded?.sampledRefs === true;
-  const tiles: { label: string; value: number; note: string; tip: string; tone?: string; approx?: boolean }[] = [
-    { label: "Record links", value: s.refs, note: `${formatCount(s.implicit)} stored as text, not as a key`, tip: "Attributes whose value is another record's key. Arkiv has a key type for this, and no tool that shows it." + seededLinks, approx: isApprox },
-    { label: "Broken links", value: s.broken, note: "live records pointing at expired or missing ones", tip: "A live record whose link target has expired, was deleted, or was never on this chain." + seededLinks, tone: "text-danger", approx: isApprox },
-    { label: "Across wallets", value: s.crossWallet, note: `${formatCount(s.crossProject)} cross between projects`, tip: "Links whose two ends have different owners: one wallet's data depending on another's." + seededLinks, approx: isApprox },
-    { label: "Shared shapes", value: s.sharedShapes, note: `${formatCount(s.multiProjectWallets)} wallets write for several projects`, tip: "Record shapes (the same attribute names and types) that appear under more than one project." },
-    { label: "Privacy flags", value: s.flaggedDatasets, note: "datasets with attribute names that suggest personal data", tip: "From attribute names only. Values are not read.", tone: "text-warn" },
+  // design/11 §5.3 (QA T04 U7): seeded link counts carry "~" and say so on screen; broken and cross-wallet links can't be checked there.
+  const tiles: { label: string; value: string; note: string; tip: string; tone?: string; isUnchecked?: boolean }[] = [
+    ...linkTiles(s, decode.seeded),
+    { label: "Shared shapes", value: formatCount(s.sharedShapes), note: `${formatCount(s.multiProjectWallets)} wallets write for several projects`, tip: "Record shapes (the same attribute names and types) that appear under more than one project." },
+    { label: "Privacy flags", value: formatCount(s.flaggedDatasets), note: "datasets with attribute names that suggest personal data", tip: "From attribute names only. Values are not read.", tone: "text-warn" },
   ];
 
   return (
@@ -158,7 +159,7 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
         {tiles.map((t) => (
           <div key={t.label} className="rounded-md bg-surface p-4" title={t.tip}>
             <div className="label text-text-tertiary">{t.label}</div>
-            <div className={`stat mt-1 ${t.tone ?? ""}`}>{t.approx ? "~" : ""}{formatCount(t.value)}</div>
+            {t.isUnchecked ? <div className="mt-1 text-[17px] font-semibold leading-[30px] text-text-secondary">{t.value}</div> : <div className={`stat mt-1 ${t.tone ?? ""}`}>{t.value}</div>}
             <div className="caption mt-1 text-text-secondary">{t.note}</div>
           </div>
         ))}
@@ -242,7 +243,7 @@ export function DecodeView({ initial }: { initial: DecodeSnapshot }) {
               {keys.isAnyHidden && <li><button type="button" onClick={() => setOff((prev) => showColours(prev, colourKeys))} title="Show every colour; Mostly broken links keeps its own setting."
                 className="rounded-full px-1.5 py-0.5 text-accent hover:underline">Show all</button></li>}
             </ul>
-            <span className="rounded-md bg-canvas/70 px-2 py-1 text-text-tertiary">{formatCount(graph.nodes.filter((n) => n.kind === "project").length)} projects · {formatCount(graph.nodes.filter((n) => n.kind === "dataset").length)} datasets · drag to turn, scroll to zoom, click a node</span>
+            <span className="rounded-md bg-canvas/70 px-2 py-1 text-text-tertiary">{plural(graph.nodes.filter((n) => n.kind === "project").length, "project")} · {plural(graph.nodes.filter((n) => n.kind === "dataset").length, "dataset")} · drag to turn, scroll to zoom, click a node</span>
           </div>
         </div>
         </div>

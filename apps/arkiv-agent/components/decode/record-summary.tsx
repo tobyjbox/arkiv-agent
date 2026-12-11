@@ -3,10 +3,16 @@
 import type { RecordDetail } from "@arkiv-agent/db";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatCount } from "../../lib/format";
+import { isSummary } from "../../lib/summary-copy";
 import { NETWORKS } from "../../lib/network";
 import { useNetHref, useNetwork } from "../shell/network-context";
+import { SeededPayload } from "./seeded-payload";
 
 const glmOf = (wei: string) => (Number(wei) / 1e18).toPrecision(4);
+/** Expiries at or above 2^63 blocks are the node's "never" (u64 maximum): never shown as a rounded number. */
+const NEVER = 2 ** 63;
+/** A seeded record (T06): read from the node, no transaction, no expiry; its payload loads on demand. */
+type Detail = RecordDetail & { seeded?: true; neverExpires?: boolean };
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -29,8 +35,9 @@ function Tx({ hash }: { hash: string }) {
  */
 export function RecordSummary({ recordKey, project = null, onClose, className = "" }: { recordKey: string; project?: string | null; onClose: () => void; className?: string }) {
   const net = useNetHref();
+  const { id, name } = useNetwork();
   const heading = useRef<HTMLHeadingElement>(null);
-  const [data, setData] = useState<RecordDetail | null>(null);
+  const [data, setData] = useState<Detail | null>(null);
   const [hasFailed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -38,7 +45,7 @@ export function RecordSummary({ recordKey, project = null, onClose, className = 
     heading.current?.focus();
     const stop = new AbortController();
     fetch(net(`/api/records/${recordKey}`), { cache: "no-store", signal: stop.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<RecordDetail>) : Promise.reject(new Error(String(r.status)))))
+      .then((r) => (r.ok ? (r.json() as Promise<Detail>) : Promise.reject(new Error(String(r.status)))))
       .then(setData)
       .catch(() => { if (!stop.signal.aborted) setFailed(true); });
     return () => stop.abort();
@@ -54,8 +61,19 @@ export function RecordSummary({ recordKey, project = null, onClose, className = 
           </div>
           <button type="button" onClick={onClose} aria-label="Close the record summary" className="caption shrink-0 rounded-full border border-border-default px-3 py-1 text-text-secondary hover:text-text-primary">Close</button>
         </div>
-        {hasFailed ? <p className="text-text-secondary">This record could not be read from the index.</p> : !data ? <p className="text-text-secondary" aria-busy="true">Reading the record…</p> : (
+        {hasFailed ? <p className="text-text-secondary">This record could not be read{isSummary(id) ? ` from the index or from ${name}` : " from the index"}.</p> : !data ? <p className="text-text-secondary" aria-busy="true">Reading the record…</p> : (
           <>
+            {data.seeded ? (
+              // design/11: seeded at genesis, so there is no transaction, fee or explorer link to show.
+              <section>
+                <h3 className="label text-text-tertiary">Origin</h3>
+                <dl className="mt-1">
+                  <Row label="Created"><span className="font-sans break-normal">At genesis (block 0)</span></Row>
+                  <Row label="Transaction"><span className="font-sans break-normal text-text-secondary">None: seeded at genesis</span></Row>
+                  <Row label="Fee"><span className="font-sans break-normal text-text-secondary">No fee: seeded at genesis</span></Row>
+                </dl>
+              </section>
+            ) : (
             <section>
               <h3 className="label text-text-tertiary">Create transaction</h3>
               <dl className="mt-1">
@@ -73,6 +91,7 @@ export function RecordSummary({ recordKey, project = null, onClose, className = 
                 ) : <Row label="Fee and gas"><span className="font-sans text-text-secondary">Not sampled for this transaction. The explorer link above has them.</span></Row>}
               </dl>
             </section>
+            )}
             <section>
               <h3 className="label text-text-tertiary">Record</h3>
               <dl className="mt-1">
@@ -81,12 +100,13 @@ export function RecordSummary({ recordKey, project = null, onClose, className = 
                 <Row label="Creator">{data.creator}</Row>
                 {/* design/10 row 21: the wallet stays as it is; the inferred project name goes on its own line, marked. */}
                 {project && <Row label="Project"><span className="font-sans">{project}</span></Row>}
-                <Row label="Expires at block">{formatCount(data.expiresAt)}</Row>
-                <Row label="Last change">block {formatCount(data.updatedAtBlock)}</Row>
+                {data.neverExpires || data.expiresAt >= NEVER ? <Row label="Expires"><span className="font-sans break-normal">Never expires</span></Row> : <Row label="Expires at block">{formatCount(data.expiresAt)}</Row>}
+                {!data.seeded && <Row label="Last change">block {formatCount(data.updatedAtBlock)}</Row>}
                 {data.deletedAtBlock !== null && <Row label="Deleted at block">{formatCount(data.deletedAtBlock)}</Row>}
                 <Row label="Content type">{data.contentType ?? "none"}</Row>
-                <Row label="Payload">{data.payloadBytes === null ? "unknown size" : `${formatCount(data.payloadBytes)} bytes`}</Row>
+                {!data.seeded && <Row label="Payload">{data.payloadBytes === null ? "unknown size" : `${formatCount(data.payloadBytes)} bytes`}</Row>}
               </dl>
+              {data.seeded && <><h3 className="label mt-3 text-text-tertiary">Payload</h3><SeededPayload recordKey={data.key} /></>}
               {data.payloadPreview && <pre className="mono-sm mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-sm bg-raised p-3" aria-label="Start of the payload">{data.payloadPreview}</pre>}
               {data.payloadPreview && <p className="caption mt-1 text-text-tertiary">The index keeps the first 256 bytes of a payload.</p>}
             </section>

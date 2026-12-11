@@ -6,7 +6,7 @@ import { open } from "./open";
 const named = async (page: Page) => Number((await page.locator("[data-hub-labels]").first().getAttribute("data-hub-labels")) ?? NaN);
 const key = (page: Page) => page.getByRole("list", { name: "Show or hide by colour" });
 const colours = (page: Page) => key(page).locator("button[aria-pressed]:not(:has-text(\"Mostly broken links\"))");
-const projectCount = async (page: Page) => Number((await page.getByText(/ projects · .* datasets · drag to turn/).filter({ visible: true }).first().innerText()).split(" ")[0]!.replace(/\D/g, ""));
+const projectCount = async (page: Page) => Number((await page.getByText(/ projects? · .* datasets? · drag to turn/).filter({ visible: true }).first().innerText()).split(" ")[0]!.replace(/\D/g, ""));
 const LABEL_MAX = 30;
 
 test("the largest shown projects carry their names, also after the colour key hides the big ones", async ({ page }) => {

@@ -36,13 +36,14 @@ function traitsOf(datasets: readonly Dataset[], refs: number, broken: number, is
 /**
  * `datasets` and `membersById` come from the catalogue; `resolve` looks a record key up in the index.
  * `seeded` (genesis-seeded networks with a seed profile) adds the seeded datasets and their sampled link
- * edges; there the load generator's written datasets stay on the map as their own hub (design/11).
+ * edges. Load generators stay out on every network, as the catalogue hides them by default (QA T04 U1),
+ * so map and catalogue count the same projects and datasets.
  */
 export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number; seeded?: SeededInput | null }): Decode & { writerGroups: DecodeWriterGroup[] } {
   const seeded = input.seeded ?? null;
   const seededIds = new Set(seeded?.datasets.map((d) => d.id) ?? []);
   // The catalogue already lists seeded datasets (T06); `seeded` carries them with examples, so it wins.
-  const datasets = [...input.datasets.filter((d) => (seeded || !d.isLoadGenerator) && !seededIds.has(d.id)), ...(seeded?.datasets ?? [])];
+  const datasets = [...input.datasets.filter((d) => !d.isLoadGenerator && !seededIds.has(d.id)), ...(seeded?.datasets ?? [])];
   const byId = new Map(datasets.map((d) => [d.id, d]));
   const members = new Map([...input.membersById].filter(([id]) => byId.has(id)));
   // A target in a load generator's dataset is outside this view: it counts as outside the catalogue.
