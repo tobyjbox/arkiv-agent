@@ -1,4 +1,4 @@
-**Mission progress:** 15 tasks · 14 merged · 1 in-progress (T04 D5 re-check) · updated 2026-12-11T09:44:49Z
+**Mission progress:** CLOSED · 15 tasks · 14 merged · 1 done (T04 QA PASS) · updated 2026-12-11T09:46:27Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -6,7 +6,7 @@
 | T01 | Network layer: sorbet entry + capability flags | coder2 | fast | merged 8b7b831 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T18:08:33Z |
 | T02 | Indexer: Sorbet events on the logs path | coder2 | fast | merged 0a8fa72 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:19:42Z |
 | T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | merged f4a1d89 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:08Z |
-| T04 | QA: acceptance checklist + three-network regression | qa | fast | review | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | T02, T06, T11, T13, T14, T15 | 2026-12-11T09:45:49Z |
+| T04 | QA: acceptance checklist + three-network regression | qa | fast | done | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | T02, T06, T11, T13, T14, T15 | 2026-12-11T09:46:27Z |
 | T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | merged 033a2a8 | 4/4 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T02 (pass 2 after T06) | 2026-12-10T23:45:12Z |
 | T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | merged 4455309 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:11Z |
 | T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | merged 73e958f | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T05, T03 | 2026-12-10T23:40:30Z |
