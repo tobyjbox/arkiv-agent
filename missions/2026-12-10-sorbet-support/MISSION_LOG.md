@@ -100,3 +100,7 @@
 - 2026-12-11T09:25:14Z HANDOFF T14@319d376 adjudicated: accepted; integrated 82dd402; typecheck + unit 986 green; row -> merged 95d6d2e
 - 2026-12-11T09:25:14Z HANDOFF T14@319d376 dispatched: none eligible (T04 waits on T13)
 - 2026-12-11T09:33:49Z HANDOFF T13@56bda5a detected: row review 4/4 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-decode-fixes@7cd2a59:missions/2026-12-10-sorbet-support/tasks/T13-sorbet-decode-fixes.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-11T09:36:51Z HANDOFF T13@56bda5a adjudicated: accepted; integrated 01123dd; typecheck + unit 994 green; row -> merged 4b9b7f9
+- 2026-12-11T09:36:51Z DEPLOY :3101 at 01123dd (T13, T14): build, app + all indexers restarted (Rabdi/Tiramisu indexer needed a second start: old process still held its lock)
+- 2026-12-11T09:36:51Z HANDOFF T13@56bda5a dispatched: T04 (blocked -> in-progress, QA re-test)
+- 2026-12-11T09:36:51Z NUDGE T04 -> arkiv-agent_QA_claude-code_opus-5.5-low (board: re-test) {"status":"queued","watcher":"live","ide
