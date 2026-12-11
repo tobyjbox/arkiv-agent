@@ -92,8 +92,9 @@ export function CommandPalette({ isLive }: { isLive: boolean }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="hidden h-8 items-center gap-2 rounded-sm border border-border-default px-2.5 caption text-text-tertiary hover:text-text-primary md:flex">
-        <Search size={14} aria-hidden /> Search <kbd className="font-sans">⌘K</kbd>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Search (⌘K)" className="hidden h-8 items-center gap-2 rounded-sm border border-border-default px-2.5 caption text-text-tertiary hover:text-text-primary md:flex">
+        {/* The word goes below 1280 px so the top bar fits at 1024 px (QA T04); the label keeps it for screen readers. */}
+        <Search size={14} aria-hidden /> <span className="hidden xl:inline">Search</span> <kbd className="font-sans">⌘K</kbd>
       </button>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/70 pt-[12vh]" onClick={() => setOpen(false)}>

@@ -2,7 +2,7 @@
 // live from the node. Payloads are read only for one record at a time, and decoded within limits.
 import { gunzipSync } from "node:zlib";
 import type { Dataset, RecordView } from "@arkiv-agent/catalogue";
-import { createArkivClient, type EntityRow, getEntityRow, type Hex, queryPage } from "@arkiv-agent/core";
+import { createArkivClient, type EntityRow, getEntityRow, type Hex, keysQuery, queryPage } from "@arkiv-agent/core";
 import type { RecordDetail } from "@arkiv-agent/db";
 import type { NetworkId } from "./network";
 
@@ -64,22 +64,44 @@ export async function seededRecords(network: NetworkId, d: Dataset, limit = 20):
   }));
 }
 
-export type SeededRecordDetail = RecordDetail & { seeded: true; payload: DecodedPayload | null };
+/**
+ * A seeded record for the record summary. `neverExpires`: its expiry is the u64 maximum (seeded records
+ * never expire), kept exact here because `expiresAt` as a number would round it. The payload isn't in
+ * it: the summary asks for it separately (`seededPayload`), so the attributes show at once (design/11 §4).
+ */
+export type SeededRecordDetail = RecordDetail & { seeded: true; neverExpires: boolean };
 
-/** One seeded record from the node, payload decoded; null when the node has no such live record. */
+/** Expiries at or above 2^63 blocks mean "never" (the node stores the u64 maximum). */
+export const NEVER_EXPIRES = 2n ** 63n;
+
+/** One seeded record from the node without its payload; null when the node has no such live record. */
 export async function seededRecordDetail(network: NetworkId, key: string): Promise<SeededRecordDetail | null> {
-  const res = await getEntityRow(client(network), key as Hex);
-  if (!res.ok || !res.value) return null;
-  const r = res.value;
-  const payload = r.payload ? decodePayload(r.payload, attr(r, "contentencoding")) : null;
+  const query = keysQuery([key]);
+  if (!query) return null;
+  const res = await queryPage(client(network), network, query, { fields: ["owner", "creator", "createdAt", "updatedAt", "expiresAt", "attributes", "contentType"], limit: 1 });
+  if (!res.ok) throw new Error(res.error.message);
+  const r = res.value.rows[0];
+  if (!r) return null;
+  const neverExpires = (r.expiresAt ?? 0n) >= NEVER_EXPIRES;
   return {
     key: r.key.toLowerCase(), owner: (r.owner ?? "").toLowerCase(), creator: (r.creator ?? r.owner ?? "").toLowerCase(), status: "live",
     createdAtBlock: Number(r.createdAt ?? 0n), createdTx: "", createdOp: 0, updatedAtBlock: Number(r.updatedAt ?? 0n),
-    expiresAt: Number(r.expiresAt ?? 0n), deletedAtBlock: null, contentType: r.contentType ?? null,
-    payloadBytes: payload?.bytes ?? null, payloadPreview: payload?.ok ? (payload.text?.slice(0, 120) ?? null) : null,
+    expiresAt: neverExpires ? 0 : Number(r.expiresAt ?? 0n), deletedAtBlock: null, contentType: r.contentType ?? null,
+    payloadBytes: null, payloadPreview: null,
     attributes: (r.attributes ?? []).map((a) => ({ name: a.name, type: a.type, value: text(a.value) })).sort((a, b) => a.name.localeCompare(b.name)),
-    patches: [], createFee: null, seeded: true, payload,
+    patches: [], createFee: null, seeded: true, neverExpires,
   };
+}
+
+/** A seeded record's payload, read on demand (design/11 §4): decoded within limits, `gone` when the node has no such record. */
+export type SeededPayload = { state: "loaded"; payload: DecodedPayload | null } | { state: "gone" };
+
+export async function seededPayload(network: NetworkId, key: string): Promise<SeededPayload> {
+  const res = await getEntityRow(client(network), key as Hex);
+  if (!res.ok) throw new Error(res.error.message);
+  if (!res.value) return { state: "gone" };
+  const r = res.value;
+  return { state: "loaded", payload: r.payload ? decodePayload(r.payload, attr(r, "contentencoding")) : null };
 }
 
 const pages = new Map<string, { at: number; rows: Promise<RecordView[]> }>();

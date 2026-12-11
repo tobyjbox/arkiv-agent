@@ -166,3 +166,10 @@ describe("assembleDecode", () => {
     expect(r.projects.find((p) => p.id === "label:0x5f3a9c11d2")?.inferred).toEqual(inferred);
   });
 });
+
+describe("purpose of a verified-contract registry (QA T04 U3)", () => {
+  it("reads Sourcify's kinds and fields as a registry, not Unclear", () => {
+    const vocabulary = ["sourcify", "verified_contract", "compilation", "code", "sourcefile", "blob", "abihash", "address", "compilationref", "compiler", "contentencoding", "hash", "kind", "part", "projectid"];
+    expect(classifyPurpose(vocabulary)).toMatchObject({ archetype: "registry", evidence: ["compilation", "verified"] });
+  });
+});

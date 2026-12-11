@@ -77,7 +77,8 @@ export function NetworkPicker() {
         className="relative flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-raised px-2.5 text-text-primary before:absolute before:-inset-x-[5px] before:-inset-y-[7px] before:content-['']"
       >
         <span className="font-medium">{name}</span>
-        <span className="hidden text-text-secondary sm:inline">testnet</span>
+        {/* Below 1280 px "testnet" goes (the label and the menu still say it) so the top bar fits at 1024 px (QA T04). */}
+        <span className="hidden text-text-secondary xl:inline">testnet</span>
         {/* The only network whose pages aren't full data, said on every page (design/11 §1); drops at 375 px like "testnet". */}
         {isSummary && <span className="hidden rounded-sm bg-surface px-1.5 caption text-text-secondary sm:inline">summary</span>}
         <ChevronDown size={14} className="text-text-secondary" aria-hidden />

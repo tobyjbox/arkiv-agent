@@ -96,8 +96,15 @@ function groupOf(d: SeedProfileFile["datasets"][number]) {
   return groupKey(attrs, d.owners[0] ?? "0x");
 }
 
-/** Which catalogue dataset each profile schema (`schemaSig`) belongs to. */
-export const seedDatasetIds = (file: SeedProfileFile) => new Map(file.datasets.map((d) => [d.schemaSig, datasetId(groupOf(d).key)]));
+/** Which catalogue dataset one profile entry belongs to. */
+export const seedDatasetIdOf = (d: SeedProfileFile["datasets"][number]) => datasetId(groupOf(d).key);
+
+/**
+ * Which catalogue dataset each profile schema (`schemaSig`) belongs to. Two kinds can share a schema
+ * (Sorbet's `code` and `sourcefile`), and then the last entry wins: use `seedDatasetIdOf` for anything
+ * per entry, such as its examples.
+ */
+export const seedDatasetIds = (file: SeedProfileFile) => new Map(file.datasets.map((d) => [d.schemaSig, seedDatasetIdOf(d)]));
 
 /** The seed profile's datasets, grouped the way the catalogue groups indexed records (same ids). */
 export function seedDatasets(file: SeedProfileFile): Dataset[] {

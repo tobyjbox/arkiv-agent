@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { datasetId, groupKey } from "../src/infer.ts";
-import { type SeedProfileFile, seedDatasets, withSeeded } from "../src/seed.ts";
+import { type SeedProfileFile, seedDatasetIdOf, seedDatasetIds, seedDatasets, withSeeded } from "../src/seed.ts";
 import type { Dataset } from "../src/types.ts";
 
 const field = (type: string, top: [string, number][], present: number, exact = true) =>
@@ -33,5 +33,17 @@ describe("seed datasets", () => {
     delete (indexed as { seeded?: unknown }).seeded;
     const [merged] = withSeeded([indexed], [code!]);
     expect(merged).toMatchObject({ liveCount: 507, writes24h: 3, seeded: { records: 500 } });
+  });
+
+  it("places each profile entry by its own kind when two kinds share a schema (QA T04 sample bug)", () => {
+    const code = part("code", 500);
+    const sourcefile = part("sourcefile", 200);
+    expect(code.schemaSig).toBe(sourcefile.schemaSig);
+    const [codeId, sourceId] = seedDatasets({ ...file, datasets: [code, sourcefile] }).map((d) => d.id);
+    expect(seedDatasetIdOf(code)).toBe(codeId);
+    expect(seedDatasetIdOf(sourcefile)).toBe(sourceId);
+    expect(codeId).not.toBe(sourceId);
+    // The schema map can't tell them apart; that's why per-entry work uses seedDatasetIdOf.
+    expect(seedDatasetIds({ ...file, datasets: [code, sourcefile] }).get(code.schemaSig)).toBe(sourceId);
   });
 });
