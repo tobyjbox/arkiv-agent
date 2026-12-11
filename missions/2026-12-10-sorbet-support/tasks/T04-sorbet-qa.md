@@ -27,6 +27,13 @@
 
 ## Handoff
 
+### D5 re-check 2026-12-11T09:45:49Z (after T15 6000b0e, deployed on :3101)
+**D5: PASS.** Sorbet dataset page (sourcefile): each record row has "Open record and payload". Record 0x240e…ec6a opens with origin "At genesis (block 0)", "No fee: seeded at genesis", "Never expires", and payload "Contract source · 2.9 KB (gzip, shown decompressed) · read from Sorbet just now".
+- **Retry path:** I forced the first payload request to fail with a 504 inside the page (client-side fetch override; no server change). The panel showed "Couldn't read this record's contract source from Sorbet. Retry", with no RPC URL. Retry then loaded the payload (2.7 KB, read from Sorbet).
+- `catalogue.e2e.ts` against :3101: 11/11 pass.
+- With this, every Must I could reach on :3101 passes. Still not tested: F2, N7, A6, A7, A8, U2, U8, U9, D6, D8, C6, C7, N3, M1 calculator, R4 (reasons above).
+
+
 ### Re-test 2026-12-11T09:38:46Z (after T13 01123dd + T14 82dd402, deployed on :3101)
 **Verdict: PASS. All five failed Must checks now pass; no new Must fails; no Rabdi/Tiramisu regression seen.**
 
