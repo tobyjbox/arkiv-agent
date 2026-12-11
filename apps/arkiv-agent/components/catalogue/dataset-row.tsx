@@ -2,6 +2,7 @@ import { AlertTriangle, Clock, Sparkles } from "lucide-react";
 import { NetLink } from "../shell/network-context";
 import type { DatasetRow as Row } from "../../lib/catalogue";
 import { ago, duration, formatCount, middle, percent } from "../../lib/format";
+import { isSeededOnly, SEEDED_AT_GENESIS } from "../../lib/record-times";
 import { type ProjectName, signalOf } from "../../lib/project-name";
 import { ProjectNameText } from "../ui/project-name";
 import { RollingNumber } from "../ui/rolling-number";
@@ -13,7 +14,8 @@ const DAY = 86_400;
 export function DatasetRow({ row, name, ageSeconds, description, flash, onPrefetch }: {
   row: Row; name: ProjectName; ageSeconds: number; description?: string | undefined; flash: "new" | "changed" | null; onPrefetch: () => void;
 }) {
-  const isActive = ageSeconds < 3_600;
+  const seededOnly = isSeededOnly(row);
+  const isActive = !seededOnly && ageSeconds < 3_600;
   const types = [...new Set(row.fields.map((f) => f.type))];
   return (
     <tr className={`group relative border-b border-border-subtle hover:bg-raised ${flash === "new" ? "row-in flash" : flash === "changed" ? "flash" : ""}`}
@@ -63,8 +65,8 @@ export function DatasetRow({ row, name, ageSeconds, description, flash, onPrefet
       </td>
       <td className="hidden px-3 py-2.5 text-right align-top md:table-cell">{duration(row.medianLifetimeBlocks)}</td>
       <td className="px-3 py-2.5 text-right align-top">
-        <div className="text-text-tertiary">{ago(ageSeconds)}</div>
-        {ageSeconds > DAY && (
+        <div className="text-text-tertiary">{seededOnly ? SEEDED_AT_GENESIS : ago(ageSeconds)}</div>
+        {!seededOnly && ageSeconds > DAY && (
           <div className="caption flex items-center justify-end gap-1 text-warn"><Clock size={12} aria-hidden />Quiet {Math.floor(ageSeconds / DAY)} d</div>
         )}
       </td>

@@ -20,6 +20,7 @@ import { plainName, projectName, signalOf } from "../../../lib/project-name";
 import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../../../components/ui/project-name";
 import { SeededStrip } from "../../../components/shell/seeded-strip";
 import { withSeededRecords } from "../../../lib/seeded";
+import { isSeededOnly, SEEDED_AT_GENESIS } from "../../../lib/record-times";
 import { type ContractOptions, SeededContracts } from "../../../components/dataset/seeded-contracts";
 import { loadSeedProfile } from "@arkiv-agent/catalogue";
 
@@ -55,7 +56,8 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
     ? rabdiSnippet(datasetPredicates(d), d.schema.filter((f) => f.indexed === false).map((f) => f.name))
     : datasetSnippet(d, snippetChain(network));
   const explorer = dataExplorerQuery(network, snippet.query);
-  const isActive = (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
+  const seededOnly = isSeededOnly(d);
+  const isActive = !seededOnly && (chainHead - d.lastWriteBlock) * BLOCK_SECONDS < 3_600;
   const name = projectName(d.project, new Set(detail.labels));
 
   return (
@@ -67,7 +69,7 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-[28px] font-semibold leading-[34px] tracking-[-0.015em]">{d.name}</h1>
           <span className={`caption rounded-full px-2 py-0.5 ${d.liveCount === 0 ? "tint-warn" : isActive ? "tint-live" : "border border-border-default text-text-secondary"}`}>
-            {d.liveCount === 0 ? "All expired" : isActive ? "● Active" : "Quiet"}
+            {d.liveCount === 0 ? "All expired" : seededOnly ? SEEDED_AT_GENESIS : isActive ? "● Active" : "Quiet"}
           </span>
           {!d.unqueryable && <div className="ml-auto flex gap-2">
             <NetLink href={`/ask?scope=${d.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-ai/40 px-4 text-text-primary hover:bg-raised">
@@ -106,7 +108,7 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
         <SchemaTable fields={d.schema} />
       </section>
 
-      <ActivityChart writes={activity.writes} expiries={activity.expiries} />
+      <ActivityChart writes={activity.writes} expiries={activity.expiries} seededOnly={seededOnly} />
 
       {contracts && (
         <section aria-labelledby="contracts" className="space-y-3">

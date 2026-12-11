@@ -2,7 +2,7 @@
 
 import { Check, Info, Pause } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { announcement, formatPercent, type Phase, paceParts, paceText, phase as phaseOf, quarter, type Spoken, type Tracker, track } from "../../lib/decode-progress";
+import { announcement, decodedNoun, formatPercent, type Phase, paceParts, paceText, phase as phaseOf, quarter, type Spoken, type Tracker, track } from "../../lib/decode-progress";
 import { formatCount } from "../../lib/format";
 import { cliCommand } from "../../lib/network";
 import { useLive, useSyncState } from "../live/live-provider";
@@ -18,7 +18,9 @@ type Visibility = "shown" | "caught-up";
  * Speaks through the page's polite region (`onAnnounce`) at the spec's cadence.
  */
 export function DecodeProgress({ onAnnounce }: { onAnnounce: (text: string) => void }) {
-  const network = useNetwork().id;
+  const { id: network, seed } = useNetwork();
+  // Summary networks (design/11): the index decodes written records only; seeded ones are summarised apart.
+  const records = decodedNoun(seed !== null);
   const live = useLive();
   const sync = useSyncState();
   const total = live.liveCount;
@@ -51,9 +53,9 @@ export function DecodeProgress({ onAnnounce }: { onAnnounce: (text: string) => v
   useEffect(() => {
     if (!tracker && !isDone) return;
     const cur: Spoken = { phase: isDone ? "caught-up" : phase, quarter: quarter(isDone ? 100 : (decoded / Math.max(1, total)) * 100), at: Date.now() };
-    const text = announcement(spoken.current, cur, percent);
+    const text = announcement(spoken.current, cur, percent, records);
     if (text) { spoken.current = cur; onAnnounce(text); }
-  }, [visibility, tracker, isDone, phase, decoded, total, percent, onAnnounce]);
+  }, [visibility, tracker, isDone, phase, decoded, total, percent, records, onAnnounce]);
 
   if (total === 0) return null;
 
@@ -65,7 +67,7 @@ export function DecodeProgress({ onAnnounce }: { onAnnounce: (text: string) => v
   const asOf = asOfMs === null ? "" : new Date(asOfMs).toTimeString().slice(0, 5);
   const stalledMin = tracker ? Math.max(2, Math.floor((now - tracker.changedAt) / 60_000)) : 2;
 
-  const status: ReactNode = isDone ? "All live records decoded"
+  const status: ReactNode = isDone ? `All live ${records} decoded`
     : phase === "first-run" ? "Starting to decode · datasets will appear here"
     : phase === "stalled" ? `Decoding paused · no progress for ${stalledMin} min`
     : phase === "offline" ? <>Paused while the index is unreachable · as of {asOf} · <button type="button" onClick={live.retry} className="text-accent underline-offset-2 hover:underline">Retry</button></>
@@ -85,7 +87,7 @@ export function DecodeProgress({ onAnnounce }: { onAnnounce: (text: string) => v
           <div className="flex items-center gap-2">
             <Glyph tone={tone} phase={phase} />
             <span id={labelId} className={`label ${isDone ? "text-live" : "text-text-secondary"}`}>
-              {isDone ? "All records decoded" : <><span className="sm:hidden">Decoding</span><span className="hidden sm:inline">Decoding records</span></>}
+              {isDone ? `All ${records} decoded` : <><span className="sm:hidden">Decoding</span><span className="hidden sm:inline">Decoding records</span></>}
             </span>
             {/* First run shows "0 / 37,288" without a percent; phones show only the percent. */}
             <span className="ml-auto whitespace-nowrap leading-4 tabular-nums">

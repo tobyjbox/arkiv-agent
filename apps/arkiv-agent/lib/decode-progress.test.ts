@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { announcement, formatEta, formatPercent, formatRate, paceText, phase, quarter, rate, smoothEta, track, type Tracker } from "./decode-progress";
+import { announcement, decodedNoun, formatEta, formatPercent, formatRate, paceText, phase, quarter, rate, smoothEta, track, type Tracker } from "./decode-progress";
 
 /** Polls every 5 s, waiting counts in order. */
 const run = (counts: number[], start = 0, step = 5_000): Tracker =>
@@ -79,5 +79,13 @@ describe("announcement cadence", () => {
     expect(announcement(at("decoding", 60, 0), at("stalled", 60, 40_000), "60.0%")).toMatch(/paused: no progress/);
     expect(announcement(at("decoding", 60, 0), at("offline", 60, 40_000), "60.0%")).toMatch(/isn't updating/);
     expect(announcement(at("decoding", 99, 0), at("caught-up", 100, 1_000), "100%")).toBe("All records decoded.");
+  });
+});
+
+describe("decoded noun (QA T04 copy)", () => {
+  it("says written records on summary networks", () => {
+    expect(decodedNoun(true)).toBe("written records");
+    expect(decodedNoun(false)).toBe("records");
+    expect(announcement(null, { phase: "caught-up", quarter: 4, at: 0 }, "100%", decodedNoun(true))).toBe("All written records decoded.");
   });
 });
