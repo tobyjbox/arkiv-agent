@@ -144,3 +144,8 @@ Never include access keys, session IDs or personal paths.
 - **Date:** 2026-12-11 · **Network:** Sorbet · **Area:** node, SDK, docs · **Kind:** Friction · **Found in:** 2026-12-10-sorbet-support T13
 - **What happened:** records seeded at genesis report `expiresAt` = 18,446,744,073,709,551,615 (2^64 − 1). The SDK returns it as a `bigint`, but anything that turns it into a JavaScript number rounds it to 18,446,744,073,709,552,000. Our record view first showed "Expires at block 18,446,744,073,709,552,000" (QA T04). Nothing in the docs we found says this value means "never".
 - **What would help:** document that u64 max means "never expires" (or add a `neverExpires` flag to entity rows), and note that block numbers above 2^53 must stay `bigint`.
+
+### F28 — The SDK knows the attribute-name and `str` rules; the query docs don't
+- **Date:** 2026-12-11 · **Network:** all · **Area:** SDK, docs · **Kind:** Suggestion · **Found in:** 2026-12-11-sorbet-followups T01
+- **What happened:** following F26, we found the rules in SDK 0.8.1 rather than the docs. `isValidAttributeName` (`^[A-Za-z][A-Za-z0-9._-]*$`, at most 32 bytes, `$` reserved for system attributes) and `str` (no control characters, at most 128 UTF-8 bytes) are exported, and the query renderer writes `str('…')` with a quote doubled. We now validate names and values read from chain data with them before they go into a raw query string. The renderer itself isn't exported, so code that builds a raw query string has to copy the quote-doubling.
+- **What would help:** put the name grammar and the doubled-quote escape in the query-language docs, and export a small helper that renders one `name = value` predicate safely.

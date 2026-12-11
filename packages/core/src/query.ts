@@ -5,6 +5,7 @@
 // - Rabdi: up to 100 rows; no payload fields; keeps no past state (`atBlock` behind the head
 //   fails with -32006) and a cursor breaks when the head moves (every ~2 s), so it pages by
 //   offset over `ORDER BY $key ASC` at the head, as SDK 1.0 does.
+import { isValidAttributeName, str } from "@arkiv-network/sdk";
 import type { AnyArkivClient } from "./client.ts";
 import { NETWORKS, type NetworkId, redactKeys } from "./network.ts";
 import { decodeToken, encodeToken, fingerprint, type Position } from "./page-token.ts";
@@ -101,6 +102,25 @@ export async function* queryAll(client: AnyArkivClient, network: NetworkId, quer
 }
 
 const RECORD_KEY = /^0x[0-9a-f]{64}$/;
+
+/**
+ * A user attribute name the query language accepts, by the SDK's own rule (`isValidAttributeName`:
+ * `^[A-Za-z][A-Za-z0-9._-]*$`, at most 32 bytes, no `$`). For names read from chain data (T07 L2).
+ */
+export const isQueryName = (name: string): boolean => isValidAttributeName(name);
+
+/**
+ * `str('…')` for a value read from chain data, written as the SDK writes it (a quote doubled), or null
+ * when a `str` can't hold it (a control character, or over 128 UTF-8 bytes): the SDK's `str` decides.
+ */
+export function strLiteral(value: string): string | null {
+  try {
+    str(value);
+  } catch {
+    return null;
+  }
+  return `str('${value.replaceAll("'", "''")}')`;
+}
 
 /**
  * A query for these record keys (\`$key = key(0x…) OR …\`), so a batch reads in one page without payloads

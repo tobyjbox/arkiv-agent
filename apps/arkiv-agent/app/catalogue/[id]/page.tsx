@@ -19,7 +19,7 @@ import { dataExplorerQuery, snippetChain } from "../../../lib/network-links";
 import { plainName, projectName, signalOf } from "../../../lib/project-name";
 import { InferredEvidence, PreviouslyShownAs, ProjectNameText } from "../../../components/ui/project-name";
 import { SeededStrip } from "../../../components/shell/seeded-strip";
-import { withSeededRecords } from "../../../lib/seeded";
+import { SKIPPED_NOTE, withSeededRecords } from "../../../lib/seeded";
 import { isSeededOnly, SEEDED_AT_GENESIS } from "../../../lib/record-times";
 import { type ContractOptions, SeededContracts } from "../../../components/dataset/seeded-contracts";
 import { loadSeedProfile } from "@arkiv-agent/catalogue";
@@ -119,7 +119,9 @@ async function renderDatasetPage({ params, searchParams }: { params: Promise<{ i
 
       <section aria-labelledby="recent" className="space-y-3">
         <h2 id="recent" className="text-[20px] font-semibold">{d.seeded ? "Records" : "Recent records"}</h2>
-        {d.seeded && <p className="caption text-text-tertiary">Seeded at genesis: a page of records read live from the node, in the node&apos;s order (not newest first).</p>}
+        {d.seeded && (live.seededSkipped
+          ? <p className="caption rounded-sm px-2 py-1 tint-warn">{SKIPPED_NOTE}</p>
+          : <p className="caption text-text-tertiary">Seeded at genesis: a page of records read live from the node, in the node&apos;s order (not newest first).</p>)}
         <DatasetLive initial={live} part="records" />
       </section>
 
