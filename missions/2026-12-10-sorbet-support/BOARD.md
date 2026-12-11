@@ -16,7 +16,7 @@
 | T11 | Decode universe view from the profile | coder2 | fast | merged d9d32cb | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:36:59Z |
 | T12 | App: seeded/summary UI states (split from T06) | coder2 | fast | merged 32a5caf | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:25:54Z |
 | T13 | Decode fixes from QA (U1, U5, U7) | coder2 | fast | ready | 0/4 | — | T06, T07 | 2026-12-11T09:21:09Z |
-| T14 | Seeded catalogue/dataset copy from QA (C5, D4) | coder | fast | ready | 0/4 | — | T06, T07 | 2026-12-11T09:21:09Z |
+| T14 | Seeded catalogue/dataset copy from QA (C5, D4) | coder | fast | in-progress | 0/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T06, T07 | 2026-12-11T09:21:35Z |
 
 **Notes:** 2026-12-10T17:57:03Z T08 (A51, owner): "can we store a compressed or summarised local copy". Measure those two first: (a) compressed full copy, e.g. compact encoding / compressed DB pages or columns; (b) summarised copy, e.g. per-dataset aggregates and samples instead of rows. Give size, import time and what still works for each.
 **Notes:** 2026-12-10T17:57:22Z T08 (A51 follow-up, owner): "so not the full copy of all of the smart contract code, but something smaller". Assume no payloads (gzip contract source) stored locally; fetch on demand from the node if a page needs one. Size the attribute rows and the summaries on that basis.
