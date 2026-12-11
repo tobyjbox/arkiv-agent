@@ -91,3 +91,7 @@
 - 2026-12-10T23:45:12Z HANDOFF T07@507f7b2 adjudicated: accepted; integrated 033a2a8; typecheck + unit 983 green; redeployed :3101; row -> merged ef7a173
 - 2026-12-10T23:45:12Z HANDOFF T07@507f7b2 dispatched: none eligible (T04 already ready); L2, I1 noted as post-mission follow-ups
 - 2026-12-11T09:21:09Z HANDOFF T04@141b8e1 detected: row review 2/3 by arkiv-agent_QA_claude-code_opus-5.5-low; handoff main@141b8e1:missions/2026-12-10-sorbet-support/tasks/T04-sorbet-qa.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-11T09:21:09Z HANDOFF T04@141b8e1 adjudicated: findings T13 (U1, U5, U7, sample, overflow), T14 (C5, D4, copy); row -> blocked c95dcca (re-test after T13, T14)
+- 2026-12-11T09:21:09Z RELEASE T13 -> coder2, T14 -> coder (worktrees from main 141b8e1; preflight as T01)
+- 2026-12-11T09:21:09Z NUDGE T13 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"no-watcher","watcher":"none",
+- 2026-12-11T09:21:09Z NUDGE T14 -> arkiv-agent_coder_claude-code_opus-5.5-med (ready) {"status":"no-watcher","watcher":"none",
