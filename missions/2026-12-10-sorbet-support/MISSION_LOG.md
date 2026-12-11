@@ -108,3 +108,4 @@
 - 2026-12-11T09:39:27Z HANDOFF T04@3fac4b5 adjudicated: findings T15 (D5 Must: no payload on demand from the dataset page records list); C5, D4, U1, U5, U7 pass; row -> blocked 129dde3 (D5 re-check after T15)
 - 2026-12-11T09:39:27Z RELEASE T15 -> coder2 (worktree from main; preflight as T01)
 - 2026-12-11T09:39:27Z NUDGE T15 -> arkiv-agent_coder2_claude-code_opus-5.5-med (ready) {"status":"queued","watcher":"live","ide
+- 2026-12-11T09:44:08Z HANDOFF T15@d275b75 detected: row review 3/3 by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/sorbet-record-payload@c6b4516:missions/2026-12-10-sorbet-support/tasks/T15-dataset-record-payload.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
