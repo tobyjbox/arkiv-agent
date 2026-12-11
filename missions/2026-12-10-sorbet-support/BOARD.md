@@ -1,4 +1,4 @@
-**Mission progress:** 14 tasks · 13 merged · 1 in-progress (T04 QA re-test) · updated 2026-12-11T09:36:51Z
+**Mission progress:** 15 tasks · 13 merged · 1 ready (T15 D5 payload) · 1 blocked (T04 D5 re-check) · updated 2026-12-11T09:39:27Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-10T17:52:53Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -6,7 +6,7 @@
 | T01 | Network layer: sorbet entry + capability flags | coder2 | fast | merged 8b7b831 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | — | 2026-12-10T18:08:33Z |
 | T02 | Indexer: Sorbet events on the logs path | coder2 | fast | merged 0a8fa72 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:19:42Z |
 | T03 | App: Sorbet third network (switcher, Ask, copy) | coder2 | fast | merged f4a1d89 | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T01 | 2026-12-10T18:16:08Z |
-| T04 | QA: acceptance checklist + three-network regression | qa | fast | review | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | T02, T06, T11, T13, T14 | 2026-12-11T09:38:46Z |
+| T04 | QA: acceptance checklist + three-network regression | qa | fast | blocked | 3/3 | arkiv-agent_QA_claude-code_opus-5.5-low | T02, T06, T11, T13, T14, T15 | 2026-12-11T09:39:27Z |
 | T07 | Security: endpoint, on-demand payloads, gzip limits | security | alt-frontier | merged 033a2a8 | 4/4 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T02 (pass 2 after T06) | 2026-12-10T23:45:12Z |
 | T05 | Seed profiler trial: one partition, parallel rate | coder | frontier | merged 4455309 | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T01 | 2026-12-10T18:18:11Z |
 | T06 | Seed profiler + Sorbet views (D + E, live pages) | coder | frontier | merged 73e958f | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T05, T03 | 2026-12-10T23:40:30Z |
@@ -17,6 +17,7 @@
 | T12 | App: seeded/summary UI states (split from T06) | coder2 | fast | merged 32a5caf | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-10T18:25:54Z |
 | T13 | Decode fixes from QA (U1, U5, U7) | coder2 | fast | merged 01123dd | 0/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T06, T07 | 2026-12-11T09:36:51Z |
 | T14 | Seeded catalogue/dataset copy from QA (C5, D4) | coder | fast | merged 82dd402 | 4/4 | arkiv-agent_coder_claude-code_opus-5.5-med | T06, T07 | 2026-12-11T09:25:14Z |
+| T15 | Dataset page record payload on demand (D5) | coder2 | fast | ready | 0/3 | — | T13 | 2026-12-11T09:39:27Z |
 
 **Notes:** 2026-12-10T17:57:03Z T08 (A51, owner): "can we store a compressed or summarised local copy". Measure those two first: (a) compressed full copy, e.g. compact encoding / compressed DB pages or columns; (b) summarised copy, e.g. per-dataset aggregates and samples instead of rows. Give size, import time and what still works for each.
 **Notes:** 2026-12-10T17:57:22Z T08 (A51 follow-up, owner): "so not the full copy of all of the smart contract code, but something smaller". Assume no payloads (gzip contract source) stored locally; fetch on demand from the node if a page needs one. Size the attribute rows and the summaries on that basis.
@@ -39,3 +40,4 @@
 **Notes:** 2026-12-11T09:21:09Z T04 QA FAIL (C5, D4, U1, U5, U7; gate green, no regression, 2.1 GB total). Findings filed as T13 (coder2: Decode U1/U5/U7 + wrong-dataset sample + 1024 px overflow) and T14 (coder: C5/D4 + copy). T04 blocked until both merge, then QA re-tests the failed and untested Must items on :3101 (owner of next action: orchestrator). The 2 e2e failures (decode.e2e.ts:52 strict-mode, price-chart.e2e.ts:30 live price) predate this mission: post-mission test debt.
 **Notes:** 2026-12-11T09:25:14Z T14 merged 82dd402 (unit 986, typecheck). Deploy to :3101 after T13 merges, then T04 re-test. Freshness filter 'Seeded' bucket: not needed unless QA asks.
 **Notes:** 2026-12-11T09:36:51Z T13 merged 01123dd, T14 82dd402; both deployed on :3101 (app rebuilt; all three indexers restarted on the new code; Sorbet Decode shows 1 project · 5 datasets, links 'Not checked'). T04 back to QA (in-progress, same claim): re-test C5, D4, U1, U5, U7 and the untested Must items you can reach on :3101; also glance at Rabdi/Tiramisu Decode purposes (T13 U3 risk) and re-run theme.e2e.ts:61, colour-key.e2e.ts, hub-labels.e2e.ts against :3101. Then hand off.
+**Notes:** 2026-12-11T09:39:27Z T04 re-test: C5, D4, U1, U5, U7 pass; C3, N2 pass; e2e theme/colour-key/hub-labels 12/12 on :3101; U3 risk cleared. D5 (Must) is not met: the dataset page record list has no payload on demand; Decode alone does not satisfy it. Filed T15 (coder2, reuse T13's SeededPayload). T04 blocked until T15 merges, then QA re-checks D5 only and hands off.

@@ -104,3 +104,4 @@
 - 2026-12-11T09:36:51Z DEPLOY :3101 at 01123dd (T13, T14): build, app + all indexers restarted (Rabdi/Tiramisu indexer needed a second start: old process still held its lock)
 - 2026-12-11T09:36:51Z HANDOFF T13@56bda5a dispatched: T04 (blocked -> in-progress, QA re-test)
 - 2026-12-11T09:36:51Z NUDGE T04 -> arkiv-agent_QA_claude-code_opus-5.5-low (board: re-test) {"status":"queued","watcher":"live","ide
+- 2026-12-11T09:39:27Z HANDOFF T04@3fac4b5 detected: row review 3/3 by arkiv-agent_QA_claude-code_opus-5.5-low; handoff main@3fac4b5:missions/2026-12-10-sorbet-support/tasks/T04-sorbet-qa.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
