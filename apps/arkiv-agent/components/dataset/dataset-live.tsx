@@ -6,6 +6,8 @@ import { ago, BLOCK_SECONDS, duration, formatCount, middle } from "../../lib/for
 import { useLive } from "../live/live-provider";
 import { StatTiles } from "../catalogue/stat-tiles";
 import { CopyButton } from "../ui/copy-button";
+import { RecordSummary } from "../decode/record-summary";
+import { openRecordLabel } from "../../lib/record-open";
 import { useNetHref } from "../shell/network-context";
 import { figureText, NOT_ON_SEEDED } from "../../lib/summary-copy";
 
@@ -18,6 +20,10 @@ export function DatasetLive({ initial, part }: { initial: Live; part: "stats" | 
   const [data, setData] = useState(initial);
   const seen = useRef(new Set(initial.records.map((r) => r.key)));
   const [fresh, setFresh] = useState(new Set<string>());
+  // One record open at a time, below its row (QA T04 D5): attributes at once; on Sorbet the payload loads on demand.
+  const [open, setOpen] = useState<string | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const close = () => { setOpen(null); opener.current?.focus(); };
 
   useEffect(() => {
     if (version === 0) return;
@@ -69,8 +75,14 @@ export function DatasetLive({ initial, part }: { initial: Live; part: "stats" | 
               <span className="font-mono text-[13px] text-text-primary" title={r.key}>{middle(r.key, 8)}</span>
               <CopyButton value={r.key} label="Copy key" />
               <span title={r.owner}>owner <span className="font-mono">{middle(r.owner)}</span></span>
-              <span>block {formatCount(r.createdAtBlock)} · {ago((data.chainHead - r.createdAtBlock) * BLOCK_SECONDS)}</span>
+              {/* A genesis record has no write time: "block 0 · 43 d ago" would be the chain's age, not the record's. */}
+              <span>{r.createdAtBlock === 0 && data.dataset.seeded ? "seeded at genesis" : <>block {formatCount(r.createdAtBlock)} · {ago((data.chainHead - r.createdAtBlock) * BLOCK_SECONDS)}</>}</span>
               <span className={r.status === "live" ? "" : "rounded-sm px-1.5 tint-warn"}>{r.status === "live" ? expiresIn : r.status === "expired" ? "Expired" : "Deleted"}</span>
+              <button type="button" aria-expanded={open === r.key} aria-controls={open === r.key ? `record-${r.key}` : undefined}
+                onClick={(e) => { opener.current = e.currentTarget; setOpen(open === r.key ? null : r.key); }}
+                className="ml-auto rounded-full border border-border-default px-2.5 py-0.5 text-text-secondary hover:text-text-primary">
+                {openRecordLabel(open === r.key, data.dataset.seeded !== undefined && r.createdAtBlock === 0)}
+              </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {r.attributes.map((a) => (
@@ -80,6 +92,11 @@ export function DatasetLive({ initial, part }: { initial: Live; part: "stats" | 
               ))}
             </div>
             {r.payloadPreview && <p className="truncate font-mono text-[12px] text-text-tertiary">{r.payloadPreview}</p>}
+            {open === r.key && (
+              <div id={`record-${r.key}`}>
+                <RecordSummary recordKey={r.key} project={data.dataset.project.method === "label" ? data.dataset.project.label : null} onClose={close} className="mt-2 max-h-[70vh]" />
+              </div>
+            )}
           </li>
         );
       })}

@@ -114,6 +114,22 @@ test("dataset detail shows schema, activity, records and a runnable snippet", as
   expect(errors).toEqual([]);
 });
 
+test("a record opens from the dataset page's records list, and closes back to its button (QA T04 D5)", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(at("/catalogue"));
+  const href = await page.locator("#main tbody tr").first().locator("a").first().getAttribute("href");
+  await open(page, href!);
+  const button = page.getByRole("button", { name: /^Open record/ }).first();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await button.click();
+  await expect(page.getByRole("heading", { name: "Record summary" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Attributes", exact: false })).toBeVisible(SERVER_RENDER);
+  await page.getByRole("button", { name: "Close the record summary" }).click();
+  await expect(page.getByRole("heading", { name: "Record summary" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Open record/ }).first()).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test("on a 375 px screen the nav stays on one line and the sync indicator keeps its words", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await open(page, "/catalogue");
