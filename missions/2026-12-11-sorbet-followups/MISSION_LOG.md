@@ -6,3 +6,4 @@
 - 2026-12-11T10:28:00Z RELEASE T02 -> arkiv-agent_coder_claude-code_opus-5.5-med; NUDGE {"status":"queued","watcher":"live","ide
 - 2026-12-11T10:28:00Z RELEASE T03 -> arkiv-agent_QA_claude-code_opus-5.5-low; NUDGE {"status":"queued","watcher":"live","ide
 - 2026-12-11T10:28:18Z TIDY removed worktree arkiv-agent-seed-profiler-trial (2 GB scratch; live profile already in data/seed/sorbet, identical); branch kept
+- 2026-12-11T10:30:20Z HANDOFF T02@bb42498 detected: row review 2/2 by arkiv-agent_coder_claude-code_opus-5.5-med; handoff fix/ask-error-redact@bb42498:missions/2026-12-11-sorbet-followups/tasks/T02-ask-error-redact.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
