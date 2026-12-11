@@ -17,3 +17,5 @@
 - 2026-12-11T10:34:52Z HANDOFF T03@6f8a5b6 adjudicated: findings F03-01 (empty Handoff: no e2e evidence); row -> in-progress 24f1d5f; worker resumed
 - 2026-12-11T10:34:52Z NUDGE T03 -> arkiv-agent_QA_claude-code_opus-5.5-low (board: F03-01) {"status":"queued","watcher":"live","ide
 - 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 detected: row review by arkiv-agent_security-whitehat_claude-code_opus-5.5-low; handoff sec/followups@8aaea91:missions/2026-12-11-sorbet-followups/tasks/T04-security-verify.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 adjudicated: accepted (L2, I1 confirmed fixed, no new findings); integrated d7d846e; row -> done 9a9fcc4
+- 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 dispatched: none eligible
