@@ -229,12 +229,15 @@ This is the same command as `pnpm index --network <name> --watch`, without pnpm 
 
 All optional. ArkivAgent runs with the `.env.example` defaults.
 
+The `ARKIV_*_RPC_URL` overrides must not embed credentials (no `user:pass@`, no key in the path or query): error messages can quote the URL, and only the `*_API_KEY` and `*_ACCESS_KEY` values are redacted. Put keys in those variables.
+
 | Variable | What it does |
 |---|---|
 | `ANTHROPIC_API_KEY` | Switches on Claude. Ask Arkiv reads questions with Claude (still checked against the catalogue) instead of the built-in rules, and each dataset page gets a short AI summary, cached per schema. `pnpm describe --limit 20` writes summaries ahead of time. Without the key, every feature works; dataset pages say "No AI summary yet". |
 | `ARKIV_RPC_URL` | Tiramisu RPC endpoint (default in `.env.example`). |
 | `ARKIV_API_KEY` | Tiramisu: Arkiv Hub access key (hub.arkiv.network/api-keys). Raises the public RPC limits, so the first decode is much faster. |
 | `ARKIV_RABDI_RPC_URL` | Rabdi RPC endpoint; leave empty for the default public one. |
+| `ARKIV_SORBET_RPC_URL` | Sorbet RPC endpoint; leave empty for the default public one. |
 | `ARKIV_RABDI_ACCESS_KEY` | Rabdi: access key (hub.arkiv.network/access-keys), sent as the last segment of the RPC URL path and never logged. Without it Rabdi uses the public, heavily rate-limited endpoint. |
 | `ARKIV_RPS` | Indexer decode rate in requests per second (default 8, or 25 with `ARKIV_API_KEY`). |
 | `GLM_PRICE` | `off` stops the GLM/USD price lookups (see [Outbound calls](#outbound-calls)); the Financials page then shows GLM only. |

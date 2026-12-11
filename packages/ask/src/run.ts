@@ -1,6 +1,6 @@
 import type { Expression } from "@arkiv-network/sdk/query";
 import type { ArkivClient } from "@arkiv-agent/core";
-import { type Result, err, ok } from "@arkiv-agent/core";
+import { type Result, err, ok, redactKeys } from "@arkiv-agent/core";
 import { MAX_RESULTS } from "./query.ts";
 
 /** Ask Arkiv gives up on a page after this, so the page can say so instead of hanging. */
@@ -114,7 +114,7 @@ export async function runAsk(
   } catch (cause) {
     if (isRateLimited) return err({ kind: "rate-limited", message: RATE_LIMITED });
     if (isGatewayTimeout) return err({ kind: "gateway-timeout", message: GATEWAY_TIMEOUT });
-    return err({ kind: "rpc", message: cause instanceof Error ? cause.message.split("\n")[0]! : String(cause) });
+    return err({ kind: "rpc", message: redactKeys(cause instanceof Error ? cause.message.split("\n")[0]! : String(cause)) });
   } finally {
     clearTimeout(timer);
   }
