@@ -97,3 +97,5 @@
 - 2026-12-11T09:21:09Z NUDGE T14 -> arkiv-agent_coder_claude-code_opus-5.5-med (ready) {"status":"no-watcher","watcher":"none",
 - 2026-12-11T09:21:28Z NUDGE T13 -> coder2, T14 -> coder via session message (ak-nudge no-watcher); both delivered
 - 2026-12-11T09:24:57Z HANDOFF T14@319d376 detected: row review 4/4 by arkiv-agent_coder_claude-code_opus-5.5-med; handoff feat/sorbet-seeded-copy@319d376:missions/2026-12-10-sorbet-support/tasks/T14-sorbet-seeded-copy.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-11T09:25:14Z HANDOFF T14@319d376 adjudicated: accepted; integrated 82dd402; typecheck + unit 986 green; row -> merged 95d6d2e
+- 2026-12-11T09:25:14Z HANDOFF T14@319d376 dispatched: none eligible (T04 waits on T13)
