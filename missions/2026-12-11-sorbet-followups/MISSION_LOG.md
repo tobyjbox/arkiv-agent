@@ -1,0 +1,4 @@
+# MISSION_LOG — 2026-12-11-sorbet-followups
+
+- 2026-12-11T10:27:52Z START from A55 (owner "Yes, run them"); PLAN approved in the same reply. Scaffolded BRIEF, PLAN, BOARD, tasks T01-T04.
+- 2026-12-11T10:27:52Z PREFLIGHT (T01-T03): grant=standing (~/.claude/CLAUDE.md); notify=nudge via ak-nudge to arkiv-agent_orchestrator_claude-code_opus-5.5-med (recipient from ak-orch.sh thread arkiv-agent); wakeup=event (AK_NUDGE on this session); recovery=Reconcile-all on next turn plus board/branch scan; degraded disclosure: none.
