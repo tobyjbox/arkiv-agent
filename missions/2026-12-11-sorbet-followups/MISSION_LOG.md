@@ -20,3 +20,4 @@
 - 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 adjudicated: accepted (L2, I1 confirmed fixed, no new findings); integrated d7d846e; row -> done 9a9fcc4
 - 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 dispatched: none eligible
 - 2026-12-11T10:35:45Z DEPLOY :3101 at 72cef4c (T01 L2, T02 I1): build, app restart; smoke 200s
+- 2026-12-12T10:12:56Z RECONCILE: T03 still in-progress (F03-01), QA idle since 2026-12-11T10:35Z, nudge consumed with no action; re-prompted QA by session message (delivered)
