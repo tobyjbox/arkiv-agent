@@ -21,3 +21,7 @@
 - 2026-12-11T10:35:16Z HANDOFF T04@8aaea91 dispatched: none eligible
 - 2026-12-11T10:35:45Z DEPLOY :3101 at 72cef4c (T01 L2, T02 I1): build, app restart; smoke 200s
 - 2026-12-12T10:12:56Z RECONCILE: T03 still in-progress (F03-01), QA idle since 2026-12-11T10:35Z, nudge consumed with no action; re-prompted QA by session message (delivered)
+- 2026-12-12T10:18:40Z HANDOFF T03@10f9bfe detected: row review by arkiv-agent_QA_claude-code_opus-5.5-low; handoff test/e2e-debt@10f9bfe:missions/2026-12-11-sorbet-followups/tasks/T03-e2e-debt.md; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-12T10:18:40Z HANDOFF T03@10f9bfe adjudicated: accepted (77/77 e2e on :3101; scratch-stack failures pre-existing, no index); integrated 19714f8; gate typecheck OK, unit 1004/1004, decode+price-chart e2e 9/9 on :3101
+- 2026-12-12T10:18:40Z HANDOFF T03@10f9bfe dispatched: none eligible
+- 2026-12-12T10:18:40Z CLOSE mission: all rows final (T01, T02, T03 merged; T04 done); no deploy needed for T03 (test-only); archived with inbox A55
