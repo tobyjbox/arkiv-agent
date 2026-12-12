@@ -43,8 +43,10 @@ test("the price chart loads after the page, holding its size, then reads and swi
   expect((await chart.boundingBox())!.height).toBe(140);
   await expect(card(page).getByText("Binance GLM/USDT, daily closes", { exact: false })).toBeVisible();
 
-  const box = (await chart.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  // Read a point by keyboard, not by hovering the middle: the live "now" price the server renders
+  // can stretch the axis past the fixture's last day, leaving the middle empty (QA T04, test debt).
+  await chart.focus();
+  await page.keyboard.press("Home");
   await expect(chart.getByText(/^\$0\.10\d\d$/)).toBeVisible(); // the tooltip: price, then date
   await expect(chart.getByText(/^\d{1,2} (Sept|Oct)$/)).toBeVisible();
 

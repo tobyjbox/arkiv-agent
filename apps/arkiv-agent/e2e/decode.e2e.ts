@@ -68,7 +68,7 @@ test("first run, paused, caught up (announced, and stays), then a new backlog", 
   waiting = 0;
   ageS = 0;
   await expect(bar(page).getByText("All records decoded", { exact: true })).toBeVisible(NEXT_POLL);
-  await expect(page.locator("#main [aria-live=polite]")).toHaveText("All records decoded.");
+  await expect(page.locator("#main p.sr-only[aria-live=polite]")).toHaveText("All records decoded.");
   // It stays at 100% rather than collapsing (it used to go after a 3 s hold).
   await page.waitForTimeout(4_000);
   await expect(bar(page)).toHaveAttribute("data-phase", "caught-up");
