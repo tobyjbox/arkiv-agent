@@ -74,7 +74,9 @@ function Overview({ projects, indexedBlock, names, onSelect }: { projects: Decod
     try { localStorage.setItem(PICKER_MODE_KEY, m); } catch { /* private mode: the choice lasts for this page only */ }
   };
   // Within a domain, names (labels and inferred) by size, then wallets (design/10 Sorting).
-  const groups = useMemo(() => groupByDomain(decoded, (p) => names.get(p.id)?.kind === "wallet"), [decoded, names]);
+  // Every project on the map, Unclear as the last group (A56); List and By writer keep to the decoded ones.
+  const groups = useMemo(() => groupByDomain(projects, (p) => names.get(p.id)?.kind === "wallet"), [projects, names]);
+  const total = groups.reduce((n, g) => n + g.projects.length, 0);
   const decodedById = useMemo(() => new Map(decoded.map((p) => [p.id, p])), [decoded]);
   const writerScope = useMemo(() => ({ projectIds: new Set(decodedById.keys()) }), [decodedById]);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -95,7 +97,7 @@ function Overview({ projects, indexedBlock, names, onSelect }: { projects: Decod
       </div>
       <p className="mt-1 text-text-secondary">
         {mode === "list" ? "Click a node, or start with one of the largest projects whose purpose could be read from its data."
-          : mode === "domain" ? "Projects whose purpose could be read from their data, by domain, the biggest domain first."
+          : mode === "domain" ? "Projects by domain, the biggest domain first. Unclear comes last: projects whose purpose couldn't be read from their data."
           : "Projects grouped by creator wallet and schema namespace."}
       </p>
       {mode === "list" ? (
@@ -148,6 +150,14 @@ function Overview({ projects, indexedBlock, names, onSelect }: { projects: Decod
               </section>
             );
           })}
+          {/* The grand total (A56): every project on the map, the sum of the group counts; its number in line with theirs. */}
+          {groups.length > 0 && (
+            <p data-testid="picker-domains-total" className="label mt-3 flex items-center border-t border-border-default px-2 pt-3 text-text-secondary">
+              <span>Total</span>
+              <span className="sr-only">,</span>
+              <span className="ml-auto shrink-0 pl-1 text-right tabular-nums">{formatCount(total)}<span className="sr-only">{total === 1 ? " project" : " projects"}</span></span>
+            </p>
+          )}
         </div>
       )}
     </>
