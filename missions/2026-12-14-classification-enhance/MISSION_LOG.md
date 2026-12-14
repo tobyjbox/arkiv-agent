@@ -17,3 +17,6 @@
 - 2026-12-14T14:08:15Z HANDOFF T04@0ba7537 detected: row review (on branch) by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff feat/classification-evidence@0ba7537; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-14T14:08:15Z HANDOFF T04@0ba7537 adjudicated: accepted pending owner merge OK. Not wired into decodeAggregates (0 stored changes). Orchestrator re-ran decode/db evidence + fixture tests on the branch: 73/73. Rabdi warm ~0.36 s, cold history 1.3 s every 15 min (amortised ~0.41 s/run). Carry to S3: move the history read off the aggregate step so no run exceeds the 1.5 s budget.
 - 2026-12-14T14:08:15Z HOLD S2 merge: asked owner
+- 2026-12-14T14:09:47Z OWNER OK (chat, verbatim): "Merge, start S3"
+- 2026-12-14T14:09:47Z INTEGRATED T04 f5674e9; gate typecheck OK, unit 1089/1089, build OK. No deploy (evidence not wired in).
+- 2026-12-14T14:09:47Z RELEASE T05 (S3 context) -> arkiv-agent_coder2_claude-code_opus-5.5-med; T06 (S5b early security review of S2) -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (plan: S5b may start once S2 lands)
