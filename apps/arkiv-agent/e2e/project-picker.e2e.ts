@@ -80,6 +80,30 @@ test("By domain groups the projects, Show all opens a group, a click selects, an
   await expect(picker(page).locator("h2")).toContainText(name);
 });
 
+// The Unclear group and the grand total (A56): projects whose purpose couldn't be read come last, as a
+// group like the others, and a Total row under it counts every project on the map.
+test("By domain ends with the Unclear group and a Total that sums the group counts", async ({ page }) => {
+  await open(page, "/decode");
+  await toggle(page, "By domain").click();
+  const domains = page.getByTestId("picker-domains");
+  await expect(picker(page).getByText(/Unclear comes last/)).toBeVisible();
+  const heads = domains.locator("h3 button");
+  const names = await heads.locator(":scope > span:first-child").allInnerTexts();
+  const counts = (await heads.locator(":scope > span:last-child").allInnerTexts()).map((t) => Number(t.replace(/\D/g, "")));
+  const total = domains.getByTestId("picker-domains-total");
+  await expect(total).toBeVisible();
+  expect(Number((await total.locator(":scope > span:last-child").innerText()).replace(/\D/g, ""))).toBe(counts.reduce((a, b) => a + b, 0));
+  // Unclear appears at most once, and only last; a network with every purpose read has none.
+  const unclear = names.map((n) => n.replace(/,$/, "").trim()).indexOf("Unclear");
+  expect(unclear === -1 || unclear === names.length - 1).toBe(true);
+  if (unclear === -1) return;
+  const group = domains.locator("section").last();
+  await expect(group.locator("h3 button")).toHaveAccessibleName(/^Unclear ?, \d[\d,]* projects?$/);
+  const row = group.getByRole("listitem").first().getByRole("button");
+  await row.click();
+  await expect(page.getByRole("button", { name: "Back to the full map" })).toBeVisible();
+});
+
 // Folding domains (T41, A38): each heading is a disclosure, and one control folds or opens them all.
 test("a heading folds its domain from the keyboard, Collapse all folds every domain, and the state lasts for the session", async ({ page }) => {
   await open(page, "/decode");

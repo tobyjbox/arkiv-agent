@@ -17,8 +17,10 @@ describe("groupByDomain", () => {
     ]);
   });
 
-  it("leaves out projects whose purpose is unclear", () => {
-    expect(groupByDomain([p("a", "unclear", 999), p("b", "game", 1)]).map((g) => g.archetype)).toEqual(["game"]);
+  it("puts projects whose purpose is unclear in one group, last whatever its size (A56)", () => {
+    const groups = groupByDomain([p("a", "unclear", 999), p("b", "game", 1), p("c", "unclear", 5), p("d", "health", 2)]);
+    expect(groups.map((g) => [g.archetype, g.projects.map((x) => x.id)])).toEqual([["health", ["d"]], ["game", ["b"]], ["unclear", ["a", "c"]]]);
+    expect(groupByDomain([p("a", "unclear", 1)]).map((g) => g.archetype)).toEqual(["unclear"]);
   });
 
   it("breaks ties by project count, then A to Z", () => {
