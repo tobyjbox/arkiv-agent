@@ -1,7 +1,7 @@
 # S5a: final benchmark and review (T11)
 
 Recorded 2026-12-14 by T11 (coder2) on `docs/classification-s5`: the live classifier (007e571) plus
-the T11 Sorbet fix (`contract-verification` rule, `CLASSIFIER_VERSION` 3). How the classifier works:
+the T11 Sorbet fix (`contract-verification` rule, `CLASSIFIER_VERSION` 3) and the T13 S13-L1 privacy fix (payload keys and column headers give known words only, `EVIDENCE_VERSION` 4). How the classifier works:
 `../SCORING.md`. Raw harness output: `final-report.md`.
 
 **Method.** `pnpm bench:classify --network rabdi,tiramisu,sorbet --candidate context --source-dir
@@ -14,9 +14,9 @@ process (both classifiers in one run).
 
 | Network | Indexed block | Snapshot sha256 (first 16) | Seed profile |
 | --- | ---: | --- | --- |
-| Rabdi | 1939062 | `20a9561b590017dd` | none |
-| Tiramisu | 3207184 | `be30ce4a14e60bca` | none |
-| Sorbet | 2051559 | `d2455639c5c2c127` | `265824cec6353b20` |
+| Rabdi | 1939241 | `caad28c38d549ede` | none |
+| Tiramisu | 3207366 | `adfbcacc624161a8` | none |
+| Sorbet | 2051740 | `eddd1be00b4c55a4` | `265824cec6353b20` |
 
 ## Before and after (Phase 5)
 
@@ -32,12 +32,12 @@ Baseline = the stage-1 name vote (as before this mission). Enhanced = context@3.
 | Unclear now classified | | 394 | | 110 | | 0 |
 | Classified now Unclear | | 0 | | 0 | | 0 |
 | Wrong in reviewed sample (blind45 + blind3) | 43/60 | 18/60 | 21/30 | 6/30 | 0/1 | 0/1 |
-| Classification runtime | 4.3 ms | 314 ms | 1.5 ms | 71 ms | 0.1 ms | 0.7 ms |
-| Total aggregate runtime | 4.2 s | 4.5 s (+329 ms) | 4.0 s | 4.0 s (+72 ms) | 0.1 s | 0.1 s |
-| Peak memory (process) | 788-811 MB | same run | 345-347 MB | same run | 185-186 MB | same run |
+| Classification runtime | 4.4 ms | 352 ms | 1.4 ms | 64 ms | 0.1 ms | 0.6 ms |
+| Total aggregate runtime | 4.3 s | 4.7 s (+381 ms) | 3.7 s | 3.8 s (+64 ms) | 0.1 s | 0.1 s |
+| Peak memory (process) | 772-811 MB | same run | 336-349 MB | same run | 185-186 MB | same run |
 
 - Added time is the whole S2+S3+S3b cost in the aggregate step (evidence, classification, cache);
-  across six runs Rabdi added 310-375 ms and Tiramisu 67-75 ms, within the 1.5 s budget. The history read (1.2 s on
+  across the five final runs Rabdi added 313-381 ms and Tiramisu 62-71 ms, within the 1.5 s budget. The history read (1.2 s on
   Rabdi) runs after the aggregate is stored, at most every 15 minutes, and is not in these figures.
 - Live check (orchestrator, 15:54Z on :3101): Rabdi 24 Unclear, Tiramisu 8, Sorbet 0. The bench's 27
   on Rabdi is three more than live; not investigated (newer block, and the live aggregate keeps its
@@ -65,6 +65,10 @@ Sorbet: no change (registry). Before the T11 fix it moved registry to files (see
 **What the T11 fix changes.** Per project, context@3 against the live code (context@2, main
 c7ee490+) on snapshots taken minutes apart: 0 differences on Rabdi (617) and Tiramisu (164). Only
 Sorbet's project moves (files back to registry).
+
+**What the S13-L1 fix changes.** Per project, before and after the key filter (both CLASSIFIER_VERSION
+3): 0 differences on all three networks, and every evaluation set gives the same answers. The
+dropped key and header words were never in the vocabulary or a rule, so they never scored.
 
 ## Accuracy: tuning and evaluation kept apart
 
@@ -136,11 +140,12 @@ How each sample was drawn, and every expected answer with its evidence, is in th
 - [x] Deterministic whatever the row order: unit test "gives the same result whatever the record
   order"; cache key covers evidence, baseline and versions.
 - [x] Explanations and fixtures exclude sensitive values: terms only (`terms.ts`), no values from
-  people or identifier fields (T06 S6-M1). Final check is T13 (security, claimed).
+  people or identifier fields (T06 S6-M1); payload keys and column headers give known words only
+  (T13 S13-L1, fixed in T11, `evidence-security-final.test.ts`). T13 found no other issue.
 - [x] Network isolation, filters and older aggregates work: T07 fallback for decode:v1 aggregates;
   T08 QA PASS, e2e 79/79 on live :3101.
 - [x] Benchmarks quantify performance and changes: this file.
-- [x] Tests and type checks pass at T11: unit 1141 (115 files), typecheck clean in every package and
+- [x] Tests and type checks pass at T11: unit 1143 (116 files), typecheck clean in every package and
   the app, `next build` passes. Not run by T11: Playwright e2e (T08 ran it on 007e571; the T11 rule
   changes no Rabdi or Tiramisu result, and the panel code is unchanged).
 
@@ -171,5 +176,6 @@ How each sample was drawn, and every expected answer with its evidence, is in th
 - Judgements are one judge's reading of the terms each project shows (no app documentation). The
   samples were judged by coder2, who also wrote the classifier; blind3 used a guide written first.
   T12 is the independent check.
-- The bench copies indexes a few minutes apart per set, so blocks differ slightly between runs.
+- The bench copies indexes a few minutes apart per set, so blocks differ slightly between runs
+  (one run saw 163 Tiramisu projects instead of 164). The provenance table is the eval-set run.
 - No Arkiv node, RPC or SDK was used: all reads are from local snapshot copies.

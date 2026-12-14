@@ -1,16 +1,16 @@
-<!-- Raw harness output for T11 (S5a), 2026-12-14, CLASSIFIER_VERSION 3 on docs/classification-s5, evaluation set eval-set.json (S3 judgments). Summary and the other sets: final.md. -->
+<!-- Raw harness output for T11 (S5a), 2026-12-14, CLASSIFIER_VERSION 3 and EVIDENCE_VERSION 4 on docs/classification-s5, evaluation set eval-set.json (S3 judgments). Summary and the other sets: final.md. -->
 
 # Classification benchmark
 
 ## rabdi
 
-- Indexed block: 1939062
-- Snapshot: sha256 `20a9561b590017dd`, 1319755776 bytes
+- Indexed block: 1939241
+- Snapshot: sha256 `caad28c38d549ede`, 1319755776 bytes
 - Classifiers: baseline `baseline (purpose.ts word vote)`, candidate `context@3 (S3: baseline vote, then classifyContext on ProjectEvidence)`
 - Sampling (baseline): vocabulary: label (label projects), discriminator value, field names; previews: none; categoricalValues: none; history: none
 - Sampling (candidate): vocabulary: as baseline, plus the stage-2 vocabulary (context-rules.ts); evidence: ProjectEvidence as the evidence probe gathers it (S2 bounds); history: the stored summary, refreshed after the aggregate store at most every 15 min (not in the aggregate step)
 - Harness candidate vs stored decode: 0 mismatches
-- Timings: catalogue 2.4 s, decode 0.6 s (baseline alone 0.3 s; added 328.9 ms), pulse 0.8 s, cost 0.7 s; history refresh after the store 1.2 s (every 15 min, outside the aggregate step)
+- Timings: catalogue 2.4 s, decode 0.7 s (baseline alone 0.3 s; added 380.9 ms), pulse 0.8 s, cost 0.8 s; history refresh after the store 1.3 s (every 15 min, outside the aggregate step)
 - Coverage: 30927 of 161135 live indexed records not decoded yet (outside the catalogue and every classifier)
 
 ### rabdi: all projects
@@ -26,9 +26,9 @@
 | Previously unclear projects now classified |  | 394 |  |
 | Classified projects now unclear |  | 0 |  |
 | Incorrect classifications in reviewed sample | 1 | 8 | +7 |
-| Classification runtime | 4.3 ms | 314.2 ms | +310 ms |
-| Total aggregate runtime | 4.2 s | 4.5 s | +329 ms |
-| Peak memory | 802 MB | 802 MB | same run |
+| Classification runtime | 4.4 ms | 351.6 ms | +347 ms |
+| Total aggregate runtime | 4.3 s | 4.7 s | +381 ms |
+| Peak memory | 772 MB | 772 MB | same run |
 
 ### rabdi: evaluation set
 
@@ -115,21 +115,21 @@
 
 ## tiramisu
 
-- Indexed block: 3207184
-- Snapshot: sha256 `be30ce4a14e60bca`, 1354272768 bytes
+- Indexed block: 3207366
+- Snapshot: sha256 `adfbcacc624161a8`, 1354272768 bytes
 - Classifiers: baseline `baseline (purpose.ts word vote)`, candidate `context@3 (S3: baseline vote, then classifyContext on ProjectEvidence)`
 - Sampling (baseline): vocabulary: label (label projects), discriminator value, field names; previews: none; categoricalValues: none; history: none
 - Sampling (candidate): vocabulary: as baseline, plus the stage-2 vocabulary (context-rules.ts); evidence: ProjectEvidence as the evidence probe gathers it (S2 bounds); history: the stored summary, refreshed after the aggregate store at most every 15 min (not in the aggregate step)
 - Harness candidate vs stored decode: 0 mismatches
-- Timings: catalogue 1.1 s, decode 0.2 s (baseline alone 0.1 s; added 72.4 ms), pulse 1.3 s, cost 1.5 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
-- Coverage: 0 of 28252 live indexed records not decoded yet (outside the catalogue and every classifier)
+- Timings: catalogue 1.0 s, decode 0.1 s (baseline alone 0.1 s; added 64.4 ms), pulse 1.3 s, cost 1.4 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
+- Coverage: 0 of 28165 live indexed records not decoded yet (outside the catalogue and every classifier)
 
 ### tiramisu: all projects
 
 | Metric | Baseline | Candidate | Difference |
 | --- | ---: | ---: | ---: |
 | Total projects | 164 | 164 | 0 |
-| Live records | 28252 | 28252 | 0 |
+| Live records | 28165 | 28165 | 0 |
 | Classified projects | 46 | 156 | +110 |
 | Unclear projects | 118 | 8 | -110 |
 | Finance projects | 2 | 14 | +12 |
@@ -137,9 +137,9 @@
 | Previously unclear projects now classified |  | 110 |  |
 | Classified projects now unclear |  | 0 |  |
 | Incorrect classifications in reviewed sample | 0 | 2 | +2 |
-| Classification runtime | 1.5 ms | 71.2 ms | +70 ms |
-| Total aggregate runtime | 4.0 s | 4.0 s | +72 ms |
-| Peak memory | 345 MB | 345 MB | same run |
+| Classification runtime | 1.4 ms | 63.8 ms | +62 ms |
+| Total aggregate runtime | 3.7 s | 3.8 s | +64 ms |
+| Peak memory | 347 MB | 347 MB | same run |
 
 ### tiramisu: evaluation set
 
@@ -187,7 +187,7 @@
 | --- | --- | ---: | ---: |
 | unclear | files | 33 | 490 |
 | unclear | registry | 17 | 474 |
-| unclear | civic | 15 | 2218 |
+| unclear | civic | 15 | 2131 |
 | unclear | identity | 14 | 563 |
 | unclear | finance | 9 | 228 |
 | unclear | social | 5 | 35 |
@@ -204,13 +204,13 @@
 
 ## sorbet
 
-- Indexed block: 2051559
-- Snapshot: sha256 `d2455639c5c2c127`, 70590464 bytes; seed profile sha256 `265824cec6353b20`
+- Indexed block: 2051740
+- Snapshot: sha256 `eddd1be00b4c55a4`, 70598656 bytes; seed profile sha256 `265824cec6353b20`
 - Classifiers: baseline `baseline (purpose.ts word vote)`, candidate `context@3 (S3: baseline vote, then classifyContext on ProjectEvidence)`
 - Sampling (baseline): vocabulary: label (label projects), discriminator value, field names; previews: none; categoricalValues: none; history: none
 - Sampling (candidate): vocabulary: as baseline, plus the stage-2 vocabulary (context-rules.ts); evidence: ProjectEvidence as the evidence probe gathers it (S2 bounds); history: the stored summary, refreshed after the aggregate store at most every 15 min (not in the aggregate step)
 - Harness candidate vs stored decode: 0 mismatches
-- Timings: catalogue 0.0 s, decode 0.0 s (baseline alone 0.0 s; added -2.6 ms), pulse 0.0 s, cost 0.0 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
+- Timings: catalogue 0.0 s, decode 0.0 s (baseline alone 0.0 s; added -1.3 ms), pulse 0.0 s, cost 0.0 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
 - Coverage: 56 of 60 live indexed records not decoded yet (outside the catalogue and every classifier)
 - Coverage: genesis-seeded datasets come from the seed profile (field names and top values), with no payload previews in the index
 
@@ -227,8 +227,8 @@
 | Previously unclear projects now classified |  | 0 |  |
 | Classified projects now unclear |  | 0 |  |
 | Incorrect classifications in reviewed sample | n/a | n/a | S5 |
-| Classification runtime | 0.1 ms | 0.7 ms | +1 ms |
-| Total aggregate runtime | 0.1 s | 0.1 s | -3 ms |
+| Classification runtime | 0.1 ms | 0.6 ms | +1 ms |
+| Total aggregate runtime | 0.1 s | 0.1 s | -1 ms |
 | Peak memory | 186 MB | 186 MB | same run |
 
 ### sorbet: written projects

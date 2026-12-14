@@ -1,7 +1,7 @@
 # How ArkivAgent decides what a project is for
 
 Written for T11 (S5a), 2026-12-14. It describes the classifier as live at 007e571 plus the T11 fix
-(`CLASSIFIER_VERSION` 3, branch `docs/classification-s5`). Code: `packages/decode/src/purpose.ts`
+(`CLASSIFIER_VERSION` 3, `EVIDENCE_VERSION` 4, branch `docs/classification-s5`). Code: `packages/decode/src/purpose.ts`
 (stage 1), `evidence.ts` and `evidence-load.ts` (what is read), `context.ts` and `context-rules.ts`
 (stage 2). Every number below is a constant in that code; change the code and this file together.
 
@@ -34,7 +34,7 @@ previews are kept or shown.
 | name | project label, dataset names | all |
 | field | attribute names | all |
 | value | recurring attribute values that look like words | 8 fields per dataset, 16 values per field, 64 distinct values, 32 chars; a value must cover 2+ records or 5% of the dataset. Fields that can hold people or free text (`author`, `name`, `comment`, ...) and identifier fields (`...Id`, `...Hash`, `...Ref`) never give values |
-| payload key / column | keys of JSON payloads, CSV headers | 4 previews per dataset and record kind, 32 per project, 6,000 per network; first 256 bytes; keys to depth 3, 24 per dataset |
+| payload key / column | words of JSON payload keys and CSV headers that the classifier knows (vocabulary or a rule); a key named after a person gives nothing (T13 S13-L1) | 4 previews per dataset and record kind, 32 per project, 6,000 per network; first 256 bytes; keys to depth 3, 24 per dataset |
 | payload value | known vocabulary words found in payload values, plain-text previews and content types | 24 per dataset |
 | related | strong terms of other projects with the same creator and namespace | counted as supporting |
 | historical | schema tags and field names of records gone before the 7-day window | refreshed at most every 15 minutes, after the aggregate is stored |
