@@ -1,8 +1,9 @@
 # How ArkivAgent decides what a project is for
 
-Written for T11 (S5a), 2026-12-14, and updated for T14 (the T12 error patterns, owner: "Fix patterns").
-It describes the classifier on branch `feat/classification-patterns` (`CLASSIFIER_VERSION` 4,
-`EVIDENCE_VERSION` 5): live 007e571 plus the T11 and T14 changes. Code: `packages/decode/src/purpose.ts`
+Written for T11 (S5a), 2026-12-14, updated for T14 (the T12 error patterns, owner: "Fix patterns") and
+for classification-followups T01 (the T15 misses). It describes the classifier on branch
+`feat/classification-patterns-2` (`CLASSIFIER_VERSION` 5, `EVIDENCE_VERSION` 6): main (T11 and T14)
+plus the followups T01 changes. Code: `packages/decode/src/purpose.ts`
 (stage 1), `evidence.ts` and `evidence-load.ts` (what is read), `context.ts` and `context-rules.ts`
 (stage 2). Every number below is a constant in that code; change the code and this file together.
 
@@ -42,7 +43,9 @@ previews are kept or shown.
 
 **Weights.** A *generic* word (`price`, `pool`, `call`, `asset`, `model`, `run`, `contract`, ... see
 `GENERIC` in evidence.ts; `anchor` since T14, as a lone anchor marks id-only apps) is **weak** wherever it is found. Related and historical words, and words
-in a project label, are **supporting**. Everything else is **strong**.
+in a project label, are **supporting**. Everything else is **strong**. **Reference words** (`sha`,
+`swarm`, since followups T01) are strong but count 1 point: they point at content held elsewhere in
+apps of every kind, so any domain word outweighs them, yet alone they still name Files.
 
 ## How stage 2 scores
 
@@ -53,6 +56,7 @@ Per archetype, each distinct term counts once, at its best occurrence:
 | strong, from a name, field or value | 3 |
 | strong, from a payload key, column or value | 2, and only when 2 or more payload words agree |
 | supporting (related, historical, label) | 1 |
+| reference word (`sha`, `swarm`), strong | 1 |
 | weak (generic) | 0.5 |
 
 Related words count only if the archetype also has an own strong word. With 3 or more datasets, one
@@ -81,6 +85,9 @@ with at least one own strong word. Related or historical words alone never fire 
 | agent-tools (T14) | AI agents | agent, mcp or tool, recall or memory |
 | savings-circle (T14) | Finance / savings circle | circle, member, pay or due, round |
 | judged-competition (T14) | AI agents / judging | submission, team, track, judge or panel (all four; outweighs arena or battle naming) |
+| site-monitoring (followups T01) | Telemetry / monitoring | observed, monitor, probe or watcher; status, change or alert; site, domain, script or url (outweighs the watched sites' finance names) |
+| creator-content (followups T01) | Marketplace / creator content | clip or video; licence, sponsor or campaign; price, budget or payout; creator or artist |
+| expense-receipts (followups T01) | Finance / expenses | receipt or invoice; spend or cost; digest, period, signer or team |
 
 ## The decision, in order
 
@@ -140,8 +147,12 @@ stage-1 result as before.
 ## Known limits
 
 - **Weak picks are still sometimes wrong.** On the held-out blind samples about 1 in 6 judged results
-  disagree with the judge after T14 (`bench/final.md`); T15 checks a fresh sample with a new judge.
-- **Unclear is about 14-16% per network** (T14), above S3b's 5%: the owner accepted around 10% for
+  disagree with the judge after T14 (`bench/final.md`). T15's fresh sample scored 80% right or acceptable;
+  followups T01 fixed its patterns (`../../2026-12-14-classification-followups/bench/followups.md`), and a
+  new fresh sample is that mission's T02.
+- **Judges disagree on some families.** The team spend-receipts app is social to one judge and registry
+  to another; a DeFi-site watcher is finance to one and telemetry to another. Each choice loses one set.
+- **Unclear is about 14-16% per network** (T14; Rabdi 13.6% after followups T01), above S3b's 5%: the owner accepted around 10% for
   fewer wrong answers. Most of it is apps with no purpose words at all (short ids, a lone anchor, a
   custom content type).
 - **Words, not meaning.** `match`, `face`, `policy`, `stake` mean different things in different apps.
