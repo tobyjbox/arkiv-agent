@@ -8,19 +8,38 @@ type Classified = Exclude<ArchetypeId, "unclear">;
 
 /** Words the baseline lacks but the stage-2 evidence carries (fields, values, payload keys), per archetype. */
 const EXTRA: Partial<Record<Classified, string[]>> = {
-  marketplace: ["commodity", "lot", "sold", "merchant", "purchase", "listing", "rental", "booking", "catalog", "reserve", "floor"],
-  social: ["video", "liked", "follow", "subscriber", "flair", "upvote", "repost"],
-  identity: ["nullifier", "revoked", "revocation", "grant", "processor", "withdrawn", "consent", "trust", "steward", "verified"],
-  registry: ["revision", "checksum", "anchor", "filed", "jurisdiction", "license", "licence", "provenance"],
+  civic: ["election", "journalist", "newsroom", "corruption"],
+  marketplace: ["commodity", "lot", "sold", "merchant", "purchase", "listing", "rental", "booking", "catalog", "reserve", "floor",
+    // S3b (T09): words seen in former-Unclear projects
+    "topup", "recharge", "iccid", "ticket", "tenant", "refund", "venue", "seat"],
+  social: ["video", "liked", "follow", "subscriber", "flair", "upvote", "repost",
+    // S3b (T09): words seen in former-Unclear projects
+    "caption", "headline", "bio", "callee", "voicemail", "answered"],
+  identity: ["nullifier", "revoked", "revocation", "grant", "processor", "withdrawn", "consent", "trust", "steward", "verified",
+    // S3b (T09): words seen in former-Unclear projects
+    "avatar", "nickname", "ens", "issued"],
+  registry: ["revision", "checksum", "anchor", "filed", "jurisdiction", "license", "licence", "provenance",
+    // S3b (T09): words seen in former-Unclear projects
+    "finding", "severity", "advisory", "vulnerability", "exploit", "scam", "phishing", "sanctioned", "ofac", "inspector", "rebar", "masonry", "formwork"],
   logistics: ["vessel", "ship", "port", "berth", "arrival", "departure", "cargo", "consignment", "container", "custody", "hop", "distributor", "carrier"],
   health: ["blood", "donor", "donated", "donation", "expiry", "manufacturer", "symptom", "prescription"],
   finance: ["bps", "maker", "taker", "leverage", "profit", "pnl", "coupon", "maturity", "redemption", "redeem", "dvp", "borrow", "collateral", "yield", "apy",
-    "quotecheck", "orderbook", "stoploss", "takeprofit", "usd", "usdc", "usdt", "notional", "premium", "insurer", "policy", "beneficiary", "claimant", "coverage", "searcher", "mev", "victim", "hedge", "portfolio", "fee", "lp"],
+    "quotecheck", "orderbook", "stoploss", "takeprofit", "usd", "usdc", "usdt", "notional", "premium", "insurer", "policy", "beneficiary", "claimant", "coverage", "searcher", "mev", "victim", "hedge", "portfolio", "fee", "lp",
+    // S3b (T09): words seen in former-Unclear projects
+    "aave", "gmx", "lido", "morpho", "uniswap", "pancakeswap", "hyperliquid", "defi", "dex", "deposit", "vault"],
   betting: ["stake", "bet", "wager", "multiplier", "odds", "payout", "outcome", "win", "winner", "jackpot", "prediction", "predict", "tie"],
-  game: ["character", "rarity", "legendary", "creature", "loot", "spawn", "arena"],
-  agents: ["inference", "llm", "completion", "embedding", "judge", "agentic"],
-  telemetry: ["geohash", "humidity", "pressure", "athlete", "heartbeat", "uptime"],
-  files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha"],
+  game: ["character", "rarity", "legendary", "creature", "loot", "spawn", "arena",
+    // S3b (T09): words seen in former-Unclear projects
+    "battle", "fight", "tournament", "lap", "racer", "race", "kart", "anypercent", "speedrun"],
+  agents: ["inference", "llm", "completion", "embedding", "judge", "agentic",
+    // S3b (T09): words seen in former-Unclear projects
+    "gpt", "openai", "anthropic"],
+  telemetry: ["geohash", "humidity", "pressure", "athlete", "heartbeat", "uptime",
+    // S3b (T09): words seen in former-Unclear projects
+    "tremor", "dashboard", "widget", "metric"],
+  files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha",
+    // S3b (T09): words seen in former-Unclear projects
+    "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "gzip", "attachment", "abi", "solidity", "compiler"],
 };
 
 /** Stage-2 vocabulary: term → archetypes it votes for. Baseline words included, so nothing the baseline saw is lost. */

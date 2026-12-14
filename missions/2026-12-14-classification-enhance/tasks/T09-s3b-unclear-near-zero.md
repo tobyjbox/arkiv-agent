@@ -23,5 +23,7 @@ Operating definition (PLAN Amendments): per network Unclear ≤ 5% of projects (
 - [ ] Coordinate with T07 (coder, S4 UI): keep the Purpose contract from S3 (add fields only if needed and tell the orchestrator)
 
 ## Progress log
+- 2026-12-14T14:44Z fresh-40 former-Unclear sample judged blind from term lists and committed (28d3957) before any S3b code.
+- 2026-12-14T14:58Z WIP: weak fallback (whole-point lead; tie-breaks: strong-term count, source rank, own prevalence; full tie and rule conflicts stay Unclear), opaque-binary -> files (weak), related-only -> weak when clear, S3b vocabulary; CLASSIFIER_VERSION 2. eval-set-s3b.json: the 14 old-Unclear entries re-judged under the owner definition (4 had outputs seen first, flagged). Bench on snapshot copies: Rabdi 394->58, Tiramisu 106->29 Unclear; S3 tests all pass. Not at target yet.
 
 ## Handoff

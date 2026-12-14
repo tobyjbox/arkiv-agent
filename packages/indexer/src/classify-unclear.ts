@@ -39,6 +39,7 @@ function main(network: string, out: string) {
       id: p.id, live: p.live, datasets: p.datasets.length, bucket: bucketOf(p, e),
       contentTypes: [...new Set(p.datasets.flatMap((d) => d.contentTypes))],
       terms: [...new Set(e?.terms.map((t) => t.term) ?? [])].sort(),
+      sources: Object.fromEntries([...Map.groupBy(e?.terms ?? [], (t) => t.source)].map(([s, l]) => [s, l.length])),
       known: [...new Set(e?.terms.filter((t) => CONTEXT_VOCABULARY.has(t.term)).map((t) => t.term) ?? [])].sort(),
       top: contextScores(e ?? { project: p.id, terms: [], stats: { datasets: 0, previewsRead: 0, previewsScanned: 0, historySchemas: 0, relatedProjects: 0 } })
         .slice(0, 3).map((s) => `${s.archetype}:${s.score}`),

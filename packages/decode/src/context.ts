@@ -1,14 +1,16 @@
 // Stage 2: the contextual classifier (classification-enhance S3, ASSESSMENT §4.1-4.3). A pure function of a
 // project's ProjectEvidence and the baseline vote. It decides only when the baseline is Unclear, wins by a
 // word or less, rests on generic words, or a combined-signal rule contradicts it; otherwise the baseline
-// stands. Weak or contradictory evidence leaves Unclear.
+// stands. S3b (owner: Unclear near zero): thin or split evidence gives the best-scoring archetype as
+// *weak*, its rivals as alternatives; a project whose sampled payloads are all opaque binary reads as
+// storage (weak). Unclear is left only for a project with no readable evidence at all.
 import { createHash } from "node:crypto";
 import { CONTEXT_VOCABULARY, type Rule, RULES } from "./context-rules.ts";
 import { EVIDENCE_VERSION, type EvidenceTerm, type ProjectEvidence } from "./evidence.ts";
 import type { ArchetypeId, EvidenceDetail, Purpose, Strength } from "./types.ts";
 
 /** Part of every cache key: a rule or weight change reclassifies everything at the next run (§4.8). */
-export const CLASSIFIER_VERSION = 1;
+export const CLASSIFIER_VERSION = 2;
 
 /** §4.2 weights. Payload keys are strong only in combination (2 each, and only when 2+ match). */
 const MIN_SCORE = 6;
@@ -17,6 +19,40 @@ const CLEAR_RATIO = 1.5;
 const DATASET_SHARE = 0.4;
 const MAX_DETAILS = 12;
 const MAX_EVIDENCE = 8;
+/** S3b fallback: at least one supporting or strong term. */
+const FALLBACK_SCORE = 1;
+/** The winner must lead by a whole point, so a generic (0.5) word never decides between two readings. */
+const FALLBACK_MARGIN = 1;
+export const OPAQUE_SUMMARY = "Its records carry only opaque binary payloads and hash references, so it reads as a store of files or blobs.";
+
+export const RELATED_SUMMARY = "Its own records name little; the projects related to it (same creator and namespace) point this way.";
+
+/** The S3b weak pick: one strong or supporting term at least, leading by a whole point; on an exact tie the
+ * one with more strong or supporting terms, then the one whose best word sits higher (name, field, payload,
+ * value), then the one whose words recur more in its own data. A generic word never decides; a full tie gives no pick. */
+function leads(top: Score, second: Score | undefined, e: ProjectEvidence): Score | null {
+  if (top.terms < 1 || top.score < FALLBACK_SCORE) return null;
+  if (!second || top.score - second.score >= FALLBACK_MARGIN) return top;
+  if (top.score !== second.score) return null;
+  if (top.terms !== second.terms) return top.terms > second.terms ? top : null;
+  const a = sourceRank(top), b = sourceRank(second);
+  if (a !== b) return a < b ? top : null;
+  const p = prevalence(top, e), q = prevalence(second, e);
+  return p > q ? top : null;
+}
+
+/** How often a reading's strong or supporting words occur across the project's own evidence (every dataset, field and value). */
+const prevalence = (s: Score, e: ProjectEvidence) => {
+  const words = new Set(s.hits.filter((t) => t.weight !== "weak").map((t) => t.term));
+  return e.terms.filter((t) => isOwn(t) && words.has(t.term)).length;
+};
+
+/** Where a reading's best word was found: a dataset's own name says most about its purpose, a value least. */
+const SOURCE_RANK: Record<EvidenceTerm["source"], number> = { name: 0, field: 1, "payload-key": 2, "payload-column": 2, value: 3, related: 4, historical: 4 };
+const sourceRank = (s: Score) => Math.min(...s.hits.filter((t) => t.weight !== "weak").map((t) => SOURCE_RANK[t.source]));
+
+/** Every sampled payload preview was read and none could be scanned (binary, hex or sealed). */
+export const isOpaque = (e: ProjectEvidence) => e.stats.previewsRead > 0 && e.stats.previewsScanned === 0;
 
 const isPayload = (t: EvidenceTerm) => t.source === "payload-key" || t.source === "payload-column";
 const isOwn = (t: EvidenceTerm) => t.source !== "related" && t.source !== "historical";
@@ -27,7 +63,7 @@ type Score = { archetype: Exclude<ArchetypeId, "unclear">; score: number; terms:
 type Fired = { rule: Rule; families: number; hits: EvidenceTerm[] };
 
 /** Per archetype: each distinct term once (its strongest occurrence), payload and related caps, one dataset ≤ 40% with 3+ datasets. */
-export function contextScores(e: ProjectEvidence): Score[] {
+export function contextScores(e: ProjectEvidence, opts: { isRelatedAlone?: boolean } = {}): Score[] {
   const best = new Map<Score["archetype"], Map<string, EvidenceTerm>>();
   for (const t of e.terms) {
     for (const a of CONTEXT_VOCABULARY.get(t.term) ?? []) {
@@ -41,7 +77,7 @@ export function contextScores(e: ProjectEvidence): Score[] {
     let hits = [...m.values()];
     const payload = hits.filter((t) => isPayload(t) && t.weight === "strong");
     if (payload.length < 2) hits = hits.filter((t) => !payload.includes(t));
-    if (!hits.some((t) => isOwn(t) && t.weight === "strong")) hits = hits.filter((t) => t.source !== "related");
+    if (!opts.isRelatedAlone && !hits.some((t) => isOwn(t) && t.weight === "strong")) hits = hits.filter((t) => t.source !== "related");
     const total = hits.reduce((n, t) => n + valueOf(t), 0);
     const byDataset = Map.groupBy(hits, (t) => t.dataset);
     const score = e.stats.datasets >= 3 ? [...byDataset.values()].reduce((n, l) => n + Math.min(l.reduce((s, t) => s + valueOf(t), 0), DATASET_SHARE * total), 0) : total;
@@ -101,19 +137,29 @@ export function classifyContext({ evidence, baseline, margin }: ContextInput): P
   if (isClear) return result(top.archetype, second && top.score < 2 * second.score ? "weak" : "moderate", top.hits, {});
   // Nothing decisive: a narrow but supported baseline stands; otherwise Unclear.
   if (baseline.archetype !== "unclear" && !restsOnGeneric && !contradicted) return baseline;
+  // S3b: thin or split evidence still names its best reading, as weak, with the rivals beside it.
+  // Not on generic words alone, not by a generic word's lead, not when two categories' rules both fired.
+  const lead = top && leads(top, second, evidence);
+  if (lead && !isConflict) return result(lead.archetype, "weak", lead.hits, { conflict: nextRule?.rule.archetype, isFallback: true });
+  // No own word to go on: what its related projects (same creator and namespace) clearly are, as weak.
+  if (!ranked.some((s) => s.terms > 0)) {
+    const [r1, r2] = contextScores({ ...evidence, terms: evidence.terms.filter((t) => t.source === "related") }, { isRelatedAlone: true });
+    if (r1 && r1.score >= MIN_SCORE && r1.terms >= MIN_TERMS && (!r2 || r1.score >= CLEAR_RATIO * r2.score)) return result(r1.archetype, "weak", r1.hits, { summary: RELATED_SUMMARY, isFallback: true });
+  }
+  if (isOpaque(evidence)) return result("files", "weak", [], { summary: OPAQUE_SUMMARY, isFallback: true });
   return result("unclear", "weak", [], { conflict: nextRule?.rule.archetype });
 
-  function result(archetype: ArchetypeId, strength: Strength, hits: readonly EvidenceTerm[], why: { rule?: Rule; conflict?: Score["archetype"] | undefined }): Purpose {
+  function result(archetype: ArchetypeId, strength: Strength, hits: readonly EvidenceTerm[], why: { rule?: Rule; conflict?: Score["archetype"] | undefined; summary?: string; isFallback?: boolean }): Purpose {
     const total = ranked.reduce((n, s) => n + s.score, 0);
     const own = archetype === "unclear" ? 0 : scoreOf(archetype)?.score ?? 0;
-    const others = ranked.filter((s) => s.archetype !== archetype && s.terms >= MIN_TERMS);
+    const others = ranked.filter((s) => s.archetype !== archetype && s.terms >= (why.isFallback ? 1 : MIN_TERMS));
     const ceiling = own || (others[0]?.score ?? 0);
     const alternatives = others.filter((s) => s.score >= 0.5 * ceiling).slice(0, 2).map((s) => ({ archetype: s.archetype, strength: s.score >= 0.75 * ceiling ? ("moderate" as const) : ("weak" as const) }));
     if (why.conflict && why.conflict !== archetype && !alternatives.some((x) => x.archetype === why.conflict)) alternatives.unshift({ archetype: why.conflict, strength: "moderate" });
     return {
       archetype, confidence: total ? own / total : 0, evidence: hits.slice(0, MAX_EVIDENCE).map((t) => t.term),
       runnerUp: others[0]?.archetype ?? null, classifier: "context@1", ...(why.rule?.subcategory && { subcategory: why.rule.subcategory }),
-      ...(archetype !== "unclear" && { strength }), ...(why.rule && { summary: why.rule.summary }),
+      ...(archetype !== "unclear" && { strength }), ...((why.rule ?? why.summary) && { summary: why.rule?.summary ?? why.summary }),
       evidenceDetails: hits.slice(0, MAX_DETAILS).map(detailOf), ...(alternatives.length && { alternatives: alternatives.slice(0, 2) }),
       ...(archetype !== baseline.archetype && { baseline: { archetype: baseline.archetype, evidence: baseline.evidence } }),
     };
@@ -122,4 +168,4 @@ export function classifyContext({ evidence, baseline, margin }: ContextInput): P
 
 /** Cache key for one project's result: same evidence, baseline and versions → same result. */
 export const contextKey = ({ evidence, baseline, margin }: ContextInput) =>
-  createHash("sha256").update(JSON.stringify([CLASSIFIER_VERSION, EVIDENCE_VERSION, margin, baseline.archetype, baseline.evidence, baseline.runnerUp, baseline.confidence, evidence?.terms ?? null])).digest("hex");
+  createHash("sha256").update(JSON.stringify([CLASSIFIER_VERSION, EVIDENCE_VERSION, margin, baseline.archetype, baseline.evidence, baseline.runnerUp, baseline.confidence, evidence?.terms ?? null, evidence ? isOpaque(evidence) : null])).digest("hex");
