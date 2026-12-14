@@ -12,7 +12,7 @@ import { EVIDENCE_VERSION, type EvidenceTerm, type ProjectEvidence } from "./evi
 import type { ArchetypeId, EvidenceDetail, Purpose, Strength } from "./types.ts";
 
 /** Part of every cache key: a rule or weight change reclassifies everything at the next run (§4.8). */
-export const CLASSIFIER_VERSION = 4;
+export const CLASSIFIER_VERSION = 5;
 
 /** §4.2 weights. Payload keys are strong only in combination (2 each, and only when 2+ match). */
 const MIN_SCORE = 6;
