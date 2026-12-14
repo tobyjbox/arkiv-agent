@@ -22,7 +22,7 @@
 ## Handoff
 **Result: no confirmed vulnerability. S6-M1 and S6-L1 hold, in code and live. One low residual (names as payload keys) and two info notes.**
 
-**Live check (read-only):** 251 purposes over 306 projects on Rabdi and Tiramisu, plus Sorbet. Every evidence term served is `[a-z]{2,24}` (337 distinct), with none hex-shaped (`x?[a-f]{6,}`) and no email, address or number. Summaries are fixed strings (11 distinct). `project=` with quotes/`<script>` or `__proto__` gives a plain JSON 404.
+**Live check (read-only):** 251 purposes over 300 projects on Rabdi and Tiramisu (150 each), plus Sorbet. Every evidence term served is `[a-z]{2,24}` (178 distinct on Rabdi, 159 on Tiramisu), with none hex-shaped (`x?[a-f]{6,}`) and no email, address or number. Summaries are fixed strings (7 distinct on Rabdi, 4 on Tiramisu). `project=` with quotes/`<script>` or `__proto__` gives a plain JSON 404.
 
 | ID | Severity | Confidence | Where | Finding | Repro | Minimal fix |
 |---|---|---|---|---|---|---|
