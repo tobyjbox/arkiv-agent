@@ -1,0 +1,90 @@
+// Structural keys from a payload preview (classification-enhance S2, ASSESSMENT §4.5). Previews are the
+// indexer's first 256 bytes, so most JSON is cut short: this scans the text instead of parsing it, and
+// takes only what is complete before the cut. A key counts once its closing quote and its colon are both
+// there; a string cut by the end of the preview counts as nothing. Values are never kept, except the
+// string items of a `columns` or `headers` array. Nothing is evaluated or followed: the text is data.
+
+export const MAX_DEPTH = 3;
+export const MAX_KEYS = 64;
+export const MAX_COLUMNS = 32;
+const COLUMN_KEYS = new Set(["columns", "headers", "header", "fields"]);
+
+export type PayloadKeys = { keys: string[]; columns: string[] };
+
+/** A preview worth scanning: JSON-looking text. Hex previews (binary or sealed payloads) and plain text are skipped. */
+export const isScannable = (preview: string | null): preview is string => preview !== null && /^\s*[[{]/.test(preview);
+
+/**
+ * Object keys up to depth 3 (the top-level object is depth 1) and column names, in order of first
+ * appearance, deduplicated, at most 64 keys and 32 columns. Malformed or truncated input gives what was
+ * complete before the damage, never more.
+ */
+export function payloadKeys(preview: string): PayloadKeys {
+  const keys: string[] = [];
+  const columns: string[] = [];
+  /** Open containers: "{" or "[", with whether a "[" is a column list. */
+  const stack: { c: "{" | "["; isColumns: boolean }[] = [];
+  let pendingColumnKey = false;
+  let i = 0;
+  const n = preview.length;
+  const objectDepth = () => stack.filter((s) => s.c === "{").length;
+
+  /** Reads a complete string starting at the quote at `i`; null when the preview ends inside it. */
+  const readString = (): string | null => {
+    let out = "";
+    for (let j = i + 1; j < n; j++) {
+      const ch = preview[j]!;
+      if (ch === "\\") {
+        if (j + 1 >= n) return null;
+        out += preview[j + 1];
+        j++;
+        continue;
+      }
+      if (ch === '"') {
+        i = j + 1;
+        return out;
+      }
+      out += ch;
+    }
+    return null;
+  };
+
+  while (i < n) {
+    const ch = preview[i]!;
+    if (ch === "{" || ch === "[") {
+      stack.push({ c: ch, isColumns: ch === "[" && pendingColumnKey });
+      pendingColumnKey = false;
+      i++;
+    } else if (ch === "}" || ch === "]") {
+      // A closer that doesn't match is malformed input: stop rather than guess the structure.
+      const top = stack.pop();
+      if (!top || (top.c === "{") !== (ch === "}")) break;
+      i++;
+    } else if (ch === '"') {
+      const s = readString();
+      if (s === null) break;
+      const top = stack.at(-1);
+      if (top?.c === "{") {
+        let j = i;
+        while (j < n && /\s/.test(preview[j]!)) j++;
+        if (j >= n) break;
+        if (preview[j] === ":") {
+          if (objectDepth() <= MAX_DEPTH && keys.length < MAX_KEYS && !keys.includes(s)) keys.push(s);
+          pendingColumnKey = COLUMN_KEYS.has(s.toLowerCase());
+          i = j + 1;
+          continue;
+        }
+      } else if (top?.isColumns && columns.length < MAX_COLUMNS && !columns.includes(s)) {
+        // Only a list item that is complete, i.e. followed by a separator or the list's end.
+        let j = i;
+        while (j < n && /\s/.test(preview[j]!)) j++;
+        if (j < n && (preview[j] === "," || preview[j] === "]")) columns.push(s);
+      }
+      pendingColumnKey = false;
+    } else {
+      if (!/[\s,:]/.test(ch)) pendingColumnKey = false;
+      i++;
+    }
+  }
+  return { keys, columns };
+}

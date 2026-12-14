@@ -13,6 +13,7 @@ export * from "./patches.ts";
 export * from "./path.ts";
 export * from "./prisma.ts";
 export * from "./read.ts";
+export * from "./schema-history.ts";
 export * from "./sqlite.ts";
 export * from "./status.ts";
 export * from "./sync-state.ts";

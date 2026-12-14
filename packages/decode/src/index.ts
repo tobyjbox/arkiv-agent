@@ -1,8 +1,12 @@
 export * from "./assemble.ts";
 export * from "./decode.ts";
+export * from "./evidence.ts";
+export * from "./evidence-load.ts";
 export * from "./links.ts";
 export * from "./patterns.ts";
 export * from "./privacy.ts";
 export * from "./purpose.ts";
 export * from "./seeded.ts";
+export * from "./terms.ts";
+export * from "./payload-keys.ts";
 export type * from "./types.ts";

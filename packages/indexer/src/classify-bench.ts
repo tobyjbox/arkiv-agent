@@ -14,7 +14,7 @@ import { basename, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Dataset, loadCatalogue } from "@arkiv-agent/catalogue";
 import { costAggregates } from "@arkiv-agent/cost";
-import { classifyPurpose, type DecodeProject, decodeAggregates, loadSeededInput, projectId, type Purpose } from "@arkiv-agent/decode";
+import { BOUNDS, classifyPurpose, type DecodeProject, decodeAggregates, HISTORY_TTL_MS, loadNetworkEvidence, loadSeededInput, projectId, type Purpose } from "@arkiv-agent/decode";
 import { openSqlite, readCursor, setDefaultNetwork } from "@arkiv-agent/db";
 import { pulseAggregates } from "@arkiv-agent/pulse";
 import { type BenchRow, type NetworkReport, networkMarkdown, type Timings } from "./classify-bench-metrics.ts";
@@ -30,8 +30,11 @@ const DB_FILE: Record<Network, { env: string; file: string }> = {
 /** A decode project as a classifier sees it: its datasets as the catalogue built them, never its inferred name. */
 export type BenchProject = { id: string; label: string; isLabel: boolean; seeded: boolean; live: number; datasets: readonly Dataset[] };
 
-/** A classifier under test. Later stages register theirs here; `sampling` says what it reads, for the report. */
-export type Classifier = { name: string; sampling: Record<string, string>; classify: (p: BenchProject) => Purpose };
+/**
+ * A classifier under test. Later stages register theirs here; `sampling` says what it reads, for the report.
+ * `prepare` is a network-level step run once before `classify` (e.g. gathering evidence) and timed with it.
+ */
+export type Classifier = { name: string; sampling: Record<string, string>; prepare?: () => void; classify: (p: BenchProject) => Purpose };
 
 /** The words the production decode classifies a project by (`assembleDecode`): label projects' label, discriminators, field names. */
 export const baselineVocabulary = (p: BenchProject) => [...(p.isLabel ? [p.label] : []), ...p.datasets.flatMap((d) => [...(d.discriminator ? [d.discriminator.value] : []), ...d.schema.map((f) => f.name)])];
@@ -40,6 +43,25 @@ export const CLASSIFIERS: Record<string, Classifier> = {
   baseline: {
     name: "baseline (purpose.ts word vote)",
     sampling: { vocabulary: "label (label projects), discriminator value, field names", previews: "none", categoricalValues: "none", history: "none" },
+    classify: (p) => classifyPurpose(baselineVocabulary(p)),
+  },
+  // S2 (T04): times gathering every project's ProjectEvidence on the snapshot, with a cold history cache,
+  // and logs what was read. Classifies exactly as the baseline: evidence isn't used until S3.
+  evidence: {
+    name: "evidence probe (S2: gathers ProjectEvidence; classifies as baseline)",
+    sampling: {
+      vocabulary: "as baseline",
+      previews: `${BOUNDS.previewsPerGroup} per dataset and record kind, ${BOUNDS.previewsPerProject} per project, ${BOUNDS.previewsPerNetwork} per network; first 256 bytes; keys to depth 3, ${BOUNDS.keysPerDataset} per dataset`,
+      categoricalValues: `str fields with at most ${BOUNDS.maxDistinctValues} distinct values; ${BOUNDS.valueFieldsPerDataset} fields x ${BOUNDS.valuesPerField} values per dataset; recurring (2+ records or 5%)`,
+      history: `arkiv.schema tags and field names of records gone before the 7-day window; cached ${HISTORY_TTL_MS / 60_000} min per network`,
+    },
+    prepare: () => {
+      const started = performance.now();
+      const { evidence, historyMs } = loadNetworkEvidence();
+      const all = [...evidence.values()];
+      const sum = (f: (e: (typeof all)[number]) => number) => all.reduce((n, e) => n + f(e), 0);
+      console.error(`evidence: ${all.length} projects, ${sum((e) => e.terms.length)} terms, ${sum((e) => e.stats.previewsRead)} previews read (${sum((e) => e.stats.previewsScanned)} scanned), ${sum((e) => e.stats.historySchemas)} history schemas attached, ${all.filter((e) => e.stats.relatedProjects).length} projects with related evidence; history ${historyMs.toFixed(0)} ms (cold), total ${(performance.now() - started).toFixed(0)} ms`);
+    },
     classify: (p) => classifyPurpose(baselineVocabulary(p)),
   },
 };
@@ -63,6 +85,7 @@ export function benchProjects(decodeProjects: readonly DecodeProject[], catalogu
 /** Runs `classify` over every project, timed; the results by project id. */
 export function classifyAll(projects: readonly BenchProject[], c: Classifier): { ms: number; purposes: Map<string, Purpose> } {
   const started = performance.now();
+  c.prepare?.();
   const purposes = new Map(projects.map((p) => [p.id, c.classify(p)]));
   return { ms: performance.now() - started, purposes };
 }
