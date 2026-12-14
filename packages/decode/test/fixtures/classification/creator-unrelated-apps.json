@@ -1,0 +1,140 @@
+{
+  "id": "creator-unrelated-apps",
+  "set": "tuning",
+  "about": "Negative: one wallet runs two unrelated labelled apps in different namespaces: a phone call log (caller, callee, duration, answered/missed) and a small trading desk (side, qty, stopLoss, takeProfit). A shared creator alone must not carry a category across namespaces.",
+  "records": [
+    {
+      "owner": 40,
+      "count": 14,
+      "attrs": {
+        "project": [
+          "str",
+          "ringlog"
+        ],
+        "arkiv.schema": [
+          "str",
+          "ringlog.calls"
+        ],
+        "caller": [
+          "str",
+          [
+            "line-1",
+            "line-2"
+          ]
+        ],
+        "callee": [
+          "str",
+          [
+            "line-3",
+            "line-4"
+          ]
+        ],
+        "durationSec": [
+          "u64",
+          [
+            "30",
+            "240"
+          ]
+        ],
+        "outcome": [
+          "str",
+          [
+            "answered",
+            "missed"
+          ]
+        ],
+        "startedAt": [
+          "u64",
+          "17{i}"
+        ]
+      }
+    },
+    {
+      "owner": 40,
+      "count": 10,
+      "attrs": {
+        "project": [
+          "str",
+          "deskline"
+        ],
+        "arkiv.schema": [
+          "str",
+          "deskline.trades"
+        ],
+        "asset": [
+          "str",
+          "ETH"
+        ],
+        "side": [
+          "str",
+          [
+            "buy",
+            "sell"
+          ]
+        ],
+        "qty": [
+          "str",
+          "1"
+        ],
+        "price": [
+          "dec",
+          "3100"
+        ],
+        "stopLoss": [
+          "str",
+          "2900"
+        ],
+        "takeProfit": [
+          "str",
+          "3400"
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "label": "ringlog"
+      },
+      "baseline": {
+        "archetype": "agents",
+        "evidence": [
+          "call",
+          "caller"
+        ]
+      },
+      "expected": {
+        "archetype": "unclear",
+        "acceptable": [
+          "social",
+          "telemetry"
+        ],
+        "mustNot": [
+          "finance"
+        ]
+      },
+      "why": "A call log. The same wallet's trading desk is another namespace, so its trading evidence must not leak in."
+    },
+    {
+      "match": {
+        "label": "deskline"
+      },
+      "baseline": {
+        "archetype": "finance",
+        "evidence": [
+          "asset",
+          "price",
+          "trade"
+        ]
+      },
+      "expected": {
+        "archetype": "finance",
+        "subcategory": "trading",
+        "acceptable": [
+          "finance"
+        ]
+      },
+      "why": "Trades with side, qty, stop-loss and take-profit."
+    }
+  ]
+}

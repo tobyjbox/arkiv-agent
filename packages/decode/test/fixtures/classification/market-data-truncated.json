@@ -1,0 +1,234 @@
+{
+  "id": "market-data-truncated",
+  "set": "tuning",
+  "about": "The market-data case whose payloads put a long rows array first, so the 256-byte preview ends inside rows and never reaches the column names, and quote-check payloads whose preview ends inside the venues object, before gap_bp_limit and min_pool_usd.",
+  "records": [
+    {
+      "owner": 3,
+      "count": 16,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "lumen.log"
+        ],
+        "content_type": [
+          "str",
+          "application/json"
+        ],
+        "kind": [
+          "str",
+          "execution"
+        ],
+        "t": [
+          "u64",
+          "17000{i}"
+        ],
+        "version": [
+          "u64",
+          "1"
+        ]
+      },
+      "payload": {
+        "rows": [
+          [
+            "TKNx",
+            "sell",
+            100,
+            "venue-a",
+            1.5,
+            100
+          ],
+          [
+            "TKNx",
+            "buy",
+            200,
+            "venue-b",
+            2.5,
+            101
+          ],
+          [
+            "TKNx",
+            "sell",
+            300,
+            "venue-c",
+            3.5,
+            102
+          ],
+          [
+            "TKNx",
+            "buy",
+            400,
+            "venue-a",
+            4.5,
+            103
+          ],
+          [
+            "TKNx",
+            "sell",
+            500,
+            "venue-b",
+            5.5,
+            104
+          ],
+          [
+            "TKNx",
+            "buy",
+            600,
+            "venue-c",
+            6.5,
+            105
+          ],
+          [
+            "TKNx",
+            "sell",
+            700,
+            "venue-a",
+            7.5,
+            106
+          ],
+          [
+            "TKNx",
+            "buy",
+            800,
+            "venue-b",
+            8.5,
+            107
+          ],
+          [
+            "TKNx",
+            "sell",
+            900,
+            "venue-c",
+            9.5,
+            108
+          ],
+          [
+            "TKNx",
+            "buy",
+            1000,
+            "venue-a",
+            10.5,
+            109
+          ],
+          [
+            "TKNx",
+            "sell",
+            1100,
+            "venue-b",
+            11.5,
+            110
+          ],
+          [
+            "TKNx",
+            "buy",
+            1200,
+            "venue-c",
+            12.5,
+            111
+          ]
+        ],
+        "columns": [
+          "pair",
+          "side",
+          "size_usd",
+          "best_net",
+          "edge_net_bps",
+          "out_net"
+        ],
+        "sizes_usd": [
+          100,
+          1000,
+          10000,
+          50000
+        ]
+      }
+    },
+    {
+      "owner": 3,
+      "count": 16,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "lumen.log"
+        ],
+        "content_type": [
+          "str",
+          "application/json"
+        ],
+        "kind": [
+          "str",
+          "quotecheck"
+        ],
+        "t": [
+          "u64",
+          "17000{i}"
+        ],
+        "version": [
+          "u64",
+          "1"
+        ]
+      },
+      "payload": {
+        "t": 1700000000,
+        "venues": {
+          "venue-a": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 72,
+            "max_gap_bp": 0
+          },
+          "venue-b": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 72,
+            "max_gap_bp": 0
+          },
+          "venue-c": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 72,
+            "max_gap_bp": 0
+          },
+          "venue-d": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 72,
+            "max_gap_bp": 0
+          },
+          "venue-e": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 72,
+            "max_gap_bp": 0
+          }
+        },
+        "gap_bp_limit": 1,
+        "min_pool_usd": 20000
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "owner": 3
+      },
+      "baseline": {
+        "archetype": "unclear",
+        "evidence": [
+          "log"
+        ]
+      },
+      "expected": {
+        "archetype": "finance",
+        "subcategory": "market-data",
+        "mustNot": [
+          "marketplace"
+        ],
+        "acceptable": [
+          "unclear"
+        ]
+      },
+      "why": "Truncated previews: keys before the cut may count, keys after it must not be invented. The kind values alone should still point at finance; Unclear is acceptable if the stage needs payload evidence."
+    }
+  ]
+}

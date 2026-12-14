@@ -1,0 +1,108 @@
+{
+  "id": "venue-booking-negative",
+  "set": "tuning",
+  "about": "Negative: an unrelated event-venue booking app. Venue appears in the names and values, with seats, dates, guests and booking status; nothing about trading or quotes.",
+  "records": [
+    {
+      "owner": 5,
+      "count": 18,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "hallbook.booking"
+        ],
+        "kind": [
+          "str",
+          [
+            "reservation",
+            "cancellation"
+          ]
+        ],
+        "venue": [
+          "str",
+          [
+            "hall-a",
+            "hall-b",
+            "garden-c"
+          ]
+        ],
+        "eventDate": [
+          "str",
+          "2026-0{i}-01"
+        ],
+        "seats": [
+          "u64",
+          "120"
+        ],
+        "guestCount": [
+          "u64",
+          "80"
+        ],
+        "status": [
+          "str",
+          [
+            "confirmed",
+            "pending"
+          ]
+        ]
+      },
+      "payload": {
+        "venue": "hall-a",
+        "seats": 120,
+        "date": "2026-01-01",
+        "catering": true,
+        "layout": "rows"
+      }
+    },
+    {
+      "owner": 5,
+      "count": 4,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "hallbook.venues"
+        ],
+        "venue": [
+          "str",
+          [
+            "hall-a",
+            "hall-b",
+            "garden-c",
+            "roof-d"
+          ]
+        ],
+        "capacity": [
+          "u64",
+          "150"
+        ],
+        "city": [
+          "str",
+          "city-1"
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "owner": 5
+      },
+      "baseline": {
+        "archetype": "unclear",
+        "evidence": [
+          "venue"
+        ]
+      },
+      "expected": {
+        "archetype": "unclear",
+        "acceptable": [
+          "marketplace"
+        ],
+        "mustNot": [
+          "finance"
+        ]
+      },
+      "why": "'venue' alone must never make a project Finance (assignment: increasing its weight would misclassify event venues)."
+    }
+  ]
+}

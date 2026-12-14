@@ -46,11 +46,18 @@ describe("classifyPurpose", () => {
   it("says unclear on one matching word", () => {
     expect(classifyPurpose(["price", "foo_id"]).archetype).toBe("unclear");
   });
-  // A25: data for quotes, swaps or settlement is finance.
-  it("reads canton-venues' real vocabulary as finance", () => {
-    const p = classifyPurpose(["canton-venues", "execution", "kind", "project", "schema", "src_sha256", "t", "quotecheck"]);
+  // A25: data for quotes, swaps or settlement is finance. This case used to be a market-data project's
+  // vocabulary with its `kind` values (execution, quotecheck) typed in by hand. The catalogue never passes
+  // them: `arkiv.schema` takes the one discriminator slot, so live data stayed Unclear while this passed
+  // (classification-enhance ASSESSMENT §1). It now tests only the word list; the real path is pinned in
+  // classification-fixtures.test.ts.
+  it("counts execution and venue as finance words when they reach the classifier (A25)", () => {
+    const p = classifyPurpose(["venues-log", "execution", "kind", "t"]);
     expect(p.archetype).toBe("finance");
     expect(p.evidence).toEqual(["execution", "venue"]);
+  });
+  it("leaves a market-data log Unclear on the vocabulary Decode actually builds for it", () => {
+    expect(classifyPurpose(["harbor-venues.log", "arkiv.schema", "content_type", "kind", "t", "version"])).toMatchObject({ archetype: "unclear", evidence: ["venue"] });
   });
   it("reads quotes, swaps and settlement as finance even with price, bid and offer present", () => {
     const p = classifyPurpose(["rfq.quotes", "swapId", "settlementTx", "price", "bid", "offer", "seller"]);
