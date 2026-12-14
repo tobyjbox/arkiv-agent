@@ -1,4 +1,4 @@
-# T01: By domain picker: show the Unclear group
+# T01: By domain picker: show the Unclear group and a grand total
 
 - **Persona:** coder
 - **Model tier:** fast
@@ -12,7 +12,8 @@
 
 ## Milestones
 - [ ] Unclear group in By domain: last, same behaviour as other groups (preview, Show all, fold, Expand all), count shown; intro copy updated
-- [ ] Unit tests (groupByDomain: Unclear last regardless of size) and e2e (group present and last, a row opens its project); checked on Rabdi, Tiramisu, Sorbet
+- [ ] Grand total row under the last group: "Total" with the sum of all group counts incl. Unclear (PLAN Decisions)
+- [ ] Unit tests (groupByDomain: Unclear last regardless of size) and e2e (group present and last, a row opens its project; total equals the sum of group counts); checked on Rabdi, Tiramisu, Sorbet
 
 ## Acceptance criteria
 - [ ] Gate green (unit, typecheck, build) and e2e against :3101 (E2E_REUSE_SERVER=1) for the touched specs
