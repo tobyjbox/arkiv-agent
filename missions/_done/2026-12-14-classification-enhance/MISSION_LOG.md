@@ -62,3 +62,5 @@
 - 2026-12-14T17:16:37Z INTEGRATED T10 d1c1a16, T14 6e3371b (includes T11), T15 e2d2e06; gate typecheck OK, unit 1151/1151, build OK
 - 2026-12-14T17:16:37Z GO-LIVE 2: restarted app + indexers (waited for old pids; no race). Live: Rabdi 86/617 Unclear (13.9%), Tiramisu 26/163 (16.0%), Sorbet 0/1 (registry). Matches T14 bench.
 - 2026-12-14T17:16:37Z e2e on live: project-picker pass; purpose-explain fails on both networks: test reads the sr-only comma in the measure text (UI correct). -> T16 coder.
+- 2026-12-14T17:19:03Z HANDOFF T16@984a2a5 accepted; integrated c4a515c (test-only); e2e purpose-explain + project-picker on live :3101: rabdi 8/8, tiramisu 8/8
+- 2026-12-14T17:19:03Z CLOSE mission: all rows final. Live since go-live 2. Follow-ups (not started): DeFi monitoring read as finance; Unclear despite purpose words (episodes/verdicts, licensed clips); files without file evidence (swarm/sha); shops/dispatch as marketplace; 6 old project-picker e2e fail on Sorbet. Note: QA3's out-of-git evidence files may have been removed with its worktree (force remove); all committed results kept. Archived with inbox A57.
