@@ -45,6 +45,14 @@ function pieces(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Security T06 S6-M1: a name, key or value that looks like an identifier or contact is dropped whole, before
+ * splitting, so it can't pass the allow-list as letter fragments: a 0x address or hash, any hex run of 8+,
+ * an email or handle (`@`), or a 16+ character token mixing letters and digits (CIDs, bech32, base58).
+ */
+export const isIdentifierLike = (text: string) =>
+  /0x[0-9a-f]{4,}/i.test(text) || /[0-9a-f]{8,}/i.test(text) || text.includes("@") || text.split(/[^A-Za-z0-9]+/).some((t) => t.length >= 16 && /[A-Za-z]/.test(t) && /[0-9]/.test(t));
+
 const isSafe = (w: string) => w.length >= MIN && w.length <= MAX && /^[a-z]+$/.test(w) && !(w.length >= 8 && /^[a-f]+$/.test(w));
 
 /**
@@ -52,6 +60,7 @@ const isSafe = (w: string) => w.length >= MIN && w.length <= MAX && /^[a-z]+$/.t
  * abbreviations normalised, compounds kept whole with their parts (`stopLoss` → stop, loss, stoploss).
  */
 export function terms(text: string): string[] {
+  if (isIdentifierLike(text)) return [];
   const raw = pieces(text).map((w) => ABBREVIATIONS.get(w) ?? singular(w));
   const out: string[] = [];
   const add = (w: string) => {

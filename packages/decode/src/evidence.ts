@@ -7,11 +7,11 @@
 // Datasets are referred to by id, never by chain text.
 import { createHash } from "node:crypto";
 import { type Dataset, DISCRIMINATOR_ATTRS, LABEL_ATTRS, type Member } from "@arkiv-agent/catalogue";
-import { isScannable, payloadKeys } from "./payload-keys.ts";
+import { COLUMN_KEYS, isScannable, payloadKeys } from "./payload-keys.ts";
 import { isSealed, privacyFlags } from "./privacy.ts";
 import { terms } from "./terms.ts";
 
-/** 2 (S3): people and identifier fields no longer give values. */
+/** 2 (S3): people and identifier fields no longer give values; identifier-like text and free-text columns are dropped (T06 S6-M1). */
 export const EVIDENCE_VERSION = 2;
 
 export type EvidenceSource = "name" | "field" | "value" | "payload-key" | "payload-column" | "related" | "historical";
@@ -186,8 +186,11 @@ export function previewTerms(dataset: string, previews: readonly (string | null)
   }
   const top = (m: Map<string, number>, n: number) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([k]) => k);
   const out: EvidenceTerm[] = [];
-  for (const k of top(keyCount, BOUNDS.keysPerDataset)) for (const term of terms(k)) out.push({ term, source: "payload-key", dataset, weight: weightOf(term, "payload-key") });
-  for (const c of top(columnCount, BOUNDS.columnsPerDataset)) for (const term of terms(c)) out.push({ term, source: "payload-column", dataset, weight: weightOf(term, "payload-column") });
+  // The key holding a column list (`columns`, `headers`) is structure, not evidence: its items are.
+  for (const k of top(keyCount, BOUNDS.keysPerDataset).filter((k) => !COLUMN_KEYS.has(k.toLowerCase()))) for (const term of terms(k)) out.push({ term, source: "payload-key", dataset, weight: weightOf(term, "payload-key") });
+  // T06 S6-M1: a column item is a header, never free text or a name: identifier-shaped and short, no spaces.
+  const isHeader = (c: string) => c.length <= BOUNDS.maxValueChars && SAFE_VALUE.test(c);
+  for (const c of top(columnCount, BOUNDS.columnsPerDataset).filter(isHeader)) for (const term of terms(c)) out.push({ term, source: "payload-column", dataset, weight: weightOf(term, "payload-column") });
   return { terms: out, scanned };
 }
 

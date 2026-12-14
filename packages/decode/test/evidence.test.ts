@@ -87,6 +87,11 @@ describe("categoricalValues", () => {
     expect(r.map((f) => f.field)).toEqual(["kind", "side"]);
     expect(r[0]!.values.map((v) => v.value)).toEqual(["execution", "quotecheck"]);
   });
+  it("takes no values from people or identifier fields (S3)", () => {
+    const ms = Array.from({ length: 20 }, (_, i) => rec(i, { author: ["asha", "ravi"][i % 2]!, team: "acme", winnerAlias: "neo", judgeId: "j1", run_id: "r1", swarmRef: "ref", tier: "gold" }));
+    const r = categoricalValues({ discriminator: null, schema: schema(["author", "team", "winnerAlias", "judgeId", "run_id", "swarmRef", "tier"]) }, ms);
+    expect(r.map((f) => f.field)).toEqual(["tier"]);
+  });
   it("drops fields over 64 distinct values, free text, personal and content-type fields", () => {
     const ms = Array.from({ length: 100 }, (_, i) => rec(i, { serial: `s${i % 80}`, reason: "because the price was high", handle: "alice", email: "a@b.c", content_type: "application/json", tier: "gold" }));
     const r = categoricalValues({ discriminator: null, schema: schema(["serial", "reason", "handle", "email", "content_type", "tier"]) }, ms);

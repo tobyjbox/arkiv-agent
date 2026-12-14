@@ -1,11 +1,11 @@
 # S3: contextual classifier benchmark (T05)
 
-Recorded 2026-12-14 by T05 (coder2) with `pnpm bench:classify --candidate context --source-dir <main checkout>/data --out <scratch dir outside the repo>`. Each index was copied with `sqlite3 .backup` (source opened read-only) and the copies were deleted after the run.
+Recorded 2026-12-14 by T05 (coder2), after the T06 security fixes (S6-M1, S6-L1), with `pnpm bench:classify --candidate context --source-dir <main checkout>/data --out <scratch dir outside the repo>`. Each index was copied with `sqlite3 .backup` (source opened read-only) and the copies were deleted after the run.
 
 How to read it:
 - **Candidate** is `context@1`: the baseline vote, then `classifyContext` on the S2 `ProjectEvidence` (packages/decode/src/context.ts, context-rules.ts), exactly as `decodeAggregates` now runs it. "Harness candidate vs stored decode: 0 mismatches" means the harness reproduces the production decode for every project.
-- **Timings** are measured, not estimated: "decode" runs the contextual stage; "baseline alone" is the same decode with `context: false`. "Added" is the whole S2+S3 cost in the aggregate step (evidence gathering, classification, cache), with history warm. The history read (about 1.1 s on Rabdi) now runs after the aggregate store, at most every 15 minutes, and is shown apart.
-- **Peak memory** is the whole benchmark process (baseline and context decodes in one run, harness overhead included): Rabdi 820 MB, against 759 MB at T03 and 791 MB at T04.
+- **Timings** are measured, not estimated: "decode" runs the contextual stage; "baseline alone" is the same decode with `context: false`. "Added" is the whole S2+S3 cost in the aggregate step (evidence gathering, classification, cache), with history warm; across three runs it was 324 to 408 ms on Rabdi. The history read (about 1.1 s on Rabdi) now runs after the aggregate store, at most every 15 minutes, and is shown apart.
+- **Peak memory** is the whole benchmark process (baseline and context decodes in one run, harness overhead included): Rabdi 802 MB, against 759 MB at T03 and 791 MB at T04.
 - **Evaluation set** results are judged against `eval-set.md`, fixed and committed before any classifier code (ecf7232). Tuning used only the S1 tuning fixtures; the evaluation set and the live transitions below were not used to change weights or rules.
 
 ## Tuning fixtures (packages/decode/test/context.test.ts)
@@ -34,13 +34,13 @@ Every fixture case passed on the first run of the rules; no weight was changed t
 
 ## tiramisu
 
-- Indexed block: 3204024
-- Snapshot: sha256 `1012ed9b113e41c7`, 1354272768 bytes
+- Indexed block: 3204109
+- Snapshot: sha256 `6dc614365d5be5b5`, 1354272768 bytes
 - Classifiers: baseline `baseline (purpose.ts word vote)`, candidate `context@1 (S3: baseline vote, then classifyContext on ProjectEvidence)`
 - Sampling (baseline): vocabulary: label (label projects), discriminator value, field names; previews: none; categoricalValues: none; history: none
 - Sampling (candidate): vocabulary: as baseline, plus the stage-2 vocabulary (context-rules.ts); evidence: ProjectEvidence as the evidence probe gathers it (S2 bounds); history: the stored summary, refreshed after the aggregate store at most every 15 min (not in the aggregate step)
 - Harness candidate vs stored decode: 0 mismatches
-- Timings: catalogue 1.0 s, decode 0.1 s (baseline alone 0.1 s; added 61.5 ms), pulse 1.3 s, cost 1.4 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
+- Timings: catalogue 1.1 s, decode 0.2 s (baseline alone 0.1 s; added 65.1 ms), pulse 1.3 s, cost 1.5 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
 - Coverage: 0 of 28265 live indexed records not decoded yet (outside the catalogue and every classifier)
 
 ### tiramisu: all projects
@@ -56,9 +56,9 @@ Every fixture case passed on the first run of the rules; no weight was changed t
 | Previously unclear projects now classified |  | 14 |  |
 | Classified projects now unclear |  | 2 |  |
 | Incorrect classifications in reviewed sample | 0 | 0 | 0 |
-| Classification runtime | 2.2 ms | 63.5 ms | +61 ms |
-| Total aggregate runtime | 3.8 s | 3.9 s | +61 ms |
-| Peak memory | 331 MB | 331 MB | same run |
+| Classification runtime | 1.8 ms | 68.4 ms | +67 ms |
+| Total aggregate runtime | 4.0 s | 4.0 s | +65 ms |
+| Peak memory | 345 MB | 345 MB | same run |
 
 ### tiramisu: evaluation set
 
@@ -114,21 +114,21 @@ Every fixture case passed on the first run of the rules; no weight was changed t
 
 ## rabdi
 
-- Indexed block: 1935909
-- Snapshot: sha256 `4f29f707fcab6eb9`, 1319116800 bytes
+- Indexed block: 1935993
+- Snapshot: sha256 `45b12ceb19148356`, 1319116800 bytes
 - Classifiers: baseline `baseline (purpose.ts word vote)`, candidate `context@1 (S3: baseline vote, then classifyContext on ProjectEvidence)`
 - Sampling (baseline): vocabulary: label (label projects), discriminator value, field names; previews: none; categoricalValues: none; history: none
 - Sampling (candidate): vocabulary: as baseline, plus the stage-2 vocabulary (context-rules.ts); evidence: ProjectEvidence as the evidence probe gathers it (S2 bounds); history: the stored summary, refreshed after the aggregate store at most every 15 min (not in the aggregate step)
 - Harness candidate vs stored decode: 0 mismatches
-- Timings: catalogue 2.1 s, decode 0.6 s (baseline alone 0.3 s; added 323.6 ms), pulse 0.8 s, cost 0.8 s; history refresh after the store 1.1 s (every 15 min, outside the aggregate step)
-- Coverage: 30927 of 161132 live indexed records not decoded yet (outside the catalogue and every classifier)
+- Timings: catalogue 2.3 s, decode 0.7 s (baseline alone 0.3 s; added 408.3 ms), pulse 0.8 s, cost 0.8 s; history refresh after the store 1.1 s (every 15 min, outside the aggregate step)
+- Coverage: 30927 of 161134 live indexed records not decoded yet (outside the catalogue and every classifier)
 
 ### rabdi: all projects
 
 | Metric | Baseline | Candidate | Difference |
 | --- | ---: | ---: | ---: |
 | Total projects | 617 | 617 | 0 |
-| Live records | 108702 | 108702 | 0 |
+| Live records | 108704 | 108704 | 0 |
 | Classified projects | 196 | 223 | +27 |
 | Unclear projects | 421 | 394 | -27 |
 | Finance projects | 12 | 31 | +19 |
@@ -136,9 +136,9 @@ Every fixture case passed on the first run of the rules; no weight was changed t
 | Previously unclear projects now classified |  | 58 |  |
 | Classified projects now unclear |  | 31 |  |
 | Incorrect classifications in reviewed sample | 1 | 0 | -1 |
-| Classification runtime | 6.3 ms | 344.0 ms | +338 ms |
-| Total aggregate runtime | 4.0 s | 4.3 s | +324 ms |
-| Peak memory | 820 MB | 820 MB | same run |
+| Classification runtime | 5.0 ms | 317.0 ms | +312 ms |
+| Total aggregate runtime | 4.2 s | 4.6 s | +408 ms |
+| Peak memory | 802 MB | 802 MB | same run |
 
 ### rabdi: evaluation set
 
@@ -185,7 +185,7 @@ Every fixture case passed on the first run of the rules; no weight was changed t
 | --- | --- | ---: | ---: |
 | agents | unclear | 26 | 271 |
 | unclear | files | 17 | 933 |
-| unclear | finance | 15 | 1815 |
+| unclear | finance | 15 | 1817 |
 | unclear | identity | 13 | 329 |
 | unclear | game | 5 | 50 |
 | agents | finance | 4 | 95 |
@@ -211,13 +211,13 @@ Every fixture case passed on the first run of the rules; no weight was changed t
 
 ## sorbet
 
-- Indexed block: 2048402
-- Snapshot: sha256 `b3dcb3fb50259201`, 70451200 bytes; seed profile sha256 `265824cec6353b20`
+- Indexed block: 2048488
+- Snapshot: sha256 `4ef3de3eace20c35`, 70451200 bytes; seed profile sha256 `265824cec6353b20`
 - Classifiers: baseline `baseline (purpose.ts word vote)`, candidate `context@1 (S3: baseline vote, then classifyContext on ProjectEvidence)`
 - Sampling (baseline): vocabulary: label (label projects), discriminator value, field names; previews: none; categoricalValues: none; history: none
 - Sampling (candidate): vocabulary: as baseline, plus the stage-2 vocabulary (context-rules.ts); evidence: ProjectEvidence as the evidence probe gathers it (S2 bounds); history: the stored summary, refreshed after the aggregate store at most every 15 min (not in the aggregate step)
 - Harness candidate vs stored decode: 0 mismatches
-- Timings: catalogue 0.0 s, decode 0.0 s (baseline alone 0.0 s; added -3.2 ms), pulse 0.0 s, cost 0.0 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
+- Timings: catalogue 0.0 s, decode 0.0 s (baseline alone 0.0 s; added -2.9 ms), pulse 0.0 s, cost 0.0 s; history refresh after the store 0.0 s (every 15 min, outside the aggregate step)
 - Coverage: 55 of 60 live indexed records not decoded yet (outside the catalogue and every classifier)
 - Coverage: genesis-seeded datasets come from the seed profile (field names and top values), with no payload previews in the index
 
@@ -234,7 +234,7 @@ Every fixture case passed on the first run of the rules; no weight was changed t
 | Previously unclear projects now classified |  | 0 |  |
 | Classified projects now unclear |  | 0 |  |
 | Incorrect classifications in reviewed sample | n/a | n/a | S5 |
-| Classification runtime | 0.1 ms | 1.5 ms | +1 ms |
+| Classification runtime | 0.1 ms | 0.6 ms | +1 ms |
 | Total aggregate runtime | 0.1 s | 0.1 s | -3 ms |
 | Peak memory | 187 MB | 187 MB | same run |
 

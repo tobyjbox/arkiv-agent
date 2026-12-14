@@ -15,7 +15,7 @@
 - [x] Wire into `decodeAggregates`: baseline kept (stored as `baseline` when overridden), optional Purpose fields `classifier`, `subcategory`, `strength` (strong/moderate/weak), `alternatives`, `evidenceDetails` (≤12, allow-listed terms only), `Decode.classifierVersion`; per-network evidence-hash cache; old `decode:v1` aggregates still load. Move the history summary read off the aggregate step (background refresh or incremental) so no run exceeds the budget
 - [x] Harness candidate `context`: Rabdi/Tiramisu/Sorbet before-after tables, transitions; tuning vs evaluation results reported separately with disagreements
 
-- [ ] Security findings from T06 (sec/classification-evidence@09f9f6e, cherry-pick its repro tests): **S6-M1** reject the whole source string before splitting when it looks like an identifier or contact (0x hex, 8+ hex run, '@', 16+ char letter/digit mixes) for every source incl. values; payload columns get SAFE_VALUE + max chars and drop items with whitespace. **S6-L1** depth as a counter, refuse input over ~4 KB in payloadKeys. Turn the it.fails repros into passing tests
+- [x] Security findings from T06 (sec/classification-evidence@09f9f6e, cherry-pick its repro tests): **S6-M1** reject the whole source string before splitting when it looks like an identifier or contact (0x hex, 8+ hex run, '@', 16+ char letter/digit mixes) for every source incl. values; payload columns get SAFE_VALUE + max chars and drop items with whitespace. **S6-L1** depth as a counter, refuse input over ~4 KB in payloadKeys. Turn the it.fails repros into passing tests
 
 ## Acceptance criteria
 - [ ] Canton → Finance/market-data, also renamed; Fairtown → Marketplace; Kallr entries agree (finance/trading-signals) without merging identities; unrelated-apps creator doesn't leak; venue-booking not Finance; generic words alone never classify; Strike/Bynomo → betting
@@ -29,8 +29,10 @@
 - 2026-12-14T14:24:52Z M2-M3: classifyContext + rules + betting archetype; wired into decodeAggregates with cache; history read moved after the store (93a7675). Every S1 fixture case passed on the first run of the rules.
 - 2026-12-14T14:24:52Z M4: harness `context` candidate on Rabdi/Tiramisu/Sorbet snapshots; bench/context.md. Gate green; to review.
 
+- 2026-12-14T14:27:04Z M5 (T06 amendment, seen after M4 on merging main): S6-M1 and S6-L1 fixed, repro tests passing; bench rerun, same classification results. Gate green; to review.
+
 ## Handoff
-- **Branch:** feat/classification-context. Commits: ecf7232 (evaluation set, fixed before any classifier code), 93a7675 (code), then the bench report and this handoff.
+- **Branch:** feat/classification-context. Commits: ecf7232 (evaluation set, fixed before any classifier code), 93a7675 (code), 249411f (bench and handoff), a merge of main (the T05 amendment), then the T06 fixes and the final bench.
 - **What (packages/decode):**
   - `context-rules.ts`: the stage-2 vocabulary (the baseline words plus domain words the evidence carries), and 9 combined-signal rules: the brief's 8 (market data, commodity auction, insurance, betting, securities/invoice finance, trading signals, AI agents, shipping) plus MEV analysis. Each rule has a fixed summary sentence.
   - `context.ts`: `classifyContext({ evidence, baseline, margin })`.
@@ -51,14 +53,18 @@
   - Decode timings are measured, with and without the contextual stage; the history refresh is shown apart.
   - The evaluation set is scored on every run (`--eval-set`). `--eval-sample` draws the set.
 - **Results (bench/context.md):**
-  - **Rabdi:** Unclear 421 → 394, Finance 12 → 31, 108 projects change category, evaluation errors 1 → 0 (35 right, 7 acceptable of 42). Added aggregate time is **324 ms**, warm and including S2. The history refresh outside the step takes 1.1 s. Peak memory 820 MB.
+  - **Rabdi:** Unclear 421 → 394, Finance 12 → 31, 108 projects change category, evaluation errors 1 → 0 (35 right, 7 acceptable of 42). Added aggregate time is **324 to 408 ms** over three runs, warm and including S2. The history refresh outside the step takes 1.1 s. Peak memory 802 MB.
   - **Tiramisu:** Unclear 118 → 106, evaluation errors 0 → 0 (16 right, 4 acceptable of 20). Added time 62 ms.
   - **Sorbet:** unchanged.
 - **Acceptance evidence:**
   - The fixture tests in `context.test.ts` cover Canton (also renamed) → Finance/market-data, Fairtown → Marketplace, Kallr's 3 entries → finance/trading-signals with distinct ids, no related leak in the unrelated apps, venue-booking not Finance, generic words alone giving Unclear, and Strike/Bynomo → betting.
   - Results are identical under reversed and reshuffled record order.
   - The budget is met: at most 1.5 s on every run, now that history is out of the step.
-- **Gate:** unit 1122/1122 (113 files), tsc clean in every package and the app, `next build` exit 0. Indexes were read only through `sqlite3 -readonly` / `.backup` copies (scratch, deleted). No running service touched, no RPC, no new dependencies. No Arkiv friction found.
+- **T06 security findings (folded in):**
+  - **S6-M1:** `terms()` drops a whole string that looks like an identifier or contact (a 0x address or hash, a hex run of 8+, `@`, or a 16+ character letter-and-digit token), for every source including values. Payload column items must be header-shaped (`SAFE_VALUE`, at most 32 characters, no spaces). The `columns` and `headers` keys themselves are no longer evidence.
+  - **S6-L1:** `payloadKeys` tracks object depth as a counter and refuses input over 4 KB.
+  - T06's repro tests (`evidence-security.test.ts`, taken from 09f9f6e) now pass as plain tests, with one more for column items.
+- **Gate:** unit 1130/1130 (114 files), tsc clean in every package and the app, `next build` exit 0. Indexes were read only through `sqlite3 -readonly` / `.backup` copies (scratch, deleted). No running service touched, no RPC, no new dependencies. No Arkiv friction found.
 - **Deviations, flagged:**
   1. The S2 evidence privacy fix above (`EVIDENCE_VERSION` 2).
   2. A 9th rule, MEV analysis, beyond the brief's 8. The receipts case needs it, and the evidence supports it.
