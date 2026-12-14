@@ -22,5 +22,6 @@
 - [ ] No session IDs, emails, home paths; Arkiv friction logged if any
 
 ## Progress log
+- 2026-12-14T14:37:20Z started by arkiv-agent_coder_claude-code_opus-5.5-med; worktree ~/dev/worktrees/arkiv-agent-classification-explain
 
 ## Handoff
