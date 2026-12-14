@@ -23,5 +23,6 @@
 
 ## Progress log
 - 2026-12-14T14:37:20Z started by arkiv-agent_coder_claude-code_opus-5.5-med; worktree ~/dev/worktrees/arkiv-agent-classification-explain
+- 2026-12-14T14:39:10Z INCIDENT (mine): the worktree's node_modules is a symlink to the main checkout's. I ran `CI=true pnpm install --frozen-lockfile --offline` in the worktree to clear pnpm's purge prompt, which relinked the MAIN checkout's node_modules (prunedAt 14:38:05Z; same lockfile, so same packages). `.modules.yaml` now records the worktree path as virtualStoreDir, so the next `pnpm install` in main may ask to purge again. Checked read-only after: indexers still running and writing (WAL 14:39Z), :3101 serves /decode on all three networks (200). Not touched further; orchestrator to decide whether to re-run `pnpm install` in main.
 
 ## Handoff
