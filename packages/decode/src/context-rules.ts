@@ -13,22 +13,30 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     "fact", "stance"],
   marketplace: ["commodity", "lot", "sold", "merchant", "purchase", "listing", "rental", "booking", "catalog", "reserve", "floor",
     // S3b (T09): words seen in former-Unclear projects
-    "topup", "recharge", "iccid", "ticket", "tenant", "refund", "venue", "seat"],
+    "topup", "recharge", "iccid", "ticket", "tenant", "refund", "venue", "seat",
+    // T14: words from T12's judged sample (now a tuning set)
+    "posting", "career", "hiring"],
   social: ["video", "liked", "follow", "subscriber", "flair", "upvote", "repost",
     // S3b (T09): words seen in former-Unclear projects
     "caption", "headline", "bio", "callee", "voicemail", "answered",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "community", "publication", "messaging", "mail"],
+    "community", "publication", "messaging", "mail",
+    // T14: words from T12's judged sample (now a tuning set)
+    "email", "sender", "conversation", "mls"],
   identity: ["nullifier", "revoked", "revocation", "grant", "processor", "withdrawn", "consent", "trust", "steward", "verified",
     // S3b (T09): words seen in former-Unclear projects
     "avatar", "nickname", "ens", "issued",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "face", "human", "morphing", "similarity", "kem", "decryption"],
+    "face", "human", "morphing", "similarity", "kem", "decryption",
+    // T14: words from T12's judged sample (now a tuning set)
+    "rotated", "rotation"],
   registry: ["revision", "checksum", "anchor", "filed", "jurisdiction", "license", "licence", "provenance",
     // S3b (T09): words seen in former-Unclear projects
     "finding", "severity", "advisory", "vulnerability", "exploit", "scam", "phishing", "sanctioned", "ofac", "inspector", "rebar", "masonry", "formwork",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "selector", "calldata", "warranty", "incident", "taxonomy"],
+    "selector", "calldata", "warranty", "incident", "taxonomy",
+    // T14: words from T12's judged sample (now a tuning set)
+    "weakness", "reentrancy", "charity", "nonprofit", "ein", "citation", "cited", "reviewer", "corroborated", "disputed"],
   logistics: ["vessel", "ship", "port", "berth", "arrival", "departure", "cargo", "consignment", "container", "custody", "hop", "distributor", "carrier"],
   health: ["blood", "donor", "donated", "donation", "expiry", "manufacturer", "symptom", "prescription",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
@@ -38,7 +46,9 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b (T09): words seen in former-Unclear projects
     "aave", "gmx", "lido", "morpho", "uniswap", "pancakeswap", "hyperliquid", "defi", "dex", "deposit", "vault",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "wei", "receipt", "trader", "degen", "agreement", "statement"],
+    "wei", "receipt", "trader", "degen", "agreement", "statement",
+    // T14: words from T12's judged sample (now a tuning set)
+    "payer", "payee", "spender", "allowance"],
   betting: ["stake", "bet", "wager", "multiplier", "odds", "payout", "outcome", "win", "winner", "jackpot", "prediction", "predict", "tie",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
     "resolution", "resolve"],
@@ -56,7 +66,9 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b (T09): words seen in former-Unclear projects
     "tremor", "dashboard", "widget", "metric",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "observation", "observed", "probe", "weather"],
+    "observation", "observed", "probe", "weather",
+    // T14: words from T12's judged sample (now a tuning set)
+    "monitoring", "monitor", "scanner", "scan", "detected", "detection", "alert", "hostname"],
   files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha",
     // S3b (T09): words seen in former-Unclear projects
     "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "attachment", "abi", "solidity", "compiler"],
@@ -114,4 +126,25 @@ export const RULES: readonly Rule[] = [
   { id: "mev-analysis", archetype: "finance", subcategory: "mev-analysis", need: 3,
     families: [["searcher", "mev", "sandwich", "frontrun", "backrun"], ["victim"], ["extracted", "extraction", "injected"], ["slippage"], ["bonded", "slashed", "simulation"]],
     summary: "Measures value searchers extract from victims through slippage: MEV analysis." },
+  // T14: T12's judged sample (now a tuning set) left these Unclear or misread them.
+  { id: "payments", archetype: "finance", subcategory: "payments", need: 2,
+    families: [["payer", "payee", "spender"], ["amount", "usd", "usdc", "usdt", "wei", "allowance"]],
+    summary: "Records who pays whom and how much: payments." },
+  { id: "security-findings", archetype: "registry", subcategory: "security-findings", need: 3,
+    families: [["finding", "vulnerability", "weakness", "advisory"], ["severity", "critical"], ["reentrancy", "exploit", "manipulation", "replay", "overflow"]],
+    summary: "Records security findings with their severity and kind of weakness: a findings registry." },
+  { id: "agent-tools", archetype: "agents", need: 3,
+    families: [["agent", "agentic"], ["mcp", "tool", "plugin"], ["recall", "memory", "skill"]],
+    summary: "Records agents with their tools and memory: AI agents." },
+  { id: "savings-circle", archetype: "finance", subcategory: "savings-circle", need: 3,
+    families: [["circle", "rosca", "chama", "susu"], ["member", "roster"], ["pay", "contribution", "payout", "due"], ["round", "cycle"]],
+    summary: "Records members paying into a circle round by round: a savings circle." },
+  // Arena or battle naming says game; teams' submissions to tracks, judged, say a judged competition (T12: three misread as game).
+  { id: "judged-competition", archetype: "agents", subcategory: "judging", need: 4,
+    families: [["hackathon", "submission", "submitted", "dossier"], ["team"], ["track", "bounty"], ["judge", "judging", "scorecard", "juror", "panel"]],
+    summary: "Records teams' submissions to competition tracks and how judges scored them: a judged competition." },
+  // S5 (T11): Sorbet's verified-contracts project read as files on S3b's compiler words; together they mean a registry.
+  { id: "contract-verification", archetype: "registry", need: 3,
+    families: [["verified", "verification", "verifiedat", "sourcify"], ["compiler", "compilerversion", "solc", "solidity", "vyper"], ["abihash", "bytecode", "creationcodehash", "runtimecodehash"], ["compilation", "compilationref", "sourcefile"]],
+    summary: "Records verified contract sources with their compiler settings and code hashes: a contract verification registry." },
 ];

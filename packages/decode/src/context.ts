@@ -4,13 +4,15 @@
 // stands. S3b (owner: Unclear near zero): thin or split evidence gives the best-scoring archetype as
 // *weak*, its rivals as alternatives; a project whose sampled payloads are all opaque binary reads as
 // storage (weak). Unclear is left only for a project with no readable evidence at all.
+// T14 (owner: "Fix patterns"): a weak Files pick needs real file evidence, and a weak pick needs an own
+// strong word, so id-only, name-only and uncorroborated opaque projects stay Unclear.
 import { createHash } from "node:crypto";
 import { CONTEXT_VOCABULARY, type Rule, RULES } from "./context-rules.ts";
 import { EVIDENCE_VERSION, type EvidenceTerm, type ProjectEvidence } from "./evidence.ts";
 import type { ArchetypeId, EvidenceDetail, Purpose, Strength } from "./types.ts";
 
 /** Part of every cache key: a rule or weight change reclassifies everything at the next run (§4.8). */
-export const CLASSIFIER_VERSION = 2;
+export const CLASSIFIER_VERSION = 4;
 
 /** §4.2 weights. Payload keys are strong only in combination (2 each, and only when 2+ match). */
 const MIN_SCORE = 6;
@@ -45,7 +47,12 @@ function leads(ranked: readonly Score[], e: ProjectEvidence): Score | null {
 
 /** Enough for a weak pick: two strong or supporting words, or one found in a name, field or payload (a lone
  * categorical value is the least reliable evidence: S2 samples at most 8 per field). */
-const isPickable = (s: Score) => s.score >= FALLBACK_SCORE && (s.terms >= 2 || (s.terms === 1 && sourceRank(s) < SOURCE_RANK.value));
+const isPickable = (s: Score) => s.score >= FALLBACK_SCORE && s.hits.some((t) => isOwn(t) && t.weight === "strong") && s.terms >= 1;
+
+/** T14: what makes a weak Files pick: a file signature or media content type (both give `blob`) or a word of the
+ * Files vocabulary (file, chunk, manifest, release, repo, compiler, ...), its own or a related project's. Short ids,
+ * project-name words or opaque payloads alone are not file evidence. */
+export const hasFileEvidence = (e: ProjectEvidence) => e.terms.some((t) => t.weight !== "weak" && (CONTEXT_VOCABULARY.get(t.term) ?? []).includes("files"));
 
 // Identity, registry, files and test words turn up inside apps of every domain, so they say less about purpose.
 const INFRASTRUCTURE: ReadonlySet<ArchetypeId> = new Set(["identity", "registry", "files", "test"]);
@@ -152,13 +159,13 @@ export function classifyContext({ evidence, baseline, margin }: ContextInput, op
   // S3b: thin or split evidence still names its best reading, as weak, with the rivals beside it.
   // Not on generic words alone, not by a generic word's lead, not when two categories' rules both fired.
   const lead = leads(ranked, evidence);
-  if (lead && !isConflict) return result(lead.archetype, "weak", lead.hits, { conflict: nextRule?.rule.archetype, isFallback: true });
+  if (lead && !isConflict && (lead.archetype !== "files" || hasFileEvidence(evidence))) return result(lead.archetype, "weak", lead.hits, { conflict: nextRule?.rule.archetype, isFallback: true });
   // No own word to go on: what its related projects (same creator and namespace) clearly are, as weak.
   if (!ranked.some((s) => s.terms > 0)) {
     const [r1, r2] = contextScores({ ...evidence, terms: evidence.terms.filter((t) => t.source === "related") }, { isRelatedAlone: true });
     if (r1 && r1.score >= MIN_SCORE && r1.terms >= MIN_TERMS && (!r2 || r1.score >= CLEAR_RATIO * r2.score)) return result(r1.archetype, "weak", r1.hits, { summary: RELATED_SUMMARY, isFallback: true });
   }
-  if (isOpaque(evidence)) return result("files", "weak", [], { summary: OPAQUE_SUMMARY, isFallback: true });
+  if (isOpaque(evidence) && hasFileEvidence(evidence)) return result("files", "weak", [], { summary: OPAQUE_SUMMARY, isFallback: true });
   return result("unclear", "weak", [], { conflict: nextRule?.rule.archetype });
 
   function result(archetype: ArchetypeId, strength: Strength, hits: readonly EvidenceTerm[], why: { rule?: Rule; conflict?: Score["archetype"] | undefined; summary?: string; isFallback?: boolean }): Purpose {

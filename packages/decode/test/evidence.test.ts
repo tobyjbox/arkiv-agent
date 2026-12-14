@@ -140,8 +140,10 @@ describe("networkEvidence on the S1 fixtures", () => {
   it("finds the market-data kinds and payload structure the baseline never sees", () => {
     const e = of(evidenceOf(fixture("market-data-venues")), { owner: 1 });
     expect([...termsFrom(e, "value")]).toEqual(expect.arrayContaining(["quotecheck", "execution", "quote"]));
-    expect([...termsFrom(e, "payload-key")]).toEqual(expect.arrayContaining(["bps", "gap", "pool", "venue", "usd", "size", "agree", "checked"]));
-    expect([...termsFrom(e, "payload-column")]).toEqual(expect.arrayContaining(["edge", "net", "bps", "pair", "side"]));
+    // S13-L1: keys and headers give known words only; `size`, `agree`, `checked`, `net`, `pair` are dropped.
+    expect([...termsFrom(e, "payload-key")]).toEqual(expect.arrayContaining(["bps", "gap", "pool", "usd"]));
+    expect([...termsFrom(e, "payload-column")]).toEqual(expect.arrayContaining(["edge", "bps", "side"]));
+    expect([...termsFrom(e, "payload-key"), ...termsFrom(e, "payload-column")].filter((t) => ["size", "agree", "checked", "net", "pair"].includes(t))).toEqual([]);
     expect(e.stats).toMatchObject({ previewsRead: 8, previewsScanned: 8 });
   });
   it("gives the renamed case the same evidence apart from its name", () => {

@@ -96,6 +96,16 @@ describe("classifyContext rules and fallbacks", () => {
     expect(p.alternatives?.length).toBeGreaterThan(0);
   });
 
+  it("reads verified contract sources as a registry, not files, though compiler words also vote files (S5 Sorbet)", () => {
+    const e = ev([["verified", "name", "strong", "a"], ["compilation", "name", "strong", "b"], ["blob", "name", "strong", "c"], ["compiler", "field", "strong", "a"], ["abihash"],
+      ["upload", "value", "strong", "b"], ["solidity", "value", "strong", "a"], ["payloadsha"]], 5);
+    expect(contextScores(e)[0]!.archetype).toBe("files");
+    const registry = classifyPurpose(["compilation", "verified"]);
+    expect(decide(e, registry, 1)).toMatchObject({ archetype: "registry", strength: "strong", summary: expect.stringContaining("contract verification") });
+    // Compiler words without a verification or source word stay files' evidence: a deploy pipeline isn't a registry.
+    expect(firedRules(ev([["compiler"], ["solidity", "value"], ["abihash"], ["upload", "value"]])).map((f) => f.rule.id)).not.toContain("contract-verification");
+  });
+
   it("needs an own strong term: related or historical evidence never fires a rule alone", () => {
     const e = ev([["stake", "related", "supporting", "x"], ["multiplier", "historical", "supporting", "h1"], ["payout", "related", "supporting", "x"]]);
     expect(firedRules(e)).toEqual([]);
@@ -162,3 +172,42 @@ describe("history off the aggregate step", () => {
 });
 
 it("evidenceOf helper is shared with the evidence tests", () => expect(evidenceOf(fixture("price-betting")).size).toBeGreaterThan(0));
+
+describe("T14: the T12 error patterns", () => {
+  const opaque = (e: ProjectEvidence): ProjectEvidence => ({ ...e, stats: { ...e.stats, previewsRead: 4, previewsScanned: 0 } });
+
+  it("reads an opaque project as Files only with file evidence", () => {
+    expect(decide(opaque(ev([["nid", "field"], ["rid", "field"]]))).archetype).toBe("unclear");
+    expect(decide(opaque(ev([["blob", "payload-value"]])))).toMatchObject({ archetype: "files", strength: "weak" });
+    expect(decide(opaque(ev([["file", "related", "supporting", "x"]])))).toMatchObject({ archetype: "files" });
+  });
+
+  it("makes no weak pick from a project-name word or a lone anchor", () => {
+    expect(decide(opaque(ev([["probe", "name", "supporting", "label"]]))).archetype).toBe("unclear");
+    expect(decide(opaque(ev([["anchor", "value", "weak"]]))).archetype).toBe("unclear");
+  });
+
+  it("picks from one value word now that the one-value guard is gone", () => {
+    expect(decide(ev([["detected", "value"]]))).toMatchObject({ archetype: "telemetry", strength: "weak" });
+  });
+
+  it("reads payers, payees and amounts as payments, but receipts alone are not", () => {
+    expect(decide(ev([["payer"], ["payee"], ["amount", "field", "weak"], ["usd", "value", "strong", "d2"]]))).toMatchObject({ archetype: "finance", subcategory: "payments" });
+    expect(firedRules(ev([["receipt"], ["usd", "value", "strong", "d2"], ["review"]])).map((f) => f.rule.id)).not.toContain("payments");
+  });
+
+  it("reads security findings as a registry, and agent tools as agents", () => {
+    expect(decide(ev([["finding"], ["severity"], ["reentrancy", "value", "strong", "d2"], ["loan", "value"]]))).toMatchObject({ archetype: "registry", subcategory: "security-findings" });
+    expect(decide(ev([["agent", "name"], ["mcp", "value", "strong", "d2"], ["recall"], ["issuer"], ["verifier"], ["trust"]]))).toMatchObject({ archetype: "agents" });
+  });
+
+  it("reads a savings circle as finance", () => {
+    expect(decide(ev([["circle", "name"], ["member"], ["pay"], ["round", "field", "strong", "d2"]]))).toMatchObject({ archetype: "finance", subcategory: "savings-circle" });
+  });
+
+  it("lets judged team submissions outweigh arena naming, but not a racing game's teams and tracks", () => {
+    const e = ev([["arena", "name"], ["battle", "name"], ["submitted"], ["team"], ["track"], ["judge", "related", "supporting", "x"], ["tournament", "related", "supporting", "x"]]);
+    expect(decide(e)).toMatchObject({ archetype: "agents", subcategory: "judging" });
+    expect(firedRules(ev([["kart", "name"], ["team"], ["track"], ["lap", "field", "strong", "d2"]])).map((f) => f.rule.id)).not.toContain("judged-competition");
+  });
+});

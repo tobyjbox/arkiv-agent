@@ -21,7 +21,8 @@ describe("term allow-list (S6-M1)", () => {
   });
   it("keeps only header-shaped column items: no spaces, at most 32 characters (S3)", () => {
     const { terms: out } = previewTerms("d", ['{"columns":["John Smith","edge_net_bps","a_very_long_header_name_over_the_limit"]}']);
-    expect(out.map((t) => t.term)).toEqual(["edge", "net", "bps"]);
+    // S13-L1: headers keep known words only, so `net` (not in the vocabulary) goes too.
+    expect(out.map((t) => t.term)).toEqual(["edge", "bps"]);
   });
   it("a content id (CID) yields no evidence", () => {
     expect(terms("QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG")).toEqual([]);

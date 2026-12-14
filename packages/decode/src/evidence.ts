@@ -7,14 +7,16 @@
 // Datasets are referred to by id, never by chain text.
 import { createHash } from "node:crypto";
 import { type Dataset, DISCRIMINATOR_ATTRS, LABEL_ATTRS, type Member } from "@arkiv-agent/catalogue";
-import { CONTEXT_VOCABULARY } from "./context-rules.ts";
+import { CONTEXT_VOCABULARY, RULES } from "./context-rules.ts";
 import { COLUMN_KEYS, isScannable, payloadKeys } from "./payload-keys.ts";
 import { isSealed, privacyFlags } from "./privacy.ts";
 import { terms } from "./terms.ts";
 
 /** 2 (S3): people and identifier fields no longer give values; identifier-like text and free-text columns are dropped (T06 S6-M1).
- * 3 (S3b option c): wider value sample; payload values, plain-text previews, media signatures and content types, kept only as known vocabulary words. */
-export const EVIDENCE_VERSION = 3;
+ * 3 (S3b option c): wider value sample; payload values, plain-text previews, media signatures and content types, kept only as known vocabulary words.
+ * 4 (T13 S13-L1): payload keys and column headers give only words the classifier knows (vocabulary or a rule), so a key named after a person gives nothing.
+ * 5 (T14): `anchor` is generic (weak). */
+export const EVIDENCE_VERSION = 5;
 
 export type EvidenceSource = "name" | "field" | "value" | "payload-key" | "payload-column" | "payload-value" | "related" | "historical";
 /** §4.2 initial classes: S3 turns them into weights. `supporting` never decides alone; `weak` never reaches a category alone. */
@@ -56,6 +58,8 @@ export const GENERIC = new Set([
   "time", "date", "day", "block", "owner", "user", "wallet", "address", "account", "info", "meta", "metadata", "config", "payload", "body", "message", "note", "tag", "group", "list",
   "number", "index", "level", "score", "mode", "flag", "option", "setting", "report", "check", "test", "sample", "example", "demo", "default", "public", "private", "new", "old", "ok",
   "error", "start", "end", "open", "close", "first", "last", "min", "max", "avg", "sum", "kind", "x", "y", "unit", "size", "rate", "chain", "network", "contract", "token", "column", "row", "field", "header",
+  // T14: a lone `anchor` value marks id-only apps of every kind; judges in three blind samples called them Unclear.
+  "anchor",
 ]);
 
 /** Fields whose values may be personal or free text: their values never become evidence. */
@@ -72,6 +76,9 @@ const SOURCE_ORDER: Record<EvidenceSource, number> = { name: 0, field: 1, value:
 
 /** Option c privacy rule (T06): text that is not a field name or a categorical attribute value gives only words the classifier already knows. */
 const known = (text: string) => terms(text).filter((t) => CONTEXT_VOCABULARY.has(t));
+/** S13-L1: payload keys and column headers are free-form too; they keep vocabulary and rule words only (rules need words like `extracted`). */
+const RULE_WORDS: ReadonlySet<string> = new Set(RULES.flatMap((r) => r.families.flat()));
+const knownKey = (text: string) => terms(text).filter((t) => CONTEXT_VOCABULARY.has(t) || RULE_WORDS.has(t));
 /** File signatures of media and documents at the start of a hex preview: the payload is a stored file. */
 const MEDIA_MAGIC = /^0x(?:ffd8ff|89504e47|47494638|52494646[0-9a-f]{8}57454250|25504446)/i;
 /** Content types of stored files. */
@@ -208,10 +215,10 @@ export function previewTerms(dataset: string, previews: readonly (string | null)
   const top = (m: Map<string, number>, n: number) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([k]) => k);
   const out: EvidenceTerm[] = [];
   // The key holding a column list (`columns`, `headers`) is structure, not evidence: its items are.
-  for (const k of top(keyCount, BOUNDS.keysPerDataset).filter((k) => !COLUMN_KEYS.has(k.toLowerCase()))) for (const term of terms(k)) out.push({ term, source: "payload-key", dataset, weight: weightOf(term, "payload-key") });
+  for (const k of top(keyCount, BOUNDS.keysPerDataset).filter((k) => !COLUMN_KEYS.has(k.toLowerCase()))) for (const term of knownKey(k)) out.push({ term, source: "payload-key", dataset, weight: weightOf(term, "payload-key") });
   // T06 S6-M1: a column item is a header, never free text or a name: identifier-shaped and short, no spaces.
   const isHeader = (c: string) => c.length <= BOUNDS.maxValueChars && SAFE_VALUE.test(c);
-  for (const c of top(columnCount, BOUNDS.columnsPerDataset).filter(isHeader)) for (const term of terms(c)) out.push({ term, source: "payload-column", dataset, weight: weightOf(term, "payload-column") });
+  for (const c of top(columnCount, BOUNDS.columnsPerDataset).filter(isHeader)) for (const term of knownKey(c)) out.push({ term, source: "payload-column", dataset, weight: weightOf(term, "payload-column") });
   for (const term of top(valueCount, BOUNDS.payloadValuesPerDataset)) out.push({ term, source: "payload-value", dataset, weight: weightOf(term, "payload-value") });
   return { terms: out, scanned };
 }
