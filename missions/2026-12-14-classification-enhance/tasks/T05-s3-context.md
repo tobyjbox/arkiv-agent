@@ -31,6 +31,8 @@
 
 - 2026-12-14T14:27:04Z M5 (T06 amendment, seen after M4 on merging main): S6-M1 and S6-L1 fixed, repro tests passing; bench rerun, same classification results. Gate green; to review.
 
+- 2026-12-14T14:27:22Z Notification intent: T05 review, candidate 241056016617bdedd10c91be1d7bbd6f3ed52183, board dba86ff; one ak-nudge (kind review) to arkiv-agent_orchestrator_claude-code_opus-5.5-med; result in the coder2 agent log.
+
 ## Handoff
 - **Branch:** feat/classification-context. Commits: ecf7232 (evaluation set, fixed before any classifier code), 93a7675 (code), 249411f (bench and handoff), a merge of main (the T05 amendment), then the T06 fixes and the final bench.
 - **What (packages/decode):**
