@@ -1,7 +1,18 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { open, at } from "./open";
+import { open, at, E2E_NETWORK, NETWORK, SERVER_RENDER } from "./open";
 
 const tryAsking = (main: Locator) => main.getByRole("group", { name: "Try asking" });
+
+/**
+ * Example questions are built only from datasets with a project label (packages/ask examples.ts). A
+ * network without one (Sorbet: wallets only) has no examples, which the Scope list shows: every option
+ * is a wallet ("0x…") or an inferred name ("≈ …").
+ */
+async function hasLabelledDataset(main: Locator) {
+  const options = await main.getByLabel("Scope").locator("option").allInnerTexts();
+  return options.slice(1).some((o) => !/^(0x|≈)/.test(o.trim()));
+}
+const NO_EXAMPLES = "no dataset with a project label on this network, so no example questions";
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -18,6 +29,7 @@ test("an example question shows chips, then live results, the query and the code
   await open(page, "/ask");
   const main = page.locator("#main");
   await expect(main.getByRole("heading", { level: 1, name: "Ask Arkiv" })).toBeVisible();
+  test.skip(!await hasLabelledDataset(main), NO_EXAMPLES);
   const example = tryAsking(main).getByRole("button").first();
   await expect(example).toBeVisible();
   await example.click();
@@ -31,7 +43,10 @@ test("an example question shows chips, then live results, the query and the code
   await expect(main.locator("pre code")).toContainText("= str(");
   await main.getByRole("tab", { name: "TypeScript" }).click();
   await expect(main.locator("pre code")).toContainText("@arkiv-network/sdk/query");
-  await expect(main.getByRole("link", { name: /Open in Data Explorer/ })).toHaveAttribute("href", /^https:\/\/data\.arkiv\.network\/\?q=/);
+  // The Data Explorer serves some networks only (dataExplorerUrl); elsewhere there is no link.
+  const explorer = main.getByRole("link", { name: /Open in Data Explorer/ });
+  if (NETWORK.dataExplorerUrl) await expect(explorer).toHaveAttribute("href", /^https:\/\/data\.arkiv\.network\/\?q=/);
+  else await expect(explorer).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -41,6 +56,7 @@ test("a question ArkivAgent can't ground says so and offers examples", async ({ 
   await main.getByLabel("Ask a question about data on Arkiv").fill("what's the weather in Lisbon today?");
   await main.getByLabel("Ask a question about data on Arkiv").press("Enter");
   await expect(main.getByText("ArkivAgent couldn't turn that into a query.")).toBeVisible();
+  if (!await hasLabelledDataset(main)) return; // no examples to offer (NO_EXAMPLES)
   await expect(main.getByText("Mention a kind of data or an attribute, for example:").locator("..").getByRole("button").first()).toBeVisible();
 });
 
@@ -64,14 +80,16 @@ test("the ask APIs refuse cross-site requests (T07 M1)", async ({ request }) => 
 test("words ArkivAgent can't use are reported, not dropped (T06 F1)", async ({ page }) => {
   await open(page, "/ask");
   const main = page.locator("#main");
+  test.skip(!await hasLabelledDataset(main), NO_EXAMPLES);
   const example = (await tryAsking(main).getByRole("button").first().textContent())!.trim();
   const input = main.getByLabel("Ask a question about data on Arkiv");
   await input.fill(`${example} zebrafish`);
   await input.press("Enter");
-  await expect(main.getByRole("region", { name: "Interpretation" }).getByText(/Not used: “zebrafish”/)).toBeVisible();
+  await expect(main.getByRole("region", { name: "Interpretation" }).getByText(/Not used: “zebrafish”/)).toBeVisible(SERVER_RENDER);
 });
 
 test("a dataset named by its attribute shape runs live without EXISTS (T21 M1)", async ({ page }) => {
+  test.skip(E2E_NETWORK !== "tiramisu", "names a Tiramisu dataset (nazar-in-batch-alerts)");
   await open(page, "/ask");
   const main = page.locator("#main");
   const input = main.getByLabel("Ask a question about data on Arkiv");
@@ -90,6 +108,7 @@ test("Try asking offers 4 to 6 examples; each is read back with every word used 
   test.setTimeout(120_000);
   await open(page, "/ask");
   const main = page.locator("#main");
+  test.skip(!await hasLabelledDataset(main), NO_EXAMPLES);
   const chips = tryAsking(main).getByRole("button");
   await expect(chips.first()).toBeVisible();
   const questions = await chips.evaluateAll((els) => els.map((e) => e.getAttribute("title")!));
@@ -108,6 +127,7 @@ test("Try asking offers 4 to 6 examples; each is read back with every word used 
 test("an example runs from the keyboard across all datasets, and the examples go once asked (A03)", async ({ page }) => {
   await open(page, "/ask");
   const main = page.locator("#main");
+  test.skip(!await hasLabelledDataset(main), NO_EXAMPLES);
   const scope = main.getByLabel("Scope");
   await scope.selectOption({ index: 1 });
   const chip = tryAsking(main).getByRole("button").nth(1);
@@ -125,6 +145,7 @@ test("Try asking at 375 px: one scrolling row, addresses shortened, nothing wide
   await page.setViewportSize({ width: 375, height: 812 });
   await open(page, "/ask");
   const main = page.locator("#main");
+  test.skip(!await hasLabelledDataset(main), NO_EXAMPLES);
   const chips = tryAsking(main).getByRole("button");
   await expect(chips.first()).toBeVisible();
   for (const text of await chips.allTextContents()) expect(text).not.toMatch(/0x[0-9a-fA-F]{40}/);

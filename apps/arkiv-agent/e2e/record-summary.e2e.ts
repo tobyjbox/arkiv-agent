@@ -33,7 +33,8 @@ test("full screen, pane at bottom: the summary opens beside the table, swaps, an
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(summary(page).getByRole("heading", { name: "Record summary" })).toBeFocused();
   await expect(rowButton(page, 0)).toHaveAttribute("aria-current", "true");
-  await expect(summary(page).getByText("Create transaction")).toBeVisible();
+  // A record seeded at genesis (summary networks, design/11) has an Origin instead of a create transaction.
+  await expect(summary(page).getByText("Create transaction").or(summary(page).getByText("None: seeded at genesis"))).toBeVisible();
 
   // Beside the table, right of it, and never taller than the pane that holds them.
   const table = (await records(page).boundingBox())!;

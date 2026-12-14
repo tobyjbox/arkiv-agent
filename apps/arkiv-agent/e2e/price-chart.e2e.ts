@@ -27,12 +27,17 @@ async function stubHistory(page: Page, opts: { fail?: boolean } = {}) {
 
 const card = (page: Page) => page.locator("#main section[aria-labelledby=glm-usd]");
 
+/** No fee model until about 30 fee receipts are indexed (`pnpm fees --network <id>`): an index state, not a feature gap. */
+const NO_FEES = "no fee receipts indexed for this network yet (pnpm fees), so there is no calculator";
+const hasNoFees = async (page: Page) => (await page.locator("#main").getByText(/Not enough observed fees to estimate yet/).count()) > 0;
+
 test("the price chart loads after the page, holding its size, then reads and switches ranges", async ({ page }) => {
   const stub = await stubHistory(page);
   await open(page, "/financials");
   const skeleton = card(page).getByRole("img", { name: "Loading the GLM price history" });
   await expect(skeleton).toBeVisible();
   expect((await skeleton.boundingBox())!.height).toBe(140);
+  test.skip(await hasNoFees(page), NO_FEES);
   // The rest of the page works while the history loads.
   await page.locator("#main").getByLabel("Writes per day", { exact: true }).fill("4000");
   await expect(page).toHaveURL(/writes=4000/, SERVER_RENDER);
@@ -61,6 +66,7 @@ test("the range is kept in the URL: a reload or shared link restores it, and 30d
   stub.release();
   await expect(card(page).getByRole("img", { name: /last 7 days/ })).toBeVisible();
   await expect(card(page).getByRole("button", { name: "7d" })).toHaveAttribute("aria-pressed", "true");
+  test.skip(await hasNoFees(page), NO_FEES);
   await expect(page).toHaveURL(/writes=1000/); // the calculator writes its inputs on load and keeps the range
   expect(new URL(page.url()).searchParams.get("range")).toBe("7");
 

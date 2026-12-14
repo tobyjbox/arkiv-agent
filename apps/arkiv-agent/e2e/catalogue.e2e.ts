@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { open, SERVER_RENDER, at, E2E_NETWORK } from "./open";
+import { open, SERVER_RENDER, at, NETWORK } from "./open";
 
 /** Fails the test on any console error (hydration mismatches surface here). */
 function watchErrors(page: Page): string[] {
@@ -35,6 +35,9 @@ test("catalogue renders a bounded page and searches datasets beyond it", async (
   const main = page.locator("#main");
   const rows = main.locator("tbody tr");
   const pages = main.getByRole("navigation", { name: "Catalogue pages" });
+  await expect(rows.first()).toBeVisible();
+  // One page holds 50; a network with fewer datasets has no second page to bound or search (Sorbet: 5).
+  test.skip(await rows.count() < 50 && await pages.count() === 0, "fewer than 50 datasets on this network: no second page");
   await expect(rows).toHaveCount(50);
   const first = await rows.first().locator("a").first().getAttribute("href");
   await pages.getByRole("button", { name: "Next" }).click();
@@ -104,9 +107,10 @@ test("dataset detail shows schema, activity, records and a runnable snippet", as
   const datasetName = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
   const inference = page.locator('#main header [title^="≈ "]:visible').first();
   const inferredName = await inference.count() ? (await inference.getAttribute("title"))?.split(" · ")[0] : null;
-  const title = [inferredName, datasetName, E2E_NETWORK === "rabdi" ? "Rabdi" : "Tiramisu", "ArkivAgent"].filter(Boolean).join(" · ");
+  const title = [inferredName, datasetName, NETWORK.name, "ArkivAgent"].filter(Boolean).join(" · ");
   await expect(page).toHaveTitle(title);
-  for (const name of ["Schema", "Activity", "Recent records", "Read this dataset"]) {
+  // A dataset seeded at genesis (summary networks, design/11) shows "Records", not "Recent records".
+  for (const name of ["Schema", "Activity", NETWORK.genesisSeeded ? /^(Recent records|Records)$/ : "Recent records", "Read this dataset"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await page.getByRole("tab", { name: "Query string" }).click();
@@ -160,6 +164,7 @@ test("the dataset list scrolls in its own pane: the page stays bounded and the h
   const pane = page.locator("#main").getByRole("region", { name: "Datasets" });
   const rows = pane.locator("tbody tr");
   await expect(rows.first()).toBeVisible();
+  test.skip(await rows.count() < 20, "too few datasets on this network to need scrolling");
   const size = await pane.evaluate((el) => ({ client: el.clientHeight, scroll: el.scrollHeight }));
   expect(size.scroll, "enough datasets to need scrolling").toBeGreaterThan(size.client);
   expect(size.client).toBeLessThanOrEqual(800);
@@ -191,6 +196,7 @@ test("on a 375 px screen the list pane scrolls sideways inside itself, never the
   const pane = page.locator("#main").getByRole("region", { name: "Datasets" });
   await expect(pane.locator("tbody tr").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  test.skip(await pane.locator("tbody tr").count() < 20, "too few datasets on this network to need scrolling");
   const size = await pane.evaluate((el) => ({ client: el.clientHeight, scroll: el.scrollHeight }));
   expect(size.scroll).toBeGreaterThan(size.client);
   await pane.evaluate((el) => el.scrollTo(el.scrollWidth, 0));

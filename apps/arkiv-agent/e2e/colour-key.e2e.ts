@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { open } from "./open";
+import { mapProjects, ONE_PROJECT, open } from "./open";
 
 // The Decode map's colour key: Hide all / Show all (A44).
 const key = (page: Page) => page.getByRole("list", { name: "Show or hide by colour" });
@@ -17,6 +17,9 @@ for (const mode of ["Colour by purpose", "Colour by privacy flags"] as const) {
     await open(page, "/decode");
     await page.getByRole("group", { name: "Colour by" }).getByRole("button", { name: mode }).click();
     await expect(key(page)).toBeVisible();
+    // Showing one colour apart from the rest needs projects in two colours.
+    await expect.poll(() => mapProjects(page)).toBeGreaterThan(0);
+    test.skip(await mapProjects(page) < 2, ONE_PROJECT);
     // Everything on: Hide all only.
     await expect(key(page).getByRole("button", { name: "Show all" })).toHaveCount(0);
     await broken(page).click(); // the line switch keeps its own state through Hide all / Show all

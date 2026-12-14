@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { open } from "./open";
+import { mapProjects, ONE_PROJECT, open } from "./open";
 
 // The project-to-dataset lines are one batched draw (T13). The map element carries how many it draws,
 // so this checks they still hide with a selection and with the colour key, as the per-line objects did.
@@ -13,6 +13,8 @@ test("membership lines follow selection focus and the colour key", async ({ page
   await expect(key(page)).toBeVisible();
   await expect.poll(async () => { const a = await drawn(page); await page.waitForTimeout(400); return a === (await drawn(page)) ? a : -1; }).toBeGreaterThan(0);
   const all = await drawn(page);
+  // Selecting the only project keeps every line: nothing to hide.
+  test.skip(await mapProjects(page) < 2, ONE_PROJECT);
 
   // Select a project from the list: only its own lines stay.
   await page.locator("section[aria-label=Map] li button:has(span.mono-sm)").first().click();

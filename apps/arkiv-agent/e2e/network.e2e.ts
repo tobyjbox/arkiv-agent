@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { at, E2E_NETWORK, open } from "./open";
+import { at, E2E_NETWORK, NETWORK, open } from "./open";
 
 // The network switcher (design/08-network-switcher.md §3). Runs with E2E_NETWORK's index built; the
 // other network may have none, which is itself a state the switcher must handle (check 19).
@@ -24,7 +24,7 @@ test("every page names its network, and internal links keep it (checks 2, 4)", a
     await expect(page).toHaveTitle(new RegExp(`· ${NAME[E2E_NETWORK]} · ArkivAgent$`));
     const hrefs = await page.locator("a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
     for (const href of hrefs) {
-      if (E2E_NETWORK === "tiramisu") expect(href, `${path} → ${href}`).toContain("network=tiramisu");
+      if (!NETWORK.isDefault) expect(href, `${path} → ${href}`).toContain(`network=${E2E_NETWORK}`);
       else expect(href, `${path} → ${href}`).not.toContain("network=");
     }
   }
@@ -36,7 +36,7 @@ test("API requests carry the network (check 4)", async ({ page }) => {
   await open(page, "/catalogue");
   await page.waitForTimeout(6_000); // one live poll
   for (const url of apis) {
-    if (E2E_NETWORK === "tiramisu") expect(url).toContain("network=tiramisu");
+    if (!NETWORK.isDefault) expect(url).toContain(`network=${E2E_NETWORK}`);
     else expect(url).not.toContain("network=");
   }
 });
