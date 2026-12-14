@@ -22,6 +22,7 @@
 - 2026-12-14T17:27Z d8351cd: monitoring and creator-content rules, purpose words, sha/swarm generic. T15 set 58/60. Board 2/3 (df0b445).
 - 2026-12-14T17:31Z generic sha/swarm sent 17 Rabdi Files apps to Unclear (99, above live); 438bdaa makes them 1-point reference words, adds expense-receipts and landlord, drops `app` from monitoring targets.
 - 2026-12-14T17:40Z re-bench all sets (bench/followups.md); gate green. -> review.
+- 2026-12-14T17:36Z notification intent: review T01 candidate 64ba166df4a8e5ce768e160815b3b3748e3999eb (board 5127c3a) to the verified Orchestrator (ak-orch.sh thread) via ak-nudge.sh send; one attempt, never resend.
 
 ## Handoff
 - **What changed:** `packages/decode/src/context-rules.ts` (rules site-monitoring, creator-content, expense-receipts; words for
