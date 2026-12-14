@@ -60,9 +60,6 @@ export const GENERIC = new Set([
   "error", "start", "end", "open", "close", "first", "last", "min", "max", "avg", "sum", "kind", "x", "y", "unit", "size", "rate", "chain", "network", "contract", "token", "column", "row", "field", "header",
   // T14: a lone `anchor` value marks id-only apps of every kind; judges in three blind samples called them Unclear.
   "anchor",
-  // Followups T01: `sha` and `swarm` fields are references to content held elsewhere, in apps of every kind; T15's
-  // judges did not read them as files.
-  "sha", "swarm",
 ]);
 
 /** Fields whose values may be personal or free text: their values never become evidence. */

@@ -17,7 +17,9 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b (T09): words seen in former-Unclear projects
     "topup", "recharge", "iccid", "ticket", "tenant", "refund", "venue", "seat",
     // T14: words from T12's judged sample (now a tuning set)
-    "posting", "career", "hiring"],
+    "posting", "career", "hiring",
+    // Followups T01: a rental-deposit app fell to Unclear once its `sha` field stopped deciding
+    "landlord"],
   social: ["video", "liked", "follow", "subscriber", "flair", "upvote", "repost",
     // S3b (T09): words seen in former-Unclear projects
     "caption", "headline", "bio", "callee", "voicemail", "answered",
@@ -153,12 +155,16 @@ export const RULES: readonly Rule[] = [
     summary: "Records teams' submissions to competition tracks and how judges scored them: a judged competition." },
   // Followups T01: T15's blind sample read sites watched for changes as finance on the watched sites' names.
   { id: "site-monitoring", archetype: "telemetry", subcategory: "monitoring", need: 3,
-    families: [["observed", "observation", "monitor", "monitoring", "probe", "scanner", "scan", "watch", "watcher"], ["status", "change", "uptime", "downtime", "alert", "diff", "detected"], ["site", "domain", "script", "hostname", "url", "endpoint", "dapp", "app"]],
+    families: [["observed", "observation", "monitor", "monitoring", "probe", "scanner", "scan", "watch", "watcher"], ["status", "change", "uptime", "downtime", "alert", "diff", "detected"], ["site", "domain", "script", "hostname", "url", "endpoint", "dapp"]],
     summary: "Watches sites or apps and records what changed on them: monitoring." },
   // Followups T01: licensed or sponsored creator clips with prices (T15: one Unclear, one read as identity).
   { id: "creator-content", archetype: "marketplace", subcategory: "creator-content", need: 3,
     families: [["clip", "video", "footage"], ["license", "licence", "licensed", "sponsor", "campaign"], ["price", "budget", "payout", "paid", "fee"], ["creator", "artist"]],
     summary: "Sells or sponsors creators' clips under licences and prices: a creator marketplace." },
+  // Followups T01: a team's spend receipts and digests (T15: read as files on their `sha` and `swarm` fields).
+  { id: "expense-receipts", archetype: "finance", subcategory: "expenses", need: 3,
+    families: [["receipt", "invoice", "expense"], ["spend", "spent", "cost", "cent"], ["digest", "period", "signer", "team"]],
+    summary: "Records a team's spending as receipts and period digests: expenses." },
   // S5 (T11): Sorbet's verified-contracts project read as files on S3b's compiler words; together they mean a registry.
   { id: "contract-verification", archetype: "registry", need: 3,
     families: [["verified", "verification", "verifiedat", "sourcify"], ["compiler", "compilerversion", "solc", "solidity", "vyper"], ["abihash", "bytecode", "creationcodehash", "runtimecodehash"], ["compilation", "compilationref", "sourcefile"]],

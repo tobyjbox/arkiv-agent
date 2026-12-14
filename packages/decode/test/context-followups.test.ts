@@ -1,6 +1,6 @@
 // classification-followups T01: the T15 blind-check error patterns, on hand-made evidence.
 import { describe, expect, it } from "vitest";
-import { classifyContext, firedRules, hasFileEvidence } from "../src/context.ts";
+import { classifyContext, firedRules } from "../src/context.ts";
 import type { EvidenceTerm, ProjectEvidence } from "../src/evidence.ts";
 import { GENERIC } from "../src/evidence.ts";
 import type { Purpose } from "../src/types.ts";
@@ -20,6 +20,10 @@ describe("followups T01: the T15 error patterns", () => {
     expect(decide(e)).toMatchObject({ archetype: "telemetry", subcategory: "monitoring" });
   });
 
+  it("doesn't call an app monitoring for a related project's probe and a status field", () => {
+    expect(rulesOf(ev([["probe", "related", "supporting", "x"], ["status"], ["app", "field", "strong", "d2"], ["trader"]]))).not.toContain("site-monitoring");
+  });
+
   it("still reads trading on those sites as finance", () => {
     expect(rulesOf(ev([["swap"], ["uniswap", "value"], ["aave", "value"], ["status"]]))).not.toContain("site-monitoring");
     expect(decide(ev([["swap"], ["uniswap", "value"], ["aave", "value"], ["status"]])).archetype).toBe("finance");
@@ -34,14 +38,17 @@ describe("followups T01: the T15 error patterns", () => {
     expect(decide(ev([["worker"], ["episode"], ["verdict"], ["outcome"]])).archetype).toBe("agents");
   });
 
+  it("reads a team's spend receipts and digests as expenses", () => {
+    expect(decide(ev([["receipt", "name"], ["spend"], ["digest", "field", "strong", "d2"], ["caption"], ["sha"], ["swarm"]]))).toMatchObject({ archetype: "finance", subcategory: "expenses" });
+  });
+
   it("reads relief camp pledges as civic and grain dispatch as logistics", () => {
     expect(decide(ev([["district"], ["pledge"], ["urgency"], ["lat"], ["lng"]])).archetype).toBe("civic");
     expect(decide(ev([["shop", "name"], ["dispatch"], ["driver"], ["district"], ["dispatched", "value"]])).archetype).toBe("logistics");
   });
 
-  it("treats `sha` and `swarm` as generic: no Files reading from them alone", () => {
-    const e = ev([["sha"], ["swarm"], ["capability"]]);
-    expect(hasFileEvidence(e)).toBe(false);
-    expect(decide(e).archetype).not.toBe("files");
+  it("lets any domain word outweigh `sha` and `swarm`, which still name Files when nothing else does", () => {
+    expect(decide(ev([["sha"], ["swarm"], ["capability"]])).archetype).toBe("agents");
+    expect(decide(ev([["sha"], ["swarm"]])).archetype).toBe("files");
   });
 });
