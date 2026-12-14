@@ -5,7 +5,7 @@ import { conventions, type PatternDataset, sharedBuilders, sharedShapes } from "
 import { isSealed, privacyFlags } from "./privacy.ts";
 import { classifyPurpose } from "./purpose.ts";
 import type { SeededInput } from "./seeded.ts";
-import type { Decode, DecodeProject, DecodeWriterGroup, GraphLink, GraphNode } from "./types.ts";
+import type { Decode, DecodeProject, DecodeWriterGroup, GraphLink, GraphNode, Purpose } from "./types.ts";
 import { groupWriters } from "./writers.ts";
 
 const BLOCKS_PER_DAY = 43_200;
@@ -39,7 +39,9 @@ function traitsOf(datasets: readonly Dataset[], refs: number, broken: number, is
  * edges. Load generators stay out on every network, as the catalogue hides them by default (QA T04 U1),
  * so map and catalogue count the same projects and datasets.
  */
-export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number; seeded?: SeededInput | null }): Decode & { writerGroups: DecodeWriterGroup[] } {
+/** `classify` decides a project's purpose from its id and baseline vocabulary; the baseline word vote by default (decode.ts passes the contextual stage). */
+export function assembleDecode(input: { datasets: readonly Dataset[]; membersById: ReadonlyMap<string, readonly Member[]>; resolve: (key: string) => Target | null; indexedBlock: number; seeded?: SeededInput | null; classify?: (project: string, vocabulary: string[]) => Purpose }): Decode & { writerGroups: DecodeWriterGroup[] } {
+  const classify = input.classify ?? ((_: string, vocabulary: string[]) => classifyPurpose(vocabulary));
   const seeded = input.seeded ?? null;
   const seededIds = new Set(seeded?.datasets.map((d) => d.id) ?? []);
   // The catalogue already lists seeded datasets (T06); `seeded` carries them with examples, so it wins.
@@ -72,7 +74,7 @@ export function assembleDecode(input: { datasets: readonly Dataset[]; membersByI
     for (const d of list) if (seededIds.has(d.id)) { if (d.soleOwner) writers.add(d.soleOwner.toLowerCase()); else for (let i = 0; i < d.writers; i++) writers.add(`${d.id}:${i}`); }
     return {
       id, label: first.project.label, isLabel, ...(first.project.inferred && { inferred: first.project.inferred }), ...(isLabel && first.project.previousInferred && { previousInferred: first.project.previousInferred }), live: list.reduce((n, d) => n + d.liveCount, 0), writers: writers.size,
-      purpose: classifyPurpose(vocabulary), traits: traitsOf(list, r.refs, r.broken, isSeededProject(list)), refs: r.refs, broken: r.broken,
+      purpose: classify(id, vocabulary), traits: traitsOf(list, r.refs, r.broken, isSeededProject(list)), refs: r.refs, broken: r.broken,
       datasets: list.map((d) => ({ id: d.id, name: d.name, live: d.liveCount, writers: d.writers, fields: d.schema.length, flags: privacyFlags(d.schema), isSealed: isSealed(d.contentTypes) }))
         .sort((a, b) => b.live - a.live),
     };

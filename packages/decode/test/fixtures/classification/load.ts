@@ -5,7 +5,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type AttrType, buildDatasets, HISTORY_BLOCKS, type Member } from "@arkiv-agent/catalogue";
-import { assembleDecode } from "../../../src/assemble.ts";
+import { assembleDecode, projectId } from "../../../src/assemble.ts";
+import { contextClassifier } from "../../../src/decode.ts";
+import { type HistorySchema, networkEvidence, type ProjectEvidence } from "../../../src/evidence.ts";
+import { foldHistory } from "../../../src/evidence-load.ts";
 import type { ArchetypeId, DecodeProject } from "../../../src/types.ts";
 
 /** One record template; `count` copies of it. Array values cycle per copy, `{i}` is the copy's number. */
@@ -26,7 +29,7 @@ export type FixtureRecord = {
 };
 
 /** Expected outcomes. `betting` is the primary category the owner approved for S3 (PLAN amendments). */
-export type Expected = { archetype: ArchetypeId | "betting"; subcategory?: string; acceptable?: string[]; mustNot?: string[] };
+export type Expected = { archetype: ArchetypeId; subcategory?: string; acceptable?: string[]; mustNot?: string[] };
 
 export type FixtureProject = {
   /** Which project entry: by its owner wallet number (creator-attributed) or its label. */
@@ -122,6 +125,34 @@ export function expand(fixture: Fixture): Loaded {
 export function decodeOf(members: readonly Member[]) {
   const { datasets, membersById } = buildDatasets(members, { indexedBlock: INDEXED_BLOCK, busyOwners: new Set() });
   return assembleDecode({ datasets, membersById, resolve: () => null, indexedBlock: INDEXED_BLOCK });
+}
+
+/** History members folded as `schemaHistory` + `foldHistory` would return them from the index. */
+export function historyOf(history: readonly Member[]): HistorySchema[] {
+  const rows = new Map<string, { creator: string; schema: string; field: string; records: number }>();
+  for (const m of history) {
+    const schema = m.attrs.get("arkiv.schema")?.value;
+    if (!schema) continue;
+    for (const field of m.attrs.keys()) {
+      const k = `${m.creator ?? m.owner}|${schema}|${field}`;
+      const r = rows.get(k) ?? rows.set(k, { creator: (m.creator ?? m.owner).toLowerCase(), schema, field, records: 0 }).get(k)!;
+      r.records++;
+    }
+  }
+  return foldHistory([...rows.values()]);
+}
+
+/** Stage-2 evidence for every project in the fixture, as `loadNetworkEvidence` would gather it from the index. */
+export function evidenceOf(l: Loaded, members: readonly Member[] = l.current): Map<string, ProjectEvidence> {
+  const { datasets, membersById } = buildDatasets(members, { indexedBlock: INDEXED_BLOCK, busyOwners: new Set() });
+  const projects = new Map([...Map.groupBy(datasets, projectId)].map(([id, list]) => [id, { label: list[0]!.project.label, isLabel: list[0]!.project.method === "label", datasets: list }]));
+  return networkEvidence({ projects, membersById, preview: (k) => l.previews.get(k) ?? null, history: historyOf(l.history) });
+}
+
+/** Decode with the contextual stage, as `decodeAggregates` runs it. */
+export function contextDecodeOf(l: Loaded, members: readonly Member[] = l.current) {
+  const { datasets, membersById } = buildDatasets(members, { indexedBlock: INDEXED_BLOCK, busyOwners: new Set() });
+  return assembleDecode({ datasets, membersById, resolve: () => null, indexedBlock: INDEXED_BLOCK, classify: contextClassifier(evidenceOf(l, members)).classify });
 }
 
 export function projectFor(projects: readonly DecodeProject[], match: FixtureProject["match"]): DecodeProject | undefined {

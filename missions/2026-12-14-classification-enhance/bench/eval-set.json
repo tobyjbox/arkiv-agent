@@ -1,0 +1,592 @@
+{
+ "seed": "classification-enhance/s3-eval/2026-12-14",
+ "fixedAt": "2026-12-14",
+ "snapshots": {
+  "rabdi": 1935555,
+  "tiramisu": 3203677
+ },
+ "projects": [
+  {
+   "handle": "r-fbfe9cb716",
+   "network": "rabdi",
+   "baseline": "agents",
+   "expected": "agents",
+   "evidence": "agent, job, rater fields on a rating schema"
+  },
+  {
+   "handle": "r-6796fffb08",
+   "network": "rabdi",
+   "baseline": "agents",
+   "expected": "agents",
+   "acceptable": [
+    "marketplace"
+   ],
+   "evidence": "agent, job, rater, task; receipt, review and dispute kinds"
+  },
+  {
+   "handle": "r-2d61dde8ac",
+   "network": "rabdi",
+   "baseline": "agents",
+   "expected": "agents",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "judging pipeline: judge, panel, scored, provider, step"
+  },
+  {
+   "handle": "r-8704f3f41c",
+   "network": "rabdi",
+   "baseline": "agents",
+   "expected": "identity",
+   "acceptable": [
+    "agents",
+    "marketplace",
+    "unclear"
+   ],
+   "evidence": "licence, revoked, face, payment, provider: likeness consent receipts"
+  },
+  {
+   "handle": "r-32283f11f7",
+   "network": "rabdi",
+   "baseline": "agents",
+   "expected": "agents",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "judging pipeline: judge, panel, scored, provider, step"
+  },
+  {
+   "handle": "r-e2866883b9",
+   "network": "rabdi",
+   "baseline": "files",
+   "expected": "files",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "manifest, release, merkle, blob, uploaded"
+  },
+  {
+   "handle": "r-1acb113c9c",
+   "network": "rabdi",
+   "baseline": "files",
+   "expected": "files",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "file, release, sha, publisher, swarm; html/js manifest keys"
+  },
+  {
+   "handle": "r-919779cbb4",
+   "network": "rabdi",
+   "baseline": "files",
+   "expected": "agents",
+   "acceptable": [
+    "files",
+    "unclear"
+   ],
+   "evidence": "judging pipeline plus transcript files: judge, panel, scored, mime"
+  },
+  {
+   "handle": "r-2b683eb6c8",
+   "network": "rabdi",
+   "baseline": "files",
+   "expected": "files",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "checkpoint, context, storage, byte, sha, compression"
+  },
+  {
+   "handle": "r-dad6a01a73",
+   "network": "rabdi",
+   "baseline": "finance",
+   "expected": "finance",
+   "subcategory": "securities",
+   "acceptable": [
+    "finance"
+   ],
+   "evidence": "maker, taker, side, fill; coupon, maturity, dvp, issuer"
+  },
+  {
+   "handle": "r-182d16122c",
+   "network": "rabdi",
+   "baseline": "finance",
+   "expected": "finance",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "swap, hook, delta; historical bps, fee, lp, sim"
+  },
+  {
+   "handle": "r-6572ded569",
+   "network": "rabdi",
+   "baseline": "game",
+   "expected": "game",
+   "evidence": "player, world, outcome, theme; games and scores kinds"
+  },
+  {
+   "handle": "r-d90be748f1",
+   "network": "rabdi",
+   "baseline": "identity",
+   "expected": "identity",
+   "acceptable": [
+    "registry",
+    "social"
+   ],
+   "evidence": "nullifier, merkle, verifier, issuer, proof; review values"
+  },
+  {
+   "handle": "r-4dfd0ef4f6",
+   "network": "rabdi",
+   "baseline": "identity",
+   "expected": "agents",
+   "acceptable": [
+    "game",
+    "unclear",
+    "identity"
+   ],
+   "evidence": "character, memory, trait, habit payload keys: an AI companion"
+  },
+  {
+   "handle": "r-14c99f810d",
+   "network": "rabdi",
+   "baseline": "marketplace",
+   "expected": "marketplace",
+   "acceptable": [
+    "finance"
+   ],
+   "evidence": "merchant, shop, purchase, points, campaign"
+  },
+  {
+   "handle": "r-a95dbee1f5",
+   "network": "rabdi",
+   "baseline": "marketplace",
+   "expected": "marketplace",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "listing, purchase, payout, application, available/sold values"
+  },
+  {
+   "handle": "r-aa9838133c",
+   "network": "rabdi",
+   "baseline": "marketplace",
+   "expected": "finance",
+   "subcategory": "securities",
+   "acceptable": [
+    "marketplace"
+   ],
+   "evidence": "face, due, discount, bps, seller: receivables listing"
+  },
+  {
+   "handle": "r-60c92289e1",
+   "network": "rabdi",
+   "baseline": "registry",
+   "expected": "registry",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "checksum, license, revision, author, category"
+  },
+  {
+   "handle": "r-cce26a3705",
+   "network": "rabdi",
+   "baseline": "social",
+   "expected": "social",
+   "evidence": "channel subscriptions; historical video, liked, comment"
+  },
+  {
+   "handle": "r-dfbc417fea",
+   "network": "rabdi",
+   "baseline": "social",
+   "expected": "social",
+   "evidence": "channel subscriptions; historical video, liked, comment"
+  },
+  {
+   "handle": "r-a63c335b08",
+   "network": "rabdi",
+   "baseline": "social",
+   "expected": "social",
+   "evidence": "channel subscriptions; historical video, liked"
+  },
+  {
+   "handle": "r-333ab3f55d",
+   "network": "rabdi",
+   "baseline": "social",
+   "expected": "social",
+   "evidence": "channel subscriptions; historical video, liked, comment"
+  },
+  {
+   "handle": "r-9bf2053727",
+   "network": "rabdi",
+   "baseline": "social",
+   "expected": "social",
+   "evidence": "channel subscriptions; historical video, liked, comment"
+  },
+  {
+   "handle": "r-741326a331",
+   "network": "rabdi",
+   "baseline": "telemetry",
+   "expected": "telemetry",
+   "acceptable": [
+    "logistics"
+   ],
+   "evidence": "lat, lng, geohash, distance, athlete, activity"
+  },
+  {
+   "handle": "r-4667789033",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "opaque short keys only"
+  },
+  {
+   "handle": "r-3d28fdd609",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "file, storage, provider; related checkpoint, archive, byte"
+  },
+  {
+   "handle": "r-be5be88859",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "game",
+   "acceptable": [
+    "unclear",
+    "marketplace"
+   ],
+   "evidence": "creature, rarity (common/epic/legendary), catched, latitude"
+  },
+  {
+   "handle": "r-635d787837",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "opaque short keys only"
+  },
+  {
+   "handle": "r-89dbeb9dd7",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "opaque short keys; peer/anchor/bind values"
+  },
+  {
+   "handle": "r-5ae817711b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "no usable evidence"
+  },
+  {
+   "handle": "r-6bc4d89dc6",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "registry",
+    "telemetry"
+   ],
+   "evidence": "scan, finding, scanner, verdict, hostname: security scans"
+  },
+  {
+   "handle": "r-c07c651f33",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "test",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "a demo import: title only, historical task"
+  },
+  {
+   "handle": "r-adfe573385",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "opaque short keys only"
+  },
+  {
+   "handle": "r-ac2051b692",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "incident, artifact, registry, action"
+  },
+  {
+   "handle": "r-045630155f",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry",
+    "unclear"
+   ],
+   "evidence": "build, commit, output, repo, site, swarm"
+  },
+  {
+   "handle": "r-8b0be2786c",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "opaque short keys; action values"
+  },
+  {
+   "handle": "r-2ff31959d1",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "marketplace",
+    "unclear"
+   ],
+   "evidence": "handle, bio, niche, channel; historical audience, campaign"
+  },
+  {
+   "handle": "r-ee0a42545f",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "access, grant, vault, refusal, disclosure"
+  },
+  {
+   "handle": "r-7ba708f363",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "trust, steward; consent, approval, invite values"
+  },
+  {
+   "handle": "r-e455d7992a",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "agent, seq, action, recall, blocked"
+  },
+  {
+   "handle": "r-c6eb57f615",
+   "network": "rabdi",
+   "baseline": "finance",
+   "expected": "betting",
+   "subcategory": "price-predictions",
+   "evidence": "reference: stake, multiplier, payout, outcome, direction; win/loss/tie values",
+   "reference": true
+  },
+  {
+   "handle": "r-f526f29616",
+   "network": "rabdi",
+   "baseline": "finance",
+   "expected": "finance",
+   "subcategory": "mev-analysis",
+   "evidence": "reference: searcher, victim, extracted, injected slippage; historical bonded, slashed",
+   "reference": true
+  },
+  {
+   "handle": "t-9626e536d3",
+   "network": "tiramisu",
+   "baseline": "agents",
+   "expected": "finance",
+   "subcategory": "trading-signals",
+   "acceptable": [
+    "unclear",
+    "agents"
+   ],
+   "evidence": "caller, settlement; direction, stop, target payload keys"
+  },
+  {
+   "handle": "t-2c0a386c17",
+   "network": "tiramisu",
+   "baseline": "civic",
+   "expected": "civic",
+   "acceptable": [
+    "logistics"
+   ],
+   "evidence": "district, ward, dispatched, manifest, qty"
+  },
+  {
+   "handle": "t-db71c9bbda",
+   "network": "tiramisu",
+   "baseline": "civic",
+   "expected": "civic",
+   "evidence": "case, dept, district, policy, service, due"
+  },
+  {
+   "handle": "t-81d609719f",
+   "network": "tiramisu",
+   "baseline": "finance",
+   "expected": "finance",
+   "subcategory": "trading",
+   "acceptable": [
+    "finance"
+   ],
+   "evidence": "trade, side, leverage, pnl, profit, loss; borrow/supply values"
+  },
+  {
+   "handle": "t-4a4c090343",
+   "network": "tiramisu",
+   "baseline": "health",
+   "expected": "health",
+   "evidence": "batch, expiry, mfr, manufacturer, severity"
+  },
+  {
+   "handle": "t-3b9b558f45",
+   "network": "tiramisu",
+   "baseline": "health",
+   "expected": "health",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "alert, batch, lab, exp"
+  },
+  {
+   "handle": "t-70c69e47b2",
+   "network": "tiramisu",
+   "baseline": "identity",
+   "expected": "registry",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "compiler, verified, verdict, match/mismatch: verified contracts"
+  },
+  {
+   "handle": "t-3ea5f94089",
+   "network": "tiramisu",
+   "baseline": "identity",
+   "expected": "identity",
+   "evidence": "consent, fiduciary, principal, processor, withdrawn"
+  },
+  {
+   "handle": "t-265f48fb96",
+   "network": "tiramisu",
+   "baseline": "registry",
+   "expected": "registry",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "notice, filed, jurisdiction, requester, outcome"
+  },
+  {
+   "handle": "t-0bd7f273e3",
+   "network": "tiramisu",
+   "baseline": "registry",
+   "expected": "registry",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "entry, anchor, seq"
+  },
+  {
+   "handle": "t-cccf4fa402",
+   "network": "tiramisu",
+   "baseline": "social",
+   "expected": "social",
+   "evidence": "vote, comment, review, post, flair"
+  },
+  {
+   "handle": "t-d71e6b1d6b",
+   "network": "tiramisu",
+   "baseline": "telemetry",
+   "expected": "health",
+   "acceptable": [
+    "telemetry"
+   ],
+   "evidence": "blood, hospital, donated, eligible, centre"
+  },
+  {
+   "handle": "t-7d1808d1c8",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "files",
+    "unclear"
+   ],
+   "evidence": "revision, topic, license, markdown"
+  },
+  {
+   "handle": "t-8ffb633f01",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "finance",
+   "subcategory": "market-data",
+   "acceptable": [
+    "unclear",
+    "finance"
+   ],
+   "evidence": "venue, route, side; deposit/withdraw and exchange values"
+  },
+  {
+   "handle": "t-a23322b7f1",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "circle, epoch, served; hex-like values"
+  },
+  {
+   "handle": "t-e792d5b216",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "opaque short keys only"
+  },
+  {
+   "handle": "t-3c4a96eb8c",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "project, publisher, slug"
+  },
+  {
+   "handle": "t-4038d5d04b",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "registry",
+    "files"
+   ],
+   "evidence": "repo, branch, commit, decision, milestone"
+  },
+  {
+   "handle": "t-9073e083c7",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "agents",
+    "finance"
+   ],
+   "evidence": "session, provider, statement, dispute"
+  },
+  {
+   "handle": "t-d8b5442fc9",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "logistics",
+   "acceptable": [
+    "registry",
+    "unclear"
+   ],
+   "evidence": "custody, hop, batch, distributor, actor"
+  }
+ ]
+}

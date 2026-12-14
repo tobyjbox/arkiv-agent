@@ -7,11 +7,12 @@
 // Datasets are referred to by id, never by chain text.
 import { createHash } from "node:crypto";
 import { type Dataset, DISCRIMINATOR_ATTRS, LABEL_ATTRS, type Member } from "@arkiv-agent/catalogue";
-import { isScannable, payloadKeys } from "./payload-keys.ts";
+import { COLUMN_KEYS, isScannable, payloadKeys } from "./payload-keys.ts";
 import { isSealed, privacyFlags } from "./privacy.ts";
 import { terms } from "./terms.ts";
 
-export const EVIDENCE_VERSION = 1;
+/** 2 (S3): people and identifier fields no longer give values; identifier-like text and free-text columns are dropped (T06 S6-M1). */
+export const EVIDENCE_VERSION = 2;
 
 export type EvidenceSource = "name" | "field" | "value" | "payload-key" | "payload-column" | "related" | "historical";
 /** §4.2 initial classes: S3 turns them into weights. `supporting` never decides alone; `weak` never reaches a category alone. */
@@ -54,7 +55,12 @@ export const GENERIC = new Set([
 ]);
 
 /** Fields whose values may be personal or free text: their values never become evidence. */
-const NO_VALUE_FIELDS = new Set(["name", "fullname", "handle", "username", "nickname", "user", "title", "description", "desc", "note", "comment", "message", "text", "body", "reason", "bio", "email", "memo", "caption", "content", "prompt", "query", "url", "uri", "path", "file", "filename"]);
+const NO_VALUE_FIELDS = new Set(["name", "fullname", "handle", "username", "nickname", "user", "title", "description", "desc", "note", "comment", "message", "text", "body", "reason", "bio", "email", "memo", "caption", "content", "prompt", "query", "url", "uri", "path", "file", "filename",
+  // People and accounts (S3: first names reached the values through `author`, `team` and `org`).
+  "author", "owner", "creator", "member", "team", "org", "organization", "winner", "runner", "liker", "payee", "payer", "recipient", "sender", "human", "login", "customer",
+  "assignee", "reviewer", "signer", "alias", "person", "contact", "buyer", "seller", "player", "participant", "nickname", "display", "avatar", "wallet", "address"]);
+/** Identifier fields (`judgeId`, `run_id`, `swarmRef`): their values are handles, never categories. */
+const ID_FIELD = /(?:^|[_.-])(?:ids?|key|hash|ref|nonce|uuid)$|[a-z0-9](?:Ids?|ID|Key|Hash|Ref|Nonce|Uuid)$/;
 const CONTENT_TYPE_FIELD = /^(content[_-]?type|mime([_-]?type)?)$/i;
 const SAFE_VALUE = /^[A-Za-z][A-Za-z0-9_.:/-]*$/;
 
@@ -89,7 +95,7 @@ const basisOf = (members: readonly Member[]) => {
 function excludedFields(d: Pick<Dataset, "discriminator" | "schema">): Set<string> {
   const out = new Set<string>([...LABEL_ATTRS, ...(d.discriminator ? [d.discriminator.name] : [])]);
   for (const f of privacyFlags(d.schema)) for (const name of f.fields) out.add(name);
-  for (const f of d.schema) if (CONTENT_TYPE_FIELD.test(f.name) || terms(f.name).some((t) => NO_VALUE_FIELDS.has(t)) || NO_VALUE_FIELDS.has(f.name.toLowerCase())) out.add(f.name);
+  for (const f of d.schema) if (CONTENT_TYPE_FIELD.test(f.name) || terms(f.name).some((t) => NO_VALUE_FIELDS.has(t)) || NO_VALUE_FIELDS.has(f.name.toLowerCase()) || ID_FIELD.test(f.name)) out.add(f.name);
   return out;
 }
 
@@ -180,8 +186,11 @@ export function previewTerms(dataset: string, previews: readonly (string | null)
   }
   const top = (m: Map<string, number>, n: number) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([k]) => k);
   const out: EvidenceTerm[] = [];
-  for (const k of top(keyCount, BOUNDS.keysPerDataset)) for (const term of terms(k)) out.push({ term, source: "payload-key", dataset, weight: weightOf(term, "payload-key") });
-  for (const c of top(columnCount, BOUNDS.columnsPerDataset)) for (const term of terms(c)) out.push({ term, source: "payload-column", dataset, weight: weightOf(term, "payload-column") });
+  // The key holding a column list (`columns`, `headers`) is structure, not evidence: its items are.
+  for (const k of top(keyCount, BOUNDS.keysPerDataset).filter((k) => !COLUMN_KEYS.has(k.toLowerCase()))) for (const term of terms(k)) out.push({ term, source: "payload-key", dataset, weight: weightOf(term, "payload-key") });
+  // T06 S6-M1: a column item is a header, never free text or a name: identifier-shaped and short, no spaces.
+  const isHeader = (c: string) => c.length <= BOUNDS.maxValueChars && SAFE_VALUE.test(c);
+  for (const c of top(columnCount, BOUNDS.columnsPerDataset).filter(isHeader)) for (const term of terms(c)) out.push({ term, source: "payload-column", dataset, weight: weightOf(term, "payload-column") });
   return { terms: out, scanned };
 }
 

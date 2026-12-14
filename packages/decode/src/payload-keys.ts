@@ -7,7 +7,9 @@
 export const MAX_DEPTH = 3;
 export const MAX_KEYS = 64;
 export const MAX_COLUMNS = 32;
-const COLUMN_KEYS = new Set(["columns", "headers", "header", "fields"]);
+/** Security T06 S6-L1: previews are 256 bytes; longer input is refused rather than scanned. */
+export const MAX_INPUT = 4_096;
+export const COLUMN_KEYS = new Set(["columns", "headers", "header", "fields"]);
 
 export type PayloadKeys = { keys: string[]; columns: string[] };
 
@@ -22,12 +24,14 @@ export const isScannable = (preview: string | null): preview is string => previe
 export function payloadKeys(preview: string): PayloadKeys {
   const keys: string[] = [];
   const columns: string[] = [];
+  if (preview.length > MAX_INPUT) return { keys, columns };
   /** Open containers: "{" or "[", with whether a "[" is a column list. */
   const stack: { c: "{" | "["; isColumns: boolean }[] = [];
   let pendingColumnKey = false;
   let i = 0;
   const n = preview.length;
-  const objectDepth = () => stack.filter((s) => s.c === "{").length;
+  /** Open objects, kept as a counter on push and pop (S6-L1: recounting the stack per key was O(n x depth)). */
+  let objectDepth = 0;
 
   /** Reads a complete string starting at the quote at `i`; null when the preview ends inside it. */
   const readString = (): string | null => {
@@ -53,12 +57,14 @@ export function payloadKeys(preview: string): PayloadKeys {
     const ch = preview[i]!;
     if (ch === "{" || ch === "[") {
       stack.push({ c: ch, isColumns: ch === "[" && pendingColumnKey });
+      if (ch === "{") objectDepth++;
       pendingColumnKey = false;
       i++;
     } else if (ch === "}" || ch === "]") {
       // A closer that doesn't match is malformed input: stop rather than guess the structure.
       const top = stack.pop();
       if (!top || (top.c === "{") !== (ch === "}")) break;
+      if (top.c === "{") objectDepth--;
       i++;
     } else if (ch === '"') {
       const s = readString();
@@ -69,7 +75,7 @@ export function payloadKeys(preview: string): PayloadKeys {
         while (j < n && /\s/.test(preview[j]!)) j++;
         if (j >= n) break;
         if (preview[j] === ":") {
-          if (objectDepth() <= MAX_DEPTH && keys.length < MAX_KEYS && !keys.includes(s)) keys.push(s);
+          if (objectDepth <= MAX_DEPTH && keys.length < MAX_KEYS && !keys.includes(s)) keys.push(s);
           pendingColumnKey = COLUMN_KEYS.has(s.toLowerCase());
           i = j + 1;
           continue;

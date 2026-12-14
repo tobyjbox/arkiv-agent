@@ -1,16 +1,43 @@
 import { loadCatalogue } from "@arkiv-agent/catalogue";
-import { entityStatuses, readAggregate, readAggregateMetadata } from "@arkiv-agent/db";
+import { activeNetwork, entityStatuses, readAggregate, readAggregateMetadata } from "@arkiv-agent/db";
 import { assembleDecode } from "./assemble.ts";
+import { CLASSIFIER_VERSION, classifyContext, contextKey } from "./context.ts";
+import type { ProjectEvidence } from "./evidence.ts";
+import { loadNetworkEvidence } from "./evidence-load.ts";
+import { classifyPurpose, rankVotes, voteMargin } from "./purpose.ts";
 import { candidateRefs, type Target } from "./links.ts";
 import { loadSeededInput, type SeededInput } from "./seeded.ts";
-import type { Decode, DecodeWriterGroup } from "./types.ts";
+import type { Decode, DecodeWriterGroup, Purpose } from "./types.ts";
 
 const KEY = "decode:v1";
 const WRITER_GROUPS_KEY = "decode:writers:v1";
 
+type ContextCache = Map<string, { key: string; purpose: Purpose }>;
+/** Per network (§4.8): project id → (evidence hash, result). Unchanged projects reuse their result. */
+const contextCaches = new Map<ReturnType<typeof activeNetwork>, ContextCache>();
+
+/**
+ * The contextual stage over one run's evidence: baseline vote, then `classifyContext`, cached by evidence
+ * hash. Returns the classifier and a `done` that keeps only this run's projects in the cache.
+ */
+export function contextClassifier(evidence: ReadonlyMap<string, ProjectEvidence>, cache: ContextCache = new Map()): { classify: (project: string, vocabulary: string[]) => Purpose; next: ContextCache } {
+  const next: ContextCache = new Map();
+  const classify = (project: string, vocabulary: string[]) => {
+    const ranked = rankVotes(vocabulary);
+    const input = { evidence: evidence.get(project), baseline: classifyPurpose(vocabulary, ranked), margin: voteMargin(ranked) };
+    const key = contextKey(input);
+    const hit = cache.get(project);
+    const purpose = hit?.key === key ? hit.purpose : classifyContext(input);
+    next.set(project, { key, purpose });
+    return purpose;
+  };
+  return { classify, next };
+}
+
 /** The decode of the current catalogue, as a `[key, value]` pair for the indexer to store. Reads the catalogue and looks up link targets outside it. */
 /** `seeded`: a genesis-seeded network's seeded datasets and link edges (T06 supplies them; null elsewhere). */
-export function decodeAggregates(seeded: SeededInput | null = loadSeededInput()): [string, Decode | DecodeWriterGroup[]][] {
+/** `context: false` runs the baseline word vote alone, as before S3 (the benchmark's comparison). */
+export function decodeAggregates(seeded: SeededInput | null = loadSeededInput(), opts: { context?: boolean } = {}): [string, Decode | DecodeWriterGroup[]][] {
   const { datasets, membersById, summary } = loadCatalogue();
   const known = new Map<string, Target>();
   for (const [datasetId, members] of membersById) {
@@ -20,8 +47,16 @@ export function decodeAggregates(seeded: SeededInput | null = loadSeededInput())
   const outside = new Set<string>();
   for (const members of membersById.values()) for (const m of members) for (const r of candidateRefs(m)) if (!known.has(r.value)) outside.add(r.value);
   for (const row of entityStatuses([...outside])) known.set(row.key.toLowerCase(), { datasetId: null, owner: row.owner, isLive: row.status === "live" });
-  const { writerGroups, ...decode } = assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock, seeded });
-  return [[KEY, decode], [WRITER_GROUPS_KEY, writerGroups]];
+  if (opts.context === false) {
+    const { writerGroups, ...decode } = assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock, seeded });
+    return [[KEY, decode], [WRITER_GROUPS_KEY, writerGroups]];
+  }
+  const network = activeNetwork();
+  const { evidence } = loadNetworkEvidence(seeded, { history: "current" });
+  const context = contextClassifier(evidence, contextCaches.get(network));
+  const { writerGroups, ...decode } = assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock, seeded, classify: context.classify });
+  contextCaches.set(network, context.next);
+  return [[KEY, { ...decode, classifierVersion: CLASSIFIER_VERSION }], [WRITER_GROUPS_KEY, writerGroups]];
 }
 
 /** The decode as the indexer last stored it; null until it has. */

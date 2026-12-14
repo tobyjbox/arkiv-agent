@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ARCHETYPE_COLOR } from "../components/decode/palette";
 
 const app = join(import.meta.dirname, "..");
 const css = readFileSync(join(app, "app/globals.css"), "utf8");
@@ -73,6 +74,20 @@ describe("light contrast (checks 11-13)", () => {
     for (const s of series) expect(ratio(s, white), s).toBeGreaterThanOrEqual(3);
     const isBlue = (h: string) => hue(h) >= 190 && hue(h) <= 260;
     series.slice(1).forEach((s, i) => expect(isBlue(s) && isBlue(series[i]!), `${series[i]} then ${s}`).toBe(false));
+  });
+});
+
+describe("purpose colours on the decode scene (black, always dark)", () => {
+  const chromatic = Object.entries(ARCHETYPE_COLOR).filter(([id]) => !["files", "test", "unclear"].includes(id));
+  it("every purpose colour is at least 4.5 on the scene background", () => {
+    for (const [id, c] of Object.entries(ARCHETYPE_COLOR)) if (id !== "unclear") expect(ratio(c, "#000000"), id).toBeGreaterThanOrEqual(4.5);
+  });
+  it("betting's hue is at least 30 degrees from every other chromatic purpose colour", () => {
+    const own = hue(ARCHETYPE_COLOR.betting);
+    for (const [id, c] of chromatic) if (id !== "betting") {
+      const d = Math.abs(hue(c) - own);
+      expect(Math.min(d, 360 - d), id).toBeGreaterThanOrEqual(30);
+    }
   });
 });
 

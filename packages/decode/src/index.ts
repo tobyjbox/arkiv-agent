@@ -1,4 +1,6 @@
 export * from "./assemble.ts";
+export * from "./context.ts";
+export * from "./context-rules.ts";
 export * from "./decode.ts";
 export * from "./evidence.ts";
 export * from "./evidence-load.ts";
