@@ -17,5 +17,6 @@
 - [ ] Gate green if code changes; indexes read-only; running services untouched; no new deps; no session IDs, emails, home paths; Arkiv friction logged if any
 
 ## Progress log
+- 2026-12-14T16:09:31Z claimed; Sorbet regression reproduced on a snapshot copy (block 2051505): no rule fired and files out-scored registry 10.8 to 4.8 on S3b's own `compiler`, `solidity` (T09 files words) plus `blob`, `upload`, while the verification words (`sourcify`, `verifiedat`, `abihash`, code hashes) were in no archetype. Fix: combined-signal rule `contract-verification` (registry, 3 of 4 families: verified / compiler / code hash / compilation source); CLASSIFIER_VERSION 3. Sorbet now registry (strong, runner-up files). Unit 1141 pass, typecheck clean (all packages + app).
 
 ## Handoff

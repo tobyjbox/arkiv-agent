@@ -114,4 +114,8 @@ export const RULES: readonly Rule[] = [
   { id: "mev-analysis", archetype: "finance", subcategory: "mev-analysis", need: 3,
     families: [["searcher", "mev", "sandwich", "frontrun", "backrun"], ["victim"], ["extracted", "extraction", "injected"], ["slippage"], ["bonded", "slashed", "simulation"]],
     summary: "Measures value searchers extract from victims through slippage: MEV analysis." },
+  // S5 (T11): Sorbet's verified-contracts project read as files on S3b's compiler words; together they mean a registry.
+  { id: "contract-verification", archetype: "registry", need: 3,
+    families: [["verified", "verification", "verifiedat", "sourcify"], ["compiler", "compilerversion", "solc", "solidity", "vyper"], ["abihash", "bytecode", "creationcodehash", "runtimecodehash"], ["compilation", "compilationref", "sourcefile"]],
+    summary: "Records verified contract sources with their compiler settings and code hashes: a contract verification registry." },
 ];
