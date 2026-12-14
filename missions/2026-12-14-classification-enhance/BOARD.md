@@ -18,4 +18,4 @@
 | T13 | S5b final security review of S3/S3b/S4 (evidence v3, payload values, UI display) | security | alt-frontier | done (no vuln; S13-L1 -> T11) | 2/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T09 | 2026-12-14T16:08:10Z |
 | T14 | Fix T12 error patterns: corroborated files, missed purpose words, hackathon vs game | coder2 | frontier | merged 6e3371b (live) | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T11, T12 | 2026-12-14T17:16:37Z |
 | T15 | Fresh blind check after T14 (new judge, new sample) | qa | fast | done (80% right+acceptable) | 2/2 | arkiv-agent_QA3_claude-code_opus-5.5-low | T14 | 2026-12-14T17:08:13Z |
-| T16 | e2e purpose-explain: measure text includes the sr-only comma (test defect from T10) | coder | fast | ready | 0/1 | arkiv-agent_coder_claude-code_opus-5.5-med | T10 | 2026-12-14T17:16:37Z |
+| T16 | e2e purpose-explain: measure text includes the sr-only comma (test defect from T10) | coder | fast | claimed | 0/1 | arkiv-agent_coder_claude-code_opus-5.5-med | T10 | 2026-12-14T17:16:50Z |
