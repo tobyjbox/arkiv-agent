@@ -5,10 +5,24 @@ import { at, open, SERVER_RENDER } from "./open";
 const picker = (page: Page) => page.getByRole("region", { name: "Map" }).locator("aside");
 const toggle = (page: Page, name: "List" | "By domain" | "By writer") => picker(page).getByRole("group", { name: "Show projects as" }).getByRole("button", { name, exact: true });
 
+/**
+ * Projects on the map, from By domain's Total row (By domain must be showing). A network with one project
+ * (Sorbet) has one domain group and no writer with several projects, so the checks that need two of
+ * either skip or adapt there (followups T03); on any network with more they run in full.
+ */
+async function projectTotal(page: Page): Promise<number> {
+  const total = page.getByTestId("picker-domains-total");
+  await expect(total).toBeVisible(SERVER_RENDER);
+  return Number((await total.locator(":scope > span:last-child").innerText()).replace(/\D/g, ""));
+}
+const ONE_PROJECT = "one project on this network: no second domain group and no writer with several projects";
+
 test("By writer expands projects in the picker and labels and datasets in Shared Shapes", async ({ page }) => {
   await open(page, "/decode");
   const choices = picker(page).getByRole("group", { name: "Show projects as" });
   await expect(choices.getByRole("button")).toHaveText(["List", "By domain", "By writer"]);
+  await toggle(page, "By domain").click();
+  test.skip(await projectTotal(page) < 2, ONE_PROJECT);
   const request = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/decode/writers");
   await toggle(page, "By writer").click();
   expect((await request).ok()).toBe(true);
@@ -50,7 +64,9 @@ test("By domain groups the projects, Show all opens a group, a click selects, an
 
   const domains = page.getByTestId("picker-domains");
   const groups = domains.locator("section");
-  expect(await groups.count()).toBeGreaterThan(1);
+  // One project makes one group; more than one project on these networks spans several domains.
+  if (await projectTotal(page) < 2) expect(await groups.count()).toBe(1);
+  else expect(await groups.count()).toBeGreaterThan(1);
   // Each heading carries its project count; rows show the projects under it, biggest first.
   const first = groups.first();
   const count = Number(await first.locator("h3 [aria-label$=project], h3 [aria-label$=projects]").innerText());
@@ -110,6 +126,7 @@ test("By domain ends with the Unclear group and a Total that sums the group coun
 test("a heading folds its domain from the keyboard, Collapse all folds every domain, and the state lasts for the session", async ({ page }) => {
   await open(page, "/decode");
   await toggle(page, "By domain").click();
+  const total = await projectTotal(page);
   const domains = page.getByTestId("picker-domains");
   const heads = domains.locator("h3 button");
   const first = heads.first();
@@ -125,8 +142,8 @@ test("a heading folds its domain from the keyboard, Collapse all folds every dom
   await expect(first).toBeFocused();
   await expect(group.getByRole("listitem")).toHaveCount(0);
   await expect(group.getByRole("button", { name: /^Show all/ })).toHaveCount(0);
-  // Only that domain folded.
-  await expect(heads.nth(1)).toHaveAttribute("aria-expanded", "true");
+  // Only that domain folded (when there is a second one).
+  if (total > 1) await expect(heads.nth(1)).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Space");
   await expect(first).toHaveAttribute("aria-expanded", "true");
   await expect(first).toBeFocused();
@@ -189,6 +206,7 @@ for (const theme of ["dark", "light"] as const) {
     await open(page, "/decode");
     await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
     await toggle(page, "By domain").click();
+    test.skip(await projectTotal(page) < 2, ONE_PROJECT);
     const m = await measure(page);
     expect(m.headerDots).toBe(0);
     expect(Math.abs(m.headerTextX - m.dotX)).toBeLessThanOrEqual(1);
@@ -209,9 +227,14 @@ test.describe("375 px", () => {
   test.use({ viewport: { width: 375, height: 812 } });
   test("44 px targets and no overflow across picker views", async ({ page }) => {
     await open(page, "/decode");
+    let total = 0;
     for (const mode of ["List", "By domain", "By writer"] as const) {
+      const writers = mode === "By writer" && page.waitForResponse((r) => new URL(r.url()).pathname === "/api/decode/writers");
       await toggle(page, mode).click();
-      if (mode === "By writer") await expect(picker(page).getByRole("button", { name: /\d[\d,]* projects?$/ }).first()).toBeVisible(SERVER_RENDER);
+      if (mode === "By domain") total = await projectTotal(page);
+      // One project has no writer group to wait for: wait for the writers response instead.
+      if (writers && total < 2) expect((await writers).ok()).toBe(true);
+      else if (mode === "By writer") await expect(picker(page).getByRole("button", { name: /\d[\d,]* projects?$/ }).first()).toBeVisible(SERVER_RENDER);
       const heights = await picker(page).getByRole("button").evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
       expect(Math.min(...heights), mode).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), mode).toBeLessThanOrEqual(375);
