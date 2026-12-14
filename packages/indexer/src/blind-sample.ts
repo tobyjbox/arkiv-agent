@@ -12,8 +12,10 @@ import { setDefaultNetwork } from "@arkiv-agent/db";
 import { evalHandle } from "./classify-bench-eval.ts";
 import { benchProjects } from "./classify-bench.ts";
 
+/** blind45 (round 1); later samples pass their own seed in BLIND_SEED (blind3: "classification-enhance/s3b-blind3/2026-12-14"). */
 export const SAMPLE_SEED = "classification-enhance/s3b-blind2/2026-12-14";
-const order = (id: string) => createHash("sha256").update(`${SAMPLE_SEED}|${id}`).digest("hex");
+const seed = () => process.env.BLIND_SEED ?? SAMPLE_SEED;
+const order = (id: string) => createHash("sha256").update(`${seed()}|${id}`).digest("hex");
 
 /** Handles named in earlier judged sets (fresh40.json, eval-set*.json): `projects` or `entries`, each with a `handle`. */
 export function judgedHandles(files: readonly string[]): Set<string> {
@@ -51,7 +53,7 @@ function main(network: string, n: number, out: string, excludes: string[]) {
       terms: Object.fromEntries([...bySource].map(([s, l]) => [s, [...new Set(l.map((t) => t.term))].sort().join(" ")])),
     };
   });
-  writeFileSync(out, JSON.stringify({ network, seed: SAMPLE_SEED, pool: pool.length, rows }, null, 1));
+  writeFileSync(out, JSON.stringify({ network, seed: seed(), pool: pool.length, rows }, null, 1));
   console.error(`${network}: pool ${pool.length}, sampled ${rows.length}`);
 }
 
