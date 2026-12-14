@@ -10,9 +10,7 @@ type Classified = Exclude<ArchetypeId, "unclear">;
 const EXTRA: Partial<Record<Classified, string[]>> = {
   civic: ["election", "journalist", "newsroom", "corruption",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "fact", "stance",
-    // S3b round 2 (T09): words from tuning data only (fresh40, blind45, tuning pool; blind3 held out)
-    "juror", "ruling", "attendance", "attendee", "admission", "whistle"],
+    "fact", "stance"],
   marketplace: ["commodity", "lot", "sold", "merchant", "purchase", "listing", "rental", "booking", "catalog", "reserve", "floor",
     // S3b (T09): words seen in former-Unclear projects
     "topup", "recharge", "iccid", "ticket", "tenant", "refund", "venue", "seat"],
@@ -20,9 +18,7 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b (T09): words seen in former-Unclear projects
     "caption", "headline", "bio", "callee", "voicemail", "answered",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "community", "publication", "messaging", "mail",
-    // S3b round 2 (T09): words from tuning data only (fresh40, blind45, tuning pool; blind3 held out)
-    "voice", "mls", "conversation"],
+    "community", "publication", "messaging", "mail"],
   identity: ["nullifier", "revoked", "revocation", "grant", "processor", "withdrawn", "consent", "trust", "steward", "verified",
     // S3b (T09): words seen in former-Unclear projects
     "avatar", "nickname", "ens", "issued",
@@ -55,21 +51,15 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b (T09): words seen in former-Unclear projects
     "gpt", "openai", "anthropic",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "mcp", "diary", "ai",
-    // S3b round 2 (T09): words from tuning data only (fresh40, blind45, tuning pool; blind3 held out)
-    "episode", "difficulty", "framework"],
+    "mcp", "diary", "ai"],
   telemetry: ["geohash", "humidity", "pressure", "athlete", "heartbeat", "uptime",
     // S3b (T09): words seen in former-Unclear projects
     "tremor", "dashboard", "widget", "metric",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "observation", "observed", "probe", "weather",
-    // S3b round 2 (T09): words from tuning data only (fresh40, blind45, tuning pool; blind3 held out)
-    "canary"],
+    "observation", "observed", "probe", "weather"],
   files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha",
     // S3b (T09): words seen in former-Unclear projects
-    "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "attachment", "abi", "solidity", "compiler",
-    // S3b round 2 (T09): words from tuning data only (fresh40, blind45, tuning pool; blind3 held out)
-    "patch", "cob"],
+    "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "attachment", "abi", "solidity", "compiler"],
 };
 
 /** Stage-2 vocabulary: term → archetypes it votes for. Baseline words included, so nothing the baseline saw is lost. */

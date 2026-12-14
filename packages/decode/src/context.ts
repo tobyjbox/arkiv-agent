@@ -10,7 +10,7 @@ import { EVIDENCE_VERSION, type EvidenceTerm, type ProjectEvidence } from "./evi
 import type { ArchetypeId, EvidenceDetail, Purpose, Strength } from "./types.ts";
 
 /** Part of every cache key: a rule or weight change reclassifies everything at the next run (§4.8). */
-export const CLASSIFIER_VERSION = 3;
+export const CLASSIFIER_VERSION = 2;
 
 /** §4.2 weights. Payload keys are strong only in combination (2 each, and only when 2+ match). */
 const MIN_SCORE = 6;
@@ -63,12 +63,6 @@ const prevalence = (s: Score, e: ProjectEvidence) => {
 
 /** Every sampled payload preview was read and none could be scanned (binary, hex or sealed). */
 export const isOpaque = (e: ProjectEvidence) => e.stats.previewsRead > 0 && e.stats.previewsScanned === 0;
-
-/** Words that say a project stores files (judging guide, round 2): opaque payloads alone don't, since apps of every kind encrypt. */
-const FILE_WORDS: ReadonlySet<string> = new Set(["file", "blob", "chunk", "cid", "manifest", "folder", "upload", "mime", "filename", "byte"]);
-/** Opaque payloads read as files only with corroboration: a file word in a name or field, a media signature or content type (`blob`), or related projects that are files. */
-const isFileCorroborated = (e: ProjectEvidence, relatedReading: string | undefined) =>
-  relatedReading === "files" || e.terms.some((t) => FILE_WORDS.has(t.term) && (t.source === "name" || t.source === "field" || (t.source === "payload-value" && t.term === "blob")));
 
 const isPayload = (t: EvidenceTerm) => t.source === "payload-key" || t.source === "payload-column" || t.source === "payload-value";
 const isOwn = (t: EvidenceTerm) => t.source !== "related" && t.source !== "historical";
@@ -160,13 +154,11 @@ export function classifyContext({ evidence, baseline, margin }: ContextInput, op
   const lead = leads(ranked, evidence);
   if (lead && !isConflict) return result(lead.archetype, "weak", lead.hits, { conflict: nextRule?.rule.archetype, isFallback: true });
   // No own word to go on: what its related projects (same creator and namespace) clearly are, as weak.
-  let relatedReading: string | undefined;
   if (!ranked.some((s) => s.terms > 0)) {
     const [r1, r2] = contextScores({ ...evidence, terms: evidence.terms.filter((t) => t.source === "related") }, { isRelatedAlone: true });
     if (r1 && r1.score >= MIN_SCORE && r1.terms >= MIN_TERMS && (!r2 || r1.score >= CLEAR_RATIO * r2.score)) return result(r1.archetype, "weak", r1.hits, { summary: RELATED_SUMMARY, isFallback: true });
-    relatedReading = r1?.archetype;
   }
-  if (isOpaque(evidence) && isFileCorroborated(evidence, relatedReading)) return result("files", "weak", [], { summary: OPAQUE_SUMMARY, isFallback: true });
+  if (isOpaque(evidence)) return result("files", "weak", [], { summary: OPAQUE_SUMMARY, isFallback: true });
   return result("unclear", "weak", [], { conflict: nextRule?.rule.archetype });
 
   function result(archetype: ArchetypeId, strength: Strength, hits: readonly EvidenceTerm[], why: { rule?: Rule; conflict?: Score["archetype"] | undefined; summary?: string; isFallback?: boolean }): Purpose {
