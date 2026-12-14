@@ -1,5 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { open, SERVER_RENDER } from "./open";
+
+/** No fee model until about 30 fee receipts are indexed (`pnpm fees --network <id>`): an index state, not a feature gap. */
+const NO_FEES = "no fee receipts indexed for this network yet (pnpm fees), so there is no calculator";
+const hasNoFees = async (page: Page) => (await page.locator("#main").getByText(/Not enough observed fees to estimate yet/).count()) > 0;
 
 test("cost: calculator shows an estimate with its range, keeps inputs in the URL, and the model is explained", async ({ page }) => {
   const errors: string[] = [];
@@ -7,6 +11,7 @@ test("cost: calculator shows an estimate with its range, keeps inputs in the URL
   await open(page, "/financials");
   const main = page.locator("#main");
   await expect(main.getByRole("heading", { level: 1, name: "Financials" })).toBeVisible();
+  test.skip(await hasNoFees(page), NO_FEES);
   await expect(main.getByText(/^range .+ GLM · .+ GLM per write$/)).toBeVisible();
   await main.getByLabel("Writes per day", { exact: true }).fill("5000");
   await expect(page).toHaveURL(/writes=5000/, SERVER_RENDER);
@@ -20,6 +25,8 @@ test("cost: calculator shows an estimate with its range, keeps inputs in the URL
 test("calculator presets update the inputs, estimate and shareable URL", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await open(page, "/financials");
+  await expect(page.locator("#main").getByRole("heading", { level: 1, name: "Financials" })).toBeVisible();
+  test.skip(await hasNoFees(page), NO_FEES);
   const calculator = page.getByRole("region", { name: "What would my app cost?" });
   const estimate = calculator.getByText("Estimated fees per 30 days").locator("..").locator("p").nth(1);
   const originalEstimate = await estimate.textContent();

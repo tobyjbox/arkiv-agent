@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { open } from "./open";
+import { NETWORK, open } from "./open";
 
 /**
  * The decode bar (design/07) reads `undecodedLive` from the change feed every 5 s. These tests answer
@@ -67,8 +67,10 @@ test("first run, paused, caught up (announced, and stays), then a new backlog", 
 
   waiting = 0;
   ageS = 0;
-  await expect(bar(page).getByText("All records decoded", { exact: true })).toBeVisible(NEXT_POLL);
-  await expect(page.locator("#main p.sr-only[aria-live=polite]")).toHaveText("All records decoded.");
+  // Summary networks decode written records only and say so (design/11).
+  const noun = NETWORK.genesisSeeded ? "written records" : "records";
+  await expect(bar(page).getByText(`All ${noun} decoded`, { exact: true })).toBeVisible(NEXT_POLL);
+  await expect(page.locator("#main p.sr-only[aria-live=polite]")).toHaveText(`All ${noun} decoded.`);
   // It stays at 100% rather than collapsing (it used to go after a 3 s hold).
   await page.waitForTimeout(4_000);
   await expect(bar(page)).toHaveAttribute("data-phase", "caught-up");
