@@ -1,0 +1,76 @@
+import type { ArchetypeId, EvidenceDetailSource, Purpose } from "@arkiv-agent/decode";
+// The purpose module has no database imports, so it is safe in the browser bundle.
+import { archetypeLabel } from "@arkiv-agent/decode/purpose";
+
+/**
+ * What the project panel's "Appears to be" section shows for one purpose (classification-enhance S4).
+ * Stage-2 results (`context@1`) get a strength word, a fixed summary, evidence grouped by where it was
+ * found and alternatives, never a percentage. Baseline results and old `decode:v1` aggregates without
+ * the new fields keep the original text: a share of the evidence and "Words in its names".
+ * Only terms are shown, as plain text (T06): never dataset ids, previews or values beyond terms.
+ */
+export type EvidenceGroup = { title: string; terms: string[] };
+export type PurposeView = {
+  label: string;
+  subcategory: string | null;
+  /** "Strong evidence" for stage 2; "62% of the evidence, then finance" for the baseline; null for Unclear. */
+  measure: string | null;
+  summary: string | null;
+  groups: EvidenceGroup[];
+  /** Shown when there are no groups. */
+  empty: string;
+  alternatives: string[];
+  /** What the names alone suggested, when stage 2 overrode them. */
+  baseline: string | null;
+};
+
+const GROUPS: { title: string; sources: EvidenceDetailSource[] }[] = [
+  { title: "In its names", sources: ["name"] },
+  { title: "In its field names", sources: ["field"] },
+  { title: "In its values", sources: ["attribute-value"] },
+  { title: "In its record contents", sources: ["payload-field", "payload-column"] },
+  { title: "In related projects", sources: ["related"] },
+  { title: "In its earlier records", sources: ["historical"] },
+];
+
+/** Mid-sentence form: "finance", but "AI agents and compute" keeps its acronym. */
+const lower = (id: ArchetypeId) => archetypeLabel(id).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export const isContextual = (p: Purpose) => p.classifier === "context@1" && p.evidenceDetails !== undefined;
+
+function groupsOf(p: Purpose): EvidenceGroup[] {
+  const details = p.evidenceDetails ?? [];
+  return GROUPS.map(({ title, sources }) => ({
+    title,
+    terms: [...new Set(details.filter((d) => sources.includes(d.source)).map((d) => d.term))],
+  })).filter((g) => g.terms.length > 0);
+}
+
+function baselineView(p: Purpose): PurposeView {
+  const isUnclear = p.archetype === "unclear";
+  return {
+    label: archetypeLabel(p.archetype), subcategory: null,
+    measure: isUnclear ? null : `${Math.round(p.confidence * 100)}% of the evidence${p.runnerUp ? `, then ${lower(p.runnerUp)}` : ""}`,
+    summary: null,
+    groups: p.evidence.length ? [{ title: "Words in its names", terms: p.evidence }] : [],
+    empty: "Its names gave no clue.", alternatives: [], baseline: null,
+  };
+}
+
+export function purposeView(p: Purpose): PurposeView {
+  if (!isContextual(p)) return baselineView(p);
+  const isUnclear = p.archetype === "unclear";
+  return {
+    label: archetypeLabel(p.archetype),
+    subcategory: p.subcategory ? p.subcategory.replaceAll("-", " ") : null,
+    measure: !isUnclear && p.strength ? `${capital(p.strength)} evidence` : null,
+    summary: p.summary ?? null,
+    groups: groupsOf(p),
+    empty: isUnclear ? "Its data points more than one way, so it stays unclear." : "No single word stood out.",
+    alternatives: (p.alternatives ?? []).map((a) => `${archetypeLabel(a.archetype)} (${a.strength})`),
+    baseline: p.baseline && p.baseline.archetype !== p.archetype
+      ? p.baseline.archetype === "unclear" ? "Its names alone gave no clue." : `Its names alone suggested ${lower(p.baseline.archetype)}.`
+      : null,
+  };
+}

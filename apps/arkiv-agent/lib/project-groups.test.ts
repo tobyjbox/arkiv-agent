@@ -28,6 +28,11 @@ describe("groupByDomain", () => {
     expect(groups.map((g) => g.archetype)).toEqual(["alpha", "beta", "zeta"]);
   });
 
+  it("gives Betting and predictions its own group, ahead of Unclear (classification-enhance S4)", () => {
+    const groups = groupByDomain([p("a", "unclear", 50), p("b", "betting", 3), p("c", "finance", 9)]);
+    expect(groups.map((g) => g.archetype)).toEqual(["finance", "betting", "unclear"]);
+  });
+
   it("is empty for no projects", () => {
     expect(groupByDomain([])).toEqual([]);
   });

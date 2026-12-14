@@ -55,3 +55,11 @@ describe("Hide load generators toggle (T02, A48)", async () => {
     expect(cataloguePage(data, new URLSearchParams("lg=1&project=q")).loadGenerators).toBe(1);
   });
 });
+
+it("accepts Betting and predictions as a domain filter (classification-enhance S4)", () => {
+  const a = { ...row(true), id: "a", domain: "betting" as const };
+  const b = { ...a, id: "b", domain: "finance" as const };
+  const view = viewFromParams(new URLSearchParams({ domain: "betting" }));
+  expect(view.domain).toEqual(["betting"]);
+  expect(applyView([a, b], view, () => 0).map((entry) => entry.id)).toEqual(["a"]);
+});
