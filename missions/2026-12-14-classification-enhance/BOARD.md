@@ -1,4 +1,4 @@
-**Mission progress:** LIVE on :3101 · QA PASS · S5 (T10 coder, T11 coder2, T12 QA, T13 security) ready · updated 2026-12-14T16:05:51Z
+**Mission progress:** LIVE (Unclear 3.9%/4.9%) · owner: fix T12 error patterns (T14 coder2), then a fresh blind check (T15) · T10, T11 merge held · updated 2026-12-14T16:44:12Z
 **Monitoring:** notify=nudge; mode=event · declared 2026-12-14T13:38:41Z
 
 | ID | Task | Persona | Model tier | Status | Progress | Claimed-by (identity) | Depends | Updated |
@@ -13,6 +13,8 @@
 | T08 | S4 QA: UI pass on Rabdi, Tiramisu, Sorbet with stage-2 results | qa | fast | done (PASS, e2e 79/79) | 2/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T07, T09 | 2026-12-14T16:05:51Z |
 | T09 | S3b: drive Unclear to near zero (≤5% per network) with weak-but-evidenced results | coder2 | frontier | merged 007e571 (live) | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-14T15:54:43Z |
 | T10 | QA fixes: strength word for baseline-only results (F08-1, no % anywhere); By domain sort/copy (F08-2) | coder | fast | accepted dc00bc7 (merge held for owner OK with T11) | 2/2 | arkiv-agent_coder_claude-code_opus-5.5-med | T08 | 2026-12-14T16:10:32Z |
-| T11 | S5a: final benchmark write-up, scoring model doc, Sorbet registry->files regression, unresolved cases | coder2 | frontier | in-progress | 3/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T09 | 2026-12-14T16:13:48Z |
-| T12 | S5 independent judging: blind re-judge of a fresh sample (not coder2) | qa | fast | ready | 0/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T09 | 2026-12-14T16:05:51Z |
+| T11 | S5a: final benchmark write-up, scoring model doc, Sorbet registry->files regression, unresolved cases | coder2 | frontier | accepted 6ad20a0 (merge held for owner OK) | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T09 | 2026-12-14T16:17:30Z |
+| T12 | S5 independent judging: blind re-judge of a fresh sample (not coder2) | qa | fast | done (31/60 right+acceptable) | 2/2 | arkiv-agent_QA2_claude-code_opus-5.5-low | T09 | 2026-12-14T16:14:22Z |
 | T13 | S5b final security review of S3/S3b/S4 (evidence v3, payload values, UI display) | security | alt-frontier | done (no vuln; S13-L1 -> T11) | 2/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T09 | 2026-12-14T16:08:10Z |
+| T14 | Fix T12 error patterns: corroborated files, missed purpose words, hackathon vs game | coder2 | frontier | claimed | 0/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T11, T12 | 2026-12-14T16:44:27Z |
+| T15 | Fresh blind check after T14 (new judge, new sample) | qa | fast | draft | 0/2 | (fresh blind session) | T14 | 2026-12-14T16:44:12Z |
