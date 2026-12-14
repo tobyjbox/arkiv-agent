@@ -1,0 +1,699 @@
+{
+  "candidate": "4e8906f (T14) on test/classification-blind4 @ 4e371c9",
+  "judgements": "t15-judgements.json (committed 4e371c9, before this run)",
+  "snapshots": {
+    "rabdi": "9ae71409306ccd7166a22cce1cd4850afdf4215e7e4a44adb4eb6b1ee24f1873",
+    "tiramisu": "bde0c639a4ac0dffa061893143e7b49a1fb76799fb37e0ea20c04696f3df2c38"
+  },
+  "networks": [
+    {
+      "network": "rabdi",
+      "rows": [
+        {
+          "handle": "r-3d764ff5f8",
+          "expected": "files",
+          "acceptable": [],
+          "got": "files",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-90a6c67134",
+          "expected": "marketplace",
+          "acceptable": [],
+          "got": "marketplace",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-111b4ca4a1",
+          "expected": "marketplace",
+          "acceptable": [
+            "social",
+            "finance"
+          ],
+          "got": "identity",
+          "strength": "weak",
+          "alternatives": [
+            "finance"
+          ],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-5b2260736b",
+          "expected": "social",
+          "acceptable": [
+            "identity",
+            "game"
+          ],
+          "got": "social",
+          "strength": "weak",
+          "alternatives": [
+            "files",
+            "identity"
+          ],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-8f3fe6bd23",
+          "expected": "files",
+          "acceptable": [],
+          "got": "files",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-8e10b0fd72",
+          "expected": "marketplace",
+          "acceptable": [
+            "finance"
+          ],
+          "got": "marketplace",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-763f35edb9",
+          "expected": "social",
+          "acceptable": [
+            "marketplace"
+          ],
+          "got": "social",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-f9535ebfcc",
+          "expected": "agents",
+          "acceptable": [
+            "identity",
+            "registry"
+          ],
+          "got": "agents",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-f885629d25",
+          "expected": "agents",
+          "acceptable": [
+            "finance",
+            "logistics"
+          ],
+          "got": "marketplace",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-add1a47b65",
+          "expected": "files",
+          "acceptable": [],
+          "got": "files",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-66f70aa54e",
+          "expected": "civic",
+          "acceptable": [
+            "registry",
+            "social"
+          ],
+          "got": "civic",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-d7f5fa48ef",
+          "expected": "files",
+          "acceptable": [],
+          "got": "files",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-84b8d198de",
+          "expected": "agents",
+          "acceptable": [
+            "logistics"
+          ],
+          "got": "agents",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-db2d3345ed",
+          "expected": "registry",
+          "acceptable": [
+            "finance"
+          ],
+          "got": "files",
+          "strength": "weak",
+          "alternatives": [
+            "finance"
+          ],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-e20a236906",
+          "expected": "telemetry",
+          "acceptable": [
+            "registry"
+          ],
+          "got": "telemetry",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-8ef6bdee81",
+          "expected": "marketplace",
+          "acceptable": [
+            "telemetry",
+            "finance"
+          ],
+          "got": "marketplace",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-be96bfcd3f",
+          "expected": "files",
+          "acceptable": [
+            "registry",
+            "test"
+          ],
+          "got": "registry",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "r-5e2c0e5823",
+          "expected": "telemetry",
+          "acceptable": [
+            "registry",
+            "identity"
+          ],
+          "got": "telemetry",
+          "strength": "weak",
+          "alternatives": [
+            "finance"
+          ],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-b8503d927b",
+          "expected": "marketplace",
+          "acceptable": [
+            "social"
+          ],
+          "got": "unclear",
+          "strength": null,
+          "alternatives": [
+            "finance",
+            "registry"
+          ],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-e1a8fb34ab",
+          "expected": "finance",
+          "acceptable": [
+            "identity"
+          ],
+          "got": "finance",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-e7f069ec95",
+          "expected": "social",
+          "acceptable": [
+            "marketplace"
+          ],
+          "got": "social",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-9fd433d607",
+          "expected": "unclear",
+          "acceptable": [],
+          "got": "unclear",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-3a642e8cec",
+          "expected": "agents",
+          "acceptable": [
+            "game"
+          ],
+          "got": "unclear",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-0e9ed60cf9",
+          "expected": "agents",
+          "acceptable": [
+            "registry"
+          ],
+          "got": "agents",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-34dc42c39b",
+          "expected": "unclear",
+          "acceptable": [
+            "agents",
+            "game"
+          ],
+          "got": "unclear",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-f7b1074806",
+          "expected": "civic",
+          "acceptable": [
+            "registry",
+            "finance"
+          ],
+          "got": "marketplace",
+          "strength": "weak",
+          "alternatives": [
+            "files"
+          ],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-e4ec9c3676",
+          "expected": "agents",
+          "acceptable": [
+            "game"
+          ],
+          "got": "unclear",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-608b4aab13",
+          "expected": "agents",
+          "acceptable": [
+            "marketplace"
+          ],
+          "got": "agents",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-0a062e3864",
+          "expected": "agents",
+          "acceptable": [
+            "marketplace",
+            "registry"
+          ],
+          "got": "files",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-8e796daad8",
+          "expected": "telemetry",
+          "acceptable": [],
+          "got": "finance",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-f4b3788cd8",
+          "expected": "agents",
+          "acceptable": [
+            "registry",
+            "game"
+          ],
+          "got": "agents",
+          "strength": "strong",
+          "alternatives": [
+            "game",
+            "betting"
+          ],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-b50dbc5301",
+          "expected": "telemetry",
+          "acceptable": [
+            "social",
+            "health"
+          ],
+          "got": "telemetry",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-d7e10dc60b",
+          "expected": "social",
+          "acceptable": [
+            "marketplace"
+          ],
+          "got": "social",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-896658636c",
+          "expected": "social",
+          "acceptable": [
+            "marketplace"
+          ],
+          "got": "social",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-45ffd74877",
+          "expected": "registry",
+          "acceptable": [
+            "finance",
+            "telemetry"
+          ],
+          "got": "finance",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "r-4badbd0d8d",
+          "expected": "telemetry",
+          "acceptable": [
+            "marketplace",
+            "files"
+          ],
+          "got": "telemetry",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-8cc55c1ecf",
+          "expected": "telemetry",
+          "acceptable": [
+            "registry"
+          ],
+          "got": "finance",
+          "strength": "weak",
+          "alternatives": [
+            "telemetry"
+          ],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "r-93b1d33583",
+          "expected": "marketplace",
+          "acceptable": [],
+          "got": "marketplace",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-25ec96639c",
+          "expected": "finance",
+          "acceptable": [
+            "marketplace"
+          ],
+          "got": "finance",
+          "strength": "weak",
+          "alternatives": [
+            "marketplace"
+          ],
+          "verdict": "right"
+        },
+        {
+          "handle": "r-59681efebe",
+          "expected": "agents",
+          "acceptable": [
+            "identity"
+          ],
+          "got": "agents",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "right"
+        }
+      ]
+    },
+    {
+      "network": "tiramisu",
+      "rows": [
+        {
+          "handle": "t-745a642b36",
+          "expected": "telemetry",
+          "acceptable": [
+            "registry"
+          ],
+          "got": "registry",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "t-a257553c88",
+          "expected": "registry",
+          "acceptable": [
+            "files"
+          ],
+          "got": "files",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "t-473dd11119",
+          "expected": "civic",
+          "acceptable": [
+            "logistics"
+          ],
+          "got": "telemetry",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "t-7af6d64e23",
+          "expected": "health",
+          "acceptable": [
+            "logistics",
+            "registry"
+          ],
+          "got": "health",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-c3b70ceb88",
+          "expected": "civic",
+          "acceptable": [],
+          "got": "civic",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-b1d628a25e",
+          "expected": "logistics",
+          "acceptable": [
+            "civic",
+            "registry"
+          ],
+          "got": "marketplace",
+          "strength": "weak",
+          "alternatives": [
+            "betting",
+            "civic"
+          ],
+          "verdict": "wrong"
+        },
+        {
+          "handle": "t-589fe429cb",
+          "expected": "identity",
+          "acceptable": [
+            "registry"
+          ],
+          "got": "identity",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-bbfc6bdf25",
+          "expected": "social",
+          "acceptable": [
+            "files"
+          ],
+          "got": "social",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-18791ba6f3",
+          "expected": "logistics",
+          "acceptable": [
+            "registry",
+            "marketplace"
+          ],
+          "got": "marketplace",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "t-911ddff574",
+          "expected": "civic",
+          "acceptable": [
+            "logistics",
+            "registry"
+          ],
+          "got": "civic",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-562c5ba298",
+          "expected": "health",
+          "acceptable": [],
+          "got": "health",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-3acee27ce8",
+          "expected": "social",
+          "acceptable": [],
+          "got": "social",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-817f6098b7",
+          "expected": "civic",
+          "acceptable": [],
+          "got": "civic",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-3f28b2cd8c",
+          "expected": "registry",
+          "acceptable": [
+            "files"
+          ],
+          "got": "files",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "t-df1e5908ae",
+          "expected": "finance",
+          "acceptable": [
+            "marketplace",
+            "registry"
+          ],
+          "got": "marketplace",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "t-e11d7fe228",
+          "expected": "registry",
+          "acceptable": [
+            "files"
+          ],
+          "got": "files",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "acceptable"
+        },
+        {
+          "handle": "t-52706e1356",
+          "expected": "civic",
+          "acceptable": [
+            "registry"
+          ],
+          "got": "civic",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-fadd9d57e0",
+          "expected": "registry",
+          "acceptable": [
+            "civic"
+          ],
+          "got": "registry",
+          "strength": "weak",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-63b89ecaeb",
+          "expected": "social",
+          "acceptable": [],
+          "got": "social",
+          "strength": "moderate",
+          "alternatives": [],
+          "verdict": "right"
+        },
+        {
+          "handle": "t-7328da20a6",
+          "expected": "health",
+          "acceptable": [
+            "registry",
+            "finance"
+          ],
+          "got": "health",
+          "strength": null,
+          "alternatives": [],
+          "verdict": "right"
+        }
+      ]
+    }
+  ]
+}
