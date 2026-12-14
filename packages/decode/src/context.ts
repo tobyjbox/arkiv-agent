@@ -52,7 +52,7 @@ const INFRASTRUCTURE: ReadonlySet<ArchetypeId> = new Set(["identity", "registry"
 const isInfrastructure = (a: ArchetypeId) => INFRASTRUCTURE.has(a);
 
 /** Where a reading's best word was found: a dataset's own name says most about its purpose, a value least. */
-const SOURCE_RANK: Record<EvidenceTerm["source"], number> = { name: 0, field: 1, "payload-key": 2, "payload-column": 2, value: 3, related: 4, historical: 4 };
+const SOURCE_RANK: Record<EvidenceTerm["source"], number> = { name: 0, field: 1, "payload-key": 2, "payload-column": 2, value: 3, "payload-value": 3, related: 4, historical: 4 };
 const sourceRank = (s: Score) => Math.min(...s.hits.filter((t) => t.weight !== "weak").map((t) => SOURCE_RANK[t.source]));
 
 /** How often a reading's strong or supporting words occur across the project's own evidence (every dataset, field and value). */
@@ -64,7 +64,7 @@ const prevalence = (s: Score, e: ProjectEvidence) => {
 /** Every sampled payload preview was read and none could be scanned (binary, hex or sealed). */
 export const isOpaque = (e: ProjectEvidence) => e.stats.previewsRead > 0 && e.stats.previewsScanned === 0;
 
-const isPayload = (t: EvidenceTerm) => t.source === "payload-key" || t.source === "payload-column";
+const isPayload = (t: EvidenceTerm) => t.source === "payload-key" || t.source === "payload-column" || t.source === "payload-value";
 const isOwn = (t: EvidenceTerm) => t.source !== "related" && t.source !== "historical";
 const valueOf = (t: EvidenceTerm) => (t.weight === "weak" ? 0.5 : t.weight === "supporting" ? 1 : isPayload(t) ? 2 : 3);
 const better = (a: EvidenceTerm, b: EvidenceTerm) => valueOf(a) - valueOf(b) || (isOwn(a) ? 1 : 0) - (isOwn(b) ? 1 : 0);
@@ -111,7 +111,7 @@ export function firedRules(e: ProjectEvidence): Fired[] {
 }
 
 const DETAIL_SOURCE: Record<EvidenceTerm["source"], EvidenceDetail["source"]> = {
-  name: "name", field: "field", value: "attribute-value", "payload-key": "payload-field", "payload-column": "payload-column", related: "related", historical: "historical",
+  name: "name", field: "field", value: "attribute-value", "payload-key": "payload-field", "payload-column": "payload-column", "payload-value": "payload-field", related: "related", historical: "historical",
 };
 const detailOf = (t: EvidenceTerm): EvidenceDetail => ({ source: DETAIL_SOURCE[t.source], term: t.term, ...(t.dataset !== "label" && { dataset: t.dataset }) });
 const uniqueTerms = (list: readonly EvidenceTerm[]) => [...new Map(list.map((t) => [t.term, t])).values()];

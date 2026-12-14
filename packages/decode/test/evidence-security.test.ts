@@ -35,9 +35,16 @@ describe("scanner bounds (S6-L1)", () => {
     payloadKeys(input);
     expect(performance.now() - t).toBeLessThan(50);
   });
-  it("keeps no values and stops at depth 3 on a real-size preview", () => {
+  it("stops at depth 3 on a real-size preview; a string value is returned only with its key", () => {
     const r = payloadKeys('{"a":{"b":{"c":{"d":1}}},"columns":["x","y"],"e":"secret"}');
     expect(r.keys).toEqual(["a", "b", "c", "columns", "e"]);
     expect(r.columns).toEqual(["x", "y"]);
+    expect(r.values).toEqual([{ key: "e", value: "secret" }]);
+  });
+  it("evidence keeps only known vocabulary words from payload values and plain text (option c)", () => {
+    const json = '{"kind":"swap","note":"loan","owner":"alice","status":"secretword","ref":"invoice","x":"invoice'; // last value cut
+    const { terms: t } = previewTerms("d1", [json, "Patient alice visited; dose given", "0xffd8ffe000104a464946"]);
+    const values = t.filter((x) => x.source === "payload-value").map((x) => x.term).sort();
+    expect(values).toEqual(["blob", "dose", "patient", "swap"]);
   });
 });

@@ -1,17 +1,19 @@
 // Structural keys from a payload preview (classification-enhance S2, ASSESSMENT §4.5). Previews are the
 // indexer's first 256 bytes, so most JSON is cut short: this scans the text instead of parsing it, and
 // takes only what is complete before the cut. A key counts once its closing quote and its colon are both
-// there; a string cut by the end of the preview counts as nothing. Values are never kept, except the
-// string items of a `columns` or `headers` array. Nothing is evaluated or followed: the text is data.
+// there; a string cut by the end of the preview counts as nothing. Values are kept only as `values`: a
+// complete string value with its key (S3b option c; evidence.ts keeps known vocabulary words of them),
+// and the string items of a `columns` or `headers` array. Nothing is evaluated or followed: the text is data.
 
 export const MAX_DEPTH = 3;
 export const MAX_KEYS = 64;
 export const MAX_COLUMNS = 32;
+export const MAX_VALUES = 64;
 /** Security T06 S6-L1: previews are 256 bytes; longer input is refused rather than scanned. */
 export const MAX_INPUT = 4_096;
 export const COLUMN_KEYS = new Set(["columns", "headers", "header", "fields"]);
 
-export type PayloadKeys = { keys: string[]; columns: string[] };
+export type PayloadKeys = { keys: string[]; columns: string[]; values: { key: string; value: string }[] };
 
 /** A preview worth scanning: JSON-looking text. Hex previews (binary or sealed payloads) and plain text are skipped. */
 export const isScannable = (preview: string | null): preview is string => preview !== null && /^\s*[[{]/.test(preview);
@@ -24,10 +26,13 @@ export const isScannable = (preview: string | null): preview is string => previe
 export function payloadKeys(preview: string): PayloadKeys {
   const keys: string[] = [];
   const columns: string[] = [];
-  if (preview.length > MAX_INPUT) return { keys, columns };
+  const values: PayloadKeys["values"] = [];
+  if (preview.length > MAX_INPUT) return { keys, columns, values };
   /** Open containers: "{" or "[", with whether a "[" is a column list. */
   const stack: { c: "{" | "["; isColumns: boolean }[] = [];
   let pendingColumnKey = false;
+  /** The key whose value comes next, when it sits in an object within MAX_DEPTH. */
+  let valueKey: string | null = null;
   let i = 0;
   const n = preview.length;
   /** Open objects, kept as a counter on push and pop (S6-L1: recounting the stack per key was O(n x depth)). */
@@ -59,6 +64,7 @@ export function payloadKeys(preview: string): PayloadKeys {
       stack.push({ c: ch, isColumns: ch === "[" && pendingColumnKey });
       if (ch === "{") objectDepth++;
       pendingColumnKey = false;
+      valueKey = null;
       i++;
     } else if (ch === "}" || ch === "]") {
       // A closer that doesn't match is malformed input: stop rather than guess the structure.
@@ -77,9 +83,12 @@ export function payloadKeys(preview: string): PayloadKeys {
         if (preview[j] === ":") {
           if (objectDepth <= MAX_DEPTH && keys.length < MAX_KEYS && !keys.includes(s)) keys.push(s);
           pendingColumnKey = COLUMN_KEYS.has(s.toLowerCase());
+          valueKey = objectDepth <= MAX_DEPTH ? s : null;
           i = j + 1;
           continue;
         }
+        // A complete string value: followed by a separator or the object's end, never cut by the preview's end.
+        if (valueKey !== null && (preview[j] === "," || preview[j] === "}") && values.length < MAX_VALUES) values.push({ key: valueKey, value: s });
       } else if (top?.isColumns && columns.length < MAX_COLUMNS && !columns.includes(s)) {
         // Only a list item that is complete, i.e. followed by a separator or the list's end.
         let j = i;
@@ -87,10 +96,14 @@ export function payloadKeys(preview: string): PayloadKeys {
         if (j < n && (preview[j] === "," || preview[j] === "]")) columns.push(s);
       }
       pendingColumnKey = false;
+      valueKey = null;
     } else {
-      if (!/[\s,:]/.test(ch)) pendingColumnKey = false;
+      if (!/[\s,:]/.test(ch)) {
+        pendingColumnKey = false;
+        valueKey = null;
+      }
       i++;
     }
   }
-  return { keys, columns };
+  return { keys, columns, values };
 }

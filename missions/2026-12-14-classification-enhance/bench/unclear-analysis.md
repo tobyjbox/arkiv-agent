@@ -56,3 +56,57 @@ With the evidence S2 gathers, the two acceptance bars pull against each other:
 | B: value-only guard off | 32 (5.2%) | 15 (9.1%) | 9/62 | not measured |
 
 The fresh 40 have now been seen, so tuning more words against them would spoil them as a blind check. Getting Tiramisu to ≤ 8 needs either readings with even less evidence, which costs accuracy, or new evidence that S2 does not collect: a wider value sample, payload content beyond keys, or schema descriptions.
+
+## 6. Option (c): extended evidence and a new blind sample (owner decision "Extend evidence first")
+
+Order of work, so the check stays blind: the sample was drawn and judged first (`blind45.json`,
+commit a9de459), before any extension code existed and with no classifier output seen. Tuning
+used only the other former-Unclear projects; blind45 outputs were opened once, after tuning.
+
+**Sample.** 45 projects (30 Rabdi, 15 Tiramisu) that S3's decision rules leave Unclear
+(`classifyContext` with `fallback: false`), new seed, handles from fresh40 and both eval sets
+left out, ordered by seeded hash (`blind-sample.ts`). Snapshot copies taken 2026-12-14T14:59Z.
+12 of the 45 were judged `unclear` (nothing readable to go on).
+
+**Evidence added (EVIDENCE_VERSION 3).** All new text passes the T06 rule twice over: `terms()`
+first, then only words the classifier's vocabulary already knows are kept (no free text, names or ids).
+- Wider categorical sample: 8 fields per dataset (was 4), 16 values per field (was 8).
+- Payload string values: a complete value with its key, at depth 3 or less. Keys that are personal,
+  free text, identifiers or content types are skipped. Source `payload-value`, shown as a payload
+  field, and treated like a payload key: it needs a second payload word to count.
+- Plain-text previews (not JSON, not hex): known vocabulary words only.
+- File signatures of hex previews (JPEG, PNG, GIF, WebP, PDF) and media content types
+  (image, video, audio, PDF) give `blob` (files).
+- AI dataset descriptions were considered but the indexes hold none, so they are not used.
+
+**Vocabulary.** About 45 words from tuning-pool projects only (context-rules.ts, marked
+"S3b option c"), e.g. water-quality and clinic words (health), RPC payment agreements (finance),
+agent diaries and mcp (agents), site observations and probes (telemetry), creature stats (game).
+
+**Results on the 14:59Z snapshot copies.**
+
+| | Rabdi Unclear | Tiramisu Unclear | S3 set wrong | Blind 45 wrong |
+| --- | ---: | ---: | ---: | ---: |
+| S3b (A), before option c | 40 | 17 | n/a | n/a |
+| Evidence extension only | 39 | 18 | n/a | n/a |
+| **Option c (evidence + vocabulary)** | **27 (4.4%)** | **8 (4.9%)** | **4/62 (6.5%)** | **10/45 (22%)** |
+| Target | ≤ 31 | ≤ 8 | ≤ 10% | ≤ 10% |
+
+(Rabdi 27 is the bench's count; the bucket script counts 24 on the same copy.) Runtime: the
+aggregate step with S2+S3+S3b takes 638-674 ms against 322-328 ms for the baseline, so
+316-352 ms added (budget 1.5 s).
+
+**Blind 45 errors** (Rabdi 7/30, Tiramisu 3/15): five come from the S3b opaque-payload rule
+(all sampled payloads opaque → files): four projects with only short ids that I judged
+`unclear` (files not listed as acceptable), and an agent-evaluation app. The others: a
+hackathon judging app left Unclear, a bounty/juror app read as betting, a site-canary monitor
+read as social, an event-attendance app read as files, an agent-log probe left Unclear.
+
+The opaque rule decides 85 Rabdi and 19 Tiramisu projects. Without it, Unclear would be about
+109 (18%) and 27 (16%), and the blind set would still have 6/45 wrong (13%).
+
+**Conclusion.** Extending the evidence was not enough on its own: Unclear went 40 → 39 and
+17 → 18. The new vocabulary is what met the Unclear bar, and both networks now pass it, with
+Tiramisu exactly at its limit. The S3 set passes. The blind sample still fails the accuracy
+bar, so the two bars still conflict on data that hasn't been tuned against. blind45 has now
+been seen; more tuning needs a third sample.

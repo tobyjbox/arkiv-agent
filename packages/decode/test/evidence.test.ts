@@ -98,8 +98,9 @@ describe("categoricalValues", () => {
     expect(r.map((f) => f.field)).toEqual(["tier"]);
   });
   it("caps fields per dataset and values per field, and ignores record order", () => {
-    const ms = Array.from({ length: 200 }, (_, i) => rec(i, Object.fromEntries(["a", "b", "c", "d", "e", "f"].map((f) => [f, `${f}v${i % 12}`]))));
-    const d = { discriminator: null, schema: schema(["a", "b", "c", "d", "e", "f"]) };
+    const fields = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+    const ms = Array.from({ length: 400 }, (_, i) => rec(i, Object.fromEntries(fields.map((f) => [f, `${f}v${i % 20}`]))));
+    const d = { discriminator: null, schema: schema(fields) };
     const r = categoricalValues(d, ms);
     expect(r).toHaveLength(BOUNDS.valueFieldsPerDataset);
     for (const f of r) expect(f.values.length).toBeLessThanOrEqual(BOUNDS.valuesPerField);

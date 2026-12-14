@@ -7,14 +7,16 @@
 // Datasets are referred to by id, never by chain text.
 import { createHash } from "node:crypto";
 import { type Dataset, DISCRIMINATOR_ATTRS, LABEL_ATTRS, type Member } from "@arkiv-agent/catalogue";
+import { CONTEXT_VOCABULARY } from "./context-rules.ts";
 import { COLUMN_KEYS, isScannable, payloadKeys } from "./payload-keys.ts";
 import { isSealed, privacyFlags } from "./privacy.ts";
 import { terms } from "./terms.ts";
 
-/** 2 (S3): people and identifier fields no longer give values; identifier-like text and free-text columns are dropped (T06 S6-M1). */
-export const EVIDENCE_VERSION = 2;
+/** 2 (S3): people and identifier fields no longer give values; identifier-like text and free-text columns are dropped (T06 S6-M1).
+ * 3 (S3b option c): wider value sample; payload values, plain-text previews, media signatures and content types, kept only as known vocabulary words. */
+export const EVIDENCE_VERSION = 3;
 
-export type EvidenceSource = "name" | "field" | "value" | "payload-key" | "payload-column" | "related" | "historical";
+export type EvidenceSource = "name" | "field" | "value" | "payload-key" | "payload-column" | "payload-value" | "related" | "historical";
 /** §4.2 initial classes: S3 turns them into weights. `supporting` never decides alone; `weak` never reaches a category alone. */
 export type EvidenceWeight = "strong" | "supporting" | "weak";
 export type EvidenceTerm = { term: string; source: EvidenceSource; dataset: string; weight: EvidenceWeight };
@@ -31,8 +33,8 @@ export type HistorySchema = { creator: string; schema: string; fields: string[];
 
 /** §4.5 bounds. */
 export const BOUNDS = {
-  valueFieldsPerDataset: 4,
-  valuesPerField: 8,
+  valueFieldsPerDataset: 8,
+  valuesPerField: 16,
   maxDistinctValues: 64,
   /** A recurring value covers at least this many records, or this share of the dataset. */
   minValueRecords: 2,
@@ -43,6 +45,8 @@ export const BOUNDS = {
   previewsPerNetwork: 6_000,
   keysPerDataset: 24,
   columnsPerDataset: 32,
+  /** Known vocabulary words from payload values and plain-text previews, per dataset. */
+  payloadValuesPerDataset: 24,
   termsPerProject: 400,
 } as const;
 
@@ -64,7 +68,16 @@ const ID_FIELD = /(?:^|[_.-])(?:ids?|key|hash|ref|nonce|uuid)$|[a-z0-9](?:Ids?|I
 const CONTENT_TYPE_FIELD = /^(content[_-]?type|mime([_-]?type)?)$/i;
 const SAFE_VALUE = /^[A-Za-z][A-Za-z0-9_.:/-]*$/;
 
-const SOURCE_ORDER: Record<EvidenceSource, number> = { name: 0, field: 1, value: 2, "payload-key": 3, "payload-column": 4, related: 5, historical: 6 };
+const SOURCE_ORDER: Record<EvidenceSource, number> = { name: 0, field: 1, value: 2, "payload-key": 3, "payload-column": 4, "payload-value": 5, related: 6, historical: 7 };
+
+/** Option c privacy rule (T06): text that is not a field name or a categorical attribute value gives only words the classifier already knows. */
+const known = (text: string) => terms(text).filter((t) => CONTEXT_VOCABULARY.has(t));
+/** File signatures of media and documents at the start of a hex preview: the payload is a stored file. */
+const MEDIA_MAGIC = /^0x(?:ffd8ff|89504e47|47494638|52494646[0-9a-f]{8}57454250|25504446)/i;
+/** Content types of stored files. */
+const MEDIA_TYPE = /^(?:image|video|audio)\/|^application\/pdf\b/i;
+/** A field whose values may be categorical (not personal, free text, an identifier or a content type). */
+const isValueField = (name: string) => !NO_VALUE_FIELDS.has(name.toLowerCase()) && !terms(name).some((t) => NO_VALUE_FIELDS.has(t)) && !ID_FIELD.test(name) && !CONTENT_TYPE_FIELD.test(name);
 
 const weightOf = (term: string, source: EvidenceSource, isLabel = false): EvidenceWeight =>
   GENERIC.has(term) ? "weak" : source === "related" || source === "historical" || isLabel ? "supporting" : "strong";
@@ -172,17 +185,25 @@ export function previewSample(datasets: readonly Pick<Dataset, "id" | "discrimin
   return out;
 }
 
-/** Keys and columns of a dataset's sampled previews, most common first, capped. */
+/** Plain text: not JSON-looking, not hex, not empty. */
+const isText = (p: string) => !isScannable(p) && !/^0x[0-9a-f]*$/i.test(p) && /[a-z]{2}/i.test(p);
+
+/** Keys and columns of a dataset's sampled previews, most common first, capped; known words from values and plain text. */
 export function previewTerms(dataset: string, previews: readonly (string | null)[]): { terms: EvidenceTerm[]; scanned: number } {
   const keyCount = new Map<string, number>();
   const columnCount = new Map<string, number>();
+  const valueCount = new Map<string, number>();
+  const addValue = (t: string) => valueCount.set(t, (valueCount.get(t) ?? 0) + 1);
   let scanned = 0;
   for (const p of previews) {
+    if (p !== null && MEDIA_MAGIC.test(p)) addValue("blob");
+    if (p !== null && isText(p)) for (const t of new Set(known(p))) addValue(t);
     if (!isScannable(p)) continue;
     scanned++;
-    const { keys, columns } = payloadKeys(p);
+    const { keys, columns, values } = payloadKeys(p);
     for (const k of keys) keyCount.set(k, (keyCount.get(k) ?? 0) + 1);
     for (const c of columns) columnCount.set(c, (columnCount.get(c) ?? 0) + 1);
+    for (const v of values) if (isValueField(v.key) && v.value.length <= BOUNDS.maxValueChars && SAFE_VALUE.test(v.value)) for (const t of known(v.value)) addValue(t);
   }
   const top = (m: Map<string, number>, n: number) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([k]) => k);
   const out: EvidenceTerm[] = [];
@@ -191,6 +212,7 @@ export function previewTerms(dataset: string, previews: readonly (string | null)
   // T06 S6-M1: a column item is a header, never free text or a name: identifier-shaped and short, no spaces.
   const isHeader = (c: string) => c.length <= BOUNDS.maxValueChars && SAFE_VALUE.test(c);
   for (const c of top(columnCount, BOUNDS.columnsPerDataset).filter(isHeader)) for (const term of terms(c)) out.push({ term, source: "payload-column", dataset, weight: weightOf(term, "payload-column") });
+  for (const term of top(valueCount, BOUNDS.payloadValuesPerDataset)) out.push({ term, source: "payload-value", dataset, weight: weightOf(term, "payload-value") });
   return { terms: out, scanned };
 }
 
@@ -205,6 +227,7 @@ export function ownEvidence(p: { label: string; isLabel: boolean; datasets: read
   for (const d of p.datasets) {
     if (d.nameSource === "discriminator") for (const term of terms(d.name)) out.push({ term, source: "name", dataset: d.id, weight: weightOf(term, "name") });
     for (const f of d.schema) for (const term of terms(f.name)) out.push({ term, source: "field", dataset: d.id, weight: weightOf(term, "field") });
+    for (const c of d.contentTypes) for (const term of MEDIA_TYPE.test(c) ? ["blob"] : known(c.split(";")[0]!)) out.push({ term, source: "payload-value", dataset: d.id, weight: weightOf(term, "payload-value") });
     for (const { values } of categoricalValues(d, membersById.get(d.id) ?? [])) {
       for (const { value } of values) for (const term of terms(value)) out.push({ term, source: "value", dataset: d.id, weight: weightOf(term, "value") });
     }
