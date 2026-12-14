@@ -98,7 +98,7 @@ function Overview({ projects, indexedBlock, names, onSelect }: { projects: Decod
       </div>
       <p className="mt-1 text-text-secondary">
         {mode === "list" ? "Click a node, or start with one of the largest projects whose purpose could be read from its data."
-          : mode === "domain" ? "Projects by domain, the biggest domain first. Unclear comes last: projects whose purpose couldn't be read from their data."
+          : mode === "domain" ? "Projects by domain, the domain with the most live records first. Unclear comes last: projects whose purpose couldn't be read from their data."
           : "Projects grouped by creator wallet and schema namespace."}
       </p>
       {mode === "list" ? (

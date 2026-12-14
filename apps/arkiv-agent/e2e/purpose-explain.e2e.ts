@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { open, SERVER_RENDER } from "./open";
 
-// The project panel's "Appears to be" (classification-enhance S4): a stage-2 result shows a strength
-// word, grouped evidence and no percentage; a result the baseline decided keeps today's text.
+// The project panel's "Appears to be" (classification-enhance S4, T10): every result shows a strength
+// word and no percentage; a stage-2 result groups its evidence, a baseline one lists "Words in its names".
 const picker = (page: Page) => page.getByRole("region", { name: "Map" }).locator("aside");
 
 type Seen = { measure: string | null; text: string };
@@ -21,7 +21,7 @@ async function readProject(page: Page, n: number): Promise<Seen | null> {
   return seen;
 }
 
-test("a stage-2 result shows its strength and evidence without a percentage; a baseline result reads as before", async ({ page }) => {
+test("every result shows a strength word and no percentage; stage-2 evidence is grouped, baseline evidence is its name words", async ({ page }) => {
   test.setTimeout(90_000);
   await open(page, "/decode");
   await picker(page).getByRole("group", { name: "Show projects as" }).getByRole("button", { name: "By domain", exact: true }).click();
@@ -32,13 +32,14 @@ test("a stage-2 result shows its strength and evidence without a percentage; a b
   for (let n = 0; n < 24 && !(contextual && baseline); n++) {
     const seen = await readProject(page, n);
     if (!seen) break;
-    if (seen.measure && /^(Strong|Moderate|Weak) evidence$/.test(seen.measure)) contextual ??= seen;
-    else if (seen.measure?.includes("% of the evidence")) baseline ??= seen;
+    expect(seen.text).not.toMatch(/\d+%/);
+    if (seen.measure) expect(seen.measure).toMatch(/^(Strong|Moderate|Weak) evidence$/);
+    if (seen.text.includes("Words in its names")) baseline ??= seen;
+    else if (seen.measure) contextual ??= seen;
   }
   test.skip(!contextual && !baseline, "no classified project among the first rows on this network");
   if (contextual) {
-    expect(contextual.text).not.toMatch(/\d+%/);
     expect(contextual.text).toMatch(/In its (names|field names|values|record contents|earlier records)|In related projects/);
   }
-  if (baseline) expect(baseline.text).toContain("Words in its names");
+  if (baseline) expect(baseline.measure).toMatch(/^(Moderate|Weak) evidence$/);
 });

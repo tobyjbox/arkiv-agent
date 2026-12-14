@@ -45,6 +45,8 @@ test("By domain groups the projects, Show all opens a group, a click selects, an
   await expect(toggle(page, "List")).toHaveAttribute("aria-pressed", "true");
   await toggle(page, "By domain").click();
   await expect(toggle(page, "By domain")).toHaveAttribute("aria-pressed", "true");
+  // The intro says what the groups are ordered by (T10, F08-2): live records, not project count.
+  await expect(page.getByText("the domain with the most live records first", { exact: false })).toBeVisible();
 
   const domains = page.getByTestId("picker-domains");
   const groups = domains.locator("section");
