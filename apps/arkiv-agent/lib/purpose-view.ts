@@ -5,15 +5,15 @@ import { archetypeLabel } from "@arkiv-agent/decode/purpose";
 /**
  * What the project panel's "Appears to be" section shows for one purpose (classification-enhance S4).
  * Stage-2 results (`context@1`) get a strength word, a fixed summary, evidence grouped by where it was
- * found and alternatives, never a percentage. Baseline results and old `decode:v1` aggregates without
- * the new fields keep the original text: a share of the evidence and "Words in its names".
+ * found and alternatives. Baseline results and old `decode:v1` aggregates without the new fields get a
+ * strength word from the baseline vote (baselineStrength) and "Words in its names". No percentage anywhere (T10, F08-1).
  * Only terms are shown, as plain text (T06): never dataset ids, previews or values beyond terms.
  */
 export type EvidenceGroup = { title: string; terms: string[] };
 export type PurposeView = {
   label: string;
   subcategory: string | null;
-  /** "Strong evidence" for stage 2; "62% of the evidence, then finance" for the baseline; null for Unclear. */
+  /** "Strong evidence", "Moderate evidence" or "Weak evidence"; null for Unclear. */
   measure: string | null;
   summary: string | null;
   groups: EvidenceGroup[];
@@ -47,14 +47,24 @@ function groupsOf(p: Purpose): EvidenceGroup[] {
   })).filter((g) => g.terms.length > 0);
 }
 
+/**
+ * The baseline's vote as a strength word (F08-1): names alone are never "strong" (stage 2 keeps that for
+ * rule matches). "moderate" when nothing else got enough words, or the top domain holds at least two
+ * thirds of the name words (twice all the rest); otherwise "weak".
+ */
+export const baselineStrength = (p: Purpose): "moderate" | "weak" =>
+  !p.runnerUp || p.confidence >= 2 / 3 ? "moderate" : "weak";
+
 function baselineView(p: Purpose): PurposeView {
   const isUnclear = p.archetype === "unclear";
   return {
     label: archetypeLabel(p.archetype), subcategory: null,
-    measure: isUnclear ? null : `${Math.round(p.confidence * 100)}% of the evidence${p.runnerUp ? `, then ${lower(p.runnerUp)}` : ""}`,
+    measure: isUnclear ? null : `${capital(baselineStrength(p))} evidence`,
     summary: null,
     groups: p.evidence.length ? [{ title: "Words in its names", terms: p.evidence }] : [],
-    empty: "Its names gave no clue.", alternatives: [], baseline: null,
+    empty: "Its names gave no clue.",
+    // The runner-up had enough words to count but lost the vote, so it is a weak alternative.
+    alternatives: !isUnclear && p.runnerUp ? [`${archetypeLabel(p.runnerUp)} (weak)`] : [], baseline: null,
   };
 }
 

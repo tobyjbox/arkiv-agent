@@ -1,6 +1,6 @@
 import type { Purpose } from "@arkiv-agent/decode";
 import { describe, expect, it } from "vitest";
-import { purposeView } from "./purpose-view";
+import { baselineStrength, purposeView } from "./purpose-view";
 
 // An aggregate stored before classification-enhance S3 (decode:v1, no optional fields).
 const OLD: Purpose = { archetype: "agents", confidence: 0.62, evidence: ["agent", "model"], runnerUp: "game" };
@@ -19,16 +19,26 @@ const STAGE2: Purpose = {
 };
 
 describe("purposeView", () => {
-  it("keeps today's text for an old decode:v1 aggregate", () => {
+  it("gives an old decode:v1 aggregate a strength word, its name words and its runner-up, no percentage", () => {
     expect(purposeView(OLD)).toEqual({
-      label: "AI agents and compute", subcategory: null, measure: "62% of the evidence, then game or virtual world",
+      label: "AI agents and compute", subcategory: null, measure: "Weak evidence",
       summary: null, groups: [{ title: "Words in its names", terms: ["agent", "model"] }],
-      empty: "Its names gave no clue.", alternatives: [], baseline: null,
+      empty: "Its names gave no clue.", alternatives: ["Game or virtual world (weak)"], baseline: null,
     });
+    expect(JSON.stringify(purposeView(OLD))).not.toMatch(/%/);
   });
 
-  it("keeps today's text for a baseline@1 result and an Unclear without clues", () => {
-    expect(purposeView({ ...OLD, classifier: "baseline@1" }).measure).toBe("62% of the evidence, then game or virtual world");
+  it("maps the baseline vote to a strength word: moderate when unrivalled or two thirds, else weak, never strong", () => {
+    expect(baselineStrength(OLD)).toBe("weak");
+    expect(baselineStrength({ ...OLD, confidence: 2 / 3 })).toBe("moderate");
+    expect(baselineStrength({ ...OLD, confidence: 0.4, runnerUp: null })).toBe("moderate");
+    expect(baselineStrength({ ...OLD, confidence: 1, runnerUp: null })).toBe("moderate");
+    const v = purposeView({ ...OLD, confidence: 1, runnerUp: null });
+    expect([v.measure, v.alternatives]).toEqual(["Moderate evidence", []]);
+  });
+
+  it("treats a baseline@1 result like an old aggregate and keeps an Unclear without clues quiet", () => {
+    expect(purposeView({ ...OLD, classifier: "baseline@1" }).measure).toBe("Weak evidence");
     const v = purposeView({ archetype: "unclear", confidence: 0, evidence: [], runnerUp: null });
     expect([v.measure, v.groups, v.empty]).toEqual([null, [], "Its names gave no clue."]);
   });
