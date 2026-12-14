@@ -30,7 +30,7 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
   betting: ["stake", "bet", "wager", "multiplier", "odds", "payout", "outcome", "win", "winner", "jackpot", "prediction", "predict", "tie"],
   game: ["character", "rarity", "legendary", "creature", "loot", "spawn", "arena",
     // S3b (T09): words seen in former-Unclear projects
-    "battle", "fight", "tournament", "lap", "racer", "race", "kart", "anypercent", "speedrun"],
+    "tournament", "lap", "racer", "race", "kart", "anypercent", "speedrun"],
   agents: ["inference", "llm", "completion", "embedding", "judge", "agentic",
     // S3b (T09): words seen in former-Unclear projects
     "gpt", "openai", "anthropic"],
@@ -39,7 +39,7 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     "tremor", "dashboard", "widget", "metric"],
   files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha",
     // S3b (T09): words seen in former-Unclear projects
-    "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "gzip", "attachment", "abi", "solidity", "compiler"],
+    "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "attachment", "abi", "solidity", "compiler"],
 };
 
 /** Stage-2 vocabulary: term → archetypes it votes for. Baseline words included, so nothing the baseline saw is lost. */

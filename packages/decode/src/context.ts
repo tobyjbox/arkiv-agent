@@ -27,29 +27,39 @@ export const OPAQUE_SUMMARY = "Its records carry only opaque binary payloads and
 
 export const RELATED_SUMMARY = "Its own records name little; the projects related to it (same creator and namespace) point this way.";
 
-/** The S3b weak pick: one strong or supporting term at least, leading by a whole point; on an exact tie the
- * one with more strong or supporting terms, then the one whose best word sits higher (name, field, payload,
- * value), then the one whose words recur more in its own data. A generic word never decides; a full tie gives no pick. */
-function leads(top: Score, second: Score | undefined, e: ProjectEvidence): Score | null {
-  if (top.terms < 1 || top.score < FALLBACK_SCORE) return null;
-  if (!second || top.score - second.score >= FALLBACK_MARGIN) return top;
-  if (top.score !== second.score) return null;
-  if (top.terms !== second.terms) return top.terms > second.terms ? top : null;
-  const a = sourceRank(top), b = sourceRank(second);
-  if (a !== b) return a < b ? top : null;
-  const p = prevalence(top, e), q = prevalence(second, e);
-  return p > q ? top : null;
+/** The S3b weak pick: one strong or supporting term at least, leading by a whole point. Among readings tied on
+ * score: more strong or supporting terms, then the best word higher up (name, field, payload, value), then words
+ * that recur more in its own data, then a domain over an infrastructure reading. A generic word never decides;
+ * a reading still level with another gives no pick. */
+function leads(ranked: readonly Score[], e: ProjectEvidence): Score | null {
+  const [top, second] = ranked;
+  if (!top) return null;
+  if (!second || top.score - second.score >= FALLBACK_MARGIN) return isPickable(top) ? top : null;
+  const tied = ranked.filter((s) => s.score === top.score);
+  if (tied.length < 2) return null;
+  const key = (s: Score) => [-s.terms, sourceRank(s), -prevalence(s, e), isInfrastructure(s.archetype) ? 1 : 0];
+  const order = (a: Score, b: Score) => key(a).reduce((d, v, i) => d || v - key(b)[i]!, 0);
+  const [first, next] = [...tied].sort(order);
+  return isPickable(first!) && order(first!, next!) < 0 ? first! : null;
 }
+
+/** Enough for a weak pick: two strong or supporting words, or one found in a name, field or payload (a lone
+ * categorical value is the least reliable evidence: S2 samples at most 8 per field). */
+const isPickable = (s: Score) => s.score >= FALLBACK_SCORE && (s.terms >= 2 || (s.terms === 1 && sourceRank(s) < SOURCE_RANK.value));
+
+// Identity, registry, files and test words turn up inside apps of every domain, so they say less about purpose.
+const INFRASTRUCTURE: ReadonlySet<ArchetypeId> = new Set(["identity", "registry", "files", "test"]);
+const isInfrastructure = (a: ArchetypeId) => INFRASTRUCTURE.has(a);
+
+/** Where a reading's best word was found: a dataset's own name says most about its purpose, a value least. */
+const SOURCE_RANK: Record<EvidenceTerm["source"], number> = { name: 0, field: 1, "payload-key": 2, "payload-column": 2, value: 3, related: 4, historical: 4 };
+const sourceRank = (s: Score) => Math.min(...s.hits.filter((t) => t.weight !== "weak").map((t) => SOURCE_RANK[t.source]));
 
 /** How often a reading's strong or supporting words occur across the project's own evidence (every dataset, field and value). */
 const prevalence = (s: Score, e: ProjectEvidence) => {
   const words = new Set(s.hits.filter((t) => t.weight !== "weak").map((t) => t.term));
   return e.terms.filter((t) => isOwn(t) && words.has(t.term)).length;
 };
-
-/** Where a reading's best word was found: a dataset's own name says most about its purpose, a value least. */
-const SOURCE_RANK: Record<EvidenceTerm["source"], number> = { name: 0, field: 1, "payload-key": 2, "payload-column": 2, value: 3, related: 4, historical: 4 };
-const sourceRank = (s: Score) => Math.min(...s.hits.filter((t) => t.weight !== "weak").map((t) => SOURCE_RANK[t.source]));
 
 /** Every sampled payload preview was read and none could be scanned (binary, hex or sealed). */
 export const isOpaque = (e: ProjectEvidence) => e.stats.previewsRead > 0 && e.stats.previewsScanned === 0;
@@ -139,7 +149,7 @@ export function classifyContext({ evidence, baseline, margin }: ContextInput): P
   if (baseline.archetype !== "unclear" && !restsOnGeneric && !contradicted) return baseline;
   // S3b: thin or split evidence still names its best reading, as weak, with the rivals beside it.
   // Not on generic words alone, not by a generic word's lead, not when two categories' rules both fired.
-  const lead = top && leads(top, second, evidence);
+  const lead = leads(ranked, evidence);
   if (lead && !isConflict) return result(lead.archetype, "weak", lead.hits, { conflict: nextRule?.rule.archetype, isFallback: true });
   // No own word to go on: what its related projects (same creator and namespace) clearly are, as weak.
   if (!ranked.some((s) => s.terms > 0)) {
