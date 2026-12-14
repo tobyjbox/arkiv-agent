@@ -8,28 +8,8 @@ import { BOUNDS, categoricalValues, type EvidenceTerm, type HistorySchema, netwo
 import { clearHistoryCache, foldHistory, HISTORY_TTL_MS, historySummary } from "../src/evidence-load.ts";
 import { isScannable, payloadKeys } from "../src/payload-keys.ts";
 import { terms } from "../src/terms.ts";
-import { expand, type Fixture, fixtureFiles, INDEXED_BLOCK, type Loaded, readFixture, wallet } from "./fixtures/classification/load.ts";
+import { evidenceOf, expand, type Fixture, fixtureFiles, INDEXED_BLOCK, type Loaded, readFixture, wallet } from "./fixtures/classification/load.ts";
 
-/** History members folded as `schemaHistory` + `foldHistory` would return them from the index. */
-function historyOf(history: readonly Member[]): HistorySchema[] {
-  const rows = new Map<string, { creator: string; schema: string; field: string; records: number }>();
-  for (const m of history) {
-    const schema = m.attrs.get("arkiv.schema")?.value;
-    if (!schema) continue;
-    for (const field of m.attrs.keys()) {
-      const k = `${m.creator ?? m.owner}|${schema}|${field}`;
-      const r = rows.get(k) ?? rows.set(k, { creator: (m.creator ?? m.owner).toLowerCase(), schema, field, records: 0 }).get(k)!;
-      r.records++;
-    }
-  }
-  return foldHistory([...rows.values()]);
-}
-
-function evidenceOf(l: Loaded, members: readonly Member[] = l.current): Map<string, ProjectEvidence> {
-  const { datasets, membersById } = buildDatasets(members, { indexedBlock: INDEXED_BLOCK, busyOwners: new Set() });
-  const projects = new Map([...Map.groupBy(datasets, projectId)].map(([id, list]) => [id, { label: list[0]!.project.label, isLabel: list[0]!.project.method === "label", datasets: list }]));
-  return networkEvidence({ projects, membersById, preview: (k) => l.previews.get(k) ?? null, history: historyOf(l.history) });
-}
 const fixture = (id: string) => expand(readFixture(`${id}.json`));
 const of = (ev: Map<string, ProjectEvidence>, match: { owner: number } | { label: string }) =>
   ev.get("owner" in match ? `creator:${wallet(match.owner)}` : `label:${match.label}`)!;

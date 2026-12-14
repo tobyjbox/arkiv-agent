@@ -4,6 +4,8 @@ import type { ArchetypeId, GraphLink } from "@arkiv-agent/decode";
 export const ARCHETYPE_COLOR: Record<ArchetypeId, string> = {
   marketplace: "#f5b544", social: "#ff8fc7", identity: "#a99bff", registry: "#6cb6ff", logistics: "#ff9d5c", health: "#ff7a7a",
   finance: "#ffd76a", game: "#4ade80", civic: "#3ddcc5", agents: "#c58bff", telemetry: "#7fd4ff", files: "#b8c4d9", test: "#7a8499", unclear: "#566175",
+  // Betting and predictions (classification-enhance S3): lime, the free hue between finance yellow and game green.
+  betting: "#b5e853",
 };
 
 export const LINK_KINDS: { kind: Exclude<GraphLink["kind"], "member">; label: string; color: string; hint: string }[] = [

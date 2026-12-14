@@ -3,7 +3,7 @@
 // project id within each baseline archetype, with seats per archetype in proportion to the square root of
 // its size: Unclear (most projects) can't take every seat, and small archetypes still get one.
 import { createHash } from "node:crypto";
-import type { ProjectEvidence } from "@arkiv-agent/decode";
+import type { ProjectEvidence, Purpose } from "@arkiv-agent/decode";
 
 export const EVAL_SEED = "classification-enhance/s3-eval/2026-12-14";
 export const EVAL_SIZE: Readonly<Record<string, number>> = { rabdi: 40, tiramisu: 20 };
@@ -47,4 +47,40 @@ export function evalTerms(e: ProjectEvidence | undefined, limit = 24): string[] 
     if (!best.has(t.term)) best.set(t.term, t.source);
   }
   return [...best].slice(0, limit).map(([term, source]) => (source === "field" ? term : `${term} (${source})`));
+}
+
+/** One project of the fixed set (eval-set.json). */
+export type EvalEntry = { handle: string; network: string; baseline: string; expected: string; subcategory?: string; acceptable?: string[]; evidence: string; reference?: boolean };
+export type Outcome = "right" | "acceptable" | "wrong";
+type Side = { archetype: string; subcategory?: string; strength?: string; outcome: Outcome };
+export type EvalResult = { handle: string; reference: boolean; expected: string; baseline: Side; candidate: Side };
+
+export const judge = (e: Pick<EvalEntry, "expected" | "acceptable">, archetype: string): Outcome =>
+  archetype === e.expected ? "right" : e.acceptable?.includes(archetype) ? "acceptable" : "wrong";
+
+/** The set's entries for one network, judged by handle; entries whose project is gone from the snapshot are left out. */
+export function evaluate(network: string, entries: readonly EvalEntry[], byHandle: ReadonlyMap<string, { baseline: Purpose; candidate: Purpose }>): EvalResult[] {
+  return entries.filter((e) => e.network === network && byHandle.has(e.handle)).map((e) => {
+    const { baseline, candidate } = byHandle.get(e.handle)!;
+    const side = (p: Purpose): Side => ({ archetype: p.archetype, ...(p.subcategory && { subcategory: p.subcategory }), ...(p.strength && { strength: p.strength }), outcome: judge(e, p.archetype) });
+    return { handle: e.handle, reference: e.reference ?? false, expected: e.expected + (e.subcategory ? `/${e.subcategory}` : ""), baseline: side(baseline), candidate: side(candidate) };
+  });
+}
+
+export const wrong = (results: readonly EvalResult[], side: "baseline" | "candidate") => results.filter((r) => r[side].outcome === "wrong").length;
+
+/** Counts per outcome, then every project where the two disagree or either is wrong. */
+export function evalMarkdown(results: readonly EvalResult[], missing: number): string {
+  const count = (side: "baseline" | "candidate", o: Outcome) => results.filter((r) => r[side].outcome === o).length;
+  const label = (s: Side) => `${s.archetype}${s.subcategory ? `/${s.subcategory}` : ""}${s.strength ? ` (${s.strength})` : ""}`;
+  const shown = results.filter((r) => r.baseline.archetype !== r.candidate.archetype || r.baseline.outcome === "wrong" || r.candidate.outcome === "wrong");
+  return [
+    `${results.length} projects judged${missing ? `, ${missing} gone from this snapshot` : ""}. Expected and acceptable answers were fixed before tuning (bench/eval-set.md).`,
+    "",
+    "| Outcome | Baseline | Candidate |", "| --- | ---: | ---: |",
+    ...(["right", "acceptable", "wrong"] as const).map((o) => `| ${o} | ${count("baseline", o)} | ${count("candidate", o)} |`),
+    "",
+    ...(shown.length ? ["| Handle | Expected | Baseline | Candidate |", "| --- | --- | --- | --- |",
+      ...shown.map((r) => `| ${r.handle}${r.reference ? " (ref)" : ""} | ${r.expected} | ${label(r.baseline)}: ${r.baseline.outcome} | ${label(r.candidate)}: ${r.candidate.outcome} |`)] : ["No disagreements and no errors."]),
+  ].join("\n");
 }

@@ -1,6 +1,6 @@
 import { trackInferredNames } from "@arkiv-agent/catalogue";
 import { costAggregates } from "@arkiv-agent/cost";
-import { decodeAggregates } from "@arkiv-agent/decode";
+import { decodeAggregates, refreshHistory } from "@arkiv-agent/decode";
 import { openSqlite, readCursor, setDefaultNetwork, type Sqlite, writeAggregates } from "@arkiv-agent/db";
 import { pulseAggregates } from "@arkiv-agent/pulse";
 import { cliNetwork } from "./setup.ts";
@@ -15,6 +15,10 @@ export function storeAggregates(db: Sqlite): { indexedBlock: number; seconds: st
   // "Previously shown as" ledger (T37): compared against the catalogue each run; the next build shows it.
   trackInferredNames(db);
   writeAggregates([...pulseAggregates(), ...costAggregates(), ...decodeAggregates()], indexedBlock, db);
+  // Classification history (S3): read after the store, at most every 15 minutes, so its ~1.3 s on Rabdi
+  // never delays the aggregates; the next run classifies with it.
+  const history = refreshHistory();
+  if (history) writeAggregates([history], indexedBlock, db);
   return { indexedBlock, seconds: ((performance.now() - started) / 1000).toFixed(1) };
 }
 

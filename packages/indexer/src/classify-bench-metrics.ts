@@ -88,16 +88,21 @@ export type Timings = {
   costMs: number;
   baselineClassifyMs: number;
   candidateClassifyMs: number;
+  /** The decode aggregate with the baseline alone, when `decodeMs` ran the contextual stage (S3 on): then the candidate's aggregate time is measured, not estimated. */
+  decodeBaselineMs?: number;
+  /** The history read the indexer now does after storing the aggregates (outside the aggregate step), at most every 15 minutes. */
+  historyRefreshMs?: number;
 };
 
 /** The production aggregate run: catalogue build plus the decode, pulse and cost aggregates. */
-export const aggregateMs = (t: Timings) => t.catalogueMs + t.decodeMs + t.pulseMs + t.costMs;
+export const aggregateMs = (t: Timings) => t.catalogueMs + (t.decodeBaselineMs ?? t.decodeMs) + t.pulseMs + t.costMs;
 
 /**
  * The aggregate run with the candidate in place of the baseline: measured with the baseline, so the
  * candidate's is an estimate (its classify time swapped in) until it runs inside decode (S5).
  */
-export const candidateAggregateMs = (t: Timings) => aggregateMs(t) - t.baselineClassifyMs + t.candidateClassifyMs;
+export const candidateAggregateMs = (t: Timings) =>
+  t.decodeBaselineMs === undefined ? aggregateMs(t) - t.baselineClassifyMs + t.candidateClassifyMs : t.catalogueMs + t.decodeMs + t.pulseMs + t.costMs;
 
 export type NetworkReport = {
   network: string;
@@ -109,8 +114,12 @@ export type NetworkReport = {
   classifiers: { baseline: string; candidate: string };
   /** What each classifier reads, as it declares it. */
   sampling: { baseline: Record<string, string>; candidate: Record<string, string> };
-  /** Projects whose harness baseline differs from the purpose the production decode stored: should be 0. */
+  /** Projects whose harness result (baseline, or the contextual candidate when decode runs it) differs from the purpose the production decode stored: should be 0. */
   baselineMismatches: number;
+  /** What `baselineMismatches` compared the stored decode with. */
+  storedAgainst?: "baseline" | "candidate";
+  /** The fixed S3 evaluation set on this network: judged results, how many are gone from the snapshot, and the markdown. */
+  evaluation?: { wrongBaseline: number; wrongCandidate: number; judged: number; markdown: string };
   timings: Timings;
   /** Peak resident memory of the run's process, MB (Node's maxRSS: harness overhead included). */
   peakRssMb: number;
@@ -138,14 +147,16 @@ export function metricsTable(report: NetworkReport, scope: Scope): string {
     line("Projects changing category", "", t.changed, ""),
     line("Previously unclear projects now classified", "", t.nowClassified, ""),
     line("Classified projects now unclear", "", t.nowUnclear, ""),
-    line("Incorrect classifications in reviewed sample", "n/a", "n/a", "S5"),
+    report.evaluation && scope === "all"
+      ? count("Incorrect classifications in reviewed sample", report.evaluation.wrongBaseline, report.evaluation.wrongCandidate)
+      : line("Incorrect classifications in reviewed sample", "n/a", "n/a", "S5"),
   ];
   // Runtime and memory are per network run, not per scope.
   if (scope === "all") {
     const tm = report.timings;
     out.push(
       timed("Classification runtime", tm.baselineClassifyMs, tm.candidateClassifyMs, millis),
-      timed("Total aggregate runtime", aggregateMs(tm), candidateAggregateMs(tm), seconds, " (est.)"),
+      timed("Total aggregate runtime", aggregateMs(tm), candidateAggregateMs(tm), seconds, tm.decodeBaselineMs === undefined ? " (est.)" : ""),
       line("Peak memory", `${report.peakRssMb} MB`, `${report.peakRssMb} MB`, "same run"),
     );
   }
@@ -176,8 +187,8 @@ export function networkMarkdown(r: NetworkReport): string {
     `- Classifiers: baseline \`${r.classifiers.baseline}\`, candidate \`${r.classifiers.candidate}\``,
     `- Sampling (baseline): ${kv(r.sampling.baseline)}`,
     ...(r.classifiers.candidate === r.classifiers.baseline ? [] : [`- Sampling (candidate): ${kv(r.sampling.candidate)}`]),
-    `- Harness baseline vs stored decode: ${r.baselineMismatches} mismatches`,
-    `- Timings: catalogue ${seconds(r.timings.catalogueMs)}, decode ${seconds(r.timings.decodeMs)}, pulse ${seconds(r.timings.pulseMs)}, cost ${seconds(r.timings.costMs)}`,
+    `- Harness ${r.storedAgainst ?? "baseline"} vs stored decode: ${r.baselineMismatches} mismatches`,
+    `- Timings: catalogue ${seconds(r.timings.catalogueMs)}, decode ${seconds(r.timings.decodeMs)}${r.timings.decodeBaselineMs === undefined ? "" : ` (baseline alone ${seconds(r.timings.decodeBaselineMs)}; added ${millis(r.timings.decodeMs - r.timings.decodeBaselineMs)})`}, pulse ${seconds(r.timings.pulseMs)}, cost ${seconds(r.timings.costMs)}${r.timings.historyRefreshMs === undefined ? "" : `; history refresh after the store ${seconds(r.timings.historyRefreshMs)} (every 15 min, outside the aggregate step)`}`,
     ...r.coverage.map((c) => `- Coverage: ${c}`),
   ];
   // Genesis-seeded and written projects get rows of their own wherever a network has seeded ones (Sorbet).
@@ -187,6 +198,7 @@ export function networkMarkdown(r: NetworkReport): string {
     if (scope !== "all" && !hasSeeded) continue;
     parts.push("", `### ${r.network}: ${scope === "all" ? "all projects" : scope === "seeded" ? "genesis-seeded projects" : "written projects"}`, "", metricsTable(r, scope));
   }
+  if (r.evaluation) parts.push("", `### ${r.network}: evaluation set`, "", r.evaluation.markdown);
   parts.push("", `### ${r.network}: archetypes`, "", archetypeTable(r.rows), "", `### ${r.network}: category transitions`, "", transitionTable(r.rows));
   return parts.join("\n");
 }

@@ -22,7 +22,14 @@ export type RefEdge = {
 
 export type ArchetypeId =
   | "marketplace" | "social" | "identity" | "registry" | "logistics" | "health" | "finance" | "game"
-  | "civic" | "agents" | "telemetry" | "files" | "test" | "unclear";
+  | "civic" | "agents" | "telemetry" | "files" | "test" | "betting" | "unclear";
+
+/** Which classifier decided: the baseline word vote, or the stage-2 contextual classifier (classification-enhance S3). */
+export type ClassifierId = "baseline@1" | "context@1";
+export type Strength = "strong" | "moderate" | "weak";
+/** Where an explanation term came from: current names, fields, values and record structure; related datasets; history. */
+export type EvidenceDetailSource = "name" | "field" | "attribute-value" | "payload-field" | "payload-column" | "related" | "historical";
+export type EvidenceDetail = { source: EvidenceDetailSource; term: string; dataset?: string };
 
 export type Purpose = {
   archetype: ArchetypeId;
@@ -31,6 +38,19 @@ export type Purpose = {
   /** Attribute, dataset or label words that matched. */
   evidence: string[];
   runnerUp: ArchetypeId | null;
+  // Optional, added by the contextual stage (ASSESSMENT §4.7). Absent on older stored aggregates and on
+  // purposes the baseline decided alone; readers fall back to `evidence`.
+  classifier?: ClassifierId;
+  subcategory?: string;
+  /** A display word, never a percentage. */
+  strength?: Strength;
+  /** A fixed, reviewed sentence per rule: never chain text. */
+  summary?: string;
+  /** At most 12, every term a safe structural word ([a-z]{2,24}). */
+  evidenceDetails?: EvidenceDetail[];
+  alternatives?: { archetype: ArchetypeId; strength: Exclude<Strength, "strong"> }[];
+  /** What the baseline said, when the contextual stage overrode it. */
+  baseline?: { archetype: ArchetypeId; evidence: string[] };
 };
 
 export type PrivacyCategory = "contact" | "person" | "health" | "government id" | "location" | "financial" | "birth date" | "personal wallet";
@@ -80,6 +100,8 @@ export type GraphLink = { source: string; target: string; kind: "member" | "ref"
 
 export type Decode = {
   indexedBlock: number;
+  /** The contextual classifier's version when it ran; absent on aggregates stored before it (baseline only). */
+  classifierVersion?: number;
   summary: {
     projects: number; datasets: number; refs: number; resolved: number; broken: number;
     crossProject: number; crossWallet: number; implicit: number; flaggedDatasets: number; sharedShapes: number; multiProjectWallets: number;

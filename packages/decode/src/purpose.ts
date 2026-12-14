@@ -21,6 +21,9 @@ export const ARCHETYPES: Record<Exclude<ArchetypeId, "unclear">, { label: string
   agents: { label: "AI agents and compute", words: ["agent", "model", "prompt", "job", "task", "worker", "inference", "run", "caller", "tool", "call", "trace", "memory"] },
   telemetry: { label: "Devices and telemetry", words: ["device", "sensor", "reading", "temperature", "telemetry", "meter", "voltage", "lat", "lng", "gps", "signal", "outage"] },
   files: { label: "Files and storage", words: ["file", "chunk", "manifest", "blob", "cid", "mime", "upload", "source", "filename", "bytes"] },
+  // Owner decision (classification-enhance PLAN amendments): a primary category of its own. No baseline
+  // words, so the baseline vote is unchanged; only the contextual stage (context.ts) assigns it.
+  betting: { label: "Betting and predictions", words: [] },
   test: { label: "Test or demo", words: ["test", "demo", "example", "hello", "sample", "load", "baseload", "foo", "bar", "tmp"] },
 };
 
@@ -36,8 +39,8 @@ for (const [id, a] of Object.entries(ARCHETYPES)) for (const w of a.words) INDEX
 const MIN_EVIDENCE = 2;
 const MAX_EVIDENCE = 8;
 
-/** The archetype most of the vocabulary points at; "unclear" under two matching words. */
-export function classifyPurpose(vocabulary: Iterable<string>): Purpose {
+/** Distinct matching words per archetype, most first (ties by id): the baseline vote. */
+export function rankVotes(vocabulary: Iterable<string>): [ArchetypeId, Set<string>][] {
   const hits = new Map<ArchetypeId, Set<string>>();
   for (const text of vocabulary) {
     for (const w of words(text)) {
@@ -47,7 +50,14 @@ export function classifyPurpose(vocabulary: Iterable<string>): Purpose {
       for (const id of ids ?? []) (hits.get(id) ?? hits.set(id, new Set()).get(id)!).add(word);
     }
   }
-  const ranked = [...hits].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  return [...hits].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+}
+
+/** How many more distinct words the winner has than the runner-up (its whole count when alone). */
+export const voteMargin = (ranked: readonly [ArchetypeId, Set<string>][]) => (ranked[0]?.[1].size ?? 0) - (ranked[1]?.[1].size ?? 0);
+
+/** The archetype most of the vocabulary points at; "unclear" under two matching words. */
+export function classifyPurpose(vocabulary: Iterable<string>, ranked = rankVotes(vocabulary)): Purpose {
   const top = ranked[0];
   if (!top || top[1].size < MIN_EVIDENCE) return { archetype: "unclear", confidence: 0, evidence: top ? [...top[1]] : [], runnerUp: null };
   const total = ranked.reduce((n, [, set]) => n + set.size, 0);
