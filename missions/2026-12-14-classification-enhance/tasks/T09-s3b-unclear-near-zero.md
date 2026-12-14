@@ -31,5 +31,37 @@ Operating definition (PLAN Amendments): per network Unclear ≤ 5% of projects (
 - 2026-12-14T15:08Z Notification intent: event 2026-12-14-classification-enhance:T09@15a3638:blocked; one blocked nudge to the orchestrator (ak-nudge, recipient from ak-orch.sh thread), board 3c19ab1; attempt state recorded in the agent log.
 - 2026-12-14T15:20Z Round 2 done, BLOCKED on a definition decision. Guide + blind3 committed first (6bb9e8b). Opaque->files now needs corroboration; 15 tuning-data words. Snapshot 14:59Z: Unclear Rabdi 93/617 (15.1%), Tiramisu 27/164 (16.5%); S3 set 3/62; blind3 9/45 wrong (20%; Tiramisu 0/15). Under the guide, families with no purpose words (Tiramisu 16 quire = 9.8%; Rabdi ~52 = 8.4%) make the 5% bar unreachable without wrong labels. Options in analysis section 7: Unclear over evidenced projects only; count apps not wallets; or ship (c) 15a3638. Unit 1131 pass, typecheck clean.
 - 2026-12-14T15:20Z Notification intent: event 2026-12-14-classification-enhance:T09@8fd8ac3:blocked; one blocked nudge to the orchestrator (ak-nudge), board 004311d; attempt state in the agent log.
+- 2026-12-14T15:25Z Owner decision (relayed by the orchestrator, mission log 15:22:23Z): ship round 1, option (c). Round-2 code reverted in 7982789 (decode src identical to 15a3638); round-2 docs kept. Final bench, gate green, handoff written, row -> review.
 
 ## Handoff
+
+**Candidate:** branch `feat/classification-coverage`, the commit named in the board row (classifier = option (c), same decode code as 15a3638; owner chose to ship it).
+
+**What changed (vs main's S3):**
+- `packages/decode/src/context.ts`: S3b weak fallback (best reading leading by a whole point, tie-breaks, value-only guard), related-only weak pick, opaque payloads read as files (weak), `fallback: false` switch (S3-only, for sampling). CLASSIFIER_VERSION 2; ClassifierId stays `context@1`; the Purpose contract is unchanged (new internal source `payload-value` is shown as `payload-field`).
+- `packages/decode/src/evidence.ts`, `payload-keys.ts`: EVIDENCE_VERSION 3. Values from 8 fields x 16 values; payload string values, plain-text previews, media signatures and content types, kept only as known vocabulary words (T06 privacy rule, tested in evidence-security.test.ts).
+- `packages/decode/src/context-rules.ts`: S3b and option (c) vocabulary.
+- `packages/decode/src/decode.ts`: `fallback` option through `contextClassifier`/`decodeAggregates`.
+- `packages/indexer/src/{classify-unclear,blind-sample}.ts`: analysis and blind-sampling tools (offline, snapshot copies only).
+- Evidence: `bench/unclear-analysis.md` (sections 1-7), `fresh40.json`, `blind45.json`, `blind3.json`, `judging-guide.md`, `eval-set-s3b.json`.
+
+**Final numbers** (bench on fresh read-only snapshot copies, 2026-12-14 about 15:25Z; Rabdi block 1937720, Tiramisu 3205843):
+
+| | Rabdi | Tiramisu |
+| --- | ---: | ---: |
+| Unclear | 27/617 (4.4%) | 8/164 (4.9%) |
+| S3 set wrong (eval-set-s3b) | 3/42 | 1/20 |
+| blind45 wrong (judged blind, round 1) | 7/30 | 3/15 |
+| blind3 wrong (round-2 guide) | 11/30 | 3/15 |
+| Added aggregate time | 326-350 ms | 67-103 ms |
+
+Gate: unit 1131 pass, typecheck clean in every package, `next build` passes. Indexes read only via snapshot copies; no RPC; no new dependencies.
+
+**Deviations, flagged:**
+- The blind accuracy bar is **not met**: blind45 10/45 (22%), blind3 14/45 (31%). The owner accepted this when choosing to ship round 1. blind3's guide doesn't accept files for opaque projects with no other evidence, so the opaque rule accounts for most of its misses.
+- Tiramisu sits exactly at the 5% limit (8/164); a few new empty projects will push it over.
+- Every S3b pick is `weak`; Files is the largest receiver (opaque payloads), so the domain filter will show many small Files projects.
+- Sorbet was not benched in the final run.
+
+**How to verify:** `cd packages/indexer; ../ask/node_modules/.bin/tsx src/classify-bench.ts --network rabdi,tiramisu --source-dir <data dir> --out <scratch> --candidate context --eval-set <absolute path to bench/eval-set-s3b.json>` (repeat with blind45.json / blind3.json; give the eval set as an absolute path).
+
