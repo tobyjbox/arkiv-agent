@@ -17,6 +17,7 @@ import { costAggregates } from "@arkiv-agent/cost";
 import { BOUNDS, classifyPurpose, type DecodeProject, decodeAggregates, HISTORY_TTL_MS, loadNetworkEvidence, loadSeededInput, projectId, type Purpose } from "@arkiv-agent/decode";
 import { openSqlite, readCursor, setDefaultNetwork } from "@arkiv-agent/db";
 import { pulseAggregates } from "@arkiv-agent/pulse";
+import { EVAL_SIZE, evalHandle, evalTerms, selectEvalSet } from "./classify-bench-eval.ts";
 import { type BenchRow, type NetworkReport, networkMarkdown, type Timings } from "./classify-bench-metrics.ts";
 
 const NETWORKS = ["tiramisu", "rabdi", "sorbet"] as const;
@@ -97,7 +98,7 @@ const time = <T>(fn: () => T): [T, number] => {
 };
 
 /** The child: one network, its env already pointing at the snapshot. Returns the report (without provenance hashes). */
-function runNetwork(network: Network, candidateName: string): Omit<NetworkReport, "snapshot" | "seedProfile"> {
+function runNetwork(network: Network, candidateName: string, evalOut?: string, evalInclude: readonly string[] = []): Omit<NetworkReport, "snapshot" | "seedProfile"> {
   setDefaultNetwork(network);
   const baseline = CLASSIFIERS.baseline!;
   const candidate = CLASSIFIERS[candidateName];
@@ -113,6 +114,7 @@ function runNetwork(network: Network, candidateName: string): Omit<NetworkReport
   const stored = new Map(decode.projects.map((p) => [p.id, p.purpose]));
   const baselineMismatches = projects.filter((p) => JSON.stringify(stored.get(p.id)) !== JSON.stringify(b.purposes.get(p.id))).length;
   const rows: BenchRow[] = projects.map((p) => ({ id: p.id, live: p.live, seeded: p.seeded, baseline: b.purposes.get(p.id)!.archetype, candidate: c.purposes.get(p.id)!.archetype }));
+  if (evalOut) writeEvalSample(network, projects, rows, evalOut, evalInclude);
 
   const db = openSqlite();
   const undecoded = (db.prepare(`SELECT COUNT(*) AS n FROM "Entity" WHERE status = 'live' AND "decodedBlock" IS NULL`).get() as { n: number }).n;
@@ -125,6 +127,23 @@ function runNetwork(network: Network, candidateName: string): Omit<NetworkReport
     sampling: { baseline: baseline.sampling, candidate: candidate.sampling }, baselineMismatches, timings,
     peakRssMb: Math.round(process.resourceUsage().maxRSS / 1024), coverage, rows,
   };
+}
+
+/** `--eval-sample`: the fixed S3 evaluation set for this network, with what to judge each project by (scratch only: it carries labels). */
+/** `include`: dataset-name fragments of reference projects to add beyond the sample (given on the command line, never stored). */
+function writeEvalSample(network: Network, projects: readonly BenchProject[], rows: readonly BenchRow[], out: string, include: readonly string[] = []): void {
+  const size = EVAL_SIZE[network];
+  if (!size) return;
+  const { evidence } = loadNetworkEvidence();
+  const byId = new Map(projects.map((p) => [p.id, p]));
+  const baselineOf = new Map(rows.map((r) => [r.id, r.baseline]));
+  const sampled = selectEvalSet(rows.filter((r) => !r.seeded), size);
+  const extra = projects.filter((p) => !sampled.includes(p.id) && p.datasets.some((d) => include.some((f) => d.name.startsWith(f)))).map((p) => p.id);
+  const picks = [...sampled, ...extra].map((id) => {
+    const p = byId.get(id)!;
+    return { handle: evalHandle(network, id), id, reference: extra.includes(id), label: p.label, baseline: baselineOf.get(id), live: p.live, datasets: p.datasets.map((d) => `${d.name} (${d.liveCount})`), terms: evalTerms(evidence.get(id), 40) };
+  });
+  writeFileSync(out, `${JSON.stringify(picks, null, 2)}\n`);
 }
 
 function sha256(path: string): Promise<string> {
@@ -144,7 +163,7 @@ async function main(argv: string[]) {
   const child = flag(argv, "--child") as Network | undefined;
   const candidate = flag(argv, "--candidate") ?? "baseline";
   if (child) {
-    const report = runNetwork(child, candidate);
+    const report = runNetwork(child, candidate, flag(argv, "--eval-out"), flag(argv, "--eval-include")?.split(",") ?? []);
     writeFileSync(flag(argv, "--report")!, JSON.stringify(report));
     return;
   }
@@ -179,7 +198,7 @@ async function main(argv: string[]) {
     const snap = { sha256: await sha256(copy), bytes: statSync(copy).size };
     console.error(`${network}: classify`);
     const reportPath = join(out, `${network}.child.json`);
-    const r = spawnSync(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), "--child", network, "--candidate", candidate, "--report", reportPath], {
+    const r = spawnSync(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), "--child", network, "--candidate", candidate, "--report", reportPath, ...(argv.includes("--eval-sample") ? ["--eval-out", join(out, `${network}.eval.json`), ...(flag(argv, "--eval-include") ? ["--eval-include", flag(argv, "--eval-include")!] : [])] : [])], {
       stdio: ["ignore", "ignore", "inherit"],
       env: { ...process.env, [DB_FILE[network].env]: `file:${copy}`, ARKIV_SEED_DIR: seedDir },
     });

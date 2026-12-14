@@ -10,7 +10,7 @@
 - S1 fixtures (tuning vs evaluation split in their README); S2 ProjectEvidence; harness `pnpm bench:classify --candidate <name>`.
 
 ## Milestones
-- [ ] Fix the evaluation set BEFORE tuning: 40 Rabdi + 20 Tiramisu projects by a seeded hash of project id, stratified by baseline archetype, ≥10 non-Finance; record ids (hashed/sanitised) and expected categories with evidence in missions/.../bench/eval-set.md. Tune only on the tuning fixtures
+- [x] Fix the evaluation set BEFORE tuning: 40 Rabdi + 20 Tiramisu projects by a seeded hash of project id, stratified by baseline archetype, ≥10 non-Finance; record ids (hashed/sanitised) and expected categories with evidence in missions/.../bench/eval-set.md. Tune only on the tuning fixtures
 - [ ] `classifyContext(evidence, baseline)`: weights, combined-signal rules (all 8 from the brief), related rule (creator + namespace, agreeing evidence only), conflicts → Unclear unless a clear margin; runs when baseline is unclear, margin ≤1 or a rule contradicts it. New primary archetype `betting` (id, label, ARCHETYPE_COLOR with the existing theme contrast tests, catalogue filter); Finance subcategories (market-data, trading-signals, mev-analysis, others only if evidence supports)
 - [ ] Wire into `decodeAggregates`: baseline kept (stored as `baseline` when overridden), optional Purpose fields `classifier`, `subcategory`, `strength` (strong/moderate/weak), `alternatives`, `evidenceDetails` (≤12, allow-listed terms only), `Decode.classifierVersion`; per-network evidence-hash cache; old `decode:v1` aggregates still load. Move the history summary read off the aggregate step (background refresh or incremental) so no run exceeds the budget
 - [ ] Harness candidate `context`: Rabdi/Tiramisu/Sorbet before-after tables, transitions; tuning vs evaluation results reported separately with disagreements
@@ -23,5 +23,6 @@
 - [ ] Gate green (unit, typecheck, build); indexes read-only; running services untouched; no RPC; no new deps (never axe-core); no session IDs, emails, home paths; Arkiv friction logged if any
 
 ## Progress log
+- 2026-12-14T14:14:26Z M1: evaluation set fixed before any classifyContext code: 40 Rabdi + 20 Tiramisu (seeded hash, strata = baseline archetype, seats ∝ √size) + the 2 Rabdi reference cases; bench/eval-set.md and eval-set.json; harness `--eval-sample` (selection in classify-bench-eval.ts).
 
 ## Handoff
