@@ -17,4 +17,4 @@
 | T12 | S5 independent judging: blind re-judge of a fresh sample (not coder2) | qa | fast | done (31/60 right+acceptable) | 2/2 | arkiv-agent_QA2_claude-code_opus-5.5-low | T09 | 2026-12-14T16:14:22Z |
 | T13 | S5b final security review of S3/S3b/S4 (evidence v3, payload values, UI display) | security | alt-frontier | done (no vuln; S13-L1 -> T11) | 2/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T09 | 2026-12-14T16:08:10Z |
 | T14 | Fix T12 error patterns: corroborated files, missed purpose words, hackathon vs game | coder2 | frontier | accepted 4e8906f (merge held: T15 + owner OK) | 3/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T11, T12 | 2026-12-14T17:02:36Z |
-| T15 | Fresh blind check after T14 (new judge, new sample) | qa | fast | ready | 0/2 | (fresh blind session) | T14 | 2026-12-14T17:02:36Z |
+| T15 | Fresh blind check after T14 (new judge, new sample) | qa | fast | done (80% right+acceptable) | 2/2 | arkiv-agent_QA3_claude-code_opus-5.5-low | T14 | 2026-12-14T17:08:13Z |
