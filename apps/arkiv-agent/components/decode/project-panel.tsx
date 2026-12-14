@@ -11,6 +11,7 @@ import { formatCount, middle } from "../../lib/format";
 import { type ProjectName, plainName } from "../../lib/project-name";
 import { COLLAPSED_KEY, GROUP_PREVIEW, groupByDomain, isAllCollapsed, PICKER_MODE_KEY, type PickerMode, readCollapsed, readPickerMode, toggleCollapsed } from "../../lib/project-groups";
 import { DatasetRecords } from "./dataset-records";
+import { PurposeSection } from "./purpose-section";
 import { WriterGroups } from "./writer-groups";
 import { ARCHETYPE_COLOR } from "./palette";
 import { NetAnchor, useNetHref } from "../shell/network-context";
@@ -230,7 +231,6 @@ function ProjectDetailsPanel({ preview, names, nodes, stamp, onSelect, heightCla
   const own = new Set(project.datasets.map((d) => d.id));
   const labelOf = (id: string) => decodeText(names, id, id);
   const flagged = project.datasets.filter((d) => d.flags.length);
-  const { purpose } = project;
 
   return (
     <aside className={panelClass} aria-live="polite">
@@ -251,16 +251,7 @@ function ProjectDetailsPanel({ preview, names, nodes, stamp, onSelect, heightCla
         )}
       </div>
 
-      <section>
-        <h3 className="label text-text-tertiary">Appears to be</h3>
-        <p className="mt-1 flex items-center gap-2 text-[15px] font-medium">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ background: ARCHETYPE_COLOR[purpose.archetype] }} aria-hidden />
-          {ARCHETYPE_LABEL(purpose.archetype)}
-          {purpose.archetype !== "unclear" && <span className="caption font-normal text-text-tertiary">{Math.round(purpose.confidence * 100)}% of the evidence{purpose.runnerUp ? `, then ${ARCHETYPE_LABEL(purpose.runnerUp).toLowerCase()}` : ""}</span>}
-        </p>
-        <p className="caption mt-1 text-text-secondary">{purpose.evidence.length ? <>Words in its names: {purpose.evidence.map((w) => <code key={w} className="mr-1 rounded-sm bg-raised px-1 font-mono">{w}</code>)}</> : "Its names gave no clue."}</p>
-        <ul className="mt-2 space-y-0.5 text-text-secondary">{project.traits.map((t) => <li key={t}>{t}</li>)}</ul>
-      </section>
+      <PurposeSection purpose={project.purpose} traits={project.traits} />
 
       <section>
         <h3 className="label text-text-tertiary">Data model</h3>
