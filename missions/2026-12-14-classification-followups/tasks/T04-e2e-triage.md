@@ -16,8 +16,9 @@
 - [ ] No weakening on Tiramisu (still 79/79); gate green; data/, :3101 and indexers untouched; never playwright install; no new deps
 
 ## Progress log
-- 2026-12-14T17:38:16Z claimed (8103881) by arkiv-agent_coder_claude-code_opus-5.5-med. Triaged all 30 on live :3101 (read-only) with the browser pane and the specs: 0 app bugs; 28 test assumptions (hardcoded network names or Tiramisu fixtures, one-project or seeded-data shapes, summary-network copy), 1 environment (no fee receipts indexed on Sorbet), 1 timing (Rabdi 'Not used' card under parallel load; passes alone, and passed when re-run). 42356bc on test/e2e-network-triage (pushed). Full e2e: tiramisu 79/79, rabdi 78 passed / 1 skipped, sorbet 58 passed / 21 skipped, 0 failed. Gate: app tsc clean, vitest 116 / 1151.
+- 2026-12-14T17:38:16Z claimed (8103881) by arkiv-agent_coder_claude-code_opus-5.5-med. Triaged all 30 on live :3101 (read-only) with the browser pane and the specs: 0 app bugs; 25 test assumptions (hardcoded network names or Tiramisu fixtures, one-project or seeded-data shapes, summary-network copy), 4 environment (no fee receipts indexed on Sorbet: financials ×2, price-chart ×2), 1 timing (Rabdi 'Not used' card under parallel load; passes alone, and passed when re-run). 42356bc on test/e2e-network-triage (pushed). Full e2e: tiramisu 79/79, rabdi 78 passed / 1 skipped, sorbet 58 passed / 21 skipped, 0 failed. Gate: app tsc clean, vitest 116 / 1151.
 - 2026-12-14T17:38:16Z notification intent: review, candidate 42356bc, to verified Orchestrator via ak-nudge; result below.
+- 2026-12-14T17:38:29Z notification: ak-nudge review (board ee75280) to arkiv-agent_orchestrator_claude-code_opus-5.5-med: queued, watcher live, message 0A862852. Queued is not proof of receipt. (Also corrected the triage counts above: 25 / 4 / 1.)
 
 ## Handoff
 - **Candidate:** 42356bc75cbad08c50c00acaf2bb486d917abdc0 on `test/e2e-network-triage` (pushed), one commit on 6332338. Test-only: `apps/arkiv-agent/e2e/*` (11 files); no app code.
