@@ -6,3 +6,8 @@
 - 2026-12-14T13:51:19Z HANDOFF T01@b00afdd adjudicated: accepted (root cause: arkiv.schema takes the single discriminator slot, kind values never reach classifyPurpose; previews unused). First merge attempt blocked by auto mode (mission rule); merged 35c766b after owner OK
 - 2026-12-14T13:51:19Z DECISIONS (owner): merge plan + start S1; betting = new primary category; strength word, no %; rollout straight on. History refresh 15 min (orchestrator).
 - 2026-12-14T13:51:19Z HANDOFF T01@b00afdd dispatched: T02 -> coder2, T03 -> coder
+- 2026-12-14T13:57:22Z HANDOFF T02@73916fe detected: row review (on branch) by arkiv-agent_coder2_claude-code_opus-5.5-med; handoff test/classification-fixtures@73916fe; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-14T13:57:22Z HANDOFF T02@73916fe adjudicated: accepted pending owner merge OK (10 sanitised cases through real buildDatasets/assembleDecode, baselines pinned, tuning/eval split; tests only; unit 1039 green). Real names only in the fixture README mapping.
+- 2026-12-14T13:57:22Z HANDOFF T03@801eb7f detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med; handoff feat/classify-bench@801eb7f; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-14T13:57:22Z HANDOFF T03@801eb7f adjudicated: accepted pending owner merge OK (harness on read-only snapshot copies, 0 mismatches vs stored decode, baseline Rabdi 617/421/12, agg 3.9 s, 759 MB; no deps)
+- 2026-12-14T13:57:22Z HOLD S1 merges: asked owner (mission rule: code merges wait for Toby)
