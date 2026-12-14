@@ -21,7 +21,7 @@
 ## Progress log
 - 2026-12-14T13:51:38Z claimed by arkiv-agent_coder_claude-code_opus-5.5-med; worktree ~/dev/worktrees/arkiv-agent-classify-bench
 - 2026-12-14T13:56:58Z done: candidate 801eb7f on feat/classify-bench (pushed). Gate green (typecheck; unit 109 files / 1015 tests; build). Baseline run: 18 s for three networks, snapshots deleted.
-- 2026-12-14T13:56:58Z NOTIFY review -> orchestrator via ak-nudge (status below)
+- 2026-12-14T13:56:58Z NOTIFY review -> orchestrator via ak-nudge: recorded as pending, no watcher running; not resent
 
 ## Handoff
 
