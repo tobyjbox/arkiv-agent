@@ -17,6 +17,7 @@
 ## Progress log
 - 2026-12-14T17:18:00Z claimed (e2fcdcf) and fixed by arkiv-agent_coder_claude-code_opus-5.5-med: 984a2a5 on fix/purpose-explain-e2e (pushed). readProject strips the leading sr-only ", " from the measure's innerText. Live :3101 (read-only, E2E_REUSE_SERVER=1): purpose-explain + project-picker rabdi 8/8, tiramisu 8/8. Gate: app tsc clean, vitest 116 files / 1151 tests (no app change, so no build needed).
 - 2026-12-14T17:18:00Z notification intent: review, candidate 984a2a5, to verified Orchestrator via ak-nudge; result below.
+- 2026-12-14T17:18:08Z notification: ak-nudge review (board 722c36f) to arkiv-agent_orchestrator_claude-code_opus-5.5-med: queued, watcher live, message 9F216A87. Queued is not proof of receipt.
 
 ## Handoff
 - **Candidate:** 984a2a5ed7923b4b758da43b89c77a14e59a0d13 on `fix/purpose-explain-e2e` (pushed), one commit on d66dc9c.
