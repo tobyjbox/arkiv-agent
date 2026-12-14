@@ -1,0 +1,181 @@
+{
+  "id": "mev-receipts",
+  "set": "evaluation",
+  "about": "MEV extraction receipts: one creator's receipts dataset (extracted amount in USDC, injected vs legitimate slippage in bps, victim, searcher, simulation hash) with one record live; expired history in another namespace holds LP claims and searcher profiles (bonded and slashed USDC). The namespace name is an inference and historical.",
+  "records": [
+    {
+      "owner": 60,
+      "count": 1,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "receipts"
+        ],
+        "blockNumber": [
+          "u64",
+          "123{i}"
+        ],
+        "extractedUSDC": [
+          "dec",
+          "12.5"
+        ],
+        "lp": [
+          "addr",
+          "{wallet:35}"
+        ],
+        "poolId": [
+          "str",
+          "pool-a"
+        ],
+        "receiptHash": [
+          "str",
+          "{hash}"
+        ],
+        "searcher": [
+          "addr",
+          "{wallet:36}"
+        ],
+        "simulationHash": [
+          "str",
+          "{hash}"
+        ],
+        "victim": [
+          "addr",
+          "{wallet:37}"
+        ],
+        "createdAtMs": [
+          "u64",
+          "17{i}"
+        ],
+        "injectedSlippageBps": [
+          "u64",
+          "85"
+        ],
+        "legitSlippageBps": [
+          "u64",
+          "12"
+        ]
+      }
+    },
+    {
+      "owner": 60,
+      "age": "history",
+      "count": 3,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "receipts"
+        ],
+        "blockNumber": [
+          "u64",
+          "120{i}"
+        ],
+        "extractedUSDC": [
+          "dec",
+          "8"
+        ],
+        "lp": [
+          "addr",
+          "{wallet:35}"
+        ],
+        "poolId": [
+          "str",
+          "pool-b"
+        ],
+        "receiptHash": [
+          "str",
+          "{hash}"
+        ],
+        "searcher": [
+          "addr",
+          "{wallet:36}"
+        ],
+        "simulationHash": [
+          "str",
+          "{hash}"
+        ],
+        "victim": [
+          "addr",
+          "{wallet:37}"
+        ]
+      }
+    },
+    {
+      "owner": 60,
+      "age": "history",
+      "count": 2,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "sandglass.lp_claims"
+        ],
+        "claimTx": [
+          "str",
+          "{hash}"
+        ],
+        "createdAtMs": [
+          "u64",
+          "17{i}"
+        ],
+        "lp": [
+          "addr",
+          "{wallet:35}"
+        ],
+        "receiptHash": [
+          "str",
+          "{hash}"
+        ]
+      }
+    },
+    {
+      "owner": 60,
+      "age": "history",
+      "count": 1,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "sandglass.searcher_profiles"
+        ],
+        "bondedUSDC": [
+          "dec",
+          "500"
+        ],
+        "extractions": [
+          "u64",
+          "14"
+        ],
+        "lastSeenBlock": [
+          "u64",
+          "1290"
+        ],
+        "searcher": [
+          "addr",
+          "{wallet:36}"
+        ],
+        "slashedUSDC": [
+          "dec",
+          "50"
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "owner": 60
+      },
+      "baseline": {
+        "archetype": "finance",
+        "evidence": [
+          "pool",
+          "slippage"
+        ]
+      },
+      "expected": {
+        "archetype": "finance",
+        "subcategory": "mev-analysis"
+      },
+      "why": "Extraction, injected vs legitimate slippage, searcher and victim: MEV analysis and LP protection. The current result is right only through 'pool' and 'slippage'; the history must be shown as historical."
+    }
+  ]
+}

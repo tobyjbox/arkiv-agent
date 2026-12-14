@@ -1,0 +1,709 @@
+{
+  "id": "commodity-auctions",
+  "set": "tuning",
+  "about": "A commodity marketplace: two writer wallets write the same live datasets (clearing prices per commodity lot; seller reputation tiers and no-shows), with expired history of bids, lots, transport capacity and supply signals. Commodities: fish, flowers, produce, freight and compute capacity.",
+  "records": [
+    {
+      "owner": 10,
+      "count": 16,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.price"
+        ],
+        "avgPerUnit": [
+          "u256",
+          [
+            "41",
+            "37",
+            "12"
+          ]
+        ],
+        "commodity": [
+          "str",
+          [
+            "cod",
+            "haddock",
+            "tomato",
+            "rose",
+            "marigold",
+            "truck_capacity",
+            "gpu_hour",
+            "cargo_slot"
+          ]
+        ],
+        "currency": [
+          "str",
+          "TKN"
+        ],
+        "day": [
+          "str",
+          "2026-01-0{i}"
+        ],
+        "finalClearingPerUnit": [
+          "u256",
+          [
+            "40",
+            "36",
+            "11"
+          ]
+        ],
+        "grade": [
+          "str",
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "market": [
+          "str",
+          [
+            "north",
+            "south"
+          ]
+        ],
+        "place": [
+          "str",
+          [
+            "dock-1",
+            "yard-2",
+            "hall-3"
+          ]
+        ],
+        "sector": [
+          "str",
+          [
+            "fish",
+            "fish",
+            "produce",
+            "flowers",
+            "flowers",
+            "truck",
+            "compute",
+            "truck"
+          ]
+        ],
+        "soldUnits": [
+          "u256",
+          [
+            "5",
+            "9",
+            "2"
+          ]
+        ],
+        "tx": [
+          "str",
+          "{hash}"
+        ]
+      }
+    },
+    {
+      "owner": 10,
+      "count": 30,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.reputation"
+        ],
+        "cleanLots": [
+          "u64",
+          [
+            "3",
+            "8",
+            "0"
+          ]
+        ],
+        "day": [
+          "str",
+          "2026-01-0{i}"
+        ],
+        "lastLotId": [
+          "u256",
+          "{i}"
+        ],
+        "noShows": [
+          "u64",
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "seller": [
+          "addr",
+          "{wallet:30}"
+        ],
+        "tier": [
+          "str",
+          [
+            "new",
+            "new",
+            "new",
+            "proven"
+          ]
+        ],
+        "tx": [
+          "str",
+          "{hash}"
+        ]
+      }
+    },
+    {
+      "owner": 10,
+      "age": "history",
+      "count": 10,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.bid"
+        ],
+        "agent": [
+          "addr",
+          "{wallet:31}"
+        ],
+        "amount": [
+          "u256",
+          "40"
+        ],
+        "block": [
+          "u64",
+          "1{i}"
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "maxPerUnit": [
+          "u256",
+          "44"
+        ],
+        "reason": [
+          "str",
+          [
+            "floor",
+            "demand"
+          ]
+        ]
+      }
+    },
+    {
+      "owner": 10,
+      "age": "history",
+      "count": 10,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.lot"
+        ],
+        "auction": [
+          "addr",
+          "{wallet:32}"
+        ],
+        "commodity": [
+          "str",
+          [
+            "cod",
+            "tomato",
+            "rose"
+          ]
+        ],
+        "currency": [
+          "str",
+          "TKN"
+        ],
+        "endBlock": [
+          "u64",
+          "9{i}"
+        ],
+        "floorPerUnit": [
+          "u256",
+          "30"
+        ],
+        "grade": [
+          "str",
+          "A"
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "market": [
+          "str",
+          "north"
+        ],
+        "parentLotId": [
+          "u256",
+          "0"
+        ],
+        "place": [
+          "str",
+          "dock-1"
+        ],
+        "sector": [
+          "str",
+          [
+            "fish",
+            "produce",
+            "flowers"
+          ]
+        ],
+        "status": [
+          "str",
+          [
+            "open",
+            "cleared"
+          ]
+        ]
+      }
+    },
+    {
+      "owner": 10,
+      "age": "history",
+      "count": 4,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.capacity"
+        ],
+        "fromMarket": [
+          "str",
+          "north"
+        ],
+        "kind": [
+          "str",
+          [
+            "truck",
+            "storage"
+          ]
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "qty": [
+          "u256",
+          "4"
+        ],
+        "readyByBlock": [
+          "u64",
+          "9{i}"
+        ],
+        "toPlace": [
+          "str",
+          "yard-2"
+        ]
+      }
+    },
+    {
+      "owner": 10,
+      "age": "history",
+      "count": 4,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.signal"
+        ],
+        "expiresAtBlock": [
+          "u64",
+          "9{i}"
+        ],
+        "kind": [
+          "str",
+          [
+            "shortage",
+            "surplus"
+          ]
+        ],
+        "label": [
+          "str",
+          [
+            "low-supply",
+            "glut"
+          ]
+        ],
+        "place": [
+          "str",
+          "dock-1"
+        ],
+        "severity": [
+          "u64",
+          "2"
+        ]
+      }
+    },
+    {
+      "owner": 11,
+      "count": 8,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.price"
+        ],
+        "avgPerUnit": [
+          "u256",
+          [
+            "41",
+            "37",
+            "12"
+          ]
+        ],
+        "commodity": [
+          "str",
+          [
+            "cod",
+            "haddock",
+            "tomato",
+            "rose",
+            "marigold",
+            "truck_capacity",
+            "gpu_hour",
+            "cargo_slot"
+          ]
+        ],
+        "currency": [
+          "str",
+          "TKN"
+        ],
+        "day": [
+          "str",
+          "2026-01-0{i}"
+        ],
+        "finalClearingPerUnit": [
+          "u256",
+          [
+            "40",
+            "36",
+            "11"
+          ]
+        ],
+        "grade": [
+          "str",
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "market": [
+          "str",
+          [
+            "north",
+            "south"
+          ]
+        ],
+        "place": [
+          "str",
+          [
+            "dock-1",
+            "yard-2",
+            "hall-3"
+          ]
+        ],
+        "sector": [
+          "str",
+          [
+            "fish",
+            "fish",
+            "produce",
+            "flowers",
+            "flowers",
+            "truck",
+            "compute",
+            "truck"
+          ]
+        ],
+        "soldUnits": [
+          "u256",
+          [
+            "5",
+            "9",
+            "2"
+          ]
+        ],
+        "tx": [
+          "str",
+          "{hash}"
+        ]
+      }
+    },
+    {
+      "owner": 11,
+      "count": 12,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.reputation"
+        ],
+        "cleanLots": [
+          "u64",
+          [
+            "3",
+            "8",
+            "0"
+          ]
+        ],
+        "day": [
+          "str",
+          "2026-01-0{i}"
+        ],
+        "lastLotId": [
+          "u256",
+          "{i}"
+        ],
+        "noShows": [
+          "u64",
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "seller": [
+          "addr",
+          "{wallet:30}"
+        ],
+        "tier": [
+          "str",
+          [
+            "new",
+            "new",
+            "new",
+            "proven"
+          ]
+        ],
+        "tx": [
+          "str",
+          "{hash}"
+        ]
+      }
+    },
+    {
+      "owner": 11,
+      "age": "history",
+      "count": 10,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.bid"
+        ],
+        "agent": [
+          "addr",
+          "{wallet:31}"
+        ],
+        "amount": [
+          "u256",
+          "40"
+        ],
+        "block": [
+          "u64",
+          "1{i}"
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "maxPerUnit": [
+          "u256",
+          "44"
+        ],
+        "reason": [
+          "str",
+          [
+            "floor",
+            "demand"
+          ]
+        ]
+      }
+    },
+    {
+      "owner": 11,
+      "age": "history",
+      "count": 10,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.lot"
+        ],
+        "auction": [
+          "addr",
+          "{wallet:32}"
+        ],
+        "commodity": [
+          "str",
+          [
+            "cod",
+            "tomato",
+            "rose"
+          ]
+        ],
+        "currency": [
+          "str",
+          "TKN"
+        ],
+        "endBlock": [
+          "u64",
+          "9{i}"
+        ],
+        "floorPerUnit": [
+          "u256",
+          "30"
+        ],
+        "grade": [
+          "str",
+          "A"
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "market": [
+          "str",
+          "north"
+        ],
+        "parentLotId": [
+          "u256",
+          "0"
+        ],
+        "place": [
+          "str",
+          "dock-1"
+        ],
+        "sector": [
+          "str",
+          [
+            "fish",
+            "produce",
+            "flowers"
+          ]
+        ],
+        "status": [
+          "str",
+          [
+            "open",
+            "cleared"
+          ]
+        ]
+      }
+    },
+    {
+      "owner": 11,
+      "age": "history",
+      "count": 4,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.capacity"
+        ],
+        "fromMarket": [
+          "str",
+          "north"
+        ],
+        "kind": [
+          "str",
+          [
+            "truck",
+            "storage"
+          ]
+        ],
+        "lotId": [
+          "u256",
+          "{i}"
+        ],
+        "qty": [
+          "u256",
+          "4"
+        ],
+        "readyByBlock": [
+          "u64",
+          "9{i}"
+        ],
+        "toPlace": [
+          "str",
+          "yard-2"
+        ]
+      }
+    },
+    {
+      "owner": 11,
+      "age": "history",
+      "count": 4,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "fairmart.v1.signal"
+        ],
+        "expiresAtBlock": [
+          "u64",
+          "9{i}"
+        ],
+        "kind": [
+          "str",
+          [
+            "shortage",
+            "surplus"
+          ]
+        ],
+        "label": [
+          "str",
+          [
+            "low-supply",
+            "glut"
+          ]
+        ],
+        "place": [
+          "str",
+          "dock-1"
+        ],
+        "severity": [
+          "u64",
+          "2"
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "owner": 10
+      },
+      "baseline": {
+        "archetype": "finance",
+        "evidence": [
+          "clearing",
+          "price"
+        ]
+      },
+      "expected": {
+        "archetype": "marketplace",
+        "mustNot": [
+          "finance"
+        ]
+      },
+      "why": "Commodity lots, auctions, sellers, sold units and clearing prices: a marketplace. 'clearing' and 'price' alone must not make it finance; today it is finance only on an alphabetical tie-break."
+    },
+    {
+      "match": {
+        "owner": 11
+      },
+      "baseline": {
+        "archetype": "finance",
+        "evidence": [
+          "clearing",
+          "price"
+        ]
+      },
+      "expected": {
+        "archetype": "marketplace",
+        "mustNot": [
+          "finance"
+        ]
+      },
+      "why": "Commodity lots, auctions, sellers, sold units and clearing prices: a marketplace. 'clearing' and 'price' alone must not make it finance; today it is finance only on an alphabetical tie-break."
+    }
+  ]
+}

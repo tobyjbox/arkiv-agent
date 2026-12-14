@@ -1,0 +1,360 @@
+{
+  "id": "trading-calls",
+  "set": "tuning",
+  "about": "A trading-call tracker: one creator writes tracked callers and call results (asset, direction, entry, exit, returnBps) and created trade records (side, qty, stopLoss, takeProfit) that two other wallets now own, so the trades sit in two separate project entries. Expired history holds the original calls.",
+  "records": [
+    {
+      "owner": 20,
+      "count": 20,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "tipline.call-results"
+        ],
+        "asset": [
+          "str",
+          [
+            "ETH",
+            "BTC"
+          ]
+        ],
+        "caller": [
+          "str",
+          [
+            "caller-01",
+            "caller-02",
+            "caller-03"
+          ]
+        ],
+        "deadline": [
+          "u64",
+          "9{i}"
+        ],
+        "direction": [
+          "str",
+          [
+            "long",
+            "short"
+          ]
+        ],
+        "entry": [
+          "dec",
+          [
+            "3100.5",
+            "64000"
+          ]
+        ],
+        "postId": [
+          "str",
+          "post-{i}"
+        ],
+        "postedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "swarmRef": [
+          "str",
+          "{hash}"
+        ],
+        "exit": [
+          "dec",
+          [
+            "3200",
+            "63000"
+          ]
+        ],
+        "returnBps": [
+          "i32",
+          [
+            "320",
+            "-150"
+          ]
+        ],
+        "status": [
+          "str",
+          [
+            "won",
+            "lost"
+          ]
+        ]
+      }
+    },
+    {
+      "owner": 20,
+      "count": 6,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "tipline.tracked-callers"
+        ],
+        "addedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "focus": [
+          "str",
+          [
+            "majors",
+            "alts"
+          ]
+        ],
+        "handle": [
+          "str",
+          "caller-0{i}"
+        ]
+      }
+    },
+    {
+      "owner": 21,
+      "creator": 20,
+      "count": 8,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "tipline.trades"
+        ],
+        "asset": [
+          "str",
+          "ETH"
+        ],
+        "caller": [
+          "str",
+          [
+            "caller-01",
+            "caller-02"
+          ]
+        ],
+        "flashOrderId": [
+          "str",
+          "order-{i}"
+        ],
+        "orderType": [
+          "str",
+          [
+            "limit",
+            "market"
+          ]
+        ],
+        "placedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "postId": [
+          "str",
+          "post-{i}"
+        ],
+        "qty": [
+          "str",
+          "0.5"
+        ],
+        "side": [
+          "str",
+          [
+            "buy",
+            "sell"
+          ]
+        ],
+        "source": [
+          "str",
+          "signal"
+        ],
+        "trader": [
+          "addr",
+          "{wallet:33}"
+        ],
+        "stopLoss": [
+          "str",
+          "2900"
+        ],
+        "takeProfit": [
+          "str",
+          "3400"
+        ]
+      }
+    },
+    {
+      "owner": 22,
+      "creator": 20,
+      "count": 8,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "tipline.trades"
+        ],
+        "asset": [
+          "str",
+          "ETH"
+        ],
+        "caller": [
+          "str",
+          [
+            "caller-01",
+            "caller-02"
+          ]
+        ],
+        "flashOrderId": [
+          "str",
+          "order-{i}"
+        ],
+        "orderType": [
+          "str",
+          [
+            "limit",
+            "market"
+          ]
+        ],
+        "placedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "postId": [
+          "str",
+          "post-{i}"
+        ],
+        "qty": [
+          "str",
+          "0.5"
+        ],
+        "side": [
+          "str",
+          [
+            "buy",
+            "sell"
+          ]
+        ],
+        "source": [
+          "str",
+          "signal"
+        ],
+        "trader": [
+          "addr",
+          "{wallet:33}"
+        ],
+        "stopLoss": [
+          "str",
+          "2900"
+        ],
+        "takeProfit": [
+          "str",
+          "3400"
+        ]
+      }
+    },
+    {
+      "owner": 20,
+      "age": "history",
+      "count": 7,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "tipline.calls"
+        ],
+        "asset": [
+          "str",
+          [
+            "ETH",
+            "BTC"
+          ]
+        ],
+        "caller": [
+          "str",
+          [
+            "caller-01",
+            "caller-02",
+            "caller-03"
+          ]
+        ],
+        "deadline": [
+          "u64",
+          "9{i}"
+        ],
+        "direction": [
+          "str",
+          [
+            "long",
+            "short"
+          ]
+        ],
+        "entry": [
+          "dec",
+          [
+            "3100.5",
+            "64000"
+          ]
+        ],
+        "postId": [
+          "str",
+          "post-{i}"
+        ],
+        "postedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "swarmRef": [
+          "str",
+          "{hash}"
+        ],
+        "horizonStated": [
+          "bool",
+          [
+            "true",
+            "false"
+          ]
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "owner": 20
+      },
+      "baseline": {
+        "archetype": "agents",
+        "evidence": [
+          "call",
+          "caller"
+        ]
+      },
+      "expected": {
+        "archetype": "finance",
+        "subcategory": "trading-signals"
+      },
+      "why": "Callers, calls with asset/direction/entry/exit and return in bps: trading-signal tracking, not AI agents. 'call' alone is ambiguous; the same-creator, same-namespace trades (stopLoss, takeProfit) disambiguate it."
+    },
+    {
+      "match": {
+        "owner": 21
+      },
+      "baseline": {
+        "archetype": "finance",
+        "evidence": [
+          "asset",
+          "trade"
+        ]
+      },
+      "expected": {
+        "archetype": "finance",
+        "subcategory": "trading-signals"
+      },
+      "why": "Trades placed from calls (caller, postId, stopLoss, takeProfit). Its own entry: identity, owner and URL stay separate from the creator's."
+    },
+    {
+      "match": {
+        "owner": 22
+      },
+      "baseline": {
+        "archetype": "finance",
+        "evidence": [
+          "asset",
+          "trade"
+        ]
+      },
+      "expected": {
+        "archetype": "finance",
+        "subcategory": "trading-signals"
+      },
+      "why": "As above, second owner."
+    }
+  ]
+}

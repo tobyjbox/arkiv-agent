@@ -1,0 +1,90 @@
+{
+  "id": "market-data-single-kind",
+  "set": "tuning",
+  "about": "The market-data case where the sample holds only quotecheck records (no execution kind).",
+  "records": [
+    {
+      "owner": 4,
+      "count": 30,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "pierline.log"
+        ],
+        "content_type": [
+          "str",
+          "application/json"
+        ],
+        "kind": [
+          "str",
+          "quotecheck"
+        ],
+        "t": [
+          "u64",
+          "17000{i}"
+        ],
+        "version": [
+          "u64",
+          "1"
+        ]
+      },
+      "payload": {
+        "t": 1700000000,
+        "gap_bp_limit": 1,
+        "sizes_usd": [
+          100,
+          1000,
+          10000
+        ],
+        "min_pool_usd": 20000,
+        "venues": {
+          "venue-a": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 72,
+            "max_gap_bp": 0,
+            "median_gap_bp": 0
+          },
+          "venue-b": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 71,
+            "max_gap_bp": 1.2,
+            "median_gap_bp": 0
+          },
+          "venue-c": {
+            "status": "ok",
+            "checked": 72,
+            "agree": 72,
+            "max_gap_bp": 0,
+            "median_gap_bp": 0
+          }
+        }
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "owner": 4
+      },
+      "baseline": {
+        "archetype": "unclear",
+        "evidence": [
+          "log"
+        ]
+      },
+      "expected": {
+        "archetype": "finance",
+        "subcategory": "market-data",
+        "mustNot": [
+          "marketplace"
+        ],
+        "acceptable": [
+          "unclear"
+        ]
+      },
+      "why": "One kind: quotecheck plus gap_bp_limit, min_pool_usd, venues/checked/agree. Weaker than both kinds; finance expected, Unclear acceptable, never marketplace."
+    }
+  ]
+}

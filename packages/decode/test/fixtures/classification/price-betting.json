@@ -1,0 +1,497 @@
+{
+  "id": "price-betting",
+  "set": "evaluation",
+  "about": "Price-direction betting: one creator writes settled rounds and bets on crypto price direction (stake, direction, multiplier, outcome win/loss, payout) under two namespaces, plus epoch commitments. Expired history: bets by four other wallets and benchmark rounds. A possible rename between the two namespaces is an inference only.",
+  "records": [
+    {
+      "owner": 50,
+      "count": 40,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "flipround.rounds"
+        ],
+        "asset": [
+          "str",
+          [
+            "BTC",
+            "ETH"
+          ]
+        ],
+        "betId": [
+          "str",
+          "bet-{i}"
+        ],
+        "currency": [
+          "str",
+          "TKN"
+        ],
+        "direction": [
+          "str",
+          [
+            "up",
+            "down"
+          ]
+        ],
+        "endPrice": [
+          "dec",
+          [
+            "64100",
+            "3090"
+          ]
+        ],
+        "mode": [
+          "str",
+          [
+            "classic",
+            "range"
+          ]
+        ],
+        "multiplier": [
+          "dec",
+          [
+            "1.9",
+            "2.5"
+          ]
+        ],
+        "outcome": [
+          "str",
+          [
+            "win",
+            "loss"
+          ]
+        ],
+        "payout": [
+          "dec",
+          [
+            "19",
+            "0"
+          ]
+        ],
+        "settledAt": [
+          "u64",
+          "17{i}"
+        ],
+        "stake": [
+          "dec",
+          "10"
+        ],
+        "strikePrice": [
+          "dec",
+          [
+            "64000",
+            "3100"
+          ]
+        ],
+        "wallet": [
+          "addr",
+          "{wallet:34}"
+        ],
+        "priceBottom": [
+          "dec",
+          "63000"
+        ],
+        "priceTop": [
+          "dec",
+          "65000"
+        ]
+      }
+    },
+    {
+      "owner": 50,
+      "count": 6,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "flipround.epochs"
+        ],
+        "commitTx": [
+          "str",
+          "{hash}"
+        ],
+        "epoch": [
+          "u64",
+          "{i}"
+        ],
+        "root": [
+          "str",
+          "{hash}"
+        ],
+        "rounds": [
+          "u64",
+          "96"
+        ],
+        "swarm": [
+          "str",
+          "{hash}"
+        ]
+      }
+    },
+    {
+      "owner": 50,
+      "count": 10,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "coinflick.bets"
+        ],
+        "asset": [
+          "str",
+          [
+            "BTC",
+            "ETH"
+          ]
+        ],
+        "betId": [
+          "str",
+          "bet-{i}"
+        ],
+        "currency": [
+          "str",
+          "TKN"
+        ],
+        "direction": [
+          "str",
+          [
+            "up",
+            "down"
+          ]
+        ],
+        "endPrice": [
+          "dec",
+          [
+            "64100",
+            "3090"
+          ]
+        ],
+        "mode": [
+          "str",
+          [
+            "classic",
+            "range"
+          ]
+        ],
+        "multiplier": [
+          "dec",
+          [
+            "1.9",
+            "2.5"
+          ]
+        ],
+        "outcome": [
+          "str",
+          [
+            "win",
+            "loss"
+          ]
+        ],
+        "payout": [
+          "dec",
+          [
+            "19",
+            "0"
+          ]
+        ],
+        "settledAt": [
+          "u64",
+          "17{i}"
+        ],
+        "stake": [
+          "dec",
+          "10"
+        ],
+        "strikePrice": [
+          "dec",
+          [
+            "64000",
+            "3100"
+          ]
+        ],
+        "wallet": [
+          "addr",
+          "{wallet:34}"
+        ]
+      }
+    },
+    {
+      "owner": 51,
+      "age": "history",
+      "count": 3,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "flipround.bets"
+        ],
+        "asset": [
+          "str",
+          "BTC"
+        ],
+        "betId": [
+          "str",
+          "bet-{i}"
+        ],
+        "direction": [
+          "str",
+          [
+            "up",
+            "down"
+          ]
+        ],
+        "endTime": [
+          "u64",
+          "17{i}"
+        ],
+        "mode": [
+          "str",
+          "range"
+        ],
+        "multiplier": [
+          "dec",
+          "2"
+        ],
+        "placedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "priceBottom": [
+          "dec",
+          "63000"
+        ],
+        "priceTop": [
+          "dec",
+          "65000"
+        ],
+        "stake": [
+          "dec",
+          "5"
+        ],
+        "wallet": [
+          "addr",
+          "{wallet:51}"
+        ]
+      }
+    },
+    {
+      "owner": 52,
+      "age": "history",
+      "count": 3,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "flipround.bets"
+        ],
+        "asset": [
+          "str",
+          "BTC"
+        ],
+        "betId": [
+          "str",
+          "bet-{i}"
+        ],
+        "direction": [
+          "str",
+          [
+            "up",
+            "down"
+          ]
+        ],
+        "endTime": [
+          "u64",
+          "17{i}"
+        ],
+        "mode": [
+          "str",
+          "range"
+        ],
+        "multiplier": [
+          "dec",
+          "2"
+        ],
+        "placedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "priceBottom": [
+          "dec",
+          "63000"
+        ],
+        "priceTop": [
+          "dec",
+          "65000"
+        ],
+        "stake": [
+          "dec",
+          "5"
+        ],
+        "wallet": [
+          "addr",
+          "{wallet:52}"
+        ]
+      }
+    },
+    {
+      "owner": 53,
+      "age": "history",
+      "count": 3,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "flipround.bets"
+        ],
+        "asset": [
+          "str",
+          "BTC"
+        ],
+        "betId": [
+          "str",
+          "bet-{i}"
+        ],
+        "direction": [
+          "str",
+          [
+            "up",
+            "down"
+          ]
+        ],
+        "endTime": [
+          "u64",
+          "17{i}"
+        ],
+        "mode": [
+          "str",
+          "range"
+        ],
+        "multiplier": [
+          "dec",
+          "2"
+        ],
+        "placedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "priceBottom": [
+          "dec",
+          "63000"
+        ],
+        "priceTop": [
+          "dec",
+          "65000"
+        ],
+        "stake": [
+          "dec",
+          "5"
+        ],
+        "wallet": [
+          "addr",
+          "{wallet:53}"
+        ]
+      }
+    },
+    {
+      "owner": 54,
+      "age": "history",
+      "count": 3,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "flipround.bets"
+        ],
+        "asset": [
+          "str",
+          "BTC"
+        ],
+        "betId": [
+          "str",
+          "bet-{i}"
+        ],
+        "direction": [
+          "str",
+          [
+            "up",
+            "down"
+          ]
+        ],
+        "endTime": [
+          "u64",
+          "17{i}"
+        ],
+        "mode": [
+          "str",
+          "range"
+        ],
+        "multiplier": [
+          "dec",
+          "2"
+        ],
+        "placedAt": [
+          "u64",
+          "17{i}"
+        ],
+        "priceBottom": [
+          "dec",
+          "63000"
+        ],
+        "priceTop": [
+          "dec",
+          "65000"
+        ],
+        "stake": [
+          "dec",
+          "5"
+        ],
+        "wallet": [
+          "addr",
+          "{wallet:54}"
+        ]
+      }
+    },
+    {
+      "owner": 50,
+      "age": "history",
+      "count": 6,
+      "attrs": {
+        "arkiv.schema": [
+          "str",
+          "coinflick.bench.rounds"
+        ],
+        "roundId": [
+          "u64",
+          "{i}"
+        ],
+        "stake": [
+          "dec",
+          "1"
+        ],
+        "outcome": [
+          "str",
+          [
+            "win",
+            "loss"
+          ]
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "match": {
+        "owner": 50
+      },
+      "baseline": {
+        "archetype": "finance",
+        "evidence": [
+          "asset",
+          "price"
+        ]
+      },
+      "expected": {
+        "archetype": "betting",
+        "subcategory": "price-predictions",
+        "mustNot": [
+          "marketplace"
+        ]
+      },
+      "why": "Stakes, multipliers, win/loss outcomes and payouts on price direction: betting/predictions (owner decision: a new primary category). Today it is finance only through the generic words asset and price."
+    }
+  ]
+}
