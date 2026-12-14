@@ -10,5 +10,5 @@
 | T05 | S3: classifyContext (rules, related, betting archetype, subcategories) wired into decode | coder2 | frontier | merged 6b26790 (live) | 5/5 | arkiv-agent_coder2_claude-code_opus-5.5-med | T04 | 2026-12-14T14:36:26Z |
 | T06 | S5b (early): security review of S2 evidence (preview scanner, term allow-list, history, fixtures) | security | alt-frontier | done (findings -> T05) | 2/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T04 | 2026-12-14T14:12:19Z |
 | T07 | S4: evidence panel, strength word, alternatives, old-aggregate fallback, copy | coder | standard | merged 38a1c30 (live) | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T05 | 2026-12-14T15:54:43Z |
-| T08 | S4 QA: UI pass on Rabdi, Tiramisu, Sorbet with stage-2 results | qa | fast | ready | 0/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T07, T09 | 2026-12-14T15:54:43Z |
+| T08 | S4 QA: UI pass on Rabdi, Tiramisu, Sorbet with stage-2 results | qa | fast | claimed | 0/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T07, T09 | 2026-12-14T15:55:01Z |
 | T09 | S3b: drive Unclear to near zero (≤5% per network) with weak-but-evidenced results | coder2 | frontier | merged 007e571 (live) | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-14T15:54:43Z |
