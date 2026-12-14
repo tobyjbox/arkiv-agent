@@ -15,4 +15,4 @@
 | T10 | QA fixes: strength word for baseline-only results (F08-1, no % anywhere); By domain sort/copy (F08-2) | coder | fast | claimed | 0/2 | arkiv-agent_coder_claude-code_opus-5.5-med | T08 | 2026-12-14T16:06:07Z |
 | T11 | S5a: final benchmark write-up, scoring model doc, Sorbet registry->files regression, unresolved cases | coder2 | frontier | ready | 0/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T09 | 2026-12-14T16:05:51Z |
 | T12 | S5 independent judging: blind re-judge of a fresh sample (not coder2) | qa | fast | ready | 0/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T09 | 2026-12-14T16:05:51Z |
-| T13 | S5b final security review of S3/S3b/S4 (evidence v3, payload values, UI display) | security | alt-frontier | ready | 0/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T09 | 2026-12-14T16:05:51Z |
+| T13 | S5b final security review of S3/S3b/S4 (evidence v3, payload values, UI display) | security | alt-frontier | claimed | 0/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T09 | 2026-12-14T16:06:09Z |
