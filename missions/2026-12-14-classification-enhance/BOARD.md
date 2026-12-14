@@ -11,4 +11,4 @@
 | T06 | S5b (early): security review of S2 evidence (preview scanner, term allow-list, history, fixtures) | security | alt-frontier | done (findings -> T05) | 2/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T04 | 2026-12-14T14:12:19Z |
 | T07 | S4: evidence panel, strength word, alternatives, old-aggregate fallback, copy | coder | standard | accepted 7484bd5 (merge held: owner OK at go-live with T09) | 3/3 | arkiv-agent_coder_claude-code_opus-5.5-med | T05 | 2026-12-14T14:47:52Z |
 | T08 | S4 QA: UI pass on Rabdi, Tiramisu, Sorbet with stage-2 results | qa | fast | draft | 0/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T07, T09 | 2026-12-14T14:36:26Z |
-| T09 | S3b: drive Unclear to near zero (≤5% per network) with weak-but-evidenced results | coder2 | frontier | in-progress | 0/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-14T14:42:47Z |
+| T09 | S3b: drive Unclear to near zero (≤5% per network) with weak-but-evidenced results | coder2 | frontier | blocked | 3/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-14T14:54:30Z |
