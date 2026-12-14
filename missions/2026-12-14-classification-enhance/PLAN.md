@@ -23,3 +23,9 @@ ASSESSMENT.md is complete and accepted by the orchestrator, and the stages are p
 Approval: owner asked for the plan in chat (2026-12-14T13:38:41Z, A57). The stages after S0 wait for owner approval.
 
 ## Amendments
+- 2026-12-14T13:51:19Z Owner decisions (chat, answers to the orchestrator's 4 questions, ASSESSMENT §6):
+  1. "Merge plan, start S1": ASSESSMENT.md merged; S1 released (T02 coder2 fixtures, T03 coder harness). Each later stage still comes to Toby before its code merge.
+  2. Betting/predictions: **new primary category** (not a Finance subcategory). S3/S4 add a new ArchetypeId with colour (contrast-tested), filter id, label and copy; old aggregates without it keep working.
+  3. Confidence display: **strong / moderate / weak** word plus evidence, no percentage, for stage-2 results.
+  4. Rollout: **straight on**: after the S3/S4 code merge (owner OK), restart the indexers so the live map uses it; no env flag.
+  - History refresh (§6.3): the orchestrator takes the proposed 15 minutes (not asked; revisit in S5 if the cost shows).
