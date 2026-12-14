@@ -1,0 +1,405 @@
+{
+ "seed": "classification-enhance/s3b-fresh40/2026-12-14",
+ "fixedAt": "2026-12-14",
+ "method": "40 projects Unclear after S3, ordered by sha256('t09|'+id), 30 Rabdi + 10 Tiramisu; judged from their stage-2 term lists only, before any S3b code or output existed",
+ "projects": [
+  {
+   "handle": "r-6f1520014d",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "evidence": "swarm, bucket, file, folder, keycopy, recipient, rotation: encrypted file sharing"
+  },
+  {
+   "handle": "r-7d12fdff31",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files",
+    "registry",
+    "test"
+   ],
+   "evidence": "only short ids (ag, nid, rid, head, dev): nothing readable"
+  },
+  {
+   "handle": "r-03a89b10e0",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "game"
+   ],
+   "evidence": "arena battles judged by models (judge, model, gpt, openai, score, transcript)"
+  },
+  {
+   "handle": "r-7982effd82",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "game"
+   ],
+   "evidence": "missions, episodes, difficulty, worker, outcome, verdict: agent evaluation runs"
+  },
+  {
+   "handle": "r-071c5f6842",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "build, ci, commit, repo, dist, provenance, attestation: build artefacts"
+  },
+  {
+   "handle": "r-a2f698839b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "issuer, issued, signed, valid, rev, leaf, root: issued credentials"
+  },
+  {
+   "handle": "r-749dc81de4",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "chunk, pack: stored chunks; little else"
+  },
+  {
+   "handle": "r-7c17cd343a",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "evidence": "folder, keycopy, recipient, rotation: encrypted file sharing"
+  },
+  {
+   "handle": "r-35a293f89b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "test",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "auth, purpose, test only"
+  },
+  {
+   "handle": "r-0081aebf76",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "game"
+   ],
+   "evidence": "same app as r03"
+  },
+  {
+   "handle": "r-192a3c79d0",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files",
+    "registry",
+    "test"
+   ],
+   "evidence": "same as r02"
+  },
+  {
+   "handle": "r-4dd4107518",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "evidence": "same app as r01"
+  },
+  {
+   "handle": "r-66f723646a",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "release, manifest, html, published, gitignore, vercel: site deployments"
+  },
+  {
+   "handle": "r-5bdffa71d4",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "registry",
+    "identity",
+    "files"
+   ],
+   "evidence": "anchor, bind, parent, peer plus short ids: unclear"
+  },
+  {
+   "handle": "r-45cd7e5ff0",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files",
+    "registry",
+    "test"
+   ],
+   "evidence": "same as r02"
+  },
+  {
+   "handle": "r-54d571c3d5",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "marketplace",
+    "files"
+   ],
+   "evidence": "headline, caption, image, media, message, team: posts"
+  },
+  {
+   "handle": "r-3e2970e559",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "registry",
+    "files"
+   ],
+   "evidence": "account, digest, leaf, root: merkle anchoring, no domain"
+  },
+  {
+   "handle": "r-1243973180",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "marketplace",
+   "acceptable": [
+    "finance",
+    "telemetry"
+   ],
+   "evidence": "iccid, plan, topup, recharge, usage, tier: mobile data plans"
+  },
+  {
+   "handle": "r-e455d7992a",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "evidence": "agent, artifact, action, ack, blocked, recall"
+  },
+  {
+   "handle": "r-c62329e345",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "marketplace",
+    "files"
+   ],
+   "evidence": "same app as r16"
+  },
+  {
+   "handle": "r-32283f11f7",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "game"
+   ],
+   "evidence": "same app as r03"
+  },
+  {
+   "handle": "r-dac7289de2",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "evidence": "aave, curve, gmx, lido, morpho, exchange, portfolio"
+  },
+  {
+   "handle": "r-ab844c0b67",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "social"
+   ],
+   "evidence": "avatar, ens, nickname, human, wallet"
+  },
+  {
+   "handle": "r-69336873d2",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "telemetry",
+   "evidence": "sensor, tremor, witness, min, max, phone"
+  },
+  {
+   "handle": "r-0d2d7ed183",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "telemetry",
+   "acceptable": [
+    "health"
+   ],
+   "evidence": "athlete, activity, distance, route, recorded"
+  },
+  {
+   "handle": "r-d526f12bce",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files",
+    "registry",
+    "test"
+   ],
+   "evidence": "same as r02"
+  },
+  {
+   "handle": "r-5b10fe2634",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "archive, backup, chash, iv: encrypted backups"
+  },
+  {
+   "handle": "r-1452296cb1",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "same app as r05"
+  },
+  {
+   "handle": "r-69e90815dd",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "game",
+   "evidence": "speedrun: anypercent, lap, split, runner, season, game, frame"
+  },
+  {
+   "handle": "r-632a7090c5",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "registry",
+    "identity",
+    "files"
+   ],
+   "evidence": "same as r14"
+  },
+  {
+   "handle": "t-28c434be97",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "game",
+    "marketplace"
+   ],
+   "evidence": "profile, bio, comment, rating, review, vote, star"
+  },
+  {
+   "handle": "t-af5f851dd6",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "health",
+   "acceptable": [
+    "logistics"
+   ],
+   "evidence": "pharmacy, custody, hop, batch, actor, city: pharma supply chain"
+  },
+  {
+   "handle": "t-8b19d2ec8f",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "civic",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "exam, paper, question, section, witness, reveal, salt: exam paper integrity"
+  },
+  {
+   "handle": "t-61b7b0306e",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "files",
+    "unclear"
+   ],
+   "evidence": "audit, finding, severity, security, report, repo: audit reports"
+  },
+  {
+   "handle": "t-9073e083c7",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "finance"
+   ],
+   "evidence": "ai, provider, session, receipt, statement, amount, micro: AI usage billing"
+  },
+  {
+   "handle": "t-16e399a8f6",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "only quire short keys (qd, qk, qp, qs) and a custom content type"
+  },
+  {
+   "handle": "t-e792d5b216",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "same as t06"
+  },
+  {
+   "handle": "t-2a3fd85025",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "telemetry",
+   "acceptable": [
+    "files",
+    "unclear"
+   ],
+   "evidence": "dashboard, widget, query, aggregation, measure: analytics dashboards"
+  },
+  {
+   "handle": "t-8f53140e1c",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "test",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "long, perm, run, spike: load test"
+  },
+  {
+   "handle": "t-e200c39684",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "same as t06"
+  }
+ ]
+}
