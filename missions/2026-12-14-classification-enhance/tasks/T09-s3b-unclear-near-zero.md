@@ -32,6 +32,7 @@ Operating definition (PLAN Amendments): per network Unclear ≤ 5% of projects (
 - 2026-12-14T15:20Z Round 2 done, BLOCKED on a definition decision. Guide + blind3 committed first (6bb9e8b). Opaque->files now needs corroboration; 15 tuning-data words. Snapshot 14:59Z: Unclear Rabdi 93/617 (15.1%), Tiramisu 27/164 (16.5%); S3 set 3/62; blind3 9/45 wrong (20%; Tiramisu 0/15). Under the guide, families with no purpose words (Tiramisu 16 quire = 9.8%; Rabdi ~52 = 8.4%) make the 5% bar unreachable without wrong labels. Options in analysis section 7: Unclear over evidenced projects only; count apps not wallets; or ship (c) 15a3638. Unit 1131 pass, typecheck clean.
 - 2026-12-14T15:20Z Notification intent: event 2026-12-14-classification-enhance:T09@8fd8ac3:blocked; one blocked nudge to the orchestrator (ak-nudge), board 004311d; attempt state in the agent log.
 - 2026-12-14T15:25Z Owner decision (relayed by the orchestrator, mission log 15:22:23Z): ship round 1, option (c). Round-2 code reverted in 7982789 (decode src identical to 15a3638); round-2 docs kept. Final bench, gate green, handoff written, row -> review.
+- 2026-12-14T15:25Z Notification intent: event 2026-12-14-classification-enhance:T09@48a6269:review; one review nudge to the orchestrator (ak-nudge), board 7871fed; attempt state in the agent log.
 
 ## Handoff
 
