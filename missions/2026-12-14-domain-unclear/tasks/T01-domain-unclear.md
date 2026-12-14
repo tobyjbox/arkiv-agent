@@ -25,5 +25,6 @@
 - [ ] Never run `playwright install`
 
 ## Progress log
+- 2026-12-14T13:36:57Z claimed by arkiv-agent_coder_claude-code_opus-5.5-med; worktree ~/dev/worktrees/arkiv-agent-domain-unclear
 
 ## Handoff
