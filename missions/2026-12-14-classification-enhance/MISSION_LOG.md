@@ -51,3 +51,4 @@
 - 2026-12-14T16:05:51Z HANDOFF T08@b41652d adjudicated: accepted (PASS, e2e 79/79 on live :3101; reference cases as expected). Task file taken from the branch. F08-1 (baseline-only results still print %) and F08-2 (By domain copy vs sort) -> T10.
 - 2026-12-14T16:05:51Z HANDOFF T08@b41652d dispatched: S5 released: T10 coder (QA fixes), T11 coder2 (write-up, scoring doc, Sorbet regression), T12 QA (independent blind judging), T13 security (final review). Code merges still come to the owner.
 - 2026-12-14T16:06:31Z T12: QA declined (not blind after T08 live UI pass). Option (a): proposed fresh QA2 session to owner (card); T12 stays ready until started.
+- 2026-12-14T16:08:10Z HANDOFF T13@ab80648 detected and adjudicated: accepted (no confirmed vuln; S6-M1/L1 hold live; 251 live purposes all [a-z]{2,24} terms, fixed summaries). S13-L1 low (people-named payload keys pass) folded into T11; I1/I2 info. Row -> done; task file taken from branch.

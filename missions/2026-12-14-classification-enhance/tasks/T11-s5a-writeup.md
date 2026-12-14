@@ -13,6 +13,8 @@
 - [ ] SCORING.md (in the mission folder): the evidence and scoring model in plain words (sources, weights, rules, fallback, strength words, Unclear), how to challenge a result, known limits
 - [ ] Sorbet regression: the seeded verified-contracts project moved registry -> files (moderate, baseline registry). Investigate and fix if the evidence supports registry (code change on this branch, tests); list the remaining unresolved cases and next steps. Phase 6 checklist ticked or explained
 
+- [ ] Security S13-L1 (T13, sec/classification-final, cherry-pick its it.fails test in packages/decode/test/evidence-security-final.test.ts): payload-key and payload-column terms pass only known vocabulary words (as values do), or need recurrence across 2+ records; turn the repro into a passing test; bump EVIDENCE_VERSION if evidence changes
+
 ## Acceptance criteria
 - [ ] Gate green if code changes; indexes read-only; running services untouched; no new deps; no session IDs, emails, home paths; Arkiv friction logged if any
 
