@@ -118,7 +118,8 @@ const uniqueTerms = (list: readonly EvidenceTerm[]) => [...new Map(list.map((t) 
 
 export type ContextInput = { evidence: ProjectEvidence | undefined; baseline: Purpose; /** Baseline winner's distinct words minus the runner-up's. */ margin: number };
 
-export function classifyContext({ evidence, baseline, margin }: ContextInput): Purpose {
+/** `fallback: false` stops at S3's answer (no S3b weak picks): the pool "former Unclear" samples are drawn from. */
+export function classifyContext({ evidence, baseline, margin }: ContextInput, opts: { fallback?: boolean } = {}): Purpose {
   if (!evidence) return baseline;
   const ranked = contextScores(evidence);
   const scoreOf = (a: ArchetypeId) => ranked.find((s) => s.archetype === a);
@@ -147,6 +148,7 @@ export function classifyContext({ evidence, baseline, margin }: ContextInput): P
   if (isClear) return result(top.archetype, second && top.score < 2 * second.score ? "weak" : "moderate", top.hits, {});
   // Nothing decisive: a narrow but supported baseline stands; otherwise Unclear.
   if (baseline.archetype !== "unclear" && !restsOnGeneric && !contradicted) return baseline;
+  if (opts.fallback === false) return result("unclear", "weak", [], { conflict: nextRule?.rule.archetype });
   // S3b: thin or split evidence still names its best reading, as weak, with the rivals beside it.
   // Not on generic words alone, not by a generic word's lead, not when two categories' rules both fired.
   const lead = leads(ranked, evidence);
