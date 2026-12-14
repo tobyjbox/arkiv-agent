@@ -26,9 +26,8 @@
 
 ## Progress log
 - 2026-12-14T13:36:57Z claimed by arkiv-agent_coder_claude-code_opus-5.5-med; worktree ~/dev/worktrees/arkiv-agent-domain-unclear
-
 - 2026-12-14T13:43:35Z done: candidate 101db12 on feat/domain-unclear (pushed). Gate green; e2e on a :3102 preview of the branch (scratch index copies). Preview stopped.
-- 2026-12-14T13:43:35Z NOTIFY review -> orchestrator via ak-nudge (queued)
+- 2026-12-14T13:43:35Z NOTIFY review -> orchestrator via ak-nudge: recorded as pending, no watcher running (status read: pending 1); not resent
 
 ## Handoff
 
