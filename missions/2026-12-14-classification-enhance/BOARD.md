@@ -13,6 +13,6 @@
 | T08 | S4 QA: UI pass on Rabdi, Tiramisu, Sorbet with stage-2 results | qa | fast | done (PASS, e2e 79/79) | 2/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T07, T09 | 2026-12-14T16:05:51Z |
 | T09 | S3b: drive Unclear to near zero (≤5% per network) with weak-but-evidenced results | coder2 | frontier | merged 007e571 (live) | 4/4 | arkiv-agent_coder2_claude-code_opus-5.5-med | T05 | 2026-12-14T15:54:43Z |
 | T10 | QA fixes: strength word for baseline-only results (F08-1, no % anywhere); By domain sort/copy (F08-2) | coder | fast | claimed | 0/2 | arkiv-agent_coder_claude-code_opus-5.5-med | T08 | 2026-12-14T16:06:07Z |
-| T11 | S5a: final benchmark write-up, scoring model doc, Sorbet registry->files regression, unresolved cases | coder2 | frontier | ready | 0/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T09 | 2026-12-14T16:05:51Z |
+| T11 | S5a: final benchmark write-up, scoring model doc, Sorbet registry->files regression, unresolved cases | coder2 | frontier | claimed | 0/3 | arkiv-agent_coder2_claude-code_opus-5.5-med | T09 | 2026-12-14T16:06:14Z |
 | T12 | S5 independent judging: blind re-judge of a fresh sample (not coder2) | qa | fast | ready | 0/2 | arkiv-agent_QA_claude-code_opus-5.5-low | T09 | 2026-12-14T16:05:51Z |
 | T13 | S5b final security review of S3/S3b/S4 (evidence v3, payload values, UI display) | security | alt-frontier | claimed | 0/2 | arkiv-agent_security-whitehat_claude-code_opus-5.5-low | T09 | 2026-12-14T16:06:09Z |
