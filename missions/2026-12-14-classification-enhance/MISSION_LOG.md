@@ -47,3 +47,6 @@
 - 2026-12-14T15:54:43Z DEPLOY/GO-LIVE :3101 at 007e571: restarted app + indexer (Rabdi/Tiramisu; first start hit the known "another indexer" race, restarted after old pids exited) + Sorbet indexer. No one-off reclassify needed.
 - 2026-12-14T15:54:43Z VERIFY live /api/decode: Rabdi 617 projects, Unclear 24 (3.9%), block 1938598; Tiramisu 164, Unclear 8 (4.9%); Sorbet 1, Unclear 0. Canton-style project live as finance/market-data (strong) with evidence. Note for S5: Sorbet's seeded project moved registry -> files (moderate, runner-up registry; baseline registry looks right).
 - 2026-12-14T15:54:43Z RELEASE T08 QA (against live :3101)
+- 2026-12-14T16:05:51Z HANDOFF T08@b41652d detected: row review by arkiv-agent_QA_claude-code_opus-5.5-low; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-14T16:05:51Z HANDOFF T08@b41652d adjudicated: accepted (PASS, e2e 79/79 on live :3101; reference cases as expected). Task file taken from the branch. F08-1 (baseline-only results still print %) and F08-2 (By domain copy vs sort) -> T10.
+- 2026-12-14T16:05:51Z HANDOFF T08@b41652d dispatched: S5 released: T10 coder (QA fixes), T11 coder2 (write-up, scoring doc, Sorbet regression), T12 QA (independent blind judging), T13 security (final review). Code merges still come to the owner.
