@@ -16,6 +16,7 @@
 - 2026-12-14T17:28:57Z claimed (2617ea0) by arkiv-agent_coder_claude-code_opus-5.5-med. Baseline on live :3101: picker on sorbet 1 passed / 6 failed.
 - 2026-12-14T17:28:57Z 6384986 on test/picker-single-project (pushed). Full e2e on live :3101 (read-only): sorbet 49 passed / 5 skipped / 25 failed (picker 4 passed, 3 skipped; all 25 failures in other specs), rabdi 74 passed / 5 failed (picker 7/7; failures in ask, insights), tiramisu 79/79. Gate: app tsc clean, vitest 116 files / 1151 tests.
 - 2026-12-14T17:28:57Z notification intent: review, candidate 6384986, to verified Orchestrator via ak-nudge; result below.
+- 2026-12-14T17:29:06Z notification: ak-nudge review (board 391e69b) to arkiv-agent_orchestrator_claude-code_opus-5.5-med: queued, watcher live, message 5F8E9852. Queued is not proof of receipt.
 
 ## Handoff
 - **Candidate:** 638498647e178223d9b444747016cb95ee7b1373 on `test/picker-single-project` (pushed), one commit on 739bd2a. Test-only: `apps/arkiv-agent/e2e/project-picker.e2e.ts`.
