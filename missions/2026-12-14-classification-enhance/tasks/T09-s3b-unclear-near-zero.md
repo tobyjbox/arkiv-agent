@@ -16,6 +16,8 @@ Operating definition (PLAN Amendments): per network Unclear ≤ 5% of projects (
 - [ ] Accuracy guard: the S3 evaluation set re-judged blind of the new outputs (record method), plus a fresh sample of 40 former-Unclear projects judged before seeing results; wrong ≤ 10% on each; report weak/moderate/strong split
 - [ ] Harness: before/after per network (vs baseline and vs S3), transition tables; runtime within budget (S2+S3+S3b added ≤1.5 s on Rabdi every run)
 
+- [ ] 2026-12-14T14:57:13Z OWNER DECISION ("Extend evidence first"): option (c). Extend S2 evidence (e.g. wider categorical value sample, payload content beyond keys within the T06 allow-list, schema descriptions/content types), then re-tune on the tuning data only; draw a NEW blind sample (≥40 former-Unclear, judged from evidence before outputs are seen, committed first). Both bars must hold: Unclear ≤5% per network AND wrong ≤10% on the new blind sample and the S3 set. Re-check privacy (T06 rules) for any new evidence source; keep the runtime budget
+
 ## Acceptance criteria
 - [ ] Unclear ≤ 5% on Rabdi and Tiramisu (Sorbet reported); any project left Unclear listed by bucket with why it has no readable evidence
 - [ ] Reference cases and negatives from S1/S3 still pass; deterministic under row order; T06 privacy rules kept (terms only, allow-list)
