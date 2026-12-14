@@ -11,7 +11,8 @@
     "fixtures:record-sorbet": "tsx --env-file-if-exists=../../.env src/fixtures/record.ts --network sorbet --blocks 400",
     "verify": "tsx --env-file-if-exists=../../.env src/verify.ts",
     "fees": "tsx --env-file-if-exists=../../.env src/fees.ts",
-    "aggregates": "tsx --env-file-if-exists=../../.env src/aggregates-cli.ts"
+    "aggregates": "tsx --env-file-if-exists=../../.env src/aggregates-cli.ts",
+    "classify-bench": "tsx src/classify-bench.ts"
   },
   "dependencies": {
     "@arkiv-agent/catalogue": "workspace:*",
