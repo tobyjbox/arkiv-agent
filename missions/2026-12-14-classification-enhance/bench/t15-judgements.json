@@ -1,0 +1,543 @@
+{
+  "fixedAt": "2026-12-14",
+  "seed": "classification-enhance/t15-fresh/2026-12-14",
+  "guide": "judging-guide.md",
+  "method": "T15: 40 rabdi + 20 tiramisu drawn from ALL projects by sha256(seed|id) (packages/indexer/src/fresh-sample.ts), excluding fresh40, blind45, blind3, t12-judgements, eval-set, eval-set-s3b; judged from t15-sample-*.json evidence only, before any classifier output",
+  "projects": [
+    {
+      "handle": "r-3d764ff5f8",
+      "network": "rabdi",
+      "expected": "files",
+      "acceptable": [],
+      "evidence": "opaque previews plus a manifest word"
+    },
+    {
+      "handle": "r-90a6c67134",
+      "network": "rabdi",
+      "expected": "marketplace",
+      "acceptable": [],
+      "evidence": "products, sellers, purchases and reviews"
+    },
+    {
+      "handle": "r-111b4ca4a1",
+      "network": "rabdi",
+      "expected": "marketplace",
+      "acceptable": [
+        "social",
+        "finance"
+      ],
+      "evidence": "sponsor campaigns paying creators for attention on clips"
+    },
+    {
+      "handle": "r-5b2260736b",
+      "network": "rabdi",
+      "expected": "social",
+      "acceptable": [
+        "identity",
+        "game"
+      ],
+      "evidence": "follows, profiles, contributions and seasonal achievements"
+    },
+    {
+      "handle": "r-8f3fe6bd23",
+      "network": "rabdi",
+      "expected": "files",
+      "acceptable": [],
+      "evidence": "opaque, file and folder fields on swarm"
+    },
+    {
+      "handle": "r-8e10b0fd72",
+      "network": "rabdi",
+      "expected": "marketplace",
+      "acceptable": [
+        "finance"
+      ],
+      "evidence": "event ticket passes and payments"
+    },
+    {
+      "handle": "r-763f35edb9",
+      "network": "rabdi",
+      "expected": "social",
+      "acceptable": [
+        "marketplace"
+      ],
+      "evidence": "video channel subscriptions"
+    },
+    {
+      "handle": "r-f9535ebfcc",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "identity",
+        "registry"
+      ],
+      "evidence": "agent loadouts, tool artifacts, issuer and recall"
+    },
+    {
+      "handle": "r-f885629d25",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "finance",
+        "logistics"
+      ],
+      "evidence": "task checkpoints with capabilities, operations and delivery"
+    },
+    {
+      "handle": "r-add1a47b65",
+      "network": "rabdi",
+      "expected": "files",
+      "acceptable": [],
+      "evidence": "opaque, file and folder fields, key rotation for recipients"
+    },
+    {
+      "handle": "r-66f70aa54e",
+      "network": "rabdi",
+      "expected": "civic",
+      "acceptable": [
+        "registry",
+        "social"
+      ],
+      "evidence": "whistleblower corruption reports to newsrooms"
+    },
+    {
+      "handle": "r-d7f5fa48ef",
+      "network": "rabdi",
+      "expected": "files",
+      "acceptable": [],
+      "evidence": "opaque, file, folder and bucket fields"
+    },
+    {
+      "handle": "r-84b8d198de",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "logistics"
+      ],
+      "evidence": "agent task quotes and delivery"
+    },
+    {
+      "handle": "r-db2d3345ed",
+      "network": "rabdi",
+      "expected": "registry",
+      "acceptable": [
+        "finance"
+      ],
+      "evidence": "team spend receipts and digests"
+    },
+    {
+      "handle": "r-e20a236906",
+      "network": "rabdi",
+      "expected": "telemetry",
+      "acceptable": [
+        "registry"
+      ],
+      "evidence": "observations of dapp domains and their scripts"
+    },
+    {
+      "handle": "r-8ef6bdee81",
+      "network": "rabdi",
+      "expected": "marketplace",
+      "acceptable": [
+        "telemetry",
+        "finance"
+      ],
+      "evidence": "solar energy readings and sales between neighbours"
+    },
+    {
+      "handle": "r-be96bfcd3f",
+      "network": "rabdi",
+      "expected": "files",
+      "acceptable": [
+        "registry",
+        "test"
+      ],
+      "evidence": "opaque document records with checksum, size and licence"
+    },
+    {
+      "handle": "r-5e2c0e5823",
+      "network": "rabdi",
+      "expected": "telemetry",
+      "acceptable": [
+        "registry",
+        "identity"
+      ],
+      "evidence": "scans of dapps for trackers with verdicts"
+    },
+    {
+      "handle": "r-b8503d927b",
+      "network": "rabdi",
+      "expected": "marketplace",
+      "acceptable": [
+        "social"
+      ],
+      "evidence": "licensed creator clips with prices"
+    },
+    {
+      "handle": "r-e1a8fb34ab",
+      "network": "rabdi",
+      "expected": "finance",
+      "acceptable": [
+        "identity"
+      ],
+      "evidence": "organisation transaction policies for swaps"
+    },
+    {
+      "handle": "r-e7f069ec95",
+      "network": "rabdi",
+      "expected": "social",
+      "acceptable": [
+        "marketplace"
+      ],
+      "evidence": "video channel subscriptions"
+    },
+    {
+      "handle": "r-9fd433d607",
+      "network": "rabdi",
+      "expected": "unclear",
+      "acceptable": [],
+      "evidence": "opaque, only home and history name words"
+    },
+    {
+      "handle": "r-3a642e8cec",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "game"
+      ],
+      "evidence": "worker episodes and missions with pass or fail verdicts"
+    },
+    {
+      "handle": "r-0e9ed60cf9",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "registry"
+      ],
+      "evidence": "model-judged submissions with rubric scores"
+    },
+    {
+      "handle": "r-34dc42c39b",
+      "network": "rabdi",
+      "expected": "unclear",
+      "acceptable": [
+        "agents",
+        "game"
+      ],
+      "evidence": "only mission, salt and seed (commit-reveal)"
+    },
+    {
+      "handle": "r-f7b1074806",
+      "network": "rabdi",
+      "expected": "civic",
+      "acceptable": [
+        "registry",
+        "finance"
+      ],
+      "evidence": "street reports with bounties and escrow"
+    },
+    {
+      "handle": "r-e4ec9c3676",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "game"
+      ],
+      "evidence": "worker episodes and missions with pass or fail verdicts"
+    },
+    {
+      "handle": "r-608b4aab13",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "marketplace"
+      ],
+      "evidence": "agent task quotes, delivery and refunds"
+    },
+    {
+      "handle": "r-0a062e3864",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "marketplace",
+        "registry"
+      ],
+      "evidence": "lead and search runs with capabilities and credits"
+    },
+    {
+      "handle": "r-8e796daad8",
+      "network": "rabdi",
+      "expected": "telemetry",
+      "acceptable": [],
+      "evidence": "status changes observed on sites"
+    },
+    {
+      "handle": "r-f4b3788cd8",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "registry",
+        "game"
+      ],
+      "evidence": "AI judges scoring tournament submissions"
+    },
+    {
+      "handle": "r-b50dbc5301",
+      "network": "rabdi",
+      "expected": "telemetry",
+      "acceptable": [
+        "social",
+        "health"
+      ],
+      "evidence": "recorded sport routes with distance and location points"
+    },
+    {
+      "handle": "r-d7e10dc60b",
+      "network": "rabdi",
+      "expected": "social",
+      "acceptable": [
+        "marketplace"
+      ],
+      "evidence": "video channel subscriptions"
+    },
+    {
+      "handle": "r-896658636c",
+      "network": "rabdi",
+      "expected": "social",
+      "acceptable": [
+        "marketplace"
+      ],
+      "evidence": "video channel subscriptions"
+    },
+    {
+      "handle": "r-45ffd74877",
+      "network": "rabdi",
+      "expected": "registry",
+      "acceptable": [
+        "finance",
+        "telemetry"
+      ],
+      "evidence": "records of drained wallets, attackers and victims"
+    },
+    {
+      "handle": "r-4badbd0d8d",
+      "network": "rabdi",
+      "expected": "telemetry",
+      "acceptable": [
+        "marketplace",
+        "files"
+      ],
+      "evidence": "device sensor captures sold as datasets"
+    },
+    {
+      "handle": "r-8cc55c1ecf",
+      "network": "rabdi",
+      "expected": "telemetry",
+      "acceptable": [
+        "registry"
+      ],
+      "evidence": "observations of dapp domains and their scripts"
+    },
+    {
+      "handle": "r-93b1d33583",
+      "network": "rabdi",
+      "expected": "marketplace",
+      "acceptable": [],
+      "evidence": "listings, purchases and payment receipts"
+    },
+    {
+      "handle": "r-25ec96639c",
+      "network": "rabdi",
+      "expected": "finance",
+      "acceptable": [
+        "marketplace"
+      ],
+      "evidence": "fund claims, nav and early settlement in usdc"
+    },
+    {
+      "handle": "r-59681efebe",
+      "network": "rabdi",
+      "expected": "agents",
+      "acceptable": [
+        "identity"
+      ],
+      "evidence": "agent fingerprints"
+    },
+    {
+      "handle": "t-745a642b36",
+      "network": "tiramisu",
+      "expected": "telemetry",
+      "acceptable": [
+        "registry"
+      ],
+      "evidence": "observations of regulator document pages"
+    },
+    {
+      "handle": "t-a257553c88",
+      "network": "tiramisu",
+      "expected": "registry",
+      "acceptable": [
+        "files"
+      ],
+      "evidence": "repos, branches and commits"
+    },
+    {
+      "handle": "t-473dd11119",
+      "network": "tiramisu",
+      "expected": "civic",
+      "acceptable": [
+        "logistics"
+      ],
+      "evidence": "relief camp needs and pledges by district"
+    },
+    {
+      "handle": "t-7af6d64e23",
+      "network": "tiramisu",
+      "expected": "health",
+      "acceptable": [
+        "logistics",
+        "registry"
+      ],
+      "evidence": "drug batch custody and recalls"
+    },
+    {
+      "handle": "t-c3b70ceb88",
+      "network": "tiramisu",
+      "expected": "civic",
+      "acceptable": [],
+      "evidence": "election tally sheets by ward"
+    },
+    {
+      "handle": "t-b1d628a25e",
+      "network": "tiramisu",
+      "expected": "logistics",
+      "acceptable": [
+        "civic",
+        "registry"
+      ],
+      "evidence": "grain stock dispatch to shops and discrepancy reports"
+    },
+    {
+      "handle": "t-589fe429cb",
+      "network": "tiramisu",
+      "expected": "identity",
+      "acceptable": [
+        "registry"
+      ],
+      "evidence": "service key revocation and rotation"
+    },
+    {
+      "handle": "t-bbfc6bdf25",
+      "network": "tiramisu",
+      "expected": "social",
+      "acceptable": [
+        "files"
+      ],
+      "evidence": "sealed inbox"
+    },
+    {
+      "handle": "t-18791ba6f3",
+      "network": "tiramisu",
+      "expected": "logistics",
+      "acceptable": [
+        "registry",
+        "marketplace"
+      ],
+      "evidence": "product lots moving through supply with recalls"
+    },
+    {
+      "handle": "t-911ddff574",
+      "network": "tiramisu",
+      "expected": "civic",
+      "acceptable": [
+        "logistics",
+        "registry"
+      ],
+      "evidence": "dealer shops by district and ward"
+    },
+    {
+      "handle": "t-562c5ba298",
+      "network": "tiramisu",
+      "expected": "health",
+      "acceptable": [],
+      "evidence": "organ recipient waitlist at hospitals"
+    },
+    {
+      "handle": "t-3acee27ce8",
+      "network": "tiramisu",
+      "expected": "social",
+      "acceptable": [],
+      "evidence": "social graph posts and comments"
+    },
+    {
+      "handle": "t-817f6098b7",
+      "network": "tiramisu",
+      "expected": "civic",
+      "acceptable": [],
+      "evidence": "citizen complaints on roads and bridges, votes and agency responses"
+    },
+    {
+      "handle": "t-3f28b2cd8c",
+      "network": "tiramisu",
+      "expected": "registry",
+      "acceptable": [
+        "files"
+      ],
+      "evidence": "saved deployed contracts and abis"
+    },
+    {
+      "handle": "t-df1e5908ae",
+      "network": "tiramisu",
+      "expected": "finance",
+      "acceptable": [
+        "marketplace",
+        "registry"
+      ],
+      "evidence": "tenant rental deposits and refunds"
+    },
+    {
+      "handle": "t-e11d7fe228",
+      "network": "tiramisu",
+      "expected": "registry",
+      "acceptable": [
+        "files"
+      ],
+      "evidence": "saved deployed contracts with solidity sources"
+    },
+    {
+      "handle": "t-52706e1356",
+      "network": "tiramisu",
+      "expected": "civic",
+      "acceptable": [
+        "registry"
+      ],
+      "evidence": "witness reports by district"
+    },
+    {
+      "handle": "t-fadd9d57e0",
+      "network": "tiramisu",
+      "expected": "registry",
+      "acceptable": [
+        "civic"
+      ],
+      "evidence": "construction inspection remarks by severity"
+    },
+    {
+      "handle": "t-63b89ecaeb",
+      "network": "tiramisu",
+      "expected": "social",
+      "acceptable": [],
+      "evidence": "follows and contributions"
+    },
+    {
+      "handle": "t-7328da20a6",
+      "network": "tiramisu",
+      "expected": "health",
+      "acceptable": [
+        "registry",
+        "finance"
+      ],
+      "evidence": "insurer hospital network listings and delistings"
+    }
+  ]
+}
