@@ -67,7 +67,8 @@ export function purposeView(p: Purpose): PurposeView {
     measure: !isUnclear && p.strength ? `${capital(p.strength)} evidence` : null,
     summary: p.summary ?? null,
     groups: groupsOf(p),
-    empty: isUnclear ? "Its data points more than one way, so it stays unclear." : "No single word stood out.",
+    // Unclear with rivals means the data pointed several ways; without any, nothing readable pointed anywhere.
+    empty: !isUnclear ? "No single word stood out." : p.alternatives?.length ? "Its data points more than one way, so it stays unclear." : "Nothing in its names, fields, values or records pointed to a purpose.",
     alternatives: (p.alternatives ?? []).map((a) => `${archetypeLabel(a.archetype)} (${a.strength})`),
     baseline: p.baseline && p.baseline.archetype !== p.archetype
       ? p.baseline.archetype === "unclear" ? "Its names alone gave no clue." : `Its names alone suggested ${lower(p.baseline.archetype)}.`

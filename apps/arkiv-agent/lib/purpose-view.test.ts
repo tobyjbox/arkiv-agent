@@ -67,4 +67,10 @@ describe("purposeView", () => {
     expect(v.alternatives).toEqual(["AI agents and compute (moderate)"]);
     expect(v.baseline).toBe("Its names alone suggested AI agents and compute.");
   });
+
+  it("says nothing pointed anywhere for a stage-2 Unclear with no evidence and no rivals (most Unclear results)", () => {
+    const v = purposeView({ archetype: "unclear", confidence: 0, evidence: [], runnerUp: null, classifier: "context@1", evidenceDetails: [] });
+    expect([v.measure, v.groups, v.alternatives, v.baseline]).toEqual([null, [], [], null]);
+    expect(v.empty).toBe("Nothing in its names, fields, values or records pointed to a purpose.");
+  });
 });
