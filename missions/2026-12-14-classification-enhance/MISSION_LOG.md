@@ -11,3 +11,6 @@
 - 2026-12-14T13:57:22Z HANDOFF T03@801eb7f detected: row review by arkiv-agent_coder_claude-code_opus-5.5-med; handoff feat/classify-bench@801eb7f; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-14T13:57:22Z HANDOFF T03@801eb7f adjudicated: accepted pending owner merge OK (harness on read-only snapshot copies, 0 mismatches vs stored decode, baseline Rabdi 617/421/12, agg 3.9 s, 759 MB; no deps)
 - 2026-12-14T13:57:22Z HOLD S1 merges: asked owner (mission rule: code merges wait for Toby)
+- 2026-12-14T14:00:03Z OWNER OK (chat, verbatim): "Merge, start S2"
+- 2026-12-14T14:00:03Z INTEGRATED T02 897a1bb, T03 f08f51e (BOARD.md resolved --ours); gate typecheck OK, unit 1050/1050, build OK. No deploy (tests and bench only).
+- 2026-12-14T14:00:03Z RELEASE T04 (S2 evidence) -> arkiv-agent_coder2_claude-code_opus-5.5-med
