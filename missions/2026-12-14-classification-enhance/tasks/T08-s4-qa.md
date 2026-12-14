@@ -3,7 +3,7 @@
 - **Persona:** qa
 - **Model tier:** fast
 - **Depends on:** T07
-- **Workspace:** branch test/classification-qa, worktree created by the orchestrator at release; push this branch only
+- **Workspace:** branch test/classification-qa, worktree ~/dev/worktrees/arkiv-agent-classification-qa (created by the orchestrator from main); push this branch only. Test against the LIVE stack on :3101 (E2E_REUSE_SERVER=1); no preview needed
 
 ## Inputs
 - T07 handoff; ASSESSMENT §4.7; PLAN Amendments; bench/context.md (reference cases and weak results).
