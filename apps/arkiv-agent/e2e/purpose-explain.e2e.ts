@@ -15,7 +15,8 @@ async function readProject(page: Page, n: number): Promise<Seen | null> {
   const section = page.getByTestId("purpose-section");
   await expect(section).toBeVisible(SERVER_RENDER);
   const measure = section.getByTestId("purpose-measure");
-  const seen = { measure: await measure.count() ? (await measure.innerText()).trim() : null, text: await section.innerText() };
+  // innerText includes the sr-only ", " that separates the measure for screen readers: drop it (T16).
+  const seen = { measure: await measure.count() ? (await measure.innerText()).replace(/^[\s,]+/, "").trim() : null, text: await section.innerText() };
   await page.getByRole("button", { name: "Back to the full map" }).click();
   await expect(page.getByTestId("picker-domains")).toBeVisible();
   return seen;
