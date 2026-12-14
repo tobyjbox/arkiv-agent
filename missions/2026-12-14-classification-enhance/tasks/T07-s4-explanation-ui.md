@@ -1,6 +1,6 @@
 # T07: S4: explanation UI (evidence panel, strength word, alternatives, fallback)
 
-- **Persona:** coder2
+- **Persona:** coder
 - **Model tier:** standard
 - **Depends on:** T05 (merged 6b26790; not live yet: owner chose to go live together with S4)
 - **Workspace:** branch feat/classification-explain, worktree ~/dev/worktrees/arkiv-agent-classification-explain (created by the orchestrator from main); push this branch only

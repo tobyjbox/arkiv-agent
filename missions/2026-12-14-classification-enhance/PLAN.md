@@ -23,6 +23,8 @@ ASSESSMENT.md is complete and accepted by the orchestrator, and the stages are p
 Approval: owner asked for the plan in chat (2026-12-14T13:38:41Z, A57). The stages after S0 wait for owner approval.
 
 ## Amendments
+- 2026-12-14T14:37:02Z **OBJECTIVE (owner, chat, verbatim): "ok just to be clear the objective here is to REDUCE the number of projects classified as Unclear to near zero. Please ensure that objective is achieved."**
+  Orchestrator's operating definition: per network, Unclear ≤ 5% of projects (Rabdi ≤ 31 of 617, Tiramisu ≤ 8 of 164), and Unclear only where the project has no readable evidence at all (no meaningful names, fields, values or text payload). Thin evidence gives a classification marked **weak** (owner's strength word), not Unclear. Accuracy guard: on an independently re-judged evaluation set, wrong results stay ≤ 10% and every weak result shows its evidence. S3 left Rabdi at 394 Unclear, so a new stage S3b (T09, coder2) is added and must land before go-live; S4 UI (T07) moves to the coder so both run in parallel. Go-live (indexer + app restart) happens once S3b and S4 are merged and the target is met.
 - 2026-12-14T13:51:19Z Owner decisions (chat, answers to the orchestrator's 4 questions, ASSESSMENT §6):
   1. "Merge plan, start S1": ASSESSMENT.md merged; S1 released (T02 coder2 fixtures, T03 coder harness). Each later stage still comes to Toby before its code merge.
   2. Betting/predictions: **new primary category** (not a Finance subcategory). S3/S4 add a new ArchetypeId with colour (contrast-tested), filter id, label and copy; old aggregates without it keep working.

@@ -29,3 +29,4 @@
 - 2026-12-14T14:36:26Z OWNER OK (chat, verbatim): "Merge, go live with S4"
 - 2026-12-14T14:36:26Z INTEGRATED T05 6b26790; gate typecheck OK, unit 1130/1130, build OK. App restarted (build rewrote .next under it); app never computes decode, indexers not restarted, so S3 is not live. Note: any indexer restart before S4 would make S3 live early; hold indexer restarts until the S4 rollout.
 - 2026-12-14T14:36:26Z RELEASE T07 (S4 UI) -> arkiv-agent_coder2_claude-code_opus-5.5-med; T08 QA drafted (depends T07)
+- 2026-12-14T14:37:02Z OBJECTIVE (owner, chat): Unclear near zero. Definition ≤5%/network, Unclear only with no readable evidence, weak results instead; accuracy guard. Added T09 (S3b, coder2). T07 reassigned coder2 -> coder (parallel). T08 QA depends T07+T09. Go-live after S3b + S4.
