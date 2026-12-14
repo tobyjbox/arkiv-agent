@@ -18,6 +18,8 @@ Operating definition (PLAN Amendments): per network Unclear ≤ 5% of projects (
 
 - [ ] 2026-12-14T14:57:13Z OWNER DECISION ("Extend evidence first"): option (c). Extend S2 evidence (e.g. wider categorical value sample, payload content beyond keys within the T06 allow-list, schema descriptions/content types), then re-tune on the tuning data only; draw a NEW blind sample (≥40 former-Unclear, judged from evidence before outputs are seen, committed first). Both bars must hold: Unclear ≤5% per network AND wrong ≤10% on the new blind sample and the S3 set. Re-check privacy (T06 rules) for any new evidence source; keep the runtime budget
 
+- [ ] 2026-12-14T15:14:51Z OWNER DECISION ("Another round"): round 2. Draw and judge a THIRD blind sample (≥45 former-Unclear, new seed, excluding fresh40/blind45/eval sets) and commit it before any round-2 code; write the judging guide first (incl. how opaque-binary-only projects are judged) and commit it with the sample. Tune only on non-blind data (fresh40 and blind45 may now be used for tuning). Focus: the opaque->files rule (require corroboration, e.g. file signatures, media content types, file/blob/chunk/CID-shaped names, or related files projects) and the misread patterns from blind45. Both bars must hold on the third sample: Unclear ≤5% per network AND wrong ≤10%; S3 set still ≤10%; runtime and privacy rules kept
+
 ## Acceptance criteria
 - [ ] Unclear ≤ 5% on Rabdi and Tiramisu (Sorbet reported); any project left Unclear listed by bucket with why it has no readable evidence
 - [ ] Reference cases and negatives from S1/S3 still pass; deterministic under row order; T06 privacy rules kept (terms only, allow-list)
