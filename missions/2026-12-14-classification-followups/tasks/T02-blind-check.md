@@ -3,7 +3,7 @@
 - **Persona:** qa (a FRESH session with no prior view of classification outputs)
 - **Model tier:** fast
 - **Depends on:** T01
-- **Workspace:** created by the orchestrator at release (branch from T01's candidate)
+- **Workspace:** branch test/classification-blind5 from origin/feat/classification-patterns-2, worktree ~/dev/worktrees/arkiv-agent-classification-blind5; push this branch only. Never pnpm install there; set up per-package node_modules with cp -RP of the main checkout link dirs and copy packages/db/src/generated, so the bench runs T01 code
 
 ## Milestones
 - [ ] 60 projects (40 Rabdi, 20 Tiramisu) from all projects by a recorded seeded hash, excluding every handle in the parent mission's sets (fresh40, blind45, blind3, t12, t15, eval sets); judge from evidence only (judging-guide.md); commit judgements BEFORE outputs
