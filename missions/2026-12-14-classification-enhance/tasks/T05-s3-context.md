@@ -15,6 +15,8 @@
 - [ ] Wire into `decodeAggregates`: baseline kept (stored as `baseline` when overridden), optional Purpose fields `classifier`, `subcategory`, `strength` (strong/moderate/weak), `alternatives`, `evidenceDetails` (≤12, allow-listed terms only), `Decode.classifierVersion`; per-network evidence-hash cache; old `decode:v1` aggregates still load. Move the history summary read off the aggregate step (background refresh or incremental) so no run exceeds the budget
 - [ ] Harness candidate `context`: Rabdi/Tiramisu/Sorbet before-after tables, transitions; tuning vs evaluation results reported separately with disagreements
 
+- [ ] Security findings from T06 (sec/classification-evidence@09f9f6e, cherry-pick its repro tests): **S6-M1** reject the whole source string before splitting when it looks like an identifier or contact (0x hex, 8+ hex run, '@', 16+ char letter/digit mixes) for every source incl. values; payload columns get SAFE_VALUE + max chars and drop items with whitespace. **S6-L1** depth as a counter, refuse input over ~4 KB in payloadKeys. Turn the it.fails repros into passing tests
+
 ## Acceptance criteria
 - [ ] Canton → Finance/market-data, also renamed; Fairtown → Marketplace; Kallr entries agree (finance/trading-signals) without merging identities; unrelated-apps creator doesn't leak; venue-booking not Finance; generic words alone never classify; Strike/Bynomo → betting
 - [ ] Deterministic under row order; Unclear kept when weak or contradictory
