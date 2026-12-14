@@ -19,5 +19,6 @@
 - [ ] No new dependencies (never axe-core); no session IDs, emails or home paths; Arkiv friction logged if any
 
 ## Progress log
+- 2026-12-14T13:51:38Z claimed by arkiv-agent_coder_claude-code_opus-5.5-med; worktree ~/dev/worktrees/arkiv-agent-classify-bench
 
 ## Handoff
