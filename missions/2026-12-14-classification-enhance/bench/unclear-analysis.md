@@ -110,3 +110,50 @@ The opaque rule decides 85 Rabdi and 19 Tiramisu projects. Without it, Unclear w
 Tiramisu exactly at its limit. The S3 set passes. The blind sample still fails the accuracy
 bar, so the two bars still conflict on data that hasn't been tuned against. blind45 has now
 been seen; more tuning needs a third sample.
+
+## 7. Round 2 (owner decision "Another round")
+
+Order: `judging-guide.md` and `blind3.json` (45 projects, new seed, fresh40/blind45/eval sets
+excluded) committed first in 6bb9e8b, before any round-2 code. Vocabulary added only from tuning
+data (fresh40, blind45, tuning pool). blind3 outputs were opened once, after the changes.
+
+**Changes (CLASSIFIER_VERSION 3).** Opaque payloads read as files only with corroboration: a file,
+blob, chunk, cid, manifest, folder, upload, mime, filename or byte word in a name or field, a media
+signature or content type, or related projects that are files. 15 words for blind45's misread
+patterns: juror, ruling, attendance, attendee, admission and whistle (civic); voice, mls and
+conversation (social); episode, difficulty and framework (agents); canary (telemetry); patch and cob (files).
+
+**Results (same 14:59Z snapshot copies).**
+
+| | Rabdi Unclear | Tiramisu Unclear | S3 set wrong | blind3 wrong | blind45 (tuned on) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Option (c), round 1 | 27 | 8 | 4/62 | n/a | 10/45 |
+| **Round 2** | **93 (15.1%)** | **27 (16.5%)** | **3/62** | **9/45 (20%)** | 3/45 |
+| Target | ≤ 31 | ≤ 8 | ≤ 10% | ≤ 10% | |
+
+Runtime: +358-392 ms on Rabdi, +64-73 ms on Tiramisu (budget 1.5 s).
+
+**blind3 errors** (all 9 on Rabdi; Tiramisu 0/15): six are Unclear where the guide says one purpose
+word is enough (an agent tool publisher, bound records, payer/payee consensus reports, two mls
+group projects, device attestations). The other three: a device/folder key app read as telemetry,
+an SDK test fixture read as files, and a lead-generation agent read as finance. Most of the six
+come from the round-1 rule that one categorical value alone is not enough for a pick.
+
+**Why both bars can't hold under the guide.** The guide follows the owner's rule: Unclear only
+when there is no readable evidence. But each network has families of near-identical projects with
+no purpose words at all (counts from the tuning view):
+- Tiramisu: 16 `quire` projects (custom content type, fields qd/qk/qp/qs): 9.8% of the network
+  on their own, against a 5% bar (8).
+- Rabdi: 21 projects with only short ids (ag, dev, nid, rid, head), about 15 with only a meaningless
+  app name and opaque payloads, and about 16 with only ids plus anchor/bind/peer: about 52 (8.4%)
+  against a 5% bar (31).
+
+So on both networks, the 5% Unclear bar can only be met by giving these projects a category with
+no evidence, and the guide counts that as wrong. No vocabulary or evidence change removes that
+conflict. What could:
+1. **Measure Unclear only over projects with readable evidence**, matching the owner's
+   definition. Then drop the one-value guard (most of blind3's errors) and check on a fourth sample.
+2. **Count apps, not wallets:** merge projects that share the same schema shape and content type
+   into one project (16 quire projects become 1). That's a decode project-grouping change
+   outside T09, and it would change counts across the UI.
+3. **Keep round 1's option (c)** (15a3638: Unclear met, opaque → files) and accept the blind miss.
