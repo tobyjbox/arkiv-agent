@@ -1,0 +1,590 @@
+{
+ "fixedAt": "2026-12-14",
+ "seed": "classification-enhance/t12-qa2/2026-12-14",
+ "guide": "judging-guide.md",
+ "method": "blind-sample.ts (pool: projects S3 left Unclear, fallback off) on read-only sqlite .backup snapshots; excluded fresh40, blind45, blind3, eval-set, eval-set-s3b; judged by QA2 from evidence only, before any classifier output",
+ "pools": {
+  "rabdi": 249,
+  "tiramisu": 88
+ },
+ "projects": [
+  {
+   "handle": "r-f4eff95eed",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "marketplace",
+   "acceptable": [
+    "registry",
+    "finance"
+   ],
+   "evidence": "lease of property with price, owner, lessee, nft token"
+  },
+  {
+   "handle": "r-eb3413050c",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "social",
+    "test"
+   ],
+   "evidence": "profile with wallet, namespace, tag; poc value"
+  },
+  {
+   "handle": "r-bc88723690",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "only short ids and head"
+  },
+  {
+   "handle": "r-7ee04d44f7",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "marketplace"
+   ],
+   "evidence": "amount, token, spender, permit, merchant, pending/executed"
+  },
+  {
+   "handle": "r-dfb6923319",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "user with display name and wallet; related storage project"
+  },
+  {
+   "handle": "r-71c4d524ad",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "agent, artifact, tool, recall, fingerprint"
+  },
+  {
+   "handle": "r-9f8291d701",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "telemetry",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "scan, scanner, tracker, monitoring, hostname, verdict"
+  },
+  {
+   "handle": "r-885abe83b7",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "team, track, project submitted; related judge scorecard"
+  },
+  {
+   "handle": "r-d8ad7098d7",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "telemetry",
+   "acceptable": [],
+   "evidence": "sensor, tremor, site, rate readings"
+  },
+  {
+   "handle": "r-3fc3681fa2",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "telemetry"
+   ],
+   "evidence": "agent, tool, recall plus heartbeat"
+  },
+  {
+   "handle": "r-1cccd9af8b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "team, track, project submitted; related judge scorecard"
+  },
+  {
+   "handle": "r-cc562759e0",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "impersonation attempt: claimer, image, similarity, legitimate owner"
+  },
+  {
+   "handle": "r-6dd356e2d7",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "payer, payee, amount usd, outcome, report"
+  },
+  {
+   "handle": "r-b421ea7c69",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "agent session grants: grant, revoke, resource, audit"
+  },
+  {
+   "handle": "r-3c087de00e",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "test"
+   ],
+   "evidence": "trader, order, entry, sl/tp, usdc; probe name"
+  },
+  {
+   "handle": "r-f6a4597e2a",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "agent batch, delegation, key grant, violation records"
+  },
+  {
+   "handle": "r-2126403aee",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "name words only, no purpose"
+  },
+  {
+   "handle": "r-85d768080c",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [],
+   "evidence": "agent, tool, recall, fingerprint"
+  },
+  {
+   "handle": "r-3aab8f80f9",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "security findings: severity, weakness, reentrancy, oracle; council/referee"
+  },
+  {
+   "handle": "r-72801c0974",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "only short ids and head"
+  },
+  {
+   "handle": "r-47ddeb1c2a",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "charity org registry with taxonomy, category, region"
+  },
+  {
+   "handle": "r-cc1bc6d79e",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "marketplace",
+   "acceptable": [
+    "social"
+   ],
+   "evidence": "job posting with title, summary, tag"
+  },
+  {
+   "handle": "r-74f4424774",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "payer, payee, amount usd, outcome, report"
+  },
+  {
+   "handle": "r-f94736f88f",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "impersonation attempt: claimer, image, similarity, legitimate owner"
+  },
+  {
+   "handle": "r-af52f5d5eb",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "betting",
+   "acceptable": [
+    "finance"
+   ],
+   "evidence": "binary market, resolve, resolution, subsidy, usdc"
+  },
+  {
+   "handle": "r-72261a242f",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "telemetry"
+   ],
+   "evidence": "incident evidence with producer and sequence"
+  },
+  {
+   "handle": "r-3c91ce9fc8",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "agent recall, trust, mcp tool, severity, regulator"
+  },
+  {
+   "handle": "r-279158bea5",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "key copy, rotation, folder, recipient"
+  },
+  {
+   "handle": "r-842e81021b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "only short ids"
+  },
+  {
+   "handle": "r-6e8f801b2a",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "telemetry",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "signer change detected: delegate added/removed"
+  },
+  {
+   "handle": "r-8203854c46",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "finance"
+   ],
+   "evidence": "address poisoning: victim, lookalike, loss, evidence"
+  },
+  {
+   "handle": "r-3897b8ce97",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "marketplace"
+   ],
+   "evidence": "licence grant: licensee, scope, task, submission"
+  },
+  {
+   "handle": "r-fb24d54ec7",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [],
+   "evidence": "archive, backup, chash, iv"
+  },
+  {
+   "handle": "r-d9bc38b849",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "name words only"
+  },
+  {
+   "handle": "r-7fe4184c9c",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "team, project, dossier, claim, transcript; related judge"
+  },
+  {
+   "handle": "r-d56d564820",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "email thread, sender, conversation"
+  },
+  {
+   "handle": "r-5a76cae520",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "only short ids"
+  },
+  {
+   "handle": "r-1cc55c5463",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "only a name field"
+  },
+  {
+   "handle": "r-00bd83b1ec",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "telemetry"
+   ],
+   "evidence": "agent, fingerprint, heartbeat"
+  },
+  {
+   "handle": "r-378beba415",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "post-quantum key scheme migration, rotated"
+  },
+  {
+   "handle": "t-a637c0f928",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "exam paper sealing, centre, leak, round"
+  },
+  {
+   "handle": "t-fdbd631fff",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry",
+    "social"
+   ],
+   "evidence": "revision with markdown body, title, topic"
+  },
+  {
+   "handle": "t-3b66c84653",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "citation snapshot diff of fetched pages"
+  },
+  {
+   "handle": "t-f39af239b1",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "health",
+   "acceptable": [
+    "test"
+   ],
+   "evidence": "lab vial; sandbox"
+  },
+  {
+   "handle": "t-76c87a526c",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "logistics",
+   "acceptable": [
+    "health",
+    "registry"
+   ],
+   "evidence": "custody chain: batch, hop, pharmacy, city"
+  },
+  {
+   "handle": "t-bb1074227c",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "test"
+   ],
+   "evidence": "revocation with severity, reason; selftest"
+  },
+  {
+   "handle": "t-4497672fe1",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "test"
+   ],
+   "evidence": "opaque, only a probe name word"
+  },
+  {
+   "handle": "t-6f81a70392",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "civic",
+    "test"
+   ],
+   "evidence": "exam paper seal, centre, threshold, mock/demo"
+  },
+  {
+   "handle": "t-39e411949d",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "logistics",
+   "acceptable": [
+    "health",
+    "registry"
+   ],
+   "evidence": "counterfeit custody: batch, hop, flag, severity"
+  },
+  {
+   "handle": "t-492be49e6d",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "journal note with trade field"
+  },
+  {
+   "handle": "t-9d13f54f67",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "opaque, short ids only"
+  },
+  {
+   "handle": "t-c00eed2d3a",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "skill rating: finding, rater, verdict, malicious"
+  },
+  {
+   "handle": "t-08da3161a5",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "health",
+   "acceptable": [],
+   "evidence": "health facilities: phc, chc, district, golden hour"
+  },
+  {
+   "handle": "t-9ee79e6741",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "doc decryption grants, key registration, recipient"
+  },
+  {
+   "handle": "t-cd403d6a14",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "reviewer verdicts: corroborated, disputed, witness"
+  },
+  {
+   "handle": "t-13ab70e682",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "savings circle: member, pay, round, due, dispute"
+  },
+  {
+   "handle": "t-c418487fcd",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "site inspection remarks: rebar, concrete, contractor, inspector"
+  },
+  {
+   "handle": "t-bae24dc9d2",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "block, commitment, due only"
+  },
+  {
+   "handle": "t-0b6d011c21",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "test",
+   "acceptable": [
+    "unclear"
+   ],
+   "evidence": "opaque spike run with label"
+  },
+  {
+   "handle": "t-ad41ba75e5",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [],
+   "evidence": "opaque, short ids only"
+  }
+ ]
+}
