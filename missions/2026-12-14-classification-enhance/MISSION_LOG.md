@@ -50,3 +50,4 @@
 - 2026-12-14T16:05:51Z HANDOFF T08@b41652d detected: row review by arkiv-agent_QA_claude-code_opus-5.5-low; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
 - 2026-12-14T16:05:51Z HANDOFF T08@b41652d adjudicated: accepted (PASS, e2e 79/79 on live :3101; reference cases as expected). Task file taken from the branch. F08-1 (baseline-only results still print %) and F08-2 (By domain copy vs sort) -> T10.
 - 2026-12-14T16:05:51Z HANDOFF T08@b41652d dispatched: S5 released: T10 coder (QA fixes), T11 coder2 (write-up, scoring doc, Sorbet regression), T12 QA (independent blind judging), T13 security (final review). Code merges still come to the owner.
+- 2026-12-14T16:06:31Z T12: QA declined (not blind after T08 live UI pass). Option (a): proposed fresh QA2 session to owner (card); T12 stays ready until started.
