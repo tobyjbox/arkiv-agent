@@ -20,3 +20,6 @@
 - 2026-12-14T14:09:47Z OWNER OK (chat, verbatim): "Merge, start S3"
 - 2026-12-14T14:09:47Z INTEGRATED T04 f5674e9; gate typecheck OK, unit 1089/1089, build OK. No deploy (evidence not wired in).
 - 2026-12-14T14:09:47Z RELEASE T05 (S3 context) -> arkiv-agent_coder2_claude-code_opus-5.5-med; T06 (S5b early security review of S2) -> arkiv-agent_security-whitehat_claude-code_opus-5.5-low (plan: S5b may start once S2 lands)
+- 2026-12-14T14:12:19Z HANDOFF T06@09f9f6e detected: row review by arkiv-agent_security-whitehat_claude-code_opus-5.5-low; handoff sec/classification-evidence@09f9f6e; reviewer arkiv-agent_orchestrator_claude-code_opus-5.5-med
+- 2026-12-14T14:12:19Z HANDOFF T06@09f9f6e adjudicated: accepted. No exploitable vuln; S6-M1 Medium (identifiers, emails pass the term allow-list as fragments; column headers unfiltered), S6-L1 Low (O(n*depth) scanner on large input). Not merged separately: fixes and repro tests folded into T05 (must land before S3 stores evidence). Row -> done.
+- 2026-12-14T14:12:19Z HANDOFF T06@09f9f6e dispatched: T05 amended (milestone added); coder2 messaged
