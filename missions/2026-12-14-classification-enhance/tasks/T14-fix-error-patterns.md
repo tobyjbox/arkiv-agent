@@ -23,5 +23,6 @@
 - [ ] Bump CLASSIFIER_VERSION; the orchestrator gets a fresh blind judge (T15) before go-live
 
 ## Progress log
+- 2026-12-14T16:58:31Z claimed; worktree from origin/docs/classification-s5 plus main (t12 files). Reproduced T12 on fresh snapshots (29/60 wrong). Changes: files only with file evidence (a Files-vocabulary word or file signature, own or related) for the opaque fallback and weak picks; weak picks need an own strong word; one-value guard dropped; `anchor` generic (lone anchor marks id-only apps, judged Unclear in three samples); vocabulary from T12 (payments, security findings, charity, monitoring, email, key rotation, job posting, citations, reviewer verdicts); rules payments, security-findings, agent-tools, savings-circle, judged-competition (agents: S3 and fresh40 judges said agents for the same AI-judged competition family, T12 accepts agents). Iterated on all eval sets: every set equal or better than live. CLASSIFIER_VERSION 4, EVIDENCE_VERSION 5. Unit 1150, typecheck clean.
 
 ## Handoff

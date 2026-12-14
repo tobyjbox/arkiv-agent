@@ -14,8 +14,9 @@ import { terms } from "./terms.ts";
 
 /** 2 (S3): people and identifier fields no longer give values; identifier-like text and free-text columns are dropped (T06 S6-M1).
  * 3 (S3b option c): wider value sample; payload values, plain-text previews, media signatures and content types, kept only as known vocabulary words.
- * 4 (T13 S13-L1): payload keys and column headers give only words the classifier knows (vocabulary or a rule), so a key named after a person gives nothing. */
-export const EVIDENCE_VERSION = 4;
+ * 4 (T13 S13-L1): payload keys and column headers give only words the classifier knows (vocabulary or a rule), so a key named after a person gives nothing.
+ * 5 (T14): `anchor` is generic (weak). */
+export const EVIDENCE_VERSION = 5;
 
 export type EvidenceSource = "name" | "field" | "value" | "payload-key" | "payload-column" | "payload-value" | "related" | "historical";
 /** §4.2 initial classes: S3 turns them into weights. `supporting` never decides alone; `weak` never reaches a category alone. */
@@ -57,6 +58,8 @@ export const GENERIC = new Set([
   "time", "date", "day", "block", "owner", "user", "wallet", "address", "account", "info", "meta", "metadata", "config", "payload", "body", "message", "note", "tag", "group", "list",
   "number", "index", "level", "score", "mode", "flag", "option", "setting", "report", "check", "test", "sample", "example", "demo", "default", "public", "private", "new", "old", "ok",
   "error", "start", "end", "open", "close", "first", "last", "min", "max", "avg", "sum", "kind", "x", "y", "unit", "size", "rate", "chain", "network", "contract", "token", "column", "row", "field", "header",
+  // T14: a lone `anchor` value marks id-only apps of every kind; judges in three blind samples called them Unclear.
+  "anchor",
 ]);
 
 /** Fields whose values may be personal or free text: their values never become evidence. */
