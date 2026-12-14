@@ -1,4 +1,88 @@
-# S5a: final benchmark and review (T11)
+# S5a: final benchmark and review (T11, updated by T14)
+
+## T14 update (current numbers)
+
+Recorded 2026-12-14 by T14 (coder2) on `feat/classification-patterns`: T11's classifier plus the fixes
+for T12's error patterns (owner: "Fix patterns", accept Unclear around 10%). `CLASSIFIER_VERSION` 4,
+`EVIDENCE_VERSION` 5. Same method as below (read-only snapshot copies of every network, 0 mismatches
+against the stored decode on every network). The sections after this one are T11's and describe the
+classifier before T14; `final-report.md` is now T14's raw output.
+
+**What changed.** A weak Files pick (and the opaque-payload fallback) needs file evidence: a file
+signature, media content type or Files-vocabulary word, own or related. A weak pick needs an own
+strong word (a project-name word alone is not enough). The one-value guard is gone (one value word is
+enough for a weak pick), and a lone `anchor` is generic. New words from T12's sample, and five rules:
+payments, security-findings, agent-tools, savings-circle and judged-competition (teams' submissions to
+tracks with judges outweigh arena or battle naming; agents, because the S3 and fresh40 judges said
+agents for that family and T12's judge accepted it).
+
+| Network | Indexed block | Snapshot sha256 (first 16) |
+| --- | ---: | --- |
+| Rabdi | 1940556 | `68e7172d8ac05027` |
+| Tiramisu | 3208680 | `fa273ae8b007bc5b` |
+| Sorbet | 2053055 | `d65f001869970c20` (seed profile `265824cec6353b20`) |
+
+| Metric | Rabdi base | Rabdi T14 | Tiramisu base | Tiramisu T14 | Sorbet base | Sorbet T14 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Total projects | 617 | 617 | 163 | 163 | 1 | 1 |
+| Classified | 196 | 530 | 46 | 137 | 1 | 1 |
+| Unclear | 421 (68%) | **87 (14.1%)** | 117 (72%) | **26 (16.0%)** | 0 | 0 |
+| Finance | 12 | 61 | 2 | 18 | 0 | 0 |
+| Changing category | | 363 | | 99 | | 0 |
+| Unclear now classified | | 334 | | 92 | | 0 |
+| Classified now Unclear | | 0 | | 1 | | 0 |
+| Classification runtime | 5.0 ms | 340 ms | 1.8 ms | 73 ms | 0.1 ms | 0.7 ms |
+| Total aggregate runtime | 4.4 s | 4.7 s (+353 ms) | 4.4 s | 4.4 s (+78 ms) | 0.1 s | 0.1 s |
+| Peak memory (process) | 789-822 MB | same run | 328-338 MB | same run | 184-187 MB | same run |
+
+Across the six T14 runs Rabdi added 353-410 ms and Tiramisu 70-81 ms (budget 1.5 s). Sorbet stays
+registry (strong). The price-betting reference case stays betting/price-predictions (strong); the
+reference fixtures (Canton market data and its renamed copy, Fairtown, Kallr, the unrelated-apps
+creator) pass as unit tests.
+
+**Unclear is above the ~10% the owner accepted** (14.1% and 16.0%). What is left is mostly apps with
+no purpose words, which every judge so far calls Unclear: on Rabdi 52 projects with no known word at
+all and 18 with only a lone `anchor` value (id-only apps, 11.3% together); on Tiramisu 16 per-wallet
+`quire` projects (custom content type, two-letter fields) and 4 others with no known word (12.3%).
+Going lower means labelling projects with no evidence, which the judging guide counts as wrong.
+
+Transitions: Rabdi Unclear to files 79, agents 51, finance 42, identity 39, telemetry 30, social 27,
+registry 24, marketplace 23, game 7, civic 4, logistics 4, betting 2, health 2; between categories 28
+(files to agents 4, agents to finance 4, agents to identity 4, ...). Tiramisu Unclear to registry 18,
+civic 15, files 14, identity 13, finance 12, social 5, health 4, logistics 3, marketplace 3, agents 2,
+telemetry 2, game 1; between categories 7; one registry project (10 records) to Unclear. Full tables
+in `final-report.md`.
+
+**Accuracy, tuning and evaluation apart** (wrong, Rabdi + Tiramisu):
+
+| Set | Role for T14 | Size | Baseline | Live (T11) | T14 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `t12-judgements.json` (QA2, blind when judged) | **tuning** (T14 fixed its patterns) | 60 | 47 | 29 | 4 |
+| `fresh40.json` | seen in S3b tuning; looked at in T14 | 40 | 22 | 7 | 7 |
+| `eval-set.json` (S3 judgments) | evaluation, outputs seen often | 62 | 1 | 10 | 3 |
+| `eval-set-s3b.json` | evaluation, outputs seen often | 62 | 1 | 4 | 3 |
+| `blind45.json` | held out in S3b round 1; outputs looked at in T14 | 45 | 29 | 10 (22%) | 7 (16%) |
+| `blind3.json` | held out for shipped code; outputs looked at in T14 | 45 | 35 | 14 (31%) | 7 (16%) |
+
+T14 tuned on T12's sample and compared every candidate change against all sets, so no set here is
+blind for T14 any more. The fair check is T15: a fresh sample with a new judge.
+
+**Remaining misses worth a look** (T14 output, all sets):
+- Encrypted file-sharing and backup apps read as identity, telemetry or registry (`folder` against
+  `device`, `rotation`, `archive`): 4 cases judged files.
+- Judges disagree on judged competitions: blind45 expects registry for one that T14 reads as
+  agents/judging (strong); the S3 and fresh40 judges expect agents for the same family.
+- Apps with only project-name words or ids (voice apps judged social, an agent tool judged agents):
+  Unclear, judged as a purpose.
+- Single misreads: a trading probe (telemetry on its `probe` name, judged finance), citation snapshots
+  (agents, judged registry), a post-quantum key migration (files on `swarm`, judged identity), an AI
+  evaluation app (files on related words, judged agents), lead-generation runs (finance, judged agents).
+- Fixed by T14 among others: the job posting (marketplace), payments, security findings, charity
+  registry, signer-change monitoring, savings circle, id-only and name-only projects (Unclear).
+
+---
+
+# T11 (S5a): numbers before T14
 
 Recorded 2026-12-14 by T11 (coder2) on `docs/classification-s5`: the live classifier (007e571) plus
 the T11 Sorbet fix (`contract-verification` rule, `CLASSIFIER_VERSION` 3) and the T13 S13-L1 privacy fix (payload keys and column headers give known words only, `EVIDENCE_VERSION` 4). How the classifier works:

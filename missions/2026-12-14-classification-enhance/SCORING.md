@@ -1,7 +1,8 @@
 # How ArkivAgent decides what a project is for
 
-Written for T11 (S5a), 2026-12-14. It describes the classifier as live at 007e571 plus the T11 fix
-(`CLASSIFIER_VERSION` 3, `EVIDENCE_VERSION` 4, branch `docs/classification-s5`). Code: `packages/decode/src/purpose.ts`
+Written for T11 (S5a), 2026-12-14, and updated for T14 (the T12 error patterns, owner: "Fix patterns").
+It describes the classifier on branch `feat/classification-patterns` (`CLASSIFIER_VERSION` 4,
+`EVIDENCE_VERSION` 5): live 007e571 plus the T11 and T14 changes. Code: `packages/decode/src/purpose.ts`
 (stage 1), `evidence.ts` and `evidence-load.ts` (what is read), `context.ts` and `context-rules.ts`
 (stage 2). Every number below is a constant in that code; change the code and this file together.
 
@@ -40,7 +41,7 @@ previews are kept or shown.
 | historical | schema tags and field names of records gone before the 7-day window | refreshed at most every 15 minutes, after the aggregate is stored |
 
 **Weights.** A *generic* word (`price`, `pool`, `call`, `asset`, `model`, `run`, `contract`, ... see
-`GENERIC` in evidence.ts) is **weak** wherever it is found. Related and historical words, and words
+`GENERIC` in evidence.ts; `anchor` since T14, as a lone anchor marks id-only apps) is **weak** wherever it is found. Related and historical words, and words
 in a project label, are **supporting**. Everything else is **strong**.
 
 ## How stage 2 scores
@@ -75,6 +76,11 @@ with at least one own strong word. Related or historical words alone never fire 
 | shipping | Logistics | vessel, cargo, arrival, port |
 | mev-analysis | Finance / MEV analysis | searcher, victim, extracted, slippage, bonded |
 | contract-verification (T11) | Registry | verified or sourcify, compiler or solidity, abi hash or code hash, compilation or source file |
+| payments (T14) | Finance / payments | payer, payee or spender, with amount, usd or allowance (both needed) |
+| security-findings (T14) | Registry / security findings | finding or weakness, severity, reentrancy or exploit |
+| agent-tools (T14) | AI agents | agent, mcp or tool, recall or memory |
+| savings-circle (T14) | Finance / savings circle | circle, member, pay or due, round |
+| judged-competition (T14) | AI agents / judging | submission, team, track, judge or panel (all four; outweighs arena or battle naming) |
 
 ## The decision, in order
 
@@ -88,14 +94,21 @@ with at least one own strong word. Related or historical words alone never fire 
    least 1.5 times the second's score (and no rule conflict). **Moderate**, or **weak** if it is less
    than twice the second.
 5. **Stage 1 stands** if it was supported and nothing contradicted it.
-6. **Weak picks (S3b, the owner's "Unclear near zero"):**
-   - the best reading, if it leads by a whole point with at least one non-generic word (two if its
-     best word is only a value). Ties go to more non-generic words, then the better source (name
+6. **Weak picks (S3b, the owner's "Unclear near zero", tightened in T14):**
+   - the best reading, if it leads by a whole point with at least one own strong word (a project-name
+     word alone is not enough; one value word is, since T14). A Files reading also needs file evidence
+     (below). Ties go to more non-generic words, then the better source (name
      before field before payload before value), then the word that recurs more, then a domain over
      infrastructure (identity, registry, files, test). Never when two categories' rules both fired;
    - else, with no own word at all, what its related projects clearly are, with a fixed summary;
-   - else, when every sampled payload is opaque binary, **Files and storage**, with a fixed summary.
-7. **Unclear:** none of the above. Unclear now means "no readable evidence", not "unsure".
+   - else, when every sampled payload is opaque binary **and** there is file evidence, **Files and
+     storage**, with a fixed summary.
+7. **Unclear:** none of the above. Unclear means "no readable evidence of a purpose", not "unsure".
+
+**File evidence (T14).** A file signature or media content type in a payload (both read as `blob`), or
+a word of the Files vocabulary (file, chunk, manifest, upload, mime, release, repo, compiler, ...),
+the project's own or a related project's. Short ids, project-name words or opaque payloads alone
+are not file evidence: such a project stays Unclear.
 
 Every stage-2 result carries `classifier: "context@1"`, the deciding words (up to 8), where each was
 found (up to 12), alternatives (up to 2, any category scoring at least half the winner's) and, if the
@@ -126,15 +139,15 @@ stage-1 result as before.
 
 ## Known limits
 
-- **Weak picks are often wrong.** On independent blind samples about 1 in 4 to 1 in 3 judged results
-  disagree with the judge (T09: blind45 10/45, blind3 14/45; T12 re-judges a fresh sample). The owner
-  chose this over a larger Unclear share.
-- **Opaque projects read as Files.** A project whose payloads are all binary or sealed is stored data,
-  but its purpose may be anything. Files is the largest receiver of weak picks.
+- **Weak picks are still sometimes wrong.** On the held-out blind samples about 1 in 6 judged results
+  disagree with the judge after T14 (`bench/final.md`); T15 checks a fresh sample with a new judge.
+- **Unclear is about 14-16% per network** (T14), above S3b's 5%: the owner accepted around 10% for
+  fewer wrong answers. Most of it is apps with no purpose words at all (short ids, a lone anchor, a
+  custom content type).
 - **Words, not meaning.** `match`, `face`, `policy`, `stake` mean different things in different apps.
   Rules and the generic list reduce this; they don't remove it.
-- **Thin projects.** A project with no readable words stays Unclear (about 4% of projects per network).
-  Several of these are per-wallet copies of one app; each copy is classified on its own.
+- **Thin projects.** A project with no readable words stays Unclear. Many of these are per-wallet
+  copies of one app (16 `quire` projects on Tiramisu); each copy is classified on its own.
 - **Bounded reading.** Previews are sampled and cut at 256 bytes, values are capped, so a rare but
   telling word can be missed.
 - **Sorbet is mostly seeded.** Its one project comes from the genesis seed profile (field names and
