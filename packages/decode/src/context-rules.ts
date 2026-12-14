@@ -8,19 +8,58 @@ type Classified = Exclude<ArchetypeId, "unclear">;
 
 /** Words the baseline lacks but the stage-2 evidence carries (fields, values, payload keys), per archetype. */
 const EXTRA: Partial<Record<Classified, string[]>> = {
-  marketplace: ["commodity", "lot", "sold", "merchant", "purchase", "listing", "rental", "booking", "catalog", "reserve", "floor"],
-  social: ["video", "liked", "follow", "subscriber", "flair", "upvote", "repost"],
-  identity: ["nullifier", "revoked", "revocation", "grant", "processor", "withdrawn", "consent", "trust", "steward", "verified"],
-  registry: ["revision", "checksum", "anchor", "filed", "jurisdiction", "license", "licence", "provenance"],
+  civic: ["election", "journalist", "newsroom", "corruption",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "fact", "stance"],
+  marketplace: ["commodity", "lot", "sold", "merchant", "purchase", "listing", "rental", "booking", "catalog", "reserve", "floor",
+    // S3b (T09): words seen in former-Unclear projects
+    "topup", "recharge", "iccid", "ticket", "tenant", "refund", "venue", "seat"],
+  social: ["video", "liked", "follow", "subscriber", "flair", "upvote", "repost",
+    // S3b (T09): words seen in former-Unclear projects
+    "caption", "headline", "bio", "callee", "voicemail", "answered",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "community", "publication", "messaging", "mail"],
+  identity: ["nullifier", "revoked", "revocation", "grant", "processor", "withdrawn", "consent", "trust", "steward", "verified",
+    // S3b (T09): words seen in former-Unclear projects
+    "avatar", "nickname", "ens", "issued",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "face", "human", "morphing", "similarity", "kem", "decryption"],
+  registry: ["revision", "checksum", "anchor", "filed", "jurisdiction", "license", "licence", "provenance",
+    // S3b (T09): words seen in former-Unclear projects
+    "finding", "severity", "advisory", "vulnerability", "exploit", "scam", "phishing", "sanctioned", "ofac", "inspector", "rebar", "masonry", "formwork",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "selector", "calldata", "warranty", "incident", "taxonomy"],
   logistics: ["vessel", "ship", "port", "berth", "arrival", "departure", "cargo", "consignment", "container", "custody", "hop", "distributor", "carrier"],
-  health: ["blood", "donor", "donated", "donation", "expiry", "manufacturer", "symptom", "prescription"],
+  health: ["blood", "donor", "donated", "donation", "expiry", "manufacturer", "symptom", "prescription",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "arsenic", "fluoride", "contaminant", "phc", "chc", "vial", "arv"],
   finance: ["bps", "maker", "taker", "leverage", "profit", "pnl", "coupon", "maturity", "redemption", "redeem", "dvp", "borrow", "collateral", "yield", "apy",
-    "quotecheck", "orderbook", "stoploss", "takeprofit", "usd", "usdc", "usdt", "notional", "premium", "insurer", "policy", "beneficiary", "claimant", "coverage", "searcher", "mev", "victim", "hedge", "portfolio", "fee", "lp"],
-  betting: ["stake", "bet", "wager", "multiplier", "odds", "payout", "outcome", "win", "winner", "jackpot", "prediction", "predict", "tie"],
-  game: ["character", "rarity", "legendary", "creature", "loot", "spawn", "arena"],
-  agents: ["inference", "llm", "completion", "embedding", "judge", "agentic"],
-  telemetry: ["geohash", "humidity", "pressure", "athlete", "heartbeat", "uptime"],
-  files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha"],
+    "quotecheck", "orderbook", "stoploss", "takeprofit", "usd", "usdc", "usdt", "notional", "premium", "insurer", "policy", "beneficiary", "claimant", "coverage", "searcher", "mev", "victim", "hedge", "portfolio", "fee", "lp",
+    // S3b (T09): words seen in former-Unclear projects
+    "aave", "gmx", "lido", "morpho", "uniswap", "pancakeswap", "hyperliquid", "defi", "dex", "deposit", "vault",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "wei", "receipt", "trader", "degen", "agreement", "statement"],
+  betting: ["stake", "bet", "wager", "multiplier", "odds", "payout", "outcome", "win", "winner", "jackpot", "prediction", "predict", "tie",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "resolution", "resolve"],
+  game: ["character", "rarity", "legendary", "creature", "loot", "spawn", "arena",
+    // S3b (T09): words seen in former-Unclear projects
+    "tournament", "lap", "racer", "race", "kart", "anypercent", "speedrun",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "atk", "spd", "hp", "species"],
+  agents: ["inference", "llm", "completion", "embedding", "judge", "agentic",
+    // S3b (T09): words seen in former-Unclear projects
+    "gpt", "openai", "anthropic",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "mcp", "diary", "ai"],
+  telemetry: ["geohash", "humidity", "pressure", "athlete", "heartbeat", "uptime",
+    // S3b (T09): words seen in former-Unclear projects
+    "tremor", "dashboard", "widget", "metric",
+    // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
+    "observation", "observed", "probe", "weather"],
+  files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha",
+    // S3b (T09): words seen in former-Unclear projects
+    "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "attachment", "abi", "solidity", "compiler"],
 };
 
 /** Stage-2 vocabulary: term → archetypes it votes for. Baseline words included, so nothing the baseline saw is lost. */

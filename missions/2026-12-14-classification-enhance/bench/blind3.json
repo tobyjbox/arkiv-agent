@@ -1,0 +1,449 @@
+{
+ "seed": "classification-enhance/s3b-blind3/2026-12-14",
+ "fixedAt": "2026-12-14",
+ "guide": "bench/judging-guide.md",
+ "method": "45 projects (30 Rabdi, 15 Tiramisu) Unclear under S3's decision rules (fallback:false) with the round-1 vocabulary, load-only projects out, handles in fresh40, blind45 and eval-set*.json out, ordered by sha256(seed|id); same 14:59Z snapshot copies. Judged by bench/judging-guide.md from blind-sample.ts output only, before any round-2 code and with no classifier output seen.",
+ "projects": [
+  {
+   "handle": "r-2e4ba8a6c2",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "agent artifact publisher, tool"
+  },
+  {
+   "handle": "r-9a07d90342",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "marketplace",
+   "acceptable": [
+    "finance",
+    "identity"
+   ],
+   "evidence": "p2p trades between buyers and sellers with disputes, mediators, reputation"
+  },
+  {
+   "handle": "r-f212d49903",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "identity",
+    "registry"
+   ],
+   "evidence": "agent artifacts, fingerprints, issuer, recall, tool"
+  },
+  {
+   "handle": "r-bcfc7bf7fd",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "civic",
+   "acceptable": [
+    "registry",
+    "social"
+   ],
+   "evidence": "whistleblower reports of corruption to a newsroom; opaque payloads"
+  },
+  {
+   "handle": "r-d80108e2f2",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "evidence": "voice (home, history), opaque payloads, no file corroboration"
+  },
+  {
+   "handle": "r-2f60fd635f",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "wishes, likes, photos per country"
+  },
+  {
+   "handle": "r-ef76c8c840",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "short ids plus anchor, bind, peer only; opaque"
+  },
+  {
+   "handle": "r-52da0f5333",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry",
+    "social"
+   ],
+   "evidence": "code collaboration objects: issues, patches, reviews, releases, licence"
+  },
+  {
+   "handle": "r-03ce18d5bd",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "community messages, threads, profiles, votes"
+  },
+  {
+   "handle": "r-dd7fc8605b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "device keys, folder, members, commitments; opaque"
+  },
+  {
+   "handle": "r-d98c32aacf",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "bound records, operations, snapshots, canonical"
+  },
+  {
+   "handle": "r-8a22045fe8",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "civic",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "blind reports of corruption to a newsroom"
+  },
+  {
+   "handle": "r-b505e6973b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "evidence": "voice (home, history), opaque payloads, no file corroboration"
+  },
+  {
+   "handle": "r-4a262580df",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "registry",
+    "betting"
+   ],
+   "evidence": "consensus reports with payer, payee, amounts in usd, outcome"
+  },
+  {
+   "handle": "r-0c0747c862",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "identity",
+    "registry"
+   ],
+   "evidence": "agent artifacts, fingerprints, issuer, recall, tool"
+  },
+  {
+   "handle": "r-fcaaeb46c6",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry",
+    "social"
+   ],
+   "evidence": "code collaboration objects: issues; short ids"
+  },
+  {
+   "handle": "r-ddf9d2d426",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "test",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "SDK test fixtures: test, handler, temporary, ttl, patch, delete"
+  },
+  {
+   "handle": "r-9423569f21",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "files",
+    "test"
+   ],
+   "evidence": "repro, code, project, set only"
+  },
+  {
+   "handle": "r-4928fe2f04",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "credit lines, overdrafts, loans, repayment, underwriting by agents"
+  },
+  {
+   "handle": "r-9c25f107f3",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "finance",
+    "test"
+   ],
+   "evidence": "purpose, tag, batch, transfer only"
+  },
+  {
+   "handle": "r-0a602dca77",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "test"
+   ],
+   "evidence": "purpose, handler, role, test only"
+  },
+  {
+   "handle": "r-cdf1efed64",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "evidence": "agent, framework, owner"
+  },
+  {
+   "handle": "r-6542e1912b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "payment mandates, receipts, suppliers, decisions executed or denied"
+  },
+  {
+   "handle": "r-e2c5dd297f",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "agents",
+   "acceptable": [
+    "marketplace",
+    "telemetry"
+   ],
+   "evidence": "lead-generation runs and audits: search, seo, company, credits, success"
+  },
+  {
+   "handle": "r-5d9c670601",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "mls groups, peers; short ids"
+  },
+  {
+   "handle": "r-426bcf0f76",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "social",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "mls groups, peers; short ids"
+  },
+  {
+   "handle": "r-5976d2e87b",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "identity",
+   "acceptable": [
+    "registry",
+    "files"
+   ],
+   "evidence": "objects with attestation, device, session, document; opaque"
+  },
+  {
+   "handle": "r-a7cea1fc9d",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "only short ids (ag, nid, rid, dev, head)"
+  },
+  {
+   "handle": "r-8ec927ab4e",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "marketplace",
+    "test"
+   ],
+   "evidence": "licences granted: licensee, scope, term"
+  },
+  {
+   "handle": "r-26a1920c93",
+   "network": "rabdi",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "identity"
+   ],
+   "evidence": "key copies, rosters, rotation, folder, recipient"
+  },
+  {
+   "handle": "t-39d07ddfc8",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "files",
+    "identity"
+   ],
+   "evidence": "app revocations with severity, sha, homepage"
+  },
+  {
+   "handle": "t-361a3f9a38",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "files",
+    "social"
+   ],
+   "evidence": "revisions of markdown documents by topic"
+  },
+  {
+   "handle": "t-89e898dda5",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "custom content type, short field codes; opaque"
+  },
+  {
+   "handle": "t-3a63ce51eb",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "skills/files with licence, sha, size, summary"
+  },
+  {
+   "handle": "t-736ffe0b2b",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "content type field only"
+  },
+  {
+   "handle": "t-80744c592d",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "custom content type, short field codes; opaque"
+  },
+  {
+   "handle": "t-784fb1441e",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "civic",
+    "telemetry"
+   ],
+   "evidence": "sealed vault chunks released after missed heartbeats (newsroom custodians)"
+  },
+  {
+   "handle": "t-26f06d15e2",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "finance",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "trading journal notes"
+  },
+  {
+   "handle": "t-8789c549ba",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "civic",
+    "registry"
+   ],
+   "evidence": "sealed vault releases and revocations for a newsroom"
+  },
+  {
+   "handle": "t-f52a5a8e71",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "files",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "contract source code with compiler, custom content type"
+  },
+  {
+   "handle": "t-efeb894449",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "acceptable": [
+    "test"
+   ],
+   "evidence": "extension test form, app"
+  },
+  {
+   "handle": "t-717f895a28",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "unclear",
+   "evidence": "custom content type, short field codes; opaque"
+  },
+  {
+   "handle": "t-48c9329332",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "civic",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "internet/sms shutdown orders by district and authority"
+  },
+  {
+   "handle": "t-7c5e8aacb3",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "civic",
+   "acceptable": [
+    "social",
+    "registry"
+   ],
+   "evidence": "community proposals, activation plans, coordinators, offers"
+  },
+  {
+   "handle": "t-75dc60f122",
+   "network": "tiramisu",
+   "baseline": "unclear",
+   "expected": "registry",
+   "acceptable": [
+    "telemetry",
+    "identity"
+   ],
+   "evidence": "audit log of allowed/blocked actions"
+  }
+ ]
+}

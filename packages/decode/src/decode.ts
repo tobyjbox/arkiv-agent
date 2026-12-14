@@ -20,14 +20,14 @@ const contextCaches = new Map<ReturnType<typeof activeNetwork>, ContextCache>();
  * The contextual stage over one run's evidence: baseline vote, then `classifyContext`, cached by evidence
  * hash. Returns the classifier and a `done` that keeps only this run's projects in the cache.
  */
-export function contextClassifier(evidence: ReadonlyMap<string, ProjectEvidence>, cache: ContextCache = new Map()): { classify: (project: string, vocabulary: string[]) => Purpose; next: ContextCache } {
+export function contextClassifier(evidence: ReadonlyMap<string, ProjectEvidence>, cache: ContextCache = new Map(), opts: { fallback?: boolean } = {}): { classify: (project: string, vocabulary: string[]) => Purpose; next: ContextCache } {
   const next: ContextCache = new Map();
   const classify = (project: string, vocabulary: string[]) => {
     const ranked = rankVotes(vocabulary);
     const input = { evidence: evidence.get(project), baseline: classifyPurpose(vocabulary, ranked), margin: voteMargin(ranked) };
     const key = contextKey(input);
     const hit = cache.get(project);
-    const purpose = hit?.key === key ? hit.purpose : classifyContext(input);
+    const purpose = hit?.key === key ? hit.purpose : classifyContext(input, opts);
     next.set(project, { key, purpose });
     return purpose;
   };
@@ -36,8 +36,8 @@ export function contextClassifier(evidence: ReadonlyMap<string, ProjectEvidence>
 
 /** The decode of the current catalogue, as a `[key, value]` pair for the indexer to store. Reads the catalogue and looks up link targets outside it. */
 /** `seeded`: a genesis-seeded network's seeded datasets and link edges (T06 supplies them; null elsewhere). */
-/** `context: false` runs the baseline word vote alone, as before S3 (the benchmark's comparison). */
-export function decodeAggregates(seeded: SeededInput | null = loadSeededInput(), opts: { context?: boolean } = {}): [string, Decode | DecodeWriterGroup[]][] {
+/** `context: false` runs the baseline word vote alone, as before S3 (the benchmark's comparison); `fallback: false` stops at S3 (no S3b picks, never cached). */
+export function decodeAggregates(seeded: SeededInput | null = loadSeededInput(), opts: { context?: boolean; fallback?: boolean } = {}): [string, Decode | DecodeWriterGroup[]][] {
   const { datasets, membersById, summary } = loadCatalogue();
   const known = new Map<string, Target>();
   for (const [datasetId, members] of membersById) {
@@ -53,9 +53,10 @@ export function decodeAggregates(seeded: SeededInput | null = loadSeededInput(),
   }
   const network = activeNetwork();
   const { evidence } = loadNetworkEvidence(seeded, { history: "current" });
-  const context = contextClassifier(evidence, contextCaches.get(network));
+  const isS3 = opts.fallback === false;
+  const context = contextClassifier(evidence, isS3 ? new Map() : contextCaches.get(network), { fallback: !isS3 });
   const { writerGroups, ...decode } = assembleDecode({ datasets, membersById, resolve: (key) => known.get(key) ?? null, indexedBlock: summary.indexedBlock, seeded, classify: context.classify });
-  contextCaches.set(network, context.next);
+  if (!isS3) contextCaches.set(network, context.next);
   return [[KEY, { ...decode, classifierVersion: CLASSIFIER_VERSION }], [WRITER_GROUPS_KEY, writerGroups]];
 }
 
