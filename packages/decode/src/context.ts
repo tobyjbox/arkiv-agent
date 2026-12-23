@@ -12,7 +12,7 @@ import { EVIDENCE_VERSION, type EvidenceTerm, type ProjectEvidence } from "./evi
 import type { ArchetypeId, EvidenceDetail, Purpose, Strength } from "./types.ts";
 
 /** Part of every cache key: a rule or weight change reclassifies everything at the next run (§4.8). */
-export const CLASSIFIER_VERSION = 4;
+export const CLASSIFIER_VERSION = 5;
 
 /** §4.2 weights. Payload keys are strong only in combination (2 each, and only when 2+ match). */
 const MIN_SCORE = 6;
@@ -73,7 +73,10 @@ export const isOpaque = (e: ProjectEvidence) => e.stats.previewsRead > 0 && e.st
 
 const isPayload = (t: EvidenceTerm) => t.source === "payload-key" || t.source === "payload-column" || t.source === "payload-value";
 const isOwn = (t: EvidenceTerm) => t.source !== "related" && t.source !== "historical";
-const valueOf = (t: EvidenceTerm) => (t.weight === "weak" ? 0.5 : t.weight === "supporting" ? 1 : isPayload(t) ? 2 : 3);
+/** Followups T01: `sha` and `swarm` fields point at content held elsewhere, in apps of every kind (T15's judges read
+ * two such apps by their other words). They still name Files when nothing else does, but count as one point. */
+const REFERENCE: ReadonlySet<string> = new Set(["sha", "swarm"]);
+const valueOf = (t: EvidenceTerm) => (t.weight === "weak" ? 0.5 : t.weight === "supporting" || REFERENCE.has(t.term) ? 1 : isPayload(t) ? 2 : 3);
 const better = (a: EvidenceTerm, b: EvidenceTerm) => valueOf(a) - valueOf(b) || (isOwn(a) ? 1 : 0) - (isOwn(b) ? 1 : 0);
 
 type Score = { archetype: Exclude<ArchetypeId, "unclear">; score: number; terms: number; hits: EvidenceTerm[] };

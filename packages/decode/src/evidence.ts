@@ -16,7 +16,7 @@ import { terms } from "./terms.ts";
  * 3 (S3b option c): wider value sample; payload values, plain-text previews, media signatures and content types, kept only as known vocabulary words.
  * 4 (T13 S13-L1): payload keys and column headers give only words the classifier knows (vocabulary or a rule), so a key named after a person gives nothing.
  * 5 (T14): `anchor` is generic (weak). */
-export const EVIDENCE_VERSION = 5;
+export const EVIDENCE_VERSION = 6;
 
 export type EvidenceSource = "name" | "field" | "value" | "payload-key" | "payload-column" | "payload-value" | "related" | "historical";
 /** §4.2 initial classes: S3 turns them into weights. `supporting` never decides alone; `weak` never reaches a category alone. */

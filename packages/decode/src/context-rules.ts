@@ -10,19 +10,25 @@ type Classified = Exclude<ArchetypeId, "unclear">;
 const EXTRA: Partial<Record<Classified, string[]>> = {
   civic: ["election", "journalist", "newsroom", "corruption",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "fact", "stance"],
+    "fact", "stance",
+    // Followups T01: T15's blind sample (now a tuning set) read relief camps as telemetry
+    "relief", "pledge", "urgency", "shelter", "flood", "disaster"],
   marketplace: ["commodity", "lot", "sold", "merchant", "purchase", "listing", "rental", "booking", "catalog", "reserve", "floor",
     // S3b (T09): words seen in former-Unclear projects
     "topup", "recharge", "iccid", "ticket", "tenant", "refund", "venue", "seat",
     // T14: words from T12's judged sample (now a tuning set)
-    "posting", "career", "hiring"],
+    "posting", "career", "hiring",
+    // Followups T01: a rental-deposit app fell to Unclear once its `sha` field stopped deciding
+    "landlord"],
   social: ["video", "liked", "follow", "subscriber", "flair", "upvote", "repost",
     // S3b (T09): words seen in former-Unclear projects
     "caption", "headline", "bio", "callee", "voicemail", "answered",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
     "community", "publication", "messaging", "mail",
     // T14: words from T12's judged sample (now a tuning set)
-    "email", "sender", "conversation", "mls"],
+    "email", "sender", "conversation", "mls",
+    // Followups T01: T15's blind sample
+    "clip"],
   identity: ["nullifier", "revoked", "revocation", "grant", "processor", "withdrawn", "consent", "trust", "steward", "verified",
     // S3b (T09): words seen in former-Unclear projects
     "avatar", "nickname", "ens", "issued",
@@ -37,7 +43,9 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     "selector", "calldata", "warranty", "incident", "taxonomy",
     // T14: words from T12's judged sample (now a tuning set)
     "weakness", "reentrancy", "charity", "nonprofit", "ein", "citation", "cited", "reviewer", "corroborated", "disputed"],
-  logistics: ["vessel", "ship", "port", "berth", "arrival", "departure", "cargo", "consignment", "container", "custody", "hop", "distributor", "carrier"],
+  logistics: ["vessel", "ship", "port", "berth", "arrival", "departure", "cargo", "consignment", "container", "custody", "hop", "distributor", "carrier",
+    // Followups T01: T15's blind sample read grain dispatch to shops as marketplace
+    "dispatch", "dispatched", "driver", "warehouse", "delivery", "delivered"],
   health: ["blood", "donor", "donated", "donation", "expiry", "manufacturer", "symptom", "prescription",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
     "arsenic", "fluoride", "contaminant", "phc", "chc", "vial", "arv"],
@@ -61,7 +69,9 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b (T09): words seen in former-Unclear projects
     "gpt", "openai", "anthropic",
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
-    "mcp", "diary", "ai"],
+    "mcp", "diary", "ai",
+    // Followups T01: T15's blind sample left worker episodes with verdicts Unclear
+    "capability", "episode", "verdict"],
   telemetry: ["geohash", "humidity", "pressure", "athlete", "heartbeat", "uptime",
     // S3b (T09): words seen in former-Unclear projects
     "tremor", "dashboard", "widget", "metric",
@@ -143,6 +153,18 @@ export const RULES: readonly Rule[] = [
   { id: "judged-competition", archetype: "agents", subcategory: "judging", need: 4,
     families: [["hackathon", "submission", "submitted", "dossier"], ["team"], ["track", "bounty"], ["judge", "judging", "scorecard", "juror", "panel"]],
     summary: "Records teams' submissions to competition tracks and how judges scored them: a judged competition." },
+  // Followups T01: T15's blind sample read sites watched for changes as finance on the watched sites' names.
+  { id: "site-monitoring", archetype: "telemetry", subcategory: "monitoring", need: 3,
+    families: [["observed", "observation", "monitor", "monitoring", "probe", "scanner", "scan", "watch", "watcher"], ["status", "change", "uptime", "downtime", "alert", "diff", "detected"], ["site", "domain", "script", "hostname", "url", "endpoint", "dapp"]],
+    summary: "Watches sites or apps and records what changed on them: monitoring." },
+  // Followups T01: licensed or sponsored creator clips with prices (T15: one Unclear, one read as identity).
+  { id: "creator-content", archetype: "marketplace", subcategory: "creator-content", need: 3,
+    families: [["clip", "video", "footage"], ["license", "licence", "licensed", "sponsor", "campaign"], ["price", "budget", "payout", "paid", "fee"], ["creator", "artist"]],
+    summary: "Sells or sponsors creators' clips under licences and prices: a creator marketplace." },
+  // Followups T01: a team's spend receipts and digests (T15: read as files on their `sha` and `swarm` fields).
+  { id: "expense-receipts", archetype: "finance", subcategory: "expenses", need: 3,
+    families: [["receipt", "invoice", "expense"], ["spend", "spent", "cost", "cent"], ["digest", "period", "signer", "team"]],
+    summary: "Records a team's spending as receipts and period digests: expenses." },
   // S5 (T11): Sorbet's verified-contracts project read as files on S3b's compiler words; together they mean a registry.
   { id: "contract-verification", archetype: "registry", need: 3,
     families: [["verified", "verification", "verifiedat", "sourcify"], ["compiler", "compilerversion", "solc", "solidity", "vyper"], ["abihash", "bytecode", "creationcodehash", "runtimecodehash"], ["compilation", "compilationref", "sourcefile"]],
