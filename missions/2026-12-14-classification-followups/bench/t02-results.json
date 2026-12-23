@@ -1,0 +1,619 @@
+{
+ "candidate": "438bdaa (CLASSIFIER_VERSION 5), branch tip b2bf1e2",
+ "comparedWith": "main 6d44a35 (CLASSIFIER_VERSION 4), same snapshots",
+ "judgements": "09c4a95",
+ "projects": [
+  {
+   "handle": "r-d34b0b1cd2",
+   "network": "rabdi",
+   "expected": "unclear",
+   "got": "unclear",
+   "strength": "unclear",
+   "verdict": "right",
+   "mainGot": "unclear",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-57d1985faf",
+   "network": "rabdi",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "r-09040bb97d",
+   "network": "rabdi",
+   "expected": "unclear",
+   "got": "unclear",
+   "strength": "unclear",
+   "verdict": "right",
+   "mainGot": "unclear",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-53ffe39c6d",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "files",
+   "strength": "moderate",
+   "verdict": "wrong",
+   "mainGot": "files",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "r-016ecd1727",
+   "network": "rabdi",
+   "expected": "game",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "acceptable",
+   "mainGot": "identity",
+   "mainVerdict": "acceptable"
+  },
+  {
+   "handle": "r-6ffeb3a93e",
+   "network": "rabdi",
+   "expected": "marketplace",
+   "got": "marketplace",
+   "strength": "strong",
+   "verdict": "right",
+   "mainGot": "marketplace",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-e761cfb6fe",
+   "network": "rabdi",
+   "expected": "finance",
+   "got": "finance",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "files",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "r-0e2d5f0450",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-ddde414a18",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-1e51978adb",
+   "network": "rabdi",
+   "expected": "telemetry",
+   "got": "telemetry",
+   "strength": "strong",
+   "verdict": "right",
+   "mainGot": "telemetry",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-3be6da9019",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-de7c50024f",
+   "network": "rabdi",
+   "expected": "finance",
+   "got": "finance",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "files",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "r-5bf1fefcae",
+   "network": "rabdi",
+   "expected": "telemetry",
+   "got": "telemetry",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "finance",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "r-03aaf0b6c3",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "r-3f093a6e6e",
+   "network": "rabdi",
+   "expected": "logistics",
+   "got": "logistics",
+   "strength": "strong",
+   "verdict": "right",
+   "mainGot": "logistics",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-882120f255",
+   "network": "rabdi",
+   "expected": "registry",
+   "got": "registry",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "registry",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-818ee2a128",
+   "network": "rabdi",
+   "expected": "files",
+   "got": "files",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "files",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-9f533f34ab",
+   "network": "rabdi",
+   "expected": "social",
+   "got": "social",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "social",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-3d6d02c738",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "files",
+   "strength": "moderate",
+   "verdict": "acceptable",
+   "mainGot": "files",
+   "mainVerdict": "acceptable",
+   "stage": "baseline"
+  },
+  {
+   "handle": "r-9e194e9ced",
+   "network": "rabdi",
+   "expected": "social",
+   "got": "social",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "social",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "r-c466e6eb4d",
+   "network": "rabdi",
+   "expected": "registry",
+   "got": "files",
+   "strength": "moderate",
+   "verdict": "acceptable",
+   "mainGot": "files",
+   "mainVerdict": "acceptable"
+  },
+  {
+   "handle": "r-a2aa1cb36b",
+   "network": "rabdi",
+   "expected": "files",
+   "got": "files",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "files",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-46c13f1f46",
+   "network": "rabdi",
+   "expected": "social",
+   "got": "social",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "social",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "r-f45d905e15",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "strong",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-a522097d06",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "strong",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-88db453b29",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "strong",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-76476ed442",
+   "network": "rabdi",
+   "expected": "marketplace",
+   "got": "marketplace",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "marketplace",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-9244a29f78",
+   "network": "rabdi",
+   "expected": "registry",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "wrong",
+   "mainGot": "identity",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "r-ef99277e1a",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "agents",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-feddba31dd",
+   "network": "rabdi",
+   "expected": "game",
+   "got": "files",
+   "strength": "weak",
+   "verdict": "acceptable",
+   "mainGot": "files",
+   "mainVerdict": "acceptable"
+  },
+  {
+   "handle": "r-5464348d3d",
+   "network": "rabdi",
+   "expected": "social",
+   "got": "social",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "social",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-45e2e770cb",
+   "network": "rabdi",
+   "expected": "game",
+   "got": "game",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "game",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-5b3c2f36ef",
+   "network": "rabdi",
+   "expected": "agents",
+   "got": "agents",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "acceptable"
+  },
+  {
+   "handle": "r-6e88066033",
+   "network": "rabdi",
+   "expected": "social",
+   "got": "social",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "social",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-f6dc098ae6",
+   "network": "rabdi",
+   "expected": "finance",
+   "got": "finance",
+   "strength": "strong",
+   "verdict": "right",
+   "mainGot": "finance",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-1fdc0832e5",
+   "network": "rabdi",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "r-e73926cec2",
+   "network": "rabdi",
+   "expected": "social",
+   "got": "social",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "social",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "r-3d9765e455",
+   "network": "rabdi",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-2f8084f997",
+   "network": "rabdi",
+   "expected": "unclear",
+   "got": "unclear",
+   "strength": "unclear",
+   "verdict": "right",
+   "mainGot": "unclear",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "r-22de74e110",
+   "network": "rabdi",
+   "expected": "social",
+   "got": "social",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "social",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-a17ce84ff2",
+   "network": "tiramisu",
+   "expected": "unclear",
+   "got": "unclear",
+   "strength": "unclear",
+   "verdict": "right",
+   "mainGot": "unclear",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-5fdba63119",
+   "network": "tiramisu",
+   "expected": "health",
+   "got": "health",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "health",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "t-aaad16ac65",
+   "network": "tiramisu",
+   "expected": "registry",
+   "got": "identity",
+   "strength": "weak",
+   "verdict": "wrong",
+   "mainGot": "identity",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "t-e433dd51d7",
+   "network": "tiramisu",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-591844b86d",
+   "network": "tiramisu",
+   "expected": "health",
+   "got": "civic",
+   "strength": "weak",
+   "verdict": "acceptable",
+   "mainGot": "civic",
+   "mainVerdict": "acceptable"
+  },
+  {
+   "handle": "t-c2f2a7a8f4",
+   "network": "tiramisu",
+   "expected": "civic",
+   "got": "civic",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "civic",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-67e9f8c004",
+   "network": "tiramisu",
+   "expected": "registry",
+   "got": "registry",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "registry",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-8633a5da9c",
+   "network": "tiramisu",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "weak",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-74cab6665a",
+   "network": "tiramisu",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-257b1ec374",
+   "network": "tiramisu",
+   "expected": "civic",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "wrong",
+   "mainGot": "identity",
+   "mainVerdict": "wrong",
+   "stage": "baseline"
+  },
+  {
+   "handle": "t-e717e439ec",
+   "network": "tiramisu",
+   "expected": "civic",
+   "got": "civic",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "civic",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "t-7aa395eb45",
+   "network": "tiramisu",
+   "expected": "registry",
+   "got": "identity",
+   "strength": "weak",
+   "verdict": "wrong",
+   "mainGot": "identity",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "t-8493ad8d22",
+   "network": "tiramisu",
+   "expected": "telemetry",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "acceptable",
+   "mainGot": "identity",
+   "mainVerdict": "acceptable",
+   "stage": "baseline"
+  },
+  {
+   "handle": "t-5dff734fca",
+   "network": "tiramisu",
+   "expected": "civic",
+   "got": "civic",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "civic",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-b6ff7df0e4",
+   "network": "tiramisu",
+   "expected": "registry",
+   "got": "identity",
+   "strength": "weak",
+   "verdict": "wrong",
+   "mainGot": "identity",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "t-51b9c42d25",
+   "network": "tiramisu",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-b0e2a2afff",
+   "network": "tiramisu",
+   "expected": "registry",
+   "got": "registry",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "registry",
+   "mainVerdict": "right",
+   "stage": "baseline"
+  },
+  {
+   "handle": "t-61f213cc86",
+   "network": "tiramisu",
+   "expected": "health",
+   "got": "health",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "health",
+   "mainVerdict": "right"
+  },
+  {
+   "handle": "t-8cef831e7c",
+   "network": "tiramisu",
+   "expected": "registry",
+   "got": "finance",
+   "strength": "weak",
+   "verdict": "wrong",
+   "mainGot": "finance",
+   "mainVerdict": "wrong"
+  },
+  {
+   "handle": "t-4b8e55ccd7",
+   "network": "tiramisu",
+   "expected": "identity",
+   "got": "identity",
+   "strength": "moderate",
+   "verdict": "right",
+   "mainGot": "identity",
+   "mainVerdict": "right"
+  }
+ ]
+}
