@@ -1,0 +1,515 @@
+{
+ "fixedAt": "2026-12-23",
+ "seed": "classification-followups/t02-blind5/2026-12-23",
+ "guide": "judging-guide.md (parent mission)",
+ "method": "Whole decode map minus load generators and all handles in the parent mission's sets; first n by seeded hash (t02-draw.ts). Judged from the draw's evidence only, before any classifier output was produced. The baseline word lists in purpose.ts were partly visible to the judge while looking up the category names, and the task brief named T01's three changes; no stage-2 rules or outputs were seen.",
+ "pools": {
+  "rabdi": {
+   "projects": 618,
+   "alreadyJudged": 208
+  },
+  "tiramisu": {
+   "projects": 159,
+   "alreadyJudged": 95
+  }
+ },
+ "projects": [
+  {
+   "handle": "r-d34b0b1cd2",
+   "network": "rabdi",
+   "expected": "unclear",
+   "evidence": "one structural word (tag) only"
+  },
+  {
+   "handle": "r-57d1985faf",
+   "network": "rabdi",
+   "expected": "identity",
+   "evidence": "attestations with claims, proofs and verifiers"
+  },
+  {
+   "handle": "r-09040bb97d",
+   "network": "rabdi",
+   "expected": "unclear",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "short ids and structural verbs; no clear purpose"
+  },
+  {
+   "handle": "r-53ffe39c6d",
+   "network": "rabdi",
+   "expected": "agents",
+   "evidence": "coding-agent project runs, deliverables, tasks and models"
+  },
+  {
+   "handle": "r-016ecd1727",
+   "network": "rabdi",
+   "expected": "game",
+   "acceptable": [
+    "identity",
+    "agents"
+   ],
+   "evidence": "city world of characters; current fields are avatar and nickname"
+  },
+  {
+   "handle": "r-6ffeb3a93e",
+   "network": "rabdi",
+   "expected": "marketplace",
+   "acceptable": [
+    "finance",
+    "game"
+   ],
+   "evidence": "market prices, lots, clearing, sellers"
+  },
+  {
+   "handle": "r-e761cfb6fe",
+   "network": "rabdi",
+   "expected": "finance",
+   "acceptable": [
+    "social",
+    "registry"
+   ],
+   "evidence": "team spend receipts shown as cards with captions"
+  },
+  {
+   "handle": "r-0e2d5f0450",
+   "network": "rabdi",
+   "expected": "agents",
+   "evidence": "agent loadout fingerprint"
+  },
+  {
+   "handle": "r-ddde414a18",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "marketplace",
+    "finance"
+   ],
+   "evidence": "agent jobs with receipts, payer and seller"
+  },
+  {
+   "handle": "r-1e51978adb",
+   "network": "rabdi",
+   "expected": "telemetry",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "repeated observations of app domains and script hashes"
+  },
+  {
+   "handle": "r-3be6da9019",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "marketplace"
+   ],
+   "evidence": "agent task deliveries with quotes"
+  },
+  {
+   "handle": "r-de7c50024f",
+   "network": "rabdi",
+   "expected": "finance",
+   "acceptable": [
+    "social",
+    "registry"
+   ],
+   "evidence": "team spend receipts shown as cards with captions"
+  },
+  {
+   "handle": "r-5bf1fefcae",
+   "network": "rabdi",
+   "expected": "telemetry",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "repeated observations of app domains and script hashes"
+  },
+  {
+   "handle": "r-03aaf0b6c3",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "marketplace"
+   ],
+   "evidence": "agent task deliveries with quotes"
+  },
+  {
+   "handle": "r-3f093a6e6e",
+   "network": "rabdi",
+   "expected": "logistics",
+   "acceptable": [
+    "telemetry",
+    "registry"
+   ],
+   "evidence": "vessel arrivals at ports, observed and evaluated"
+  },
+  {
+   "handle": "r-882120f255",
+   "network": "rabdi",
+   "expected": "registry",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "licences granted for task submissions"
+  },
+  {
+   "handle": "r-818ee2a128",
+   "network": "rabdi",
+   "expected": "files",
+   "evidence": "encrypted files, folders and key copies"
+  },
+  {
+   "handle": "r-9f533f34ab",
+   "network": "rabdi",
+   "expected": "social",
+   "evidence": "blog posts with authors, tags and a site"
+  },
+  {
+   "handle": "r-3d6d02c738",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "coding-agent checkpoints and project outputs"
+  },
+  {
+   "handle": "r-9e194e9ced",
+   "network": "rabdi",
+   "expected": "social",
+   "evidence": "channel subscriptions of a video app"
+  },
+  {
+   "handle": "r-c466e6eb4d",
+   "network": "rabdi",
+   "expected": "registry",
+   "acceptable": [
+    "files",
+    "identity"
+   ],
+   "evidence": "build provenance: commit, repo, output files"
+  },
+  {
+   "handle": "r-a2aa1cb36b",
+   "network": "rabdi",
+   "expected": "files",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "stored context file with size and storage reference"
+  },
+  {
+   "handle": "r-46c13f1f46",
+   "network": "rabdi",
+   "expected": "social",
+   "evidence": "channel subscriptions of a video app"
+  },
+  {
+   "handle": "r-f45d905e15",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "AI panel judging of projects: judge, model, scorecards"
+  },
+  {
+   "handle": "r-a522097d06",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "AI panel judging of projects: judge, model, scorecards"
+  },
+  {
+   "handle": "r-88db453b29",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "AI panel judging of projects: judge, model, scorecards"
+  },
+  {
+   "handle": "r-76476ed442",
+   "network": "rabdi",
+   "expected": "marketplace",
+   "acceptable": [
+    "finance"
+   ],
+   "evidence": "event tickets and their payments"
+  },
+  {
+   "handle": "r-9244a29f78",
+   "network": "rabdi",
+   "expected": "registry",
+   "evidence": "reports of malicious packages"
+  },
+  {
+   "handle": "r-ef99277e1a",
+   "network": "rabdi",
+   "expected": "agents",
+   "evidence": "agent loadout fingerprint"
+  },
+  {
+   "handle": "r-feddba31dd",
+   "network": "rabdi",
+   "expected": "game",
+   "acceptable": [
+    "files",
+    "social"
+   ],
+   "evidence": "songs with beatmaps and difficulty; uploaded audio"
+  },
+  {
+   "handle": "r-5464348d3d",
+   "network": "rabdi",
+   "expected": "social",
+   "acceptable": [
+    "agents"
+   ],
+   "evidence": "email threads with sender and receiver, run by agents"
+  },
+  {
+   "handle": "r-45e2e770cb",
+   "network": "rabdi",
+   "expected": "game",
+   "evidence": "speedruns: game, runner, split, season"
+  },
+  {
+   "handle": "r-5b3c2f36ef",
+   "network": "rabdi",
+   "expected": "agents",
+   "acceptable": [
+    "marketplace",
+    "identity"
+   ],
+   "evidence": "agent profiles with capabilities and price"
+  },
+  {
+   "handle": "r-6e88066033",
+   "network": "rabdi",
+   "expected": "social",
+   "evidence": "posts with author, body and title"
+  },
+  {
+   "handle": "r-f6dc098ae6",
+   "network": "rabdi",
+   "expected": "finance",
+   "acceptable": [
+    "marketplace"
+   ],
+   "evidence": "asset swap quotes with amounts and venues"
+  },
+  {
+   "handle": "r-1fdc0832e5",
+   "network": "rabdi",
+   "expected": "identity",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "identity claims, issuers, nullifiers and proofs"
+  },
+  {
+   "handle": "r-e73926cec2",
+   "network": "rabdi",
+   "expected": "social",
+   "evidence": "channel subscriptions of a video app"
+  },
+  {
+   "handle": "r-3d9765e455",
+   "network": "rabdi",
+   "expected": "identity",
+   "acceptable": [
+    "finance",
+    "agents"
+   ],
+   "evidence": "face credential and licence receipts with paid generation"
+  },
+  {
+   "handle": "r-2f8084f997",
+   "network": "rabdi",
+   "expected": "unclear",
+   "evidence": "short ids and structural words only"
+  },
+  {
+   "handle": "r-22de74e110",
+   "network": "rabdi",
+   "expected": "social",
+   "acceptable": [
+    "health"
+   ],
+   "evidence": "athlete activities with followers and posts"
+  },
+  {
+   "handle": "t-a17ce84ff2",
+   "network": "tiramisu",
+   "expected": "unclear",
+   "evidence": "opaque field codes and a meaningless name"
+  },
+  {
+   "handle": "t-5fdba63119",
+   "network": "tiramisu",
+   "expected": "health",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "drug quality alerts: batches, manufacturers, dosage forms"
+  },
+  {
+   "handle": "t-aaad16ac65",
+   "network": "tiramisu",
+   "expected": "registry",
+   "acceptable": [
+    "social",
+    "finance"
+   ],
+   "evidence": "recorded claims from channel messages on trading"
+  },
+  {
+   "handle": "t-e433dd51d7",
+   "network": "tiramisu",
+   "expected": "identity",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "contract verification attestations by verifiers"
+  },
+  {
+   "handle": "t-591844b86d",
+   "network": "tiramisu",
+   "expected": "health",
+   "acceptable": [
+    "logistics",
+    "civic"
+   ],
+   "evidence": "stock at centres by district"
+  },
+  {
+   "handle": "t-c2f2a7a8f4",
+   "network": "tiramisu",
+   "expected": "civic",
+   "evidence": "election units, wards and vote collation"
+  },
+  {
+   "handle": "t-67e9f8c004",
+   "network": "tiramisu",
+   "expected": "registry",
+   "acceptable": [
+    "telemetry",
+    "civic"
+   ],
+   "evidence": "observed public documents and their changes"
+  },
+  {
+   "handle": "t-8633a5da9c",
+   "network": "tiramisu",
+   "expected": "identity",
+   "evidence": "proof of a caller with a nullifier"
+  },
+  {
+   "handle": "t-74cab6665a",
+   "network": "tiramisu",
+   "expected": "identity",
+   "acceptable": [
+    "registry",
+    "civic"
+   ],
+   "evidence": "claims with verdicts and attestations"
+  },
+  {
+   "handle": "t-257b1ec374",
+   "network": "tiramisu",
+   "expected": "civic",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "public scheme reports: rations, wages, inspectors"
+  },
+  {
+   "handle": "t-e717e439ec",
+   "network": "tiramisu",
+   "expected": "civic",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "information requests, appeals, authorities and penalties"
+  },
+  {
+   "handle": "t-7aa395eb45",
+   "network": "tiramisu",
+   "expected": "registry",
+   "evidence": "security case records: vendor, severity, disclosure outcome"
+  },
+  {
+   "handle": "t-8493ad8d22",
+   "network": "tiramisu",
+   "expected": "telemetry",
+   "acceptable": [
+    "registry",
+    "identity"
+   ],
+   "evidence": "canaries with witnesses and lapses"
+  },
+  {
+   "handle": "t-5dff734fca",
+   "network": "tiramisu",
+   "expected": "civic",
+   "evidence": "election units, wards and vote collation"
+  },
+  {
+   "handle": "t-b6ff7df0e4",
+   "network": "tiramisu",
+   "expected": "registry",
+   "acceptable": [
+    "civic",
+    "logistics"
+   ],
+   "evidence": "gig worker incident reports by platform and city"
+  },
+  {
+   "handle": "t-51b9c42d25",
+   "network": "tiramisu",
+   "expected": "identity",
+   "evidence": "consent grants and withdrawals"
+  },
+  {
+   "handle": "t-b0e2a2afff",
+   "network": "tiramisu",
+   "expected": "registry",
+   "acceptable": [
+    "civic"
+   ],
+   "evidence": "public notices with deadlines and revisions"
+  },
+  {
+   "handle": "t-61f213cc86",
+   "network": "tiramisu",
+   "expected": "health",
+   "acceptable": [
+    "registry"
+   ],
+   "evidence": "hospital and insurer listing checks"
+  },
+  {
+   "handle": "t-8cef831e7c",
+   "network": "tiramisu",
+   "expected": "registry",
+   "acceptable": [
+    "files"
+   ],
+   "evidence": "release of vaulted evidence"
+  },
+  {
+   "handle": "t-4b8e55ccd7",
+   "network": "tiramisu",
+   "expected": "identity",
+   "acceptable": [
+    "registry",
+    "files"
+   ],
+   "evidence": "contract source verification attestations"
+  }
+ ]
+}
