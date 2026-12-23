@@ -47,6 +47,19 @@ async function labelPoints(canvas: Locator) {
   }, png.toString("base64"));
 }
 
+// The layout keeps moving for up to 9 s, then the camera reframes the map for 1.6 s. A label read
+// before then has moved by the time it is hovered or clicked. Wait until three reads in a row match.
+async function waitForStillLabel(canvas: Locator) {
+  let last = "";
+  let same = 0;
+  await expect.poll(async () => {
+    const now = JSON.stringify(await labelPoints(canvas));
+    same = now !== "[]" && now === last ? same + 1 : 0;
+    last = now;
+    return same;
+  }, { timeout: 25_000, intervals: [300] }).toBeGreaterThanOrEqual(2);
+}
+
 test("a visible map label shows the project tooltip and opens the same project pane", async ({ page, context, baseURL }) => {
   test.setTimeout(60_000);
   // Run on both network fixtures. Rabdi has displayable inferred labels; the Tiramisu fixture uses named labels.
@@ -66,6 +79,7 @@ test("a visible map label shows the project tooltip and opens the same project p
   await expect(canvas).toBeVisible({ timeout: 25_000 });
   await expect(html).toHaveAttribute("data-test-map-label", /.+/);
   const label = (await html.getAttribute("data-test-map-label"))!.replace(/…$/, "");
+  await waitForStillLabel(canvas);
   const box = (await canvas.boundingBox())!;
 
   let chosen = "";
