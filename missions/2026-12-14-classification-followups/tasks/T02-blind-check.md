@@ -13,5 +13,6 @@
 - [ ] Commit order shows judgements first; data/ read-only; no new deps; hashed handles only; no person names or free text in tracked files
 
 ## Progress log
+- 2026-12-23T14:24:16Z Drew 60 (40 Rabdi of 618 projects, 20 Tiramisu of 159) and committed judgements in bench/t02-judgements.json before producing outputs.
 
 ## Handoff
