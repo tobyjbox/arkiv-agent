@@ -25,6 +25,8 @@ Five of QA4's seven misses are read as identity from claim, witness, attestation
 - 2026-12-24T11:06:26Z Milestones 2 and 3: fix in both stages, 12 new tests, benches on one snapshot, SCORING.md updated (candidate 6b8909f). Gate green.
 - 2026-12-24T11:06:26Z Notification intent: key 2026-12-24-classification-identity:T01@6b8909f5417791d00b5854c4dcaf7a213bc21747:review; recipient arkiv-agent_orchestrator_claude-code_opus-5.5-med; route ak-nudge.sh; one attempt, not yet sent.
 
+- 2026-12-24T11:06:37Z Notification result: queued, message 3F784818-34FC-470D-BF56-F176FF12D57C (board baa9e60 on the task branch). Not resending.
+
 ## Handoff
 - **Candidate:** `6b8909f5417791d00b5854c4dcaf7a213bc21747` on `feat/classification-identity` (pushed), worktree `~/dev/worktrees/arkiv-agent-classification-identity`.
 - **What changed:** `packages/decode/src/purpose.ts` (vouching words; stage 1), `context.ts` (stage 2 points and weak picks;
