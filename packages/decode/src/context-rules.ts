@@ -42,7 +42,9 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
     "selector", "calldata", "warranty", "incident", "taxonomy",
     // T14: words from T12's judged sample (now a tuning set)
-    "weakness", "reentrancy", "charity", "nonprofit", "ein", "citation", "cited", "reviewer", "corroborated", "disputed"],
+    "weakness", "reentrancy", "charity", "nonprofit", "ein", "citation", "cited", "reviewer", "corroborated", "disputed",
+    // Classification-identity T01: security reports and disclosure cases read as identity on `revoked` or `withdrawn`
+    "malicious", "researcher", "disclosed", "disclosure"],
   logistics: ["vessel", "ship", "port", "berth", "arrival", "departure", "cargo", "consignment", "container", "custody", "hop", "distributor", "carrier",
     // Followups T01: T15's blind sample read grain dispatch to shops as marketplace
     "dispatch", "dispatched", "driver", "warehouse", "delivery", "delivered"],
@@ -78,7 +80,9 @@ const EXTRA: Partial<Record<Classified, string[]>> = {
     // S3b option c (T09): words from tuning-pool projects only (blind45 held out)
     "observation", "observed", "probe", "weather",
     // T14: words from T12's judged sample (now a tuning set)
-    "monitoring", "monitor", "scanner", "scan", "detected", "detection", "alert", "hostname"],
+    "monitoring", "monitor", "scanner", "scan", "detected", "detection", "alert", "hostname",
+    // Classification-identity T01: service canaries read as identity on `witness` and `issuer`
+    "canary"],
   files: ["release", "manifest", "merkle", "upload", "uploaded", "storage", "byte", "checkpoint", "sha",
     // S3b (T09): words seen in former-Unclear projects
     "swarm", "folder", "pack", "backup", "repo", "repository", "git", "branch", "forked", "deploy", "deployment", "html", "ipfs", "attachment", "abi", "solidity", "compiler"],
@@ -165,6 +169,10 @@ export const RULES: readonly Rule[] = [
   { id: "expense-receipts", archetype: "finance", subcategory: "expenses", need: 3,
     families: [["receipt", "invoice", "expense"], ["spend", "spent", "cost", "cent"], ["digest", "period", "signer", "team"]],
     summary: "Records a team's spending as receipts and period digests: expenses." },
+  // Classification-identity T01: grants of access that can be refused or withdrawn are consent, whatever the documents are.
+  { id: "access-consent", archetype: "identity", subcategory: "consent", need: 3,
+    families: [["grant", "granted", "consent"], ["refusal", "refused", "denied", "declined", "withdrawn", "revoked"], ["asker", "requester", "grantee", "access"]],
+    summary: "Records who was granted or refused access, and when that was withdrawn: consent." },
   // S5 (T11): Sorbet's verified-contracts project read as files on S3b's compiler words; together they mean a registry.
   { id: "contract-verification", archetype: "registry", need: 3,
     families: [["verified", "verification", "verifiedat", "sourcify"], ["compiler", "compilerversion", "solc", "solidity", "vyper"], ["abihash", "bytecode", "creationcodehash", "runtimecodehash"], ["compilation", "compilationref", "sourcefile"]],

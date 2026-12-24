@@ -36,6 +36,11 @@ export const words = (text: string): string[] =>
 const INDEX = new Map<string, ArchetypeId[]>();
 for (const [id, a] of Object.entries(ARCHETYPES)) for (const w of a.words) INDEX.set(w, [...(INDEX.get(w) ?? []), id as ArchetypeId]);
 
+/** Words for how a record is vouched for, not what it is about (classification-identity T01): package reports, wage
+ * reports and security cases carry claims, witnesses and revocations too. They support identity only next to a word
+ * for identity itself (credential, profile, consent, nullifier, ...). */
+export const VOUCHING: ReadonlySet<string> = new Set(["attestation", "attest", "proof", "verifier", "verified", "issuer", "issued", "claim", "seal", "witness", "grant", "revoked", "revocation", "withdrawn", "trust", "ens"]);
+
 const MIN_EVIDENCE = 2;
 const MAX_EVIDENCE = 8;
 
@@ -50,6 +55,8 @@ export function rankVotes(vocabulary: Iterable<string>): [ArchetypeId, Set<strin
       for (const id of ids ?? []) (hits.get(id) ?? hits.set(id, new Set()).get(id)!).add(word);
     }
   }
+  // Vouching words alone are no vote for identity: the other words decide, or stage 2 does.
+  if ([...(hits.get("identity") ?? [])].every((w) => VOUCHING.has(w))) hits.delete("identity");
   return [...hits].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
 }
 

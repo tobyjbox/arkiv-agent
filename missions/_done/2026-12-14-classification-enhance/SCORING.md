@@ -1,9 +1,9 @@
 # How ArkivAgent decides what a project is for
 
 Written for T11 (S5a), 2026-12-14, updated for T14 (the T12 error patterns, owner: "Fix patterns") and
-for classification-followups T01 (the T15 misses). It describes the classifier on branch
-`feat/classification-patterns-2` (`CLASSIFIER_VERSION` 5, `EVIDENCE_VERSION` 6): main (T11 and T14)
-plus the followups T01 changes. Code: `packages/decode/src/purpose.ts`
+for classification-followups T01 (the T15 misses) and classification-identity T01 (vouching words). It
+describes the classifier on branch `feat/classification-identity` (`CLASSIFIER_VERSION` 6,
+`EVIDENCE_VERSION` 7). Code: `packages/decode/src/purpose.ts`
 (stage 1), `evidence.ts` and `evidence-load.ts` (what is read), `context.ts` and `context-rules.ts`
 (stage 2). Every number below is a constant in that code; change the code and this file together.
 
@@ -21,6 +21,10 @@ evidence, not a fact about the project: the panel shows the words, so a reader c
 - **Reads:** the project label (for label projects), dataset names and attribute (field) names.
 - **Scores:** every word that belongs to an archetype's list (`ARCHETYPES` in purpose.ts) gives that
   archetype a vote. Most votes wins; `runnerUp` is second.
+- **Vouching words** (since classification-identity T01: attestation, attest, proof, verifier, verified,
+  issuer, issued, claim, seal, witness, grant, revoked, revocation, withdrawn, trust, ens) say how a record
+  is vouched for, not what it is about. They vote for identity only if a word for identity itself
+  (credential, profile, consent, ...) is there too.
 - **Unclear:** no archetype word at all, or a tie it can't break.
 - **Kept as:** `baseline` on every stage-2 result that changed the category, so the panel can show
   "what the names alone suggested".
@@ -57,6 +61,7 @@ Per archetype, each distinct term counts once, at its best occurrence:
 | strong, from a payload key, column or value | 2, and only when 2 or more payload words agree |
 | supporting (related, historical, label) | 1 |
 | reference word (`sha`, `swarm`), strong | 1 |
+| vouching word, for identity, when the project has no own word for identity itself | at most 1 |
 | weak (generic) | 0.5 |
 
 Related words count only if the archetype also has an own strong word. With 3 or more datasets, one
@@ -88,6 +93,7 @@ with at least one own strong word. Related or historical words alone never fire 
 | site-monitoring (followups T01) | Telemetry / monitoring | observed, monitor, probe or watcher; status, change or alert; site, domain, script or url (outweighs the watched sites' finance names) |
 | creator-content (followups T01) | Marketplace / creator content | clip or video; licence, sponsor or campaign; price, budget or payout; creator or artist |
 | expense-receipts (followups T01) | Finance / expenses | receipt or invoice; spend or cost; digest, period, signer or team |
+| access-consent (identity T01) | Identity / consent | grant or consent; refusal, denied, withdrawn or revoked; asker, requester or access (all three) |
 
 ## The decision, in order
 
@@ -102,11 +108,13 @@ with at least one own strong word. Related or historical words alone never fire 
    than twice the second.
 5. **Stage 1 stands** if it was supported and nothing contradicted it.
 6. **Weak picks (S3b, the owner's "Unclear near zero", tightened in T14):**
-   - the best reading, if it leads by a whole point with at least one own strong word (a project-name
+   - the best reading, if it leads by a whole point (or has twice the runner-up's score) with at least one own strong word (a project-name
      word alone is not enough; one value word is, since T14). A Files reading also needs file evidence
      (below). Ties go to more non-generic words, then the better source (name
      before field before payload before value), then the word that recurs more, then a domain over
-     infrastructure (identity, registry, files, test). Never when two categories' rules both fired;
+     infrastructure (identity, registry, files, test). Never when two categories' rules both fired.
+     Identity on vouching words alone stands aside: the other readings pick first, and it is chosen only if
+     none leads, if it scores more, or if it ties with more words;
    - else, with no own word at all, what its related projects clearly are, with a fixed summary;
    - else, when every sampled payload is opaque binary **and** there is file evidence, **Files and
      storage**, with a fixed summary.
@@ -152,6 +160,8 @@ stage-1 result as before.
   new fresh sample is that mission's T02.
 - **Judges disagree on some families.** The team spend-receipts app is social to one judge and registry
   to another; a DeFi-site watcher is finance to one and telemetry to another. Each choice loses one set.
+- **Vouching words alone still name identity, as weak**, when nothing else is readable
+  (`../../2026-12-24-classification-identity/bench/identity.md`). For a lone `claim` a judge said Unclear.
 - **Unclear is about 14-16% per network** (T14; Rabdi 13.6% after followups T01), above S3b's 5%: the owner accepted around 10% for
   fewer wrong answers. Most of it is apps with no purpose words at all (short ids, a lone anchor, a
   custom content type).

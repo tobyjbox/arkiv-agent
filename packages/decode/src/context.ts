@@ -9,10 +9,11 @@
 import { createHash } from "node:crypto";
 import { CONTEXT_VOCABULARY, type Rule, RULES } from "./context-rules.ts";
 import { EVIDENCE_VERSION, type EvidenceTerm, type ProjectEvidence } from "./evidence.ts";
+import { VOUCHING } from "./purpose.ts";
 import type { ArchetypeId, EvidenceDetail, Purpose, Strength } from "./types.ts";
 
 /** Part of every cache key: a rule or weight change reclassifies everything at the next run (§4.8). */
-export const CLASSIFIER_VERSION = 5;
+export const CLASSIFIER_VERSION = 6;
 
 /** §4.2 weights. Payload keys are strong only in combination (2 each, and only when 2+ match). */
 const MIN_SCORE = 6;
@@ -23,8 +24,10 @@ const MAX_DETAILS = 12;
 const MAX_EVIDENCE = 8;
 /** S3b fallback: at least one supporting or strong term. */
 const FALLBACK_SCORE = 1;
-/** The winner must lead by a whole point, so a generic (0.5) word never decides between two readings. */
+/** The winner must lead by a whole point, so a generic (0.5) word never decides between two readings; or have twice the
+ * runner-up's score (classification-identity T01), as the 40% cap shrinks a whole word's lead below a point. */
 const FALLBACK_MARGIN = 1;
+const FALLBACK_RATIO = 2;
 export const OPAQUE_SUMMARY = "Its records carry only opaque binary payloads and hash references, so it reads as a store of files or blobs.";
 
 export const RELATED_SUMMARY = "Its own records name little; the projects related to it (same creator and namespace) point this way.";
@@ -36,7 +39,7 @@ export const RELATED_SUMMARY = "Its own records name little; the projects relate
 function leads(ranked: readonly Score[], e: ProjectEvidence): Score | null {
   const [top, second] = ranked;
   if (!top) return null;
-  if (!second || top.score - second.score >= FALLBACK_MARGIN) return isPickable(top) ? top : null;
+  if (!second || top.score - second.score >= FALLBACK_MARGIN || top.score >= FALLBACK_RATIO * second.score) return isPickable(top) ? top : null;
   const tied = ranked.filter((s) => s.score === top.score);
   if (tied.length < 2) return null;
   const key = (s: Score) => [-s.terms, sourceRank(s), -prevalence(s, e), isInfrastructure(s.archetype) ? 1 : 0];
@@ -47,7 +50,8 @@ function leads(ranked: readonly Score[], e: ProjectEvidence): Score | null {
 
 /** Enough for a weak pick: two strong or supporting words, or one found in a name, field or payload (a lone
  * categorical value is the least reliable evidence: S2 samples at most 8 per field). */
-const isPickable = (s: Score) => s.score >= FALLBACK_SCORE && s.hits.some((t) => isOwn(t) && t.weight === "strong") && s.terms >= 1;
+const isPickable = (s: Score) => s.score >= FALLBACK_SCORE && hasOwnStrong(s) && s.terms >= 1;
+const hasOwnStrong = (s: Score) => s.hits.some((t) => isOwn(t) && t.weight === "strong");
 
 /** T14: what makes a weak Files pick: a file signature or media content type (both give `blob`) or a word of the
  * Files vocabulary (file, chunk, manifest, release, repo, compiler, ...), its own or a related project's. Short ids,
@@ -77,9 +81,12 @@ const isOwn = (t: EvidenceTerm) => t.source !== "related" && t.source !== "histo
  * two such apps by their other words). They still name Files when nothing else does, but count as one point. */
 const REFERENCE: ReadonlySet<string> = new Set(["sha", "swarm"]);
 const valueOf = (t: EvidenceTerm) => (t.weight === "weak" ? 0.5 : t.weight === "supporting" || REFERENCE.has(t.term) ? 1 : isPayload(t) ? 2 : 3);
+/** Classification-identity T01: without an own word for identity itself, each vouching word (claim, witness, revoked, ...)
+ * is one point for identity, so any subject word outweighs it; alone they still name identity, as weak. */
+const isIdentityWord = (t: EvidenceTerm) => isOwn(t) && t.weight !== "weak" && !VOUCHING.has(t.term);
 const better = (a: EvidenceTerm, b: EvidenceTerm) => valueOf(a) - valueOf(b) || (isOwn(a) ? 1 : 0) - (isOwn(b) ? 1 : 0);
 
-type Score = { archetype: Exclude<ArchetypeId, "unclear">; score: number; terms: number; hits: EvidenceTerm[] };
+type Score = { archetype: Exclude<ArchetypeId, "unclear">; score: number; terms: number; hits: EvidenceTerm[]; /** Identity on vouching words alone. */ isVouchedOnly?: boolean };
 type Fired = { rule: Rule; families: number; hits: EvidenceTerm[] };
 
 /** Per archetype: each distinct term once (its strongest occurrence), payload and related caps, one dataset ≤ 40% with 3+ datasets. */
@@ -98,10 +105,12 @@ export function contextScores(e: ProjectEvidence, opts: { isRelatedAlone?: boole
     const payload = hits.filter((t) => isPayload(t) && t.weight === "strong");
     if (payload.length < 2) hits = hits.filter((t) => !payload.includes(t));
     if (!opts.isRelatedAlone && !hits.some((t) => isOwn(t) && t.weight === "strong")) hits = hits.filter((t) => t.source !== "related");
-    const total = hits.reduce((n, t) => n + valueOf(t), 0);
+    const isVouchedOnly = archetype === "identity" && !hits.some(isIdentityWord);
+    const points = (t: EvidenceTerm) => (isVouchedOnly ? Math.min(valueOf(t), 1) : valueOf(t));
+    const total = hits.reduce((n, t) => n + points(t), 0);
     const byDataset = Map.groupBy(hits, (t) => t.dataset);
-    const score = e.stats.datasets >= 3 ? [...byDataset.values()].reduce((n, l) => n + Math.min(l.reduce((s, t) => s + valueOf(t), 0), DATASET_SHARE * total), 0) : total;
-    if (hits.length) out.push({ archetype, score, terms: hits.filter((t) => t.weight !== "weak").length, hits: hits.sort((a, b) => better(b, a) || a.term.localeCompare(b.term)) });
+    const score = e.stats.datasets >= 3 ? [...byDataset.values()].reduce((n, l) => n + Math.min(l.reduce((s, t) => s + points(t), 0), DATASET_SHARE * total), 0) : total;
+    if (hits.length) out.push({ archetype, score, terms: hits.filter((t) => t.weight !== "weak").length, hits: hits.sort((a, b) => better(b, a) || a.term.localeCompare(b.term)), ...(isVouchedOnly && { isVouchedOnly }) });
   }
   return out.sort((a, b) => b.score - a.score || a.archetype.localeCompare(b.archetype));
 }
@@ -161,7 +170,11 @@ export function classifyContext({ evidence, baseline, margin }: ContextInput, op
   if (opts.fallback === false) return result("unclear", "weak", [], { conflict: nextRule?.rule.archetype });
   // S3b: thin or split evidence still names its best reading, as weak, with the rivals beside it.
   // Not on generic words alone, not by a generic word's lead, not when two categories' rules both fired.
-  const lead = leads(ranked, evidence);
+  // Vouching words don't compete with the subject words: identity on those alone is picked only when no subject reading
+  // leads, or several of them agree against a lone subject word that scores no more.
+  const vouched = ranked.find((s) => s.isVouchedOnly);
+  const subject = leads(ranked.filter((s) => s !== vouched), evidence);
+  const lead = vouched && (!subject || subject.score < vouched.score || (subject.score === vouched.score && subject.terms < vouched.terms)) && hasOwnStrong(vouched) ? vouched : subject;
   if (lead && !isConflict && (lead.archetype !== "files" || hasFileEvidence(evidence))) return result(lead.archetype, "weak", lead.hits, { conflict: nextRule?.rule.archetype, isFallback: true });
   // No own word to go on: what its related projects (same creator and namespace) clearly are, as weak.
   if (!ranked.some((s) => s.terms > 0)) {
